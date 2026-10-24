@@ -2,6 +2,7 @@ package com.arcclash.backend.game.duel;
 
 import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.character.CharacterRoster;
+import com.arcclash.backend.game.effect.DuelModifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -41,12 +42,13 @@ public class DuelSetEngineTest {
         roster2.addCharacter(char8);
         roster2.addCharacter(char9);
 
-
-        PlayerSide theduel = duel.playDuel(se,roster,choice1,roster2,choice2,PlayerSide.PLAYER_ONE);
-        assertEquals(PlayerSide.PLAYER_TWO,theduel);
+        DuelModifier firstModifier = new DuelModifier(0, 0, 0, 11);
+        DuelModifier noEffects = new DuelModifier(0, 0, 0, 0);
+        PlayerSide theduel = duel.playDuel(se,roster,choice1,roster2,choice2,PlayerSide.PLAYER_ONE,firstModifier,noEffects);
         assertTrue(roster.getPlayedCharacterIds().contains("1"));
         assertTrue(roster2.getPlayedCharacterIds().contains("2"));
-        assertEquals(0, se.getPlayerOneWins());
-        assertEquals(1, se.getPlayerTwoWins());
+        assertEquals(PlayerSide.PLAYER_ONE, theduel);
+        assertEquals(1, se.getPlayerOneWins());
+        assertEquals(0, se.getPlayerTwoWins());
     }
 }

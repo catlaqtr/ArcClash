@@ -1,18 +1,23 @@
 package com.arcclash.backend.game.duel;
 
+import com.arcclash.backend.game.effect.DuelModifier;
+
 public class DuelPowerCalculator {
 
-    public int calculate(CharacterStats stats, Stance ownStance, Stance opponentStance){
-        int duel = stats.getAttack() + stats.getDefense()+ stats.getSpeed();
+    public int calculate(CharacterStats stats, Stance ownStance, Stance opponentStance, DuelModifier modifier){
+        int effectiveAttack = stats.getAttack() + modifier.getAttackBonus();
+        int effectiveDefense = stats.getDefense() + modifier.getDefenseBonus();
+        int effectiveSpeed = stats.getSpeed() + modifier.getSpeedBonus();
+        int duel = effectiveAttack + effectiveDefense + effectiveSpeed;
         switch(ownStance){
             case Stance.ATTACK:
-                duel += stats.getAttack();
+                duel += effectiveAttack;
                 break;
             case Stance.DEFENSE:
-                duel += stats.getDefense();
+                duel +=effectiveDefense;
                 break;
             case Stance.SPEED:
-                duel += stats.getSpeed();
+                duel += effectiveSpeed;
                 break;
 
         }
@@ -20,6 +25,6 @@ public class DuelPowerCalculator {
         if(ownStance.counters(opponentStance)){
             duel=duel +4;
         }
-        return duel;
+        return duel + modifier.getPowerBonus();
     }
 }
