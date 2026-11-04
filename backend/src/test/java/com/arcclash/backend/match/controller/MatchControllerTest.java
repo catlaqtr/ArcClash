@@ -2,6 +2,7 @@
 package com.arcclash.backend.match.controller;
 
 import com.arcclash.backend.game.match.MatchMode;
+import com.arcclash.backend.game.match.MatchStatus;
 import com.arcclash.backend.match.dto.MatchResponse;
 import com.arcclash.backend.match.service.MatchService;
 import org.junit.jupiter.api.Test;
@@ -70,13 +71,15 @@ class MatchControllerTest {
                 0,
                 0,
                 false,
-                OffsetDateTime.now()
+                OffsetDateTime.now(),
+                MatchStatus.CREATED
         );
         when(matchService.getMatch(id))
                 .thenReturn(response);
         mockMvc.perform(get("/api/matches/{id}", id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.mode").value("QUICK_DUEL"));
+                .andExpect(jsonPath("$.mode").value("QUICK_DUEL"))
+                .andExpect(jsonPath("$.status").value("CREATED"));
     }
     @Test
     void getMatchNotFound() throws Exception {

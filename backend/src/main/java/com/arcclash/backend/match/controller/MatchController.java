@@ -29,4 +29,21 @@ public class MatchController {
    public MatchResponse getMatch( @PathVariable UUID id){
         return match.getMatch(id);
     }
+
+    @PostMapping("{id}/start-drafting")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void draft (@PathVariable UUID id){
+    match.startDrafting(id);
+    }
+
+    @PostMapping("{id}/start-playing")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void play (@PathVariable UUID id){
+        match.playing(id);
+    }
+    @PostMapping("{id}/finish")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void finish (@PathVariable UUID id){
+        match.finished(id);
+    }
 }

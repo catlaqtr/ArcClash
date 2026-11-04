@@ -43,7 +43,40 @@ public class MatchService {
                 match.getPlayerOneSetWins(),
                 match.getPlayerTwoSetWins(),
                 match.isFinished(),
-                match.getCreatedAt()
+                match.getCreatedAt(),
+                match.getStatus()
         );
+    }
+
+    public void startDrafting(UUID id){
+        MatchEntity match = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Match not found"
+                ));
+        match.startDrafting();
+        repository.save(match);
+
+    }
+    public void playing(UUID id){
+        MatchEntity match = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Match not found"
+                ));
+        match.inProgress();
+        repository.save(match);
+
+    }
+
+    public void finished(UUID id){
+        MatchEntity match = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Match not found"
+                ));
+        match.finishMatch();
+        repository.save(match);
+
     }
 }
