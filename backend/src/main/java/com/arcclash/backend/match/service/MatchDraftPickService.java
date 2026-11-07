@@ -5,6 +5,7 @@ import com.arcclash.backend.game.match.MatchStatus;
 import com.arcclash.backend.match.entity.MatchDraftOfferEntity;
 import com.arcclash.backend.match.entity.MatchDraftPickEntity;
 import com.arcclash.backend.match.entity.MatchEntity;
+import com.arcclash.backend.match.exception.MatchStateConflictException;
 import com.arcclash.backend.match.repository.MatchDraftOfferRepository;
 import com.arcclash.backend.match.repository.MatchDraftPickRepository;
 import com.arcclash.backend.match.repository.MatchRepository;
@@ -39,7 +40,15 @@ public class MatchDraftPickService {
                         "Match not found"
                 ));
         if(theMatch.getStatus() != MatchStatus.DRAFTING) {
-            throw new IllegalArgumentException("not drafting");
+            throw new MatchStateConflictException("not drafting");
+        }
+        if (setNumber < 1 || pickNumber < 1 || pickNumber > 5) {
+            throw new IllegalArgumentException("Invalid draft position");
+        }
+        int expectedPickNumber =
+                getSetCharacterIds(match, playerSide, setNumber).size() + 1;
+        if(expectedPickNumber != pickNumber){
+            throw new MatchStateConflictException("Invalid draft pick order");
         }
         List<MatchDraftOfferEntity> list = offerRepository.findAllByMatchIdAndPlayerSideAndSetNumberAndPickNumber(match,playerSide,setNumber,pickNumber);
 
@@ -58,6 +67,10 @@ public class MatchDraftPickService {
     public Set<String> getSelectedCharacterIds(UUID match,PlayerSide playerSide){
         return draftRepository.findAllByMatchIdAndPlayerSide(match,playerSide).stream().map((lala)->lala.getCharacterId()).collect(Collectors.toSet());
 
+    }
+    public List<String> getSetCharacterIds(UUID match, PlayerSide playerSide, int setNumber){
+        List<MatchDraftPickEntity> result = draftRepository.findAllByMatchIdAndPlayerSideAndSetNumberOrderByPickNumberAsc(match,playerSide,setNumber);
+        return result.stream().map((p) -> p.getCharacterId()).toList();
     }
     }
 

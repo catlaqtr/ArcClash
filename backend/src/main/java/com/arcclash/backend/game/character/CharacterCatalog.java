@@ -9,8 +9,6 @@ import java.util.Set;
 @Component
 public class CharacterCatalog {
 
-    // Temporary starter deck for MVP gameplay. Later, players will build
-    // their own 21-character decks from a larger catalog.
     private static final List<CharacterDefinition> STARTER_DECK = List.of(
             character("ninja_shadow_blade", "Shadow Blade", 8, 4, 9, "Ninja"),
             character("ninja_mist_runner", "Mist Runner", 6, 5, 10, "Ninja"),

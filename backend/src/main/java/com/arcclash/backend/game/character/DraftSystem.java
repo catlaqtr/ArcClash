@@ -27,6 +27,23 @@ public class DraftSystem {
         picked = new ArrayList<>();
         this.roster = roster;
     }
+
+    public DraftSystem(CharacterRoster roster, List<CharacterDefinition> deck, Set<String> previouslyPickedIds) {
+        this(deck, roster);
+        if(previouslyPickedIds == null){
+            throw new IllegalArgumentException("its null");
+        }
+        for(int i=0;i<deck.size();i++){
+            if(previouslyPickedIds.contains(deck.get(i).getId())){
+                this.picked.add(deck.get(i));
+            }
+        }
+        if (picked.size() != previouslyPickedIds.size()) {
+            throw new IllegalArgumentException("Previously selected character not found in deck");
+        }
+
+    }
+
     public void startNewSet(CharacterRoster newRoster){
 
         if(!offer.isEmpty()){
