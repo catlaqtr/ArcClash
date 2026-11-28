@@ -7,6 +7,7 @@ import com.arcclash.backend.game.character.DraftSystem;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.random.RandomSource;
 import com.arcclash.backend.match.entity.MatchEntity;
+import com.arcclash.backend.match.exception.MatchDataCorruptionException;
 import com.arcclash.backend.match.exception.MatchStateConflictException;
 import com.arcclash.backend.match.repository.MatchRepository;
 import org.springframework.stereotype.Service;
@@ -61,13 +62,18 @@ public class MatchDraftService {
         List<String> existing = offerService.getDraftOfferIds(matchId, playerSide, setNumber, pickNumber);
         if (!existing.isEmpty()) {
             if (existing.size() != DraftSystem.OFFER_SIZE) {
-                throw new IllegalStateException("stored draft offer is incomplete");
+                throw new MatchDataCorruptionException("stored draft offer for match " + matchId + " is incomplete");
             }
             return existing;
         }
 
         List<String> offeredThisSet = offerService.getSetOfferIds(matchId, playerSide, setNumber);
-        DraftSystem draft = DraftSystem.resume(catalog.getStarterDeck(), roster, offeredThisSet, random);
+        DraftSystem draft;
+        try {
+            draft = DraftSystem.resume(catalog.getStarterDeck(), roster, offeredThisSet, random);
+        } catch (IllegalArgumentException inconsistent) {
+            throw new MatchDataCorruptionException("stored draft of match " + matchId + " is inconsistent", inconsistent);
+        }
         List<String> offer = draft.draft().stream().map(CharacterDefinition::getId).toList();
         offerService.saveDraftOffers(match, playerSide, setNumber, pickNumber, offer);
         return offer;
@@ -77,6 +83,6 @@ public class MatchDraftService {
         return catalog.getStarterDeck().stream()
                 .filter(character -> character.getId().equals(characterId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("persisted draft pick refers to an unknown character"));
+                .orElseThrow(() -> new MatchDataCorruptionException("stored draft pick refers to unknown character " + characterId));
     }
 }

@@ -3,10 +3,9 @@ package com.arcclash.backend.match.service;
 import com.arcclash.backend.game.character.CharacterRoster;
 import com.arcclash.backend.game.match.MatchStatus;
 import com.arcclash.backend.match.entity.MatchEntity;
+import com.arcclash.backend.match.exception.MatchNotFoundException;
 import com.arcclash.backend.match.exception.MatchStateConflictException;
 import com.arcclash.backend.match.repository.MatchRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -18,7 +17,7 @@ final class DraftRequests {
 
     static MatchEntity requireDraftingMatch(MatchRepository matches, UUID matchId) {
         MatchEntity match = matches.findById(matchId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Match not found"));
+                .orElseThrow(MatchNotFoundException::new);
         if (match.getStatus() != MatchStatus.DRAFTING) {
             throw new MatchStateConflictException("match is not in the drafting phase");
         }

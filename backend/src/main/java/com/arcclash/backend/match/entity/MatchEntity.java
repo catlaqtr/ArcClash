@@ -70,29 +70,25 @@ public class MatchEntity {
         return id;
     }
 
-    public void startDrafting(){
-        if(status == MatchStatus.CREATED){
-            status = MatchStatus.DRAFTING;
-        }else{
-            throw new IllegalStateException("it hasnt created.");
-        }
-
-    }
-    public void inProgress(){
-        if(status == MatchStatus.DRAFTING){
-            status = MatchStatus.IN_PROGRESS;
-        }else{
-            throw new IllegalStateException("didnt draft yet");
-        }
-
+    public void startDrafting() {
+        requireStatus(MatchStatus.CREATED, "drafting can only start for a newly created match");
+        status = MatchStatus.DRAFTING;
     }
 
-    public void finishMatch(){
-        if(status == MatchStatus.IN_PROGRESS){
-            status = MatchStatus.FINISHED;
-            finished = true;
-        }else{
-            throw new IllegalStateException("didnt draft yet");
+    public void inProgress() {
+        requireStatus(MatchStatus.DRAFTING, "play can only start after drafting");
+        status = MatchStatus.IN_PROGRESS;
+    }
+
+    public void finishMatch() {
+        requireStatus(MatchStatus.IN_PROGRESS, "only a match in progress can be finished");
+        status = MatchStatus.FINISHED;
+        finished = true;
+    }
+
+    private void requireStatus(MatchStatus expected, String message) {
+        if (status != expected) {
+            throw new IllegalStateException(message);
         }
     }
 }
