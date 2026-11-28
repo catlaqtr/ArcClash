@@ -1,109 +1,124 @@
-
 package com.arcclash.backend.game.match;
-
-import com.arcclash.backend.game.duel.CharacterStats;
-import com.arcclash.backend.game.duel.DuelChoice;
-import com.arcclash.backend.game.duel.DuelSetEngine;
-import com.arcclash.backend.game.duel.PlayerSide;
-import com.arcclash.backend.game.duel.Stance;
 
 import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.character.CharacterRoster;
+import com.arcclash.backend.game.duel.CharacterStats;
+import com.arcclash.backend.game.duel.DuelChoice;
+import com.arcclash.backend.game.duel.DuelResolution;
+import com.arcclash.backend.game.duel.DuelSetEngine;
+import com.arcclash.backend.game.duel.DuelStep;
+import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.effect.MagicEffectResolver;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.magic.MagicHand;
-import com.arcclash.backend.game.match.GameMatch;
-import com.arcclash.backend.game.match.MatchDuelCoordinator;
-import com.arcclash.backend.game.match.MatchMode;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_ONE;
+import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_TWO;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-public class MatchDuelCoordinatorTest {
+class MatchDuelCoordinatorTest {
 
-    @Test
-    void playDuelWithMagic() {
+    private final MatchDuelCoordinator coordinator =
+            new MatchDuelCoordinator(new DuelSetEngine(), new MagicEffectResolver());
+    private GameMatch match;
+    private CharacterRoster roster1;
+    private CharacterRoster roster2;
+    private MagicHand hand1;
+    private MagicHand hand2;
 
-        GameMatch match = new GameMatch(MatchMode.QUICK_DUEL);
-
-        MatchDuelCoordinator coordinator =
-                new MatchDuelCoordinator(
-                        new DuelSetEngine(),
-                        new MagicEffectResolver()
-                );
-
-        CharacterRoster roster1 = createRoster("p1");
-        CharacterRoster roster2 = createRoster("p2");
-
-        DuelChoice choice1 =
-                new DuelChoice("p1-1", Stance.ATTACK);
-
-        DuelChoice choice2 =
-                new DuelChoice("p2-1", Stance.ATTACK);
-
-        MagicHand hand1 = new MagicHand();
-        MagicHand hand2 = new MagicHand();
-
-        hand1.addMagic(new MagicCardDefinition(
-                "spirit-burst", "Spirit Burst"
-        ));
-
-        hand1.addMagic(new MagicCardDefinition(
-                "flame-blade", "Flame Blade"
-        ));
-
-        hand2.addMagic(new MagicCardDefinition(
-                "iron-fortress", "Iron Fortress"
-        ));
-
-        hand2.addMagic(new MagicCardDefinition(
-                "time-snare", "Time Snare"
-        ));
-
-        PlayerSide winner = coordinator.playDuel(
-                match,
-                roster1,
-                roster2,
-                choice1,
-                choice2,
-                hand1,
-                hand2,
-                PlayerSide.PLAYER_TWO,
-                "spirit-burst",
-                null
-        );
-
-        assertEquals(PlayerSide.PLAYER_ONE, winner);
-        assertEquals(1, match.getCurrentSet().getPlayerOneWins());
-        assertTrue(roster1.getPlayedCharacterIds().contains("p1-1"));
-        assertTrue(roster2.getPlayedCharacterIds().contains("p2-1"));
-        assertTrue(hand1.getPlayedMagicIds().contains("spirit-burst"));
-        assertTrue(hand2.getPlayedMagicIds().isEmpty());
-        assertFalse(match.isFinished());
-        assertEquals(0, match.getPlayerOneSetWins());
-
-
+    private static CharacterRoster roster(String prefix) {
+        CharacterRoster roster = new CharacterRoster();
+        for (int i = 1; i <= 5; i++) {
+            roster.addCharacter(new CharacterDefinition(prefix + "-" + i, "Fighter " + i,
+                    new CharacterStats(5, 5, 5), Set.of("Knight")));
+        }
+        return roster;
     }
 
-    private CharacterRoster createRoster(String prefix) {
+    private static MagicHand hand(String firstId, String secondId) {
+        MagicHand hand = new MagicHand();
+        hand.addMagic(new MagicCardDefinition(firstId, firstId));
+        hand.addMagic(new MagicCardDefinition(secondId, secondId));
+        return hand;
+    }
 
-        CharacterRoster roster = new CharacterRoster();
+    @BeforeEach
+    void setUp() {
+        match = new GameMatch(MatchMode.QUICK_DUEL, bound -> 1); // PLAYER_TWO holds priority first
+        roster1 = roster("p1");
+        roster2 = roster("p2");
+        hand1 = hand("flame-blade", "iron-fortress");
+        hand2 = hand("lightning-dash", "time-snare");
+    }
 
-        for (int i = 1; i <= 5; i++) {
+    @Test
+    void committedMagicChangesTheResultAndIsConsumed() {
+        DuelResolution result = coordinator.playDuel(match, roster1, roster2,
+                new DuelChoice("p1-1", Stance.ATTACK), new DuelChoice("p2-1", Stance.ATTACK),
+                hand1, hand2, "flame-blade", null);
 
-            CharacterDefinition character =
-                    new CharacterDefinition(
-                            prefix + "-" + i,
-                            "Fighter " + i,
-                            new CharacterStats(5, 5, 5),
-                            Set.of("Warrior")
-                    );
+        // Mirror stance; P1 ATK 5+3 doubled: 18 + 8 = 26 vs 20.
+        assertThat(result.winner()).isEqualTo(PLAYER_ONE);
+        assertThat(result.playerOne().finalPower()).isEqualTo(26);
+        assertThat(result.playerTwo().finalPower()).isEqualTo(20);
+        assertThat(result.steps()).anySatisfy(step -> assertThat(step).isInstanceOf(DuelStep.StatModified.class));
+        assertThat(hand1.getPlayedMagicIds()).containsExactly("flame-blade");
+        assertThat(hand2.getPlayedMagicIds()).isEmpty();
+        assertThat(roster1.getPlayedCharacterIds()).containsExactly("p1-1");
+        assertThat(roster2.getPlayedCharacterIds()).containsExactly("p2-1");
+        assertThat(match.getCurrentSet().getPlayerOneWins()).isEqualTo(1);
+    }
 
-            roster.addCharacter(character);
+    @Test
+    void opponentTargetingMagicAppliesToTheOpponent() {
+        DuelResolution result = coordinator.playDuel(match, roster1, roster2,
+                new DuelChoice("p1-1", Stance.SPEED), new DuelChoice("p2-1", Stance.SPEED),
+                hand1, hand2, null, "time-snare");
+
+        assertThat(result.playerOne().finalStats()).isEqualTo(new CharacterStats(5, 5, 2));
+        assertThat(result.winner()).isEqualTo(PLAYER_TWO);
+    }
+
+    @Test
+    void usedMagicCannotBeCommittedAgainAndNothingChanges() {
+        coordinator.playDuel(match, roster1, roster2,
+                new DuelChoice("p1-1", Stance.ATTACK), new DuelChoice("p2-1", Stance.DEFENSE),
+                hand1, hand2, "flame-blade", null);
+
+        assertThatThrownBy(() -> coordinator.playDuel(match, roster1, roster2,
+                new DuelChoice("p1-2", Stance.ATTACK), new DuelChoice("p2-2", Stance.DEFENSE),
+                hand1, hand2, "flame-blade", null))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(match.getCurrentSet().getDuelsPlayed()).isEqualTo(1);
+        assertThat(roster1.getPlayedCharacterIds()).containsExactly("p1-1");
+    }
+
+    @Test
+    void setIsCompletedWhenAPlayerReachesThreeWins() {
+        for (int i = 1; i <= 3; i++) {
+            coordinator.playDuel(match, roster1, roster2,
+                    new DuelChoice("p1-" + i, Stance.SPEED), new DuelChoice("p2-" + i, Stance.ATTACK),
+                    hand1, hand2, null, null);
         }
 
-        return roster;
+        assertThat(match.isFinished()).isTrue();
+        assertThat(match.getWinner()).isEqualTo(PLAYER_TWO);
+        assertThatThrownBy(() -> coordinator.playDuel(match, roster1, roster2,
+                new DuelChoice("p1-4", Stance.ATTACK), new DuelChoice("p2-4", Stance.ATTACK),
+                hand1, hand2, null, null))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void playersCannotShareAMagicHand() {
+        assertThatThrownBy(() -> coordinator.playDuel(match, roster1, roster2,
+                new DuelChoice("p1-1", Stance.ATTACK), new DuelChoice("p2-1", Stance.ATTACK),
+                hand1, hand1, null, null))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

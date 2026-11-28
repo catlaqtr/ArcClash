@@ -2,48 +2,87 @@ package com.arcclash.backend.game.match;
 
 import com.arcclash.backend.game.duel.DuelSet;
 import com.arcclash.backend.game.duel.PlayerSide;
-
-import com.arcclash.backend.game.match.GameMatch;
-import com.arcclash.backend.game.match.MatchMode;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_ONE;
+import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_TWO;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-public class GameMatchTest {
+class GameMatchTest {
+
+    private static void winSet(DuelSet set, PlayerSide winner) {
+        while (!set.isFinished()) {
+            set.recordWin(winner);
+        }
+    }
 
     @Test
-    public void gameMatch(){
-        GameMatch match = new GameMatch(MatchMode.QUICK_DUEL);
-        match.isFinished();
-        DuelSet set = match.getCurrentSet();
-        set.recordWin(PlayerSide.PLAYER_ONE);
-        set.recordWin(PlayerSide.PLAYER_ONE);
-        set.recordWin(PlayerSide.PLAYER_ONE);
+    void quickDuelEndsAfterOneSet() {
+        GameMatch match = new GameMatch(MatchMode.QUICK_DUEL, bound -> 0);
+        winSet(match.getCurrentSet(), PLAYER_ONE);
+
         match.completeSet();
-        assertTrue(match.isFinished());
-        assertEquals(PlayerSide.PLAYER_ONE, match.getWinner());
 
-        GameMatch match1 = new GameMatch(MatchMode.CHAMPIONSHIP);
-        DuelSet set1 = match1.getCurrentSet();
-        set1.recordWin(PlayerSide.PLAYER_ONE);
-        set1.recordWin(PlayerSide.PLAYER_TWO);
-        match1.getCurrentSet();
-        set1.recordWin(PlayerSide.PLAYER_TWO);
-        set1.recordWin(PlayerSide.PLAYER_TWO);
-        match1.completeSet();
-        assertEquals(1, match1.getPlayerTwoSetWins());
-        assertFalse(match1.isFinished());
+        assertThat(match.isFinished()).isTrue();
+        assertThat(match.getWinner()).isEqualTo(PLAYER_ONE);
+        assertThat(match.getSetNumber()).isEqualTo(1);
+    }
 
-        DuelSet set2 = match1.getCurrentSet();
+    @Test
+    void championshipIsFirstToTwoSetsWithAFreshSetEachTime() {
+        GameMatch match = new GameMatch(MatchMode.CHAMPIONSHIP, bound -> 0);
+        DuelSet first = match.getCurrentSet();
+        winSet(first, PLAYER_TWO);
+        match.completeSet();
 
-        set2.recordWin(PlayerSide.PLAYER_TWO);
-        set2.recordWin(PlayerSide.PLAYER_TWO);
-        set2.recordWin(PlayerSide.PLAYER_TWO);
+        assertThat(match.isFinished()).isFalse();
+        assertThat(match.getWinner()).isNull();
+        assertThat(match.getSetNumber()).isEqualTo(2);
+        assertThat(match.getCurrentSet()).isNotSameAs(first);
+        assertThat(match.getCurrentSet().getDuelsPlayed()).isZero();
 
-        match1.completeSet();
+        winSet(match.getCurrentSet(), PLAYER_ONE);
+        match.completeSet();
+        assertThat(match.getSetNumber()).isEqualTo(3);
 
-        assertTrue(match1.isFinished());
-        assertEquals(2, match1.getPlayerTwoSetWins());
-        assertEquals(PlayerSide.PLAYER_TWO, match1.getWinner());
+        winSet(match.getCurrentSet(), PLAYER_TWO);
+        match.completeSet();
+
+        assertThat(match.isFinished()).isTrue();
+        assertThat(match.getPlayerOneSetWins()).isEqualTo(1);
+        assertThat(match.getPlayerTwoSetWins()).isEqualTo(2);
+        assertThat(match.getWinner()).isEqualTo(PLAYER_TWO);
+    }
+
+    @Test
+    void eachSetDrawsItsInitialPriorityHolderFromTheRandomSource() {
+        int[] draws = {1, 0};
+        int[] next = {0};
+        GameMatch match = new GameMatch(MatchMode.CHAMPIONSHIP, bound -> draws[next[0]++]);
+        assertThat(match.getCurrentSet().getPriorityHolder()).isEqualTo(PLAYER_TWO);
+
+        winSet(match.getCurrentSet(), PLAYER_ONE);
+        match.completeSet();
+
+        assertThat(match.getCurrentSet().getPriorityHolder()).isEqualTo(PLAYER_ONE);
+    }
+
+    @Test
+    void setCannotBeCompletedEarlyOrAfterTheMatchEnds() {
+        GameMatch match = new GameMatch(MatchMode.QUICK_DUEL, bound -> 0);
+        assertThatThrownBy(match::completeSet).isInstanceOf(IllegalStateException.class);
+
+        winSet(match.getCurrentSet(), PLAYER_ONE);
+        match.completeSet();
+        assertThatThrownBy(match::completeSet).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void modeDefinesSetsToWinAndMaximumSets() {
+        assertThat(MatchMode.QUICK_DUEL.setsToWin()).isEqualTo(1);
+        assertThat(MatchMode.QUICK_DUEL.maxSets()).isEqualTo(1);
+        assertThat(MatchMode.CHAMPIONSHIP.setsToWin()).isEqualTo(2);
+        assertThat(MatchMode.CHAMPIONSHIP.maxSets()).isEqualTo(3);
     }
 }

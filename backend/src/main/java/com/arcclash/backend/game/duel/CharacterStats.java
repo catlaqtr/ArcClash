@@ -1,19 +1,22 @@
 package com.arcclash.backend.game.duel;
 
-public class CharacterStats {
+import java.util.Objects;
+
+/** Immutable, non-negative ATK/DEF/SPD values (base card stats or final duel stats). */
+public final class CharacterStats {
     private final int attack;
     private final int defense;
     private final int speed;
 
     public CharacterStats(int attack, int defense, int speed) {
-        if(attack < 0){
-            throw new IllegalArgumentException("attack can't be lower than 0");
+        if (attack < 0) {
+            throw new IllegalArgumentException("attack cannot be negative");
         }
-        if(defense < 0){
-            throw new IllegalArgumentException("defense can't be lower than 0");
+        if (defense < 0) {
+            throw new IllegalArgumentException("defense cannot be negative");
         }
-        if(speed < 0){
-            throw new IllegalArgumentException("speed can't be lower than 0");
+        if (speed < 0) {
+            throw new IllegalArgumentException("speed cannot be negative");
         }
         this.attack = attack;
         this.defense = defense;
@@ -30,5 +33,36 @@ public class CharacterStats {
 
     public int getSpeed() {
         return speed;
+    }
+
+    public int get(Stat stat) {
+        return switch (stat) {
+            case ATTACK -> attack;
+            case DEFENSE -> defense;
+            case SPEED -> speed;
+        };
+    }
+
+    /** ATK + DEF + SPD. */
+    public int total() {
+        return attack + defense + speed;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof CharacterStats other
+                && attack == other.attack
+                && defense == other.defense
+                && speed == other.speed;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(attack, defense, speed);
+    }
+
+    @Override
+    public String toString() {
+        return "ATK " + attack + " / DEF " + defense + " / SPD " + speed;
     }
 }

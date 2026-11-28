@@ -1,84 +1,37 @@
-
 package com.arcclash.backend.game.effect;
 
+import com.arcclash.backend.game.duel.PlayerSide;
+import com.arcclash.backend.game.duel.Stat;
+import com.arcclash.backend.game.magic.MagicCardDefinition;
+
+import java.util.List;
+import java.util.Objects;
+
+/** Translates a committed magic card into the typed duel effects it produces (values PROVISIONAL). */
 public class MagicEffectResolver {
 
-    public MagicEffectResult resolve(
-            String firstCardId,
-            String secondCardId) {
+    public List<DuelEffect> effectsOf(MagicCardDefinition card, PlayerSide caster) {
+        Objects.requireNonNull(card, "card");
+        Objects.requireNonNull(caster, "caster");
+        EffectSource source = EffectSource.magic(card.getId(), card.getName(), caster);
+        PlayerSide self = caster;
+        PlayerSide opponent = caster.opponent();
 
-        Bonuses first = new Bonuses();
-        Bonuses second = new Bonuses();
-
-        applyCard(firstCardId, first, second);
-        applyCard(secondCardId, second, first);
-
-        return new MagicEffectResult(
-                first.toModifier(),
-                second.toModifier()
-        );
-    }
-
-    private void applyCard(
-            String cardId,
-            Bonuses owner,
-            Bonuses opponent) {
-
-        if (cardId == null) {
-            return;
-        }
-
-        switch (cardId) {
-            case "flame-blade" ->
-                    owner.attack += 3;
-
-            case "iron-fortress" ->
-                    owner.defense += 3;
-
-            case "lightning-dash" ->
-                    owner.speed += 3;
-
-            case "spirit-burst" ->
-                    owner.power += 5;
-
-            case "weakening-curse" ->
-                    opponent.attack -= 3;
-
-            case "armor-shatter" ->
-                    opponent.defense -= 3;
-
-            case "time-snare" ->
-                    opponent.speed -= 3;
-
-            case "dual-momentum" -> {
-                owner.attack += 2;
-                owner.speed += 2;
-            }
-
-            case "winters-grasp" -> {
-                opponent.defense -= 2;
-                opponent.speed -= 2;
-            }
-
-            default -> throw new IllegalArgumentException(
-                    "Unknown magic card: " + cardId
-            );
-        }
-    }
-
-    private static class Bonuses {
-        int attack;
-        int defense;
-        int speed;
-        int power;
-
-        DuelModifier toModifier() {
-            return new DuelModifier(
-                    attack,
-                    defense,
-                    speed,
-                    power
-            );
-        }
+        return switch (card.getId()) {
+            case "flame-blade" -> List.of(new StatModifier(source, self, Stat.ATTACK, 3));
+            case "iron-fortress" -> List.of(new StatModifier(source, self, Stat.DEFENSE, 3));
+            case "lightning-dash" -> List.of(new StatModifier(source, self, Stat.SPEED, 3));
+            case "spirit-burst" -> List.of(new DirectPowerModifier(source, self, 5));
+            case "weakening-curse" -> List.of(new StatModifier(source, opponent, Stat.ATTACK, -3));
+            case "armor-shatter" -> List.of(new StatModifier(source, opponent, Stat.DEFENSE, -3));
+            case "time-snare" -> List.of(new StatModifier(source, opponent, Stat.SPEED, -3));
+            case "dual-momentum" -> List.of(
+                    new StatModifier(source, self, Stat.ATTACK, 2),
+                    new StatModifier(source, self, Stat.SPEED, 2));
+            case "winters-grasp" -> List.of(
+                    new StatModifier(source, opponent, Stat.DEFENSE, -2),
+                    new StatModifier(source, opponent, Stat.SPEED, -2));
+            default -> throw new IllegalArgumentException("unknown magic card: " + card.getId());
+        };
     }
 }

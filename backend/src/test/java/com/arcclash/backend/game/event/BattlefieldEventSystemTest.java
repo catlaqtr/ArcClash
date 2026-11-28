@@ -1,41 +1,85 @@
 package com.arcclash.backend.game.event;
 
-import com.arcclash.backend.game.duel.PlayerSide;
-
-import com.arcclash.backend.game.event.BattlefieldEventDefinition;
-import com.arcclash.backend.game.event.BattlefieldEventSystem;
+import com.arcclash.backend.game.random.SeededRandomSource;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_ONE;
+import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_TWO;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-public class BattlefieldEventSystemTest {
-    @Test
-    public void eventTest() {
-        BattlefieldEventDefinition b1 = new BattlefieldEventDefinition("1", "Thunderstorn");
-        BattlefieldEventDefinition b2 = new BattlefieldEventDefinition("2", "Shock");
-        BattlefieldEventDefinition b3 = new BattlefieldEventDefinition("3", "rain");
-        BattlefieldEventDefinition b4 = new BattlefieldEventDefinition("4", "snow");
-        List<BattlefieldEventDefinition> li = new ArrayList<>();
-        li.add(b1);
-        li.add(b2);
-        li.add(b3);
-        li.add(b4);
-        BattlefieldEventSystem sys = new BattlefieldEventSystem(li);
-        sys.startSet();
-        assertTrue(sys.getCurrentEvent() != null);
-        List<BattlefieldEventDefinition> offer =
-                sys.afterDuel(PlayerSide.PLAYER_ONE);
-        assertTrue(offer.size() ==2);
-        assertThrows(IllegalArgumentException.class,
-                () -> sys.choice("2", PlayerSide.PLAYER_TWO));
-        sys.choice(offer.get(0).getId(), PlayerSide.PLAYER_ONE);
-        assertTrue(sys.getCurrentEvent() == offer.get(0));
+class BattlefieldEventSystemTest {
 
-        sys.startSet();
-        assertNotNull(sys.getCurrentEvent());
+    private static final List<BattlefieldEventDefinition> EVENTS = List.of(
+            new BattlefieldEventDefinition("blood_moon", "Blood Moon"),
+            new BattlefieldEventDefinition("heavy_fog", "Heavy Fog"),
+            new BattlefieldEventDefinition("wind_festival", "Wind Festival"),
+            new BattlefieldEventDefinition("knights_kingdom", "Knight's Kingdom"));
+
+    private BattlefieldEventSystem system;
+
+    @BeforeEach
+    void setUp() {
+        system = new BattlefieldEventSystem(EVENTS, new SeededRandomSource(7));
     }
 
+    @Test
+    void firstEventOfASetIsChosenAtRandom() {
+        BattlefieldEventSystem fixed = new BattlefieldEventSystem(EVENTS, bound -> 2);
+        fixed.startSet();
+        assertThat(fixed.getCurrentEvent().getId()).isEqualTo("wind_festival");
+    }
+
+    @Test
+    void loserChoosesOneOfTwoDistinctOffers() {
+        system.startSet();
+
+        List<BattlefieldEventDefinition> offer = system.afterDuel(PLAYER_ONE);
+
+        assertThat(offer).hasSize(2).doesNotHaveDuplicates();
+        assertThatThrownBy(() -> system.choose(offer.getFirst().getId(), PLAYER_TWO))
+                .isInstanceOf(IllegalArgumentException.class);
+        system.choose(offer.getLast().getId(), PLAYER_ONE);
+        assertThat(system.getCurrentEvent()).isEqualTo(offer.getLast());
+    }
+
+    @Test
+    void onlyOfferedEventsCanBeChosen() {
+        system.startSet();
+        List<BattlefieldEventDefinition> offer = system.afterDuel(PLAYER_TWO);
+        String notOffered = EVENTS.stream().map(BattlefieldEventDefinition::getId)
+                .filter(id -> offer.stream().noneMatch(e -> e.getId().equals(id))).findFirst().orElseThrow();
+
+        assertThatThrownBy(() -> system.choose(notOffered, PLAYER_TWO)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void pendingOfferCannotBeRerolled() {
+        system.startSet();
+        system.afterDuel(PLAYER_ONE);
+
+        assertThatThrownBy(() -> system.afterDuel(PLAYER_ONE)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void choosingWithoutAPendingOfferIsRejected() {
+        system.startSet();
+        assertThatThrownBy(() -> system.choose("blood_moon", PLAYER_ONE)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void offersRequireAStartedSet() {
+        assertThatThrownBy(() -> system.afterDuel(PLAYER_ONE)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void rejectsInvalidEventLists() {
+        assertThatThrownBy(() -> new BattlefieldEventSystem(List.of(EVENTS.getFirst()), bound -> 0))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new BattlefieldEventSystem(List.of(EVENTS.getFirst(), EVENTS.getFirst()), bound -> 0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
