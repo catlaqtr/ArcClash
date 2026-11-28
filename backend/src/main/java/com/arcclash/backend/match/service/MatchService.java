@@ -1,13 +1,12 @@
-
 package com.arcclash.backend.match.service;
 
 import com.arcclash.backend.game.match.MatchMode;
 import com.arcclash.backend.match.dto.MatchResponse;
 import com.arcclash.backend.match.entity.MatchEntity;
+import com.arcclash.backend.match.exception.MatchNotFoundException;
 import com.arcclash.backend.match.repository.MatchRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -20,23 +19,16 @@ public class MatchService {
         this.repository = repository;
     }
 
+    @Transactional
     public UUID createMatch(MatchMode mode) {
-
         UUID id = UUID.randomUUID();
-
-        MatchEntity match = new MatchEntity(id, mode);
-
-        repository.save(match);
-
+        repository.save(new MatchEntity(id, mode));
         return id;
     }
 
-    public MatchResponse getMatch(UUID id){
-        MatchEntity match = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Match not found"
-                ));
+    @Transactional(readOnly = true)
+    public MatchResponse getMatch(UUID id) {
+        MatchEntity match = find(id);
         return new MatchResponse(
                 match.getId(),
                 match.getMode(),
@@ -48,35 +40,22 @@ public class MatchService {
         );
     }
 
-    public void startDrafting(UUID id){
-        MatchEntity match = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Match not found"
-                ));
-        match.startDrafting();
-        repository.save(match);
-
-    }
-    public void playing(UUID id){
-        MatchEntity match = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Match not found"
-                ));
-        match.inProgress();
-        repository.save(match);
-
+    @Transactional
+    public void startDrafting(UUID id) {
+        find(id).startDrafting();
     }
 
-    public void finished(UUID id){
-        MatchEntity match = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Match not found"
-                ));
-        match.finishMatch();
-        repository.save(match);
+    @Transactional
+    public void playing(UUID id) {
+        find(id).inProgress();
+    }
 
+    @Transactional
+    public void finished(UUID id) {
+        find(id).finishMatch();
+    }
+
+    private MatchEntity find(UUID id) {
+        return repository.findById(id).orElseThrow(MatchNotFoundException::new);
     }
 }

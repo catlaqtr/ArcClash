@@ -1,71 +1,67 @@
 package com.arcclash.backend.match.service;
 
+import com.arcclash.backend.game.character.DraftSystem;
 import com.arcclash.backend.game.duel.PlayerSide;
-import com.arcclash.backend.game.match.MatchStatus;
 import com.arcclash.backend.match.entity.MatchDraftOfferEntity;
 import com.arcclash.backend.match.entity.MatchEntity;
+import com.arcclash.backend.match.exception.MatchStateConflictException;
 import com.arcclash.backend.match.repository.MatchDraftOfferRepository;
-import com.arcclash.backend.match.repository.MatchRepository;
-import jakarta.transaction.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
+/** Persists server-generated draft offers so a repeated request can never re-roll them. */
 @Service
 public class MatchDraftOfferService {
 
     private final MatchDraftOfferRepository repository;
-    private final MatchRepository matchRepository;
 
-
-    public MatchDraftOfferService(MatchDraftOfferRepository repository, MatchRepository matchRepository) {
+    public MatchDraftOfferService(MatchDraftOfferRepository repository) {
         this.repository = repository;
-        this.matchRepository = matchRepository;
     }
 
-    public List<MatchDraftOfferEntity> getDraftOffers(UUID match, PlayerSide playerSide, int setNumber, int pickNumber){
+    /** Offered character ids for one pick, ordered by option number. */
+    @Transactional(readOnly = true)
+    public List<String> getDraftOfferIds(UUID matchId, PlayerSide playerSide, int setNumber, int pickNumber) {
+        return repository.findAllByMatchIdAndPlayerSideAndSetNumberAndPickNumber(matchId, playerSide, setNumber, pickNumber)
+                .stream()
+                .sorted(Comparator.comparingInt(MatchDraftOfferEntity::getOptionNumber))
+                .map(MatchDraftOfferEntity::getCharacterId)
+                .toList();
+    }
 
-        return repository.findAllByMatchIdAndPlayerSideAndSetNumberAndPickNumber(match,playerSide,setNumber,pickNumber);
+    /** Every character offered to the player so far in the given set, ordered by pick and option. */
+    @Transactional(readOnly = true)
+    public List<String> getSetOfferIds(UUID matchId, PlayerSide playerSide, int setNumber) {
+        return repository.findAllByMatchIdAndPlayerSideAndSetNumber(matchId, playerSide, setNumber)
+                .stream()
+                .sorted(Comparator.comparingInt(MatchDraftOfferEntity::getPickNumber)
+                        .thenComparingInt(MatchDraftOfferEntity::getOptionNumber))
+                .map(MatchDraftOfferEntity::getCharacterId)
+                .toList();
     }
 
     @Transactional
-    public void saveDraftOffers(UUID match, PlayerSide playerSide, int setNumber,int pickNumber,List<String> iD){
-        MatchEntity theMatch = matchRepository.findById(match)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Match not found"
-                ));
-        if(theMatch.getStatus() != MatchStatus.DRAFTING) {
-            throw new IllegalArgumentException("not drafting");
+    public void saveDraftOffers(MatchEntity match, PlayerSide playerSide, int setNumber, int pickNumber,
+                                List<String> characterIds) {
+        if (characterIds == null || characterIds.size() != DraftSystem.OFFER_SIZE
+                || characterIds.stream().anyMatch(id -> id == null || id.isBlank())
+                || new HashSet<>(characterIds).size() != DraftSystem.OFFER_SIZE) {
+            throw new IllegalArgumentException("an offer must contain " + DraftSystem.OFFER_SIZE + " distinct characters");
         }
-
-            if(!repository.findAllByMatchIdAndPlayerSideAndSetNumberAndPickNumber(match,playerSide,setNumber,pickNumber).isEmpty()){
-                throw new IllegalArgumentException("it contains");
-            }
-            if(iD == null || iD.size() !=3){
-                throw new IllegalArgumentException("error");
-            }
-
-        HashSet<String> set = new HashSet<>();
-            for(int i =0; i<iD.size();i++){
-                if(iD.get(i) ==null ||iD.get(i).isBlank()){
-                    throw new IllegalArgumentException("error");
-                }
-                if(set.add(iD.get(i)) == false) {
-                    throw new IllegalArgumentException("error");
-                }
-
-            }
-        ArrayList<MatchDraftOfferEntity> lala = new ArrayList<>();
-            for(int i=0;i <3;i++){
-                lala.add(new MatchDraftOfferEntity(theMatch,playerSide,setNumber,pickNumber,iD.get(i),i+1));
-            }
-            repository.saveAll(lala);
+        if (!repository.findAllByMatchIdAndPlayerSideAndSetNumberAndPickNumber(
+                match.getId(), playerSide, setNumber, pickNumber).isEmpty()) {
+            throw new MatchStateConflictException("draft offers already exist for this pick");
         }
+        List<MatchDraftOfferEntity> offers = new ArrayList<>();
+        for (int i = 0; i < characterIds.size(); i++) {
+            offers.add(new MatchDraftOfferEntity(match, playerSide, setNumber, pickNumber, characterIds.get(i), i + 1));
         }
-
+        repository.saveAll(offers);
+    }
+}

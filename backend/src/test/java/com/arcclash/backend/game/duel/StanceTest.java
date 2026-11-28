@@ -1,20 +1,32 @@
 package com.arcclash.backend.game.duel;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+class StanceTest {
 
-public class StanceTest {
-    @Test
-    public void stanceCounterRelationships(){
-        assertTrue(Stance.ATTACK.counters(Stance.SPEED));
-        assertFalse(Stance.DEFENSE.counters(Stance.SPEED));
-        assertTrue(Stance.DEFENSE.counters(Stance.ATTACK));
-        assertTrue(Stance.SPEED.counters(Stance.DEFENSE));
-        assertFalse(Stance.SPEED.counters(Stance.ATTACK));
-        assertFalse(Stance.ATTACK.counters(Stance.DEFENSE));
+    /** LOCKED counter cycle: Attack beats Speed, Speed beats Defense, Defense beats Attack. */
+    @ParameterizedTest(name = "{0} counters {1}: {2}")
+    @CsvSource({
+            "ATTACK,  ATTACK,  false",
+            "ATTACK,  DEFENSE, false",
+            "ATTACK,  SPEED,   true",
+            "DEFENSE, ATTACK,  true",
+            "DEFENSE, DEFENSE, false",
+            "DEFENSE, SPEED,   false",
+            "SPEED,   ATTACK,  false",
+            "SPEED,   DEFENSE, true",
+            "SPEED,   SPEED,   false"
+    })
+    void counterMatrix(Stance stance, Stance opponent, boolean counters) {
+        assertThat(stance.counters(opponent)).isEqualTo(counters);
     }
 
+    @ParameterizedTest
+    @CsvSource({"ATTACK, ATTACK", "DEFENSE, DEFENSE", "SPEED, SPEED"})
+    void eachStanceDoublesItsMatchingStat(Stance stance, Stat stat) {
+        assertThat(stance.matchingStat()).isEqualTo(stat);
+    }
 }

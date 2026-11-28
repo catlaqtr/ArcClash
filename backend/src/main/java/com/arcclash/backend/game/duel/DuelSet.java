@@ -1,27 +1,48 @@
 package com.arcclash.backend.game.duel;
 
+import com.arcclash.backend.game.random.RandomSource;
+
+import java.util.Objects;
+
+/**
+ * Score of one set: first player to {@value #WINS_TO_WIN_SET} duel wins takes the set (LOCKED),
+ * so a set lasts at most five duels.
+ *
+ * <p>Also holds the alternating tie-priority marker (PROVISIONAL, decision D4): a random holder
+ * is chosen at set start, the holder wins a duel in which Duel Power and final SPD are both
+ * tied, and the marker passes to the other player after every duel.
+ */
 public class DuelSet {
+    public static final int WINS_TO_WIN_SET = 3;
+
     private int playerOneWins;
     private int playerTwoWins;
+    private PlayerSide priorityHolder;
 
-    public DuelSet() {
-
+    public DuelSet(PlayerSide initialPriorityHolder) {
+        this.priorityHolder = Objects.requireNonNull(initialPriorityHolder, "initialPriorityHolder");
     }
 
-    public void recordWin(PlayerSide winner){
-        if(isFinished()){
-            throw new IllegalStateException("game is over");
+    /** Starts a set with the priority marker given to a randomly chosen player. */
+    public static DuelSet withRandomPriority(RandomSource random) {
+        Objects.requireNonNull(random, "random");
+        return new DuelSet(PlayerSide.values()[random.nextInt(PlayerSide.values().length)]);
+    }
+
+    /** Records the winner of a duel and passes the priority marker to the other player. */
+    public void recordWin(PlayerSide winner) {
+        if (winner == null) {
+            throw new IllegalArgumentException("winner is required");
         }
-
-        if(winner == PlayerSide.PLAYER_ONE){
-            playerOneWins +=1;
-        }else if(winner == PlayerSide.PLAYER_TWO){
-            playerTwoWins +=1;
-        }else{
-            throw new IllegalArgumentException("has to be a player");
-
+        if (isFinished()) {
+            throw new IllegalStateException("set is already finished");
         }
-
+        if (winner == PlayerSide.PLAYER_ONE) {
+            playerOneWins++;
+        } else {
+            playerTwoWins++;
+        }
+        priorityHolder = priorityHolder.opponent();
     }
 
     public int getPlayerOneWins() {
@@ -32,22 +53,27 @@ public class DuelSet {
         return playerTwoWins;
     }
 
-    public boolean isFinished(){
-        if(playerOneWins == 3 || playerTwoWins ==3){
-            return true;
-        }else{
-            return false;
-        }
-
+    public int getDuelsPlayed() {
+        return playerOneWins + playerTwoWins;
     }
 
-    public PlayerSide getWinner(){
-        if(playerOneWins ==3 ){
+    /** Holder of the tie-priority marker for the next duel. */
+    public PlayerSide getPriorityHolder() {
+        return priorityHolder;
+    }
+
+    public boolean isFinished() {
+        return playerOneWins == WINS_TO_WIN_SET || playerTwoWins == WINS_TO_WIN_SET;
+    }
+
+    /** The set winner, or {@code null} while the set is in progress. */
+    public PlayerSide getWinner() {
+        if (playerOneWins == WINS_TO_WIN_SET) {
             return PlayerSide.PLAYER_ONE;
-        }else if(playerTwoWins ==3){
-            return PlayerSide.PLAYER_TWO;
-        }else {
-            return null;
         }
+        if (playerTwoWins == WINS_TO_WIN_SET) {
+            return PlayerSide.PLAYER_TWO;
+        }
+        return null;
     }
 }

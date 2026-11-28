@@ -8,15 +8,15 @@ import com.arcclash.backend.match.service.MatchService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.web.server.ResponseStatusException;
+import com.arcclash.backend.match.exception.MatchNotFoundException;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -86,15 +86,28 @@ class MatchControllerTest {
         UUID id = UUID.randomUUID();
 
 
-        when(matchService.getMatch(id))
-                .thenThrow(
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Match not found"
-                        )
-                );
+        when(matchService.getMatch(id)).thenThrow(new MatchNotFoundException());
         mockMvc.perform(get("/api/matches/{id}", id))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("match not found"));
+    }
+
+    @Test
+    void illegalLifecycleTransitionIsAConflict() throws Exception {
+        UUID id = UUID.randomUUID();
+        doThrow(new IllegalStateException("drafting can only start for a newly created match"))
+                .when(matchService).startDrafting(id);
+
+        mockMvc.perform(post("/api/matches/{id}/start-drafting", id))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("drafting can only start for a newly created match"));
+    }
+
+    @Test
+    void createMatchWithUnknownModeIsRejected() throws Exception {
+        mockMvc.perform(post("/api/matches").contentType(MediaType.APPLICATION_JSON).content("{\"mode\":\"HACK\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("malformed request body"));
     }
 
 

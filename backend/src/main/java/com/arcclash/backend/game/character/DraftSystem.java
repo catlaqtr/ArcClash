@@ -1,107 +1,143 @@
 package com.arcclash.backend.game.character;
 
-import java.util.*;
+import com.arcclash.backend.game.random.RandomSource;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Character draft for one player (LOCKED, design section 3.3).
+ *
+ * <p>Each set: five picks; every pick offers {@value #OFFER_SIZE} distinct random cards that
+ * have not been offered earlier in the same set, and the player selects one. Across a set
+ * exactly 15 distinct cards are offered: 5 selected, 10 rejected, 6 never offered. Every new
+ * set (Championship) is a fresh draft from the full 21-card deck.
+ */
 public class DraftSystem {
-    private final List<CharacterDefinition> deck;
-    private final List<CharacterDefinition> offer;
-    private final Random random = new Random();
-    private CharacterRoster roster;
-    private final List<CharacterDefinition> picked;
+    public static final int DECK_SIZE = 21;
+    public static final int OFFER_SIZE = 3;
+    public static final int PICKS_PER_SET = CharacterRoster.ROSTER_SIZE;
 
-    public DraftSystem(List<CharacterDefinition> deck, CharacterRoster roster) {
+    private final List<CharacterDefinition> deck;
+    private final RandomSource random;
+    private final Set<String> offeredThisSet = new LinkedHashSet<>();
+    private final List<CharacterDefinition> currentOffer = new ArrayList<>();
+    private CharacterRoster roster;
+
+    public DraftSystem(List<CharacterDefinition> deck, CharacterRoster roster, RandomSource random) {
         if (deck == null || roster == null) {
-            throw new IllegalArgumentException("Deck and roster cannot be null");
+            throw new IllegalArgumentException("deck and roster are required");
         }
-        if(deck.size() != 21){
-            throw new IllegalArgumentException("deck size is wrong");
+        this.random = Objects.requireNonNull(random, "random");
+        if (deck.size() != DECK_SIZE) {
+            throw new IllegalArgumentException("a deck must contain exactly " + DECK_SIZE + " characters");
         }
         Set<String> ids = new HashSet<>();
         for (CharacterDefinition character : deck) {
             if (character == null || !ids.add(character.getId())) {
-                throw new IllegalArgumentException("Invalid or duplicate character");
+                throw new IllegalArgumentException("deck contains a missing or duplicate character");
             }
         }
         this.deck = List.copyOf(deck);
-        offer = new ArrayList<>();
-        picked = new ArrayList<>();
         this.roster = roster;
     }
 
-    public DraftSystem(CharacterRoster roster, List<CharacterDefinition> deck, Set<String> previouslyPickedIds) {
-        this(deck, roster);
-        if(previouslyPickedIds == null){
-            throw new IllegalArgumentException("its null");
+    /**
+     * Rebuilds a set's draft from persisted state between picks (no offer pending).
+     *
+     * @param roster             the characters already picked this set, in pick order
+     * @param offeredThisSetIds  every character offered so far this set (3 per completed pick)
+     */
+    public static DraftSystem resume(List<CharacterDefinition> deck, CharacterRoster roster,
+                                     Collection<String> offeredThisSetIds, RandomSource random) {
+        DraftSystem draft = new DraftSystem(deck, roster, random);
+        if (offeredThisSetIds == null) {
+            throw new IllegalArgumentException("offered character ids are required");
         }
-        for(int i=0;i<deck.size();i++){
-            if(previouslyPickedIds.contains(deck.get(i).getId())){
-                this.picked.add(deck.get(i));
+        Set<String> deckIds = new HashSet<>();
+        draft.deck.forEach(character -> deckIds.add(character.getId()));
+        for (String id : offeredThisSetIds) {
+            if (!deckIds.contains(id)) {
+                throw new IllegalArgumentException("offered character is not in the deck");
+            }
+            if (!draft.offeredThisSet.add(id)) {
+                throw new IllegalArgumentException("a character was offered twice in one set");
             }
         }
-        if (picked.size() != previouslyPickedIds.size()) {
-            throw new IllegalArgumentException("Previously selected character not found in deck");
+        if (draft.offeredThisSet.size() != roster.getCharacters().size() * OFFER_SIZE) {
+            throw new IllegalArgumentException("offered characters do not match the number of picks");
         }
-
+        for (CharacterDefinition picked : roster.getCharacters()) {
+            if (!draft.offeredThisSet.contains(picked.getId())) {
+                throw new IllegalArgumentException("a picked character was never offered");
+            }
+        }
+        return draft;
     }
 
-    public void startNewSet(CharacterRoster newRoster){
-
-        if(!offer.isEmpty()){
-            throw new IllegalStateException("offer is not empty");
+    /** Creates the next offer of three cards never offered before in this set. */
+    public List<CharacterDefinition> draft() {
+        if (!currentOffer.isEmpty()) {
+            throw new IllegalStateException("an offer is already pending");
         }
-        if(!roster.isComplete()){
-            throw new IllegalStateException("roster is full");
+        if (roster.isComplete()) {
+            throw new IllegalStateException("the roster for this set is already complete");
         }
-        if (newRoster == null || !newRoster.getCharacters().isEmpty()) {
-            throw new IllegalArgumentException("New roster must be empty and not null");
+        List<CharacterDefinition> pool = new ArrayList<>();
+        for (CharacterDefinition character : deck) {
+            if (!offeredThisSet.contains(character.getId())) {
+                pool.add(character);
+            }
         }
-        roster = newRoster;
+        for (int i = 0; i < OFFER_SIZE; i++) {
+            CharacterDefinition offered = pool.remove(random.nextInt(pool.size()));
+            currentOffer.add(offered);
+            offeredThisSet.add(offered.getId());
+        }
+        return List.copyOf(currentOffer);
     }
-    public void choice(String characterId){
-        for(int i=0;i< offer.size();i++){
-            if(offer.get(i).getId().equals(characterId)){
-                roster.addCharacter(offer.get(i));
-                picked.add(offer.get(i));
-                offer.clear();
+
+    /** Selects one card from the pending offer; the other two are rejected for the rest of the set. */
+    public void choice(String characterId) {
+        if (currentOffer.isEmpty()) {
+            throw new IllegalStateException("no offer is pending");
+        }
+        for (CharacterDefinition offered : currentOffer) {
+            if (offered.getId().equals(characterId)) {
+                roster.addCharacter(offered);
+                currentOffer.clear();
                 return;
             }
         }
-        throw new IllegalArgumentException("choice is not in the offer");
+        throw new IllegalArgumentException("character was not in the current offer");
     }
 
-    public List<CharacterDefinition> draft(){
-
-        if(!offer.isEmpty()){
-            throw new IllegalStateException("offer is not empty");
+    /** Starts a fresh draft for the next set from the full deck. */
+    public void startNewSet(CharacterRoster newRoster) {
+        if (!currentOffer.isEmpty()) {
+            throw new IllegalStateException("an offer is still pending");
         }
-        if(roster.isComplete()){
-            throw new IllegalStateException("roster is full");
+        if (!roster.isComplete()) {
+            throw new IllegalStateException("the current set's roster is not complete");
         }
-        List<CharacterDefinition> temp = new ArrayList<>(deck);
-        for (CharacterDefinition selected : picked) {
-            for(int i=0;i< temp.size();i++){
-                if(temp.get(i).getId().equals(selected.getId())){
-                    temp.remove(i);
-                    break;
-                }
-            }
+        if (newRoster == null || !newRoster.getCharacters().isEmpty()) {
+            throw new IllegalArgumentException("new roster must be empty and not null");
         }
+        roster = newRoster;
+        offeredThisSet.clear();
+    }
 
-            int offer1 = random.nextInt(temp.size()) ;
-            offer.add(temp.get(offer1));
-            temp.remove(offer1);
-            int offer2 = random.nextInt(temp.size()) ;
-        offer.add(temp.get(offer2));
-        temp.remove(offer2);
-            int offer3 = random.nextInt(temp.size()) ;
-        offer.add(temp.get(offer3));
-        temp.remove(offer3);
+    /** Every character offered so far in the current set, in offer order. */
+    public Set<String> getOfferedThisSet() {
+        return Set.copyOf(offeredThisSet);
+    }
 
-        return List.copyOf(offer);
-
-
-
-
-
+    public List<CharacterDefinition> getCurrentOffer() {
+        return List.copyOf(currentOffer);
     }
 }

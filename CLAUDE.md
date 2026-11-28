@@ -62,8 +62,29 @@ For exact edge cases, example numbers, and rule statuses, use the master documen
 8. **Report succinctly.** Say what files changed, what behavior changed, tests run and results, and any remaining limitations. Don't claim to have run tests you didn't run.
 9. **Keep docs aligned.** Update documentation and relevant examples when requested behavior is officially changed. If something is undecided, state the smallest reversible assumption explicitly.
 
-## Current starting point
+## Current status
 
-Design baseline exists; implementation status must be determined **from the current repository**, not assumed from this instruction file. The first planned vertical slice is a **pure Java Duel Engine** (stats, three stances, counter mapping, one Duel Power calculation, tie handling, deterministic examples/tests), followed by draft/set flow, PvE, effects, Spring Boot API/persistence, React/animations, and eventually PvP/social. The owner may ask you to work on any specific task in any order; don't insist on this sequence.
+Implementation status lives in `docs/STATUS.md` (verified feature matrix, known limitations, planned sequence) and current card content in `docs/card-catalog.md`. Always verify against the code and tests; update `docs/STATUS.md` when a feature's status changes. The owner may ask you to work on any task in any order.
+
+## Commands
+
+- Build and all tests (unit + PostgreSQL integration via Testcontainers; **Docker must be running**): `cd backend && ./mvnw verify`
+- Coverage report: `backend/target/site/jacoco/index.html` after `verify`
+- Run locally: `docker compose up -d` (PostgreSQL on port 5434, password from `.env`), then `POSTGRES_PASSWORD=... ./mvnw spring-boot:run` in `backend/` (API on port 8081)
+- CI: `.github/workflows/backend-ci.yml` runs `./mvnw verify` on pushes to `main` and on pull requests
+
+## Code conventions
+
+- `com.arcclash.backend.game.*` is the pure rules domain: no Spring, JPA or web types. Spring wiring goes in `config/`, HTTP in `match/controller` and `web/`.
+- All randomness goes through an injected `RandomSource`; never call `new Random()` in rules code. Tests use `SeededRandomSource` or a lambda.
+- Duel outcomes come from `DuelEngine` and must stay deterministic for the same inputs; every applied effect appears in the `DuelResolution` step log.
+- Rule violations throw `IllegalArgumentException` (invalid input → 400) or `IllegalStateException` (wrong phase/state → 409) with **client-safe messages**: never include hidden opponent data, ids of unrevealed cards, or internals. Corrupt stored data throws `MatchDataCorruptionException` (500).
+- Never edit an applied Flyway migration; add a new `V<n>__description.sql`.
+- Tests mirror production packages. Integration tests that boot Spring use `@Import(TestcontainersConfiguration.class)`.
+
+## Workflow
+
+- Work on the session/feature branch with small, logical commits; never push, merge, deploy or run destructive operations without the owner's approval.
+- Run `./mvnw verify` before reporting work as done, and report the actual result.
 
 **Bottom line:** Know the whole game, implement the owner's requested task faithfully, and do not invent or silently change the game.
