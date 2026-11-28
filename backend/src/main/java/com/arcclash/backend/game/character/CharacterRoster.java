@@ -3,7 +3,10 @@ package com.arcclash.backend.game.character;
 import java.util.ArrayList;
 import java.util.List;
 
+/** A player's private five-character roster for one set, and which fighters have been played. */
 public class CharacterRoster {
+    public static final int ROSTER_SIZE = 5;
+
     private final List<CharacterDefinition> characters = new ArrayList<>();
     private final List<String> playedCharacterIds = new ArrayList<>();
 
@@ -15,12 +18,12 @@ public class CharacterRoster {
         }
         for (CharacterDefinition ext : characters) {
             if (ext.getId().equals(character.getId())) {
-                throw new IllegalArgumentException("there cant be a duplicate");
+                throw new IllegalArgumentException("character is already in the roster");
             }
 
         }
-        if (characters.size() == 5) {
-            throw new IllegalStateException("team is 5");
+        if (characters.size() == ROSTER_SIZE) {
+            throw new IllegalStateException("roster already has " + ROSTER_SIZE + " characters");
         }
         characters.add(character);
     }
@@ -30,12 +33,12 @@ public class CharacterRoster {
     }
 
     public boolean isComplete() {
-        return characters.size() == 5;
+        return characters.size() == ROSTER_SIZE;
     }
 
     public void playCharacter(String characterId) {
         if (isComplete() == false) {
-            throw new IllegalStateException("roster is not 5");
+            throw new IllegalStateException("roster is not complete");
         }
         boolean found = false;
         for (CharacterDefinition ext : characters) {
@@ -44,10 +47,10 @@ public class CharacterRoster {
             }
         }
             if(found == false){
-                throw new IllegalArgumentException("character not in the roster");
+                throw new IllegalArgumentException("character is not in the roster");
             }
             if(playedCharacterIds.contains(characterId)){
-                throw new IllegalStateException("already played");
+                throw new IllegalStateException("character has already been played this set");
             }
             playedCharacterIds.add(characterId);
 
@@ -60,17 +63,17 @@ public class CharacterRoster {
 
     public CharacterDefinition getAvailableCharacter(String characterId){
         if(!isComplete()){
-            throw new IllegalStateException("squad is not 5");
+            throw new IllegalStateException("roster is not complete");
         }
         if(playedCharacterIds.contains(characterId)){
-            throw new IllegalStateException("it is already played");
+            throw new IllegalStateException("character has already been played this set");
         }
         for (CharacterDefinition character : characters) {
             if (character.getId().equals(characterId)) {
                 return character;
             }
         }
-        throw new IllegalArgumentException("Character not found in roster");
+        throw new IllegalArgumentException("character is not in the roster");
     }
 
 

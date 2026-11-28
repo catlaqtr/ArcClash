@@ -1,12 +1,14 @@
 package com.arcclash.backend.game.character;
 
 import com.arcclash.backend.game.duel.CharacterStats;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Set;
 
-@Component
+/**
+ * Fixed starter deck used by both players until saved decks exist (design section 6.1 allows a
+ * fixed sample deck). Card names and stats are PROVISIONAL content; see docs/card-catalog.md.
+ */
 public class CharacterCatalog {
 
     private static final List<CharacterDefinition> STARTER_DECK = List.of(
