@@ -1,5 +1,8 @@
 package com.arcclash.backend.game.character;
 
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.game.rules.RuleViolation;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,10 +50,10 @@ public class CharacterRoster {
             }
         }
             if(found == false){
-                throw new IllegalArgumentException("character is not in the roster");
+                throw new GameRuleException(RuleViolation.CHARACTER_NOT_IN_ROSTER);
             }
             if(playedCharacterIds.contains(characterId)){
-                throw new IllegalStateException("character has already been played this set");
+                throw new GameRuleException(RuleViolation.CHARACTER_ALREADY_PLAYED);
             }
             playedCharacterIds.add(characterId);
 
@@ -66,14 +69,14 @@ public class CharacterRoster {
             throw new IllegalStateException("roster is not complete");
         }
         if(playedCharacterIds.contains(characterId)){
-            throw new IllegalStateException("character has already been played this set");
+            throw new GameRuleException(RuleViolation.CHARACTER_ALREADY_PLAYED);
         }
         for (CharacterDefinition character : characters) {
             if (character.getId().equals(characterId)) {
                 return character;
             }
         }
-        throw new IllegalArgumentException("character is not in the roster");
+        throw new GameRuleException(RuleViolation.CHARACTER_NOT_IN_ROSTER);
     }
 
 

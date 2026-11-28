@@ -2,6 +2,7 @@ package com.arcclash.backend.game.character;
 
 import com.arcclash.backend.game.duel.CharacterStats;
 import com.arcclash.backend.game.random.SeededRandomSource;
+import com.arcclash.backend.game.rules.RuleViolation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -9,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.arcclash.backend.game.rules.RuleAssertions.assertViolation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -102,7 +104,7 @@ class DraftSystemTest {
         String notOffered = deck().stream().map(CharacterDefinition::getId)
                 .filter(id -> offer.stream().noneMatch(c -> c.getId().equals(id))).findFirst().orElseThrow();
 
-        assertThatThrownBy(() -> draft.choice(notOffered)).isInstanceOf(IllegalArgumentException.class);
+        assertViolation(() -> draft.choice(notOffered), RuleViolation.CHARACTER_NOT_OFFERED);
         assertThat(draft.getCurrentOffer()).isEqualTo(offer);
     }
 

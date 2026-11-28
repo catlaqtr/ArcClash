@@ -4,6 +4,7 @@ import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.character.CharacterRoster;
 import com.arcclash.backend.game.effect.DirectPowerModifier;
 import com.arcclash.backend.game.effect.EffectSource;
+import com.arcclash.backend.game.rules.RuleViolation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -12,6 +13,7 @@ import java.util.Set;
 
 import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_ONE;
 import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_TWO;
+import static com.arcclash.backend.game.rules.RuleAssertions.assertViolation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -73,9 +75,8 @@ class DuelSetEngineTest {
         engine.playDuel(set, rosterOne, new DuelChoice("a1", Stance.ATTACK),
                 rosterTwo, new DuelChoice("b1", Stance.DEFENSE), List.of());
 
-        assertThatThrownBy(() -> engine.playDuel(set, rosterOne, new DuelChoice("a2", Stance.ATTACK),
-                rosterTwo, new DuelChoice("b1", Stance.DEFENSE), List.of()))
-                .isInstanceOf(IllegalStateException.class);
+        assertViolation(() -> engine.playDuel(set, rosterOne, new DuelChoice("a2", Stance.ATTACK),
+                rosterTwo, new DuelChoice("b1", Stance.DEFENSE), List.of()), RuleViolation.CHARACTER_ALREADY_PLAYED);
 
         assertThat(set.getDuelsPlayed()).isEqualTo(1);
         assertThat(rosterOne.getPlayedCharacterIds()).containsExactly("a1");
@@ -85,9 +86,8 @@ class DuelSetEngineTest {
     void fighterOutsideTheRosterIsRejected() {
         DuelSet set = new DuelSet(PLAYER_ONE);
 
-        assertThatThrownBy(() -> engine.playDuel(set, rosterOne, new DuelChoice("b1", Stance.ATTACK),
-                rosterTwo, new DuelChoice("b2", Stance.DEFENSE), List.of()))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertViolation(() -> engine.playDuel(set, rosterOne, new DuelChoice("b1", Stance.ATTACK),
+                rosterTwo, new DuelChoice("b2", Stance.DEFENSE), List.of()), RuleViolation.CHARACTER_NOT_IN_ROSTER);
         assertThat(set.getDuelsPlayed()).isZero();
     }
 

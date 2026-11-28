@@ -11,6 +11,7 @@ import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.magic.MagicCardCatalog;
 import com.arcclash.backend.game.magic.MagicHand;
 import com.arcclash.backend.game.magic.MagicSelection;
+import com.arcclash.backend.game.rules.RuleViolation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +20,7 @@ import java.util.Set;
 
 import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_ONE;
 import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_TWO;
+import static com.arcclash.backend.game.rules.RuleAssertions.assertViolation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -88,10 +90,9 @@ class MatchDuelCoordinatorTest {
                 new DuelChoice("p1-1", Stance.ATTACK), new DuelChoice("p2-1", Stance.DEFENSE),
                 hand1, hand2, "flame-blade", null);
 
-        assertThatThrownBy(() -> coordinator.playDuel(match, roster1, roster2,
+        assertViolation(() -> coordinator.playDuel(match, roster1, roster2,
                 new DuelChoice("p1-2", Stance.ATTACK), new DuelChoice("p2-2", Stance.DEFENSE),
-                hand1, hand2, "flame-blade", null))
-                .isInstanceOf(IllegalStateException.class);
+                hand1, hand2, "flame-blade", null), RuleViolation.MAGIC_ALREADY_USED);
         assertThat(match.getCurrentSet().getDuelsPlayed()).isEqualTo(1);
         assertThat(roster1.getPlayedCharacterIds()).containsExactly("p1-1");
     }

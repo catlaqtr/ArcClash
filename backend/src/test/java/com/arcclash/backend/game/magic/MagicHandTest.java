@@ -1,10 +1,12 @@
 package com.arcclash.backend.game.magic;
 
+import com.arcclash.backend.game.rules.RuleViolation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static com.arcclash.backend.game.rules.RuleAssertions.assertViolation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -23,14 +25,14 @@ class MagicHandTest {
         hand.playMagic("flame-blade");
 
         assertThat(hand.getPlayedMagicIds()).containsExactly("flame-blade");
-        assertThatThrownBy(() -> hand.getAvailableMagic("flame-blade")).isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> hand.playMagic("flame-blade")).isInstanceOf(IllegalStateException.class);
+        assertViolation(() -> hand.getAvailableMagic("flame-blade"), RuleViolation.MAGIC_ALREADY_USED);
+        assertViolation(() -> hand.playMagic("flame-blade"), RuleViolation.MAGIC_ALREADY_USED);
         assertThat(hand.getAvailableMagic("time-snare").getId()).isEqualTo("time-snare");
     }
 
     @Test
     void unselectedCardCannotBeUsed() {
-        assertThatThrownBy(() -> hand.playMagic("iron-fortress")).isInstanceOf(IllegalArgumentException.class);
+        assertViolation(() -> hand.playMagic("iron-fortress"), RuleViolation.MAGIC_NOT_SELECTED);
         assertThat(hand.getPlayedMagicIds()).isEmpty();
     }
 

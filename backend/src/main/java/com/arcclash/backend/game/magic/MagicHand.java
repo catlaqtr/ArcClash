@@ -1,5 +1,8 @@
 package com.arcclash.backend.game.magic;
 
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.game.rules.RuleViolation;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,13 +55,13 @@ public class MagicHand {
             throw new IllegalStateException("magic selection is not complete");
         }
         if (playedMagicIds.contains(magicId)) {
-            throw new IllegalStateException("magic card has already been used this set");
+            throw new GameRuleException(RuleViolation.MAGIC_ALREADY_USED);
         }
         for (MagicCardDefinition magic : magicCards) {
             if (magic.getId().equals(magicId)) {
                 return magic;
             }
         }
-        throw new IllegalArgumentException("magic card is not in the hand");
+        throw new GameRuleException(RuleViolation.MAGIC_NOT_SELECTED);
     }
 }

@@ -1,6 +1,8 @@
 package com.arcclash.backend.game.character;
 
 import com.arcclash.backend.game.random.RandomSource;
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.game.rules.RuleViolation;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -114,7 +116,7 @@ public class DraftSystem {
                 return;
             }
         }
-        throw new IllegalArgumentException("character was not in the current offer");
+        throw new GameRuleException(RuleViolation.CHARACTER_NOT_OFFERED);
     }
 
     /** Starts a fresh draft for the next set from the full deck. */
