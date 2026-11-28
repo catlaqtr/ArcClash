@@ -9,9 +9,6 @@ import java.util.UUID;
 
 public interface MatchDraftOfferRepository extends JpaRepository<MatchDraftOfferEntity, UUID> {
 
-    List<MatchDraftOfferEntity> findAllByMatchIdAndPlayerSideAndSetNumberAndPickNumber(
-            UUID matchId, PlayerSide playerSide, int setNumber, int pickNumber);
-
-    List<MatchDraftOfferEntity> findAllByMatchIdAndPlayerSideAndSetNumber(
+    List<MatchDraftOfferEntity> findAllByMatchIdAndPlayerSideAndSetNumberOrderByPickNumberAscOptionNumberAsc(
             UUID matchId, PlayerSide playerSide, int setNumber);
 }

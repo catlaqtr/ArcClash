@@ -55,7 +55,7 @@ class V5DraftUniquenessMigrationTest {
         insertPick(match, "PLAYER_ONE", 1, 1, "a");
         insertOffers(match, "PLAYER_ONE", 1, 2, "d", "e", "f");
 
-        flyway(null).migrate();
+        flyway("5").migrate();
 
         assertThat(currentVersion()).isEqualTo("5");
         assertThat(count("match_draft_offers")).isEqualTo(6);
@@ -70,7 +70,7 @@ class V5DraftUniquenessMigrationTest {
         insertPick(match, "PLAYER_ONE", 1, 1, "a");
         insertOffers(match, "PLAYER_ONE", 1, 2, "b", "d", "e"); // "b" offered again: pre-fix bug
 
-        assertThatThrownBy(() -> flyway(null).migrate()).isInstanceOf(FlywayException.class);
+        assertThatThrownBy(() -> flyway("5").migrate()).isInstanceOf(FlywayException.class);
 
         // PostgreSQL runs the migration in a transaction: nothing applied, nothing recorded.
         assertThat(currentVersion()).isEqualTo("4");
@@ -111,7 +111,7 @@ class V5DraftUniquenessMigrationTest {
         assertThat(count("match_draft_picks")).as("other picks kept").isEqualTo(2);
         assertThat(count("matches")).as("matches kept").isEqualTo(2);
 
-        flyway(null).migrate();
+        flyway("5").migrate();
         assertThat(currentVersion()).isEqualTo("5");
     }
 

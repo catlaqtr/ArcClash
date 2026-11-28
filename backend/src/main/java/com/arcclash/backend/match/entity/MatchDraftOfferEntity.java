@@ -1,44 +1,53 @@
 package com.arcclash.backend.match.entity;
 
 import com.arcclash.backend.game.duel.PlayerSide;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
+import java.util.Objects;
 import java.util.UUID;
 
+/** One card of a server-generated draft offer (private to its player). */
 @Entity
-@Table(name="match_draft_offers")
+@Table(name = "match_draft_offers")
 public class MatchDraftOfferEntity {
-
     @Id
     private UUID id;
 
-    @ManyToOne
-    @JoinColumn(name = "match_id", nullable = false)
-    private MatchEntity match;
+    @Column(name = "match_id", nullable = false)
+    private UUID matchId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "player_side",nullable = false)
+    @Column(name = "player_side", nullable = false)
     private PlayerSide playerSide;
 
-    @Column(name="set_number",nullable = false)
+    @Column(name = "set_number", nullable = false)
     private int setNumber;
-    @Column(name="pick_number",nullable = false)
+
+    @Column(name = "pick_number", nullable = false)
     private int pickNumber;
-    @Column(name="character_id",nullable = false)
+
+    @Column(name = "character_id", nullable = false)
     private String characterId;
-    @Column(name="option_number", nullable = false)
+
+    @Column(name = "option_number", nullable = false)
     private int optionNumber;
 
     protected MatchDraftOfferEntity() {
     }
 
-    public MatchDraftOfferEntity(MatchEntity match, PlayerSide playerSide, int setNumber, int pickNumber, String characterId, int optionNumber) {
+    public MatchDraftOfferEntity(UUID matchId, PlayerSide playerSide, int setNumber, int pickNumber,
+                                 String characterId, int optionNumber) {
         this.id = UUID.randomUUID();
-        this.match = match;
-        this.playerSide = playerSide;
+        this.matchId = Objects.requireNonNull(matchId, "matchId");
+        this.playerSide = Objects.requireNonNull(playerSide, "playerSide");
         this.setNumber = setNumber;
         this.pickNumber = pickNumber;
-        this.characterId = characterId;
+        this.characterId = Objects.requireNonNull(characterId, "characterId");
         this.optionNumber = optionNumber;
     }
 
@@ -46,8 +55,8 @@ public class MatchDraftOfferEntity {
         return id;
     }
 
-    public MatchEntity getMatch() {
-        return match;
+    public UUID getMatchId() {
+        return matchId;
     }
 
     public PlayerSide getPlayerSide() {
