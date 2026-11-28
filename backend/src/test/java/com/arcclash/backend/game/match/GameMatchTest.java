@@ -1,4 +1,7 @@
-package com.arcclash.backend.game.duel;
+package com.arcclash.backend.game.match;
+
+import com.arcclash.backend.game.duel.DuelSet;
+import com.arcclash.backend.game.duel.PlayerSide;
 
 import com.arcclash.backend.game.match.GameMatch;
 import com.arcclash.backend.game.match.MatchMode;

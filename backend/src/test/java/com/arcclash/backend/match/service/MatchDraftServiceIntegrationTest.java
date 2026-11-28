@@ -1,4 +1,4 @@
-package com.arcclash.backend.fullTest;
+package com.arcclash.backend.match.service;
 
 import com.arcclash.backend.game.character.CharacterRoster;
 import com.arcclash.backend.game.duel.PlayerSide;
@@ -9,10 +9,8 @@ import com.arcclash.backend.match.service.MatchService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.springframework.context.annotation.Import;
+import com.arcclash.backend.TestcontainersConfiguration;
 
 import java.util.HashSet;
 import java.util.List;
@@ -22,7 +20,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@Testcontainers
+@Import(TestcontainersConfiguration.class)
 public class MatchDraftServiceIntegrationTest {
 
     @Autowired
@@ -33,11 +31,6 @@ public class MatchDraftServiceIntegrationTest {
 
     @Autowired
     private MatchDraftPickService pick;
-
-    @Container
-    @ServiceConnection
-    private static final PostgreSQLContainer postgres =
-            new PostgreSQLContainer("postgres:17");
 
     @Test
     public void shouldReuseExistingDraftOffers(){

@@ -1,4 +1,4 @@
-package com.arcclash.backend.game.duel;
+package com.arcclash.backend.match.entity;
 
 import com.arcclash.backend.game.match.MatchMode;
 import com.arcclash.backend.game.match.MatchStatus;

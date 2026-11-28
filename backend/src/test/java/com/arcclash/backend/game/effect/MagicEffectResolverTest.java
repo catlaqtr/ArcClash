@@ -1,4 +1,4 @@
-package com.arcclash.backend.game.duel;
+package com.arcclash.backend.game.effect;
 
 import com.arcclash.backend.game.effect.MagicEffectResolver;
 import com.arcclash.backend.game.effect.MagicEffectResult;

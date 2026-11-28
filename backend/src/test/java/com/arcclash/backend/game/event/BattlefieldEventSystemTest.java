@@ -1,4 +1,6 @@
-package com.arcclash.backend.game.duel;
+package com.arcclash.backend.game.event;
+
+import com.arcclash.backend.game.duel.PlayerSide;
 
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.event.BattlefieldEventSystem;

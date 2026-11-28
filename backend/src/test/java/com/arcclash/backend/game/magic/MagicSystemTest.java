@@ -1,4 +1,4 @@
-package com.arcclash.backend.game.duel;
+package com.arcclash.backend.game.magic;
 
 import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.magic.MagicHand;
@@ -18,8 +18,6 @@ public class MagicSystemTest {
         MagicHand roster = new MagicHand();
 
         for (int i = 1; i <= 9; i++) {
-            CharacterStats stats = new CharacterStats(5, 5, 5);
-
             MagicCardDefinition magic = new MagicCardDefinition(
                     "magic" + i,
                     "magic " + i

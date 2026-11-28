@@ -1,4 +1,6 @@
-package com.arcclash.backend.game.duel;
+package com.arcclash.backend.game.character;
+
+import com.arcclash.backend.game.duel.CharacterStats;
 
 import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.character.CharacterRoster;

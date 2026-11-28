@@ -1,5 +1,11 @@
 
-package com.arcclash.backend.game.duel;
+package com.arcclash.backend.game.match;
+
+import com.arcclash.backend.game.duel.CharacterStats;
+import com.arcclash.backend.game.duel.DuelChoice;
+import com.arcclash.backend.game.duel.DuelSetEngine;
+import com.arcclash.backend.game.duel.PlayerSide;
+import com.arcclash.backend.game.duel.Stance;
 
 import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.character.CharacterRoster;
@@ -9,7 +15,6 @@ import com.arcclash.backend.game.magic.MagicHand;
 import com.arcclash.backend.game.match.GameMatch;
 import com.arcclash.backend.game.match.MatchDuelCoordinator;
 import com.arcclash.backend.game.match.MatchMode;
-import org.assertj.core.api.Assert;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
