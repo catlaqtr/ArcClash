@@ -6,7 +6,6 @@ import com.arcclash.backend.game.duel.DuelResolution;
 import com.arcclash.backend.game.duel.DuelSetEngine;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.effect.DuelEffect;
-import com.arcclash.backend.game.effect.MagicEffectResolver;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.magic.MagicHand;
 
@@ -20,11 +19,9 @@ import java.util.Objects;
  */
 public class MatchDuelCoordinator {
     private final DuelSetEngine duelSetEngine;
-    private final MagicEffectResolver magicEffects;
 
-    public MatchDuelCoordinator(DuelSetEngine duelSetEngine, MagicEffectResolver magicEffects) {
+    public MatchDuelCoordinator(DuelSetEngine duelSetEngine) {
         this.duelSetEngine = Objects.requireNonNull(duelSetEngine, "duelSetEngine");
-        this.magicEffects = Objects.requireNonNull(magicEffects, "magicEffects");
     }
 
     /**
@@ -52,10 +49,10 @@ public class MatchDuelCoordinator {
 
         List<DuelEffect> effects = new ArrayList<>();
         if (firstMagic != null) {
-            effects.addAll(magicEffects.effectsOf(firstMagic, PlayerSide.PLAYER_ONE));
+            effects.addAll(firstMagic.effectsFor(PlayerSide.PLAYER_ONE));
         }
         if (secondMagic != null) {
-            effects.addAll(magicEffects.effectsOf(secondMagic, PlayerSide.PLAYER_TWO));
+            effects.addAll(secondMagic.effectsFor(PlayerSide.PLAYER_TWO));
         }
 
         DuelResolution resolution =

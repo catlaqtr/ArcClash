@@ -8,12 +8,13 @@ import com.arcclash.backend.game.duel.DuelResolution;
 import com.arcclash.backend.game.duel.DuelSetEngine;
 import com.arcclash.backend.game.duel.DuelStep;
 import com.arcclash.backend.game.duel.Stance;
-import com.arcclash.backend.game.effect.MagicEffectResolver;
-import com.arcclash.backend.game.magic.MagicCardDefinition;
+import com.arcclash.backend.game.magic.MagicCardCatalog;
 import com.arcclash.backend.game.magic.MagicHand;
+import com.arcclash.backend.game.magic.MagicSelection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Set;
 
 import static com.arcclash.backend.game.duel.PlayerSide.PLAYER_ONE;
@@ -23,8 +24,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MatchDuelCoordinatorTest {
 
-    private final MatchDuelCoordinator coordinator =
-            new MatchDuelCoordinator(new DuelSetEngine(), new MagicEffectResolver());
+    private final MatchDuelCoordinator coordinator = new MatchDuelCoordinator(new DuelSetEngine());
+    private final MagicSelection magicSelection = new MagicSelection(new MagicCardCatalog().getStarterDeck());
     private GameMatch match;
     private CharacterRoster roster1;
     private CharacterRoster roster2;
@@ -40,11 +41,8 @@ class MatchDuelCoordinatorTest {
         return roster;
     }
 
-    private static MagicHand hand(String firstId, String secondId) {
-        MagicHand hand = new MagicHand();
-        hand.addMagic(new MagicCardDefinition(firstId, firstId));
-        hand.addMagic(new MagicCardDefinition(secondId, secondId));
-        return hand;
+    private MagicHand hand(String firstId, String secondId) {
+        return magicSelection.select(List.of(firstId, secondId));
     }
 
     @BeforeEach
