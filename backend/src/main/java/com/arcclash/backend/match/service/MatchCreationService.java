@@ -102,9 +102,9 @@ public class MatchCreationService {
 
     private CreatedMatch createOrReplay(MatchMode mode, String keyHash) {
         if (keyHash != null) {
-            var existing = matches.findByCreationKeyHash(keyHash);
+            var existing = matches.findIdByCreationKeyHash(keyHash);
             if (existing.isPresent()) {
-                return replay(existing.get().getId(), mode);
+                return replay(existing.get(), mode);
             }
         }
         return createNew(mode, keyHash);

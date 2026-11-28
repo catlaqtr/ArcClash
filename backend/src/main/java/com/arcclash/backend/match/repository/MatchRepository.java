@@ -23,5 +23,10 @@ public interface MatchRepository extends JpaRepository<MatchEntity, UUID> {
     @Query("select m from MatchEntity m where m.id = :id")
     Optional<MatchEntity> findByIdForUpdate(@Param("id") UUID id);
 
-    Optional<MatchEntity> findByCreationKeyHash(String creationKeyHash);
+    /**
+     * Only the id, so that a following {@link #findByIdForUpdate} is the first load of the entity in
+     * the persistence context (locking an already loaded, stale versioned entity would fail).
+     */
+    @Query("select m.id from MatchEntity m where m.creationKeyHash = :hash")
+    Optional<UUID> findIdByCreationKeyHash(@Param("hash") String creationKeyHash);
 }

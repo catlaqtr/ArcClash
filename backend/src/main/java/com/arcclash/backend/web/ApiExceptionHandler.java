@@ -52,7 +52,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(GameRuleException.class)
     public ResponseEntity<ProblemDetail> handleRuleViolation(GameRuleException exception, HttpServletRequest request) {
-        return ResponseEntity.unprocessableEntity().body(problem(HttpStatus.UNPROCESSABLE_CONTENT,
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problem(HttpStatus.UNPROCESSABLE_CONTENT,
                 exception.violation().code(), "Rule violation", exception.violation().message(), request));
     }
 
