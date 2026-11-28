@@ -23,6 +23,24 @@ public class DuelSet {
         this.priorityHolder = Objects.requireNonNull(initialPriorityHolder, "initialPriorityHolder");
     }
 
+    /**
+     * Rebuilds a set from persisted state. The current priority holder follows from the initial
+     * holder and the number of duels played, because the marker passes after every duel.
+     */
+    public static DuelSet restore(PlayerSide initialPriorityHolder, int playerOneWins, int playerTwoWins) {
+        if (playerOneWins < 0 || playerTwoWins < 0 || playerOneWins > WINS_TO_WIN_SET || playerTwoWins > WINS_TO_WIN_SET
+                || (playerOneWins == WINS_TO_WIN_SET && playerTwoWins == WINS_TO_WIN_SET)) {
+            throw new IllegalArgumentException("invalid set score");
+        }
+        DuelSet set = new DuelSet(initialPriorityHolder);
+        set.playerOneWins = playerOneWins;
+        set.playerTwoWins = playerTwoWins;
+        if ((playerOneWins + playerTwoWins) % 2 == 1) {
+            set.priorityHolder = initialPriorityHolder.opponent();
+        }
+        return set;
+    }
+
     /** Starts a set with the priority marker given to a randomly chosen player. */
     public static DuelSet withRandomPriority(RandomSource random) {
         Objects.requireNonNull(random, "random");

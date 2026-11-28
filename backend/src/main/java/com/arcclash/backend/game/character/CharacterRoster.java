@@ -4,11 +4,27 @@ import com.arcclash.backend.game.rules.GameRuleException;
 import com.arcclash.backend.game.rules.RuleViolation;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** A player's private five-character roster for one set, and which fighters have been played. */
 public class CharacterRoster {
     public static final int ROSTER_SIZE = 5;
+
+    /**
+     * Rebuilds a roster from persisted state.
+     *
+     * @param characters      the drafted characters in pick order
+     * @param playedCharacterIds characters already played this set, in play order
+     */
+    public static CharacterRoster restore(List<CharacterDefinition> characters, Collection<String> playedCharacterIds) {
+        CharacterRoster roster = new CharacterRoster();
+        characters.forEach(roster::addCharacter);
+        for (String played : playedCharacterIds) {
+            roster.playCharacter(played);
+        }
+        return roster;
+    }
 
     private final List<CharacterDefinition> characters = new ArrayList<>();
     private final List<String> playedCharacterIds = new ArrayList<>();

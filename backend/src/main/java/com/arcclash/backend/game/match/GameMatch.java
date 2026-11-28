@@ -26,6 +26,27 @@ public class GameMatch {
         this.currentSet = DuelSet.withRandomPriority(random);
     }
 
+    /**
+     * Rebuilds a match score from persisted state.
+     *
+     * @param currentSet the set in progress, or the last set once the match is finished
+     */
+    public static GameMatch restore(MatchMode mode, RandomSource random, int playerOneSetWins, int playerTwoSetWins,
+                                    DuelSet currentSet) {
+        GameMatch match = new GameMatch(mode, random);
+        int setsToWin = mode.setsToWin();
+        if (playerOneSetWins < 0 || playerTwoSetWins < 0 || playerOneSetWins > setsToWin || playerTwoSetWins > setsToWin
+                || (playerOneSetWins == setsToWin && playerTwoSetWins == setsToWin)) {
+            throw new IllegalArgumentException("invalid match score");
+        }
+        match.playerOneSetWins = playerOneSetWins;
+        match.playerTwoSetWins = playerTwoSetWins;
+        match.finished = playerOneSetWins == setsToWin || playerTwoSetWins == setsToWin;
+        match.setNumber = match.finished ? playerOneSetWins + playerTwoSetWins : playerOneSetWins + playerTwoSetWins + 1;
+        match.currentSet = Objects.requireNonNull(currentSet, "currentSet");
+        return match;
+    }
+
     /** The match winner, or {@code null} while the match is in progress. */
     public PlayerSide getWinner() {
         if (!finished) {

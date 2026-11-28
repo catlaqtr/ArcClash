@@ -52,4 +52,14 @@ class MagicHandTest {
         fresh.addMagic(deck.getFirst());
         assertThatThrownBy(() -> fresh.addMagic(deck.getFirst())).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void restoreRebuildsUsage() {
+        MagicHand restored = MagicHand.restore(hand.getMagicCards(), List.of("time-snare"));
+
+        assertThat(restored.getPlayedMagicIds()).containsExactly("time-snare");
+        assertViolation(() -> restored.getAvailableMagic("time-snare"), RuleViolation.MAGIC_ALREADY_USED);
+        assertThat(restored.getAvailableMagic("flame-blade").getId()).isEqualTo("flame-blade");
+        assertViolation(() -> MagicHand.restore(hand.getMagicCards(), List.of("iron-fortress")), RuleViolation.MAGIC_NOT_SELECTED);
+    }
 }
