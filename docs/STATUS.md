@@ -1,7 +1,7 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-11-28 by running `./mvnw verify`: 142 tests, all passing, including
-PostgreSQL integration tests via Testcontainers.
+**Last verified:** 2026-11-28 by running `./mvnw verify`: 145 tests, all passing, including
+PostgreSQL integration and migration tests via Testcontainers.
 
 This page records what the code actually does, verified by tests. Game rules live in
 `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md`; this page only tracks progress against them. Update it
@@ -64,8 +64,10 @@ These are known issues. They are acceptable only because nothing is deployed:
    details) should replace this in the PvE API phase.
 5. **Retries are not idempotent.** A concurrent duplicate request gets a 409 instead of the
    original result.
-6. **Local databases created before V5** may need a reset (`docker compose down -v`); see the
-   README.
+6. **Local databases created before V5** may hold repeated draft offers that make V5 fail. The
+   failure is rolled back. A manual, opt-in recovery is in
+   [docs/upgrades/V5-draft-uniqueness.md](upgrades/V5-draft-uniqueness.md) and is verified by
+   `V5DraftUniquenessMigrationTest`.
 
 ## Progress against the design roadmap (section 16)
 

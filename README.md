@@ -59,9 +59,10 @@ Maven is provided by the wrapper (`backend/mvnw`, or `backend\mvnw.cmd` on Windo
 Flyway applies the database migrations on startup.
 
 > **Upgrading an existing local database:** migration V5 fixes the draft uniqueness rules. Draft
-> data created by earlier builds can contain duplicate offers and make V5 fail. Nothing was ever
-> deployed, so reset the local database instead: `docker compose down -v` (this deletes your
-> local match data), then start again.
+> data created by earlier builds can contain repeated offers and make V5 fail. The failure leaves
+> the database unchanged, and nothing is ever deleted automatically. To find the affected drafts and
+> choose a manual fix (targeted reset, full reset, or keeping the old data), follow
+> [docs/upgrades/V5-draft-uniqueness.md](docs/upgrades/V5-draft-uniqueness.md).
 
 ## Tests
 
