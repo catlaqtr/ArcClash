@@ -1,9 +1,9 @@
 # Card-Drafting Duel Game — Game Design & System Architecture
 
-**Version:** 1.1 — design baseline (Claude Code collaboration update)  
-**Last updated:** 2026-10-10  
-**Project name:** Working title only; no official name selected  
-**Status:** Product concept and agreed combat rules; implementation has not started  
+**Version:** 1.2 — design baseline (implementation audit update)  
+**Last updated:** 2026-11-28  
+**Project name:** ArcClash (adopted 2026-11-28)  
+**Status:** Product concept and agreed combat rules; implementation in progress — see `docs/STATUS.md` for what is built and verified  
 **Primary audience:** The project owner, a senior-developer mentor, and coding assistants such as Claude Code  
 **Intended stack:** Java + Spring Boot, PostgreSQL, React + TypeScript, Docker  
 
@@ -51,7 +51,7 @@ This is **not** a physics-based fighting game, real-time action game, or full Yu
 | 3 secret stances | **LOCKED** | Attack, Defense, Speed; selected with fighter |
 | Counter cycle | **LOCKED** | Attack beats Speed; Speed beats Defense; Defense beats Attack |
 | One instant Duel Power result | **LOCKED** | No HP or multi-round damage simulation |
-| Duel Power formula | **LOCKED as baseline** | Final ATK + final DEF + final SPD + final selected-stance stat + counter bonus |
+| Duel Power formula | **LOCKED as baseline** | Final ATK + final DEF + final SPD + final selected-stance stat + counter bonus + explicit direct Duel Power modifiers |
 | Counter bonus amount | **PROVISIONAL** | +4 Duel Power in the first prototype; balance-test rather than treating as immutable |
 | Tie resolution | **PROVISIONAL accepted baseline** | Higher final SPD; if still tied, alternating priority marker |
 | One fighter each duel; both used | **LOCKED** | Both committed fighters become unavailable for the rest of that set |
@@ -192,9 +192,9 @@ When your stance counters the opponent's **final stance**, your fighter receives
 7. Apply any explicitly defined direct Duel Power modifiers at their specified timing.
 8. Compare each side's final Duel Power; the greater number wins.
 
-**Tie rule (provisional baseline):** If Duel Powers tie, higher **final SPD** wins. If final SPD also ties, the predefined **alternating priority marker** determines the winner. Proposed priority marker setup: assign holder randomly at set start, then switch holder after every duel, so its use is fair and reproducible. This initial assignment/rotation is a proposed exact implementation rule, not a historical agreement.
+**Tie rule (provisional baseline):** If Duel Powers tie, higher **final SPD** wins. If final SPD also ties, the predefined **alternating priority marker** determines the winner. Proposed priority marker setup: assign holder randomly at set start, then switch holder after every duel, so its use is fair and reproducible. Adopted on 2026-11-28 as the provisional implementation rule: the marker holder wins a duel in which Duel Power and final SPD are both tied, the marker passes to the other player after every duel, and each new set starts with a fresh random holder.
 
-No negative stat values in the MVP: stat debuffs floor individual stats at 0. Discuss maximums/caps during balancing; avoid arbitrary universal caps without tests.
+No negative stat values in the MVP: stat debuffs floor individual stats at 0. **Timing (PROVISIONAL, decided 2026-11-28):** all additive modifiers to a stat are summed first, and the sum is floored at 0 once; e.g. SPD 3 with −5 then +3 ends at 1, not 3. Later transformations (such as swaps) act on the floored values. Discuss maximums/caps during balancing; avoid arbitrary universal caps without tests.
 
 ### 4.4 Reference calculations (check future code against these)
 
@@ -301,6 +301,8 @@ The original gameplay requires consistent order, but precise conflicts need play
 8. **Apply eligible rule changes** affecting counter bonuses or final Duel Power.
 9. **Calculate Duel Power** on both final state snapshots, including counter outcomes and tie-breaks.
 10. **Return a detailed resolution log** for animation and explanations; atomically persist winner, consumed cards, and updated match scores.
+
+**Current implementation (PROVISIONAL):** additive effects are applied in source order roster synergy → battle-order synergy → battlefield event → character ability → magic, keeping input order within one source type; direct Duel Power modifiers apply after the counter bonus.
 
 For same-phase effects with multiple sources, define a stable tie-break such as explicit priority followed by source/type/ID; **never depend on unordered database retrieval or hash-map iteration**. Avoid secret choices being exposed to clients before both have committed. If later abilities need earlier/later timing, add clear trigger phases rather than rewriting the existing formula.
 
@@ -755,7 +757,8 @@ Recommended top-level files/directories (names are recommendations, not required
 - **CLAUDE.md** — shorter instructions for AI collaborators.
 - **README.md** — how to run, test, and understand the project.
 - **docs/decisions/** — short dated Architecture Decision Records (ADRs) for contested choices.
-- **docs/card-catalog/** — original card stats/effects and playtest data as content grows.
+- **docs/STATUS.md** — verified implementation status against this document.
+- **docs/card-catalog.md** — current (provisional) card stats/effects and playtest data as content grows.
 - **backend/** — Spring Boot modular monolith.
 - **frontend/** — React app and animation UI.
 - **infra/** — Docker/dev environment and deployment config when needed.
@@ -773,8 +776,8 @@ These are NOT locked; they should be decided when implementation reaches the rel
 | Allowed duplicates per deck | Unique character IDs and unique magic IDs | Simpler non-repeat drafting; can revisit |
 | Stat range and equal-budget policy | Begin with several roughly equal-sum archetypes (e.g., total 18) | Test fairness; not a permanent content restriction |
 | Counter bonus amount | +4 | Established illustrative calculation; needs statistical/play tests |
-| Initial tie-priority owner | Random at each set start, alternate after each duel | Resolves all ties fairly, reproducibly |
-| Negative stat values | Floor at 0 | Avoids unintuitive negative power |
+| Initial tie-priority owner | Random at each set start, alternate after each duel — **adopted 2026-11-28** | Resolves all ties fairly, reproducibly |
+| Negative stat values | Floor at 0, once, after summing additive modifiers — **adopted 2026-11-28** | Avoids unintuitive negative power |
 | Two effect sources targeting same stat | Additive modifiers sum, transformations in explicit later phase | Easy explanation; watch extreme stacks |
 | Same-phase effect ordering | Explicit priority, then stable source identifiers | Determinism instead of accidental iteration order |
 | Magic consumed if blocked | Yes once committed | Predictable resource cost |
@@ -815,6 +818,12 @@ Start with the **Duel Engine and a complete 3×3 stance test matrix**. This is t
 - **2026-10-10 — Product direction:** PvE first, PvP later; possible player profiles, friends, invitations, emotes, chat, ranks, new cards/factions, and ambitions around 50k registered/2k simultaneous players.
 - **2026-10-10 — Technical direction:** Java/Spring Boot modular monolith + PostgreSQL + React/TypeScript, initially Render/Vercel; server-authoritative rules and secret choices, scalable without premature microservices.
 - **2026-10-10 — AI collaboration agreement (updated in v1.1):** The owner may code personally or explicitly delegate implementation, bug fixes, refactoring, and tests to Claude Code. Claude must know the whole project, follow the current task, respect locked game rules, avoid unsolicited redesigns, and keep project documentation synchronized.
+- **2026-11-28 — Project name:** "ArcClash" adopted as the project name.
+- **2026-11-28 — Implementation audit (no rule change):** the code had drifted from LOCKED rules — rejected draft cards were offered again, earlier Championship picks were excluded from later drafts, and magic used a 9-card deck with a random two-card draft. The code was corrected to the LOCKED rules (fresh per-set draft, 15 distinct offers; free choice of 2 of 8 magic, reset each set).
+- **2026-11-28 — Stat floor timing (PROVISIONAL):** additive modifiers are summed per stat, then floored at 0 once (section 4.3).
+- **2026-11-28 — Tie-priority marker (PROVISIONAL):** random holder at set start; holder wins full ties; passes after every duel (section 4.3).
+- **2026-11-28 — Effect ordering (PROVISIONAL):** additive effects apply roster synergy → battle-order synergy → event → ability → magic (section 5.5).
+- **2026-11-28 — Starter magic content (PROVISIONAL):** Spirit Burst removed to reach the LOCKED 8-card magic deck; see `docs/card-catalog.md`.
 
 ---
 
