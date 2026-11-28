@@ -180,4 +180,28 @@ class DraftSystemTest {
         source.getCharacters().forEach(copy::addCharacter);
         return copy;
     }
+
+    @Test
+    void resumeWithPendingOfferValidatesTheChoiceAgainstTheStoredOffer() {
+        List<CharacterDefinition> deck = deck();
+        CharacterRoster roster = new CharacterRoster();
+        roster.addCharacter(deck.get(0));
+        DraftSystem draft = DraftSystem.resumeWithPendingOffer(deck, roster, List.of("char1", "char2", "char3"),
+                List.of("char4", "char5", "char6"), bound -> 0);
+
+        assertViolation(() -> draft.choice("char2"), RuleViolation.CHARACTER_NOT_OFFERED);
+        draft.choice("char5");
+        assertThat(roster.getCharacters()).extracting(CharacterDefinition::getId).containsExactly("char1", "char5");
+        assertThat(draft.draft()).extracting(CharacterDefinition::getId)
+                .doesNotContainAnyElementsOf(List.of("char1", "char2", "char3", "char4", "char5", "char6"));
+    }
+
+    @Test
+    void resumeWithPendingOfferRejectsInconsistentState() {
+        List<CharacterDefinition> deck = deck();
+        assertThatThrownBy(() -> DraftSystem.resumeWithPendingOffer(deck, new CharacterRoster(), List.of(),
+                List.of("char1", "char2"), bound -> 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> DraftSystem.resumeWithPendingOffer(deck, new CharacterRoster(), List.of(),
+                List.of("char1", "char1", "char2"), bound -> 0)).isInstanceOf(IllegalArgumentException.class);
+    }
 }

@@ -1,4 +1,4 @@
-package com.arcclash.backend.match.exception;
+package com.arcclash.backend.match.error;
 
 /**
  * Persisted match data violates a game invariant. This is a server fault, never a client error:

@@ -11,7 +11,7 @@ import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.ruleset.Ruleset;
-import com.arcclash.backend.match.exception.MatchDataCorruptionException;
+import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.ResolutionDocument;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;

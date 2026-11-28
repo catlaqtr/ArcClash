@@ -15,7 +15,7 @@ import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.magic.MagicEffect;
 import com.arcclash.backend.game.magic.MagicTarget;
 import com.arcclash.backend.game.ruleset.Ruleset;
-import com.arcclash.backend.match.exception.MatchDataCorruptionException;
+import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.CharacterDocument;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.DeckDocument;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.EffectDocument;

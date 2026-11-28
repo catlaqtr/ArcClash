@@ -8,8 +8,5 @@ import java.util.UUID;
 
 public interface MatchEventOfferRepository extends JpaRepository<MatchEventOfferEntity, UUID> {
 
-    List<MatchEventOfferEntity> findAllByMatchIdAndSetNumberAndDuelNumberOrderByOptionNumberAsc(
-            UUID matchId, int setNumber, int duelNumber);
-
     List<MatchEventOfferEntity> findAllByMatchIdOrderBySetNumberAscDuelNumberAscOptionNumberAsc(UUID matchId);
 }
