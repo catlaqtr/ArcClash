@@ -59,7 +59,9 @@ against a rule-based CPU (see `docs/api.md`).
    - **Do not deploy publicly before Milestone 7 (accounts, authentication, match ownership).**
 2. **Retry window.** A creation retry re-issues the token only while the current token has never
    been used, within 10 minutes and before the first pick. After that a lost token means the match
-   cannot be resumed. Until first use, the `Idempotency-Key` is as powerful as the token.
+   cannot be resumed. Until first use, the `Idempotency-Key` is as powerful as the token: clients
+   must generate it with at least 128 bits of cryptographically secure randomness (the server can
+   only reject obviously non-random keys).
 3. **Legacy matches.** Matches created before V6 are classified `LEGACY` and cannot be resumed
    (`docs/upgrades/V6-legacy-matches.md`). Optional manual cleanup scripts are provided.
 4. **Local databases from before V5** may need the manual V5 recovery

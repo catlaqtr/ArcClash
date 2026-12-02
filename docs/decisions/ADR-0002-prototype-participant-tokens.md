@@ -27,10 +27,20 @@
 - **The CPU has no token**, so nothing can act for it.
 - **Retrying match creation.** A client that may retry sends an `Idempotency-Key` header: a
   client-generated secret of 32–128 URL-safe characters, stored only as a hash.
-  - The key must come from a cryptographically secure random generator (a random UUID is
-    enough). The server rejects keys with fewer than 8 distinct characters (`"0000…"`, the nil
-    UUID, repeating patterns) with 400 `idempotency-key-malformed`. It cannot verify randomness
-    beyond that.
+  - **The key is a sensitive credential until the participant token is first used.** Until then,
+    presenting it obtains a new token for the match. Clients must:
+    - generate it with a cryptographically secure random generator, with **at least 128 bits of
+      entropy** (for example 24 random bytes as 32 base64url characters; one version-4 UUID, with
+      122 random bits, is not enough);
+    - send it only in the `Idempotency-Key` header, never in a URL;
+    - never log it.
+
+    The server stores only its SHA-256 hash and never logs it or puts it in a URL, response or
+    error. Tests assert it is absent from the logs.
+  - The server rejects keys with fewer than 8 distinct characters (`"0000…"`, the nil UUID,
+    repeating patterns) with 400 `idempotency-key-malformed`. This only catches obvious mistakes.
+    **Character diversity does not establish entropy**, and the server cannot verify randomness;
+    the 128-bit requirement is the client's responsibility.
   - A retry with the same key and body returns the same match with a **newly issued token**. The
     previous token stops working. This is allowed only while **the previous token has never been
     used**, within 10 minutes and before the first draft pick.
