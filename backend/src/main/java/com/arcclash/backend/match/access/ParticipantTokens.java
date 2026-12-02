@@ -24,6 +24,11 @@ public class ParticipantTokens {
     private static final int TOKEN_BYTES = 32;
     private static final Pattern TOKEN_FORMAT = Pattern.compile("[A-Za-z0-9_-]{43}");
     private static final Pattern IDEMPOTENCY_KEY_FORMAT = Pattern.compile("[A-Za-z0-9_-]{32,128}");
+    /**
+     * Rejects obviously non-random keys ("0000…", "abab…", the nil UUID). A random UUID falls below
+     * this with a probability of about 1e-9, 32 random base64url characters about 1e-20.
+     */
+    static final int IDEMPOTENCY_KEY_MIN_DISTINCT_CHARACTERS = 8;
 
     private final SecureRandom random = new SecureRandom();
 
@@ -39,8 +44,14 @@ public class ParticipantTokens {
         return token != null && TOKEN_FORMAT.matcher(token).matches();
     }
 
+    /**
+     * An idempotency key must be 32–128 characters of {@code [A-Za-z0-9_-]} and must not be
+     * obviously non-random. Clients must generate it with a cryptographically secure random
+     * generator (for example a random UUID); the server cannot verify randomness beyond this check.
+     */
     public boolean isWellFormedIdempotencyKey(String key) {
-        return key != null && IDEMPOTENCY_KEY_FORMAT.matcher(key).matches();
+        return key != null && IDEMPOTENCY_KEY_FORMAT.matcher(key).matches()
+                && key.chars().distinct().count() >= IDEMPOTENCY_KEY_MIN_DISTINCT_CHARACTERS;
     }
 
     /** Lower-case hex SHA-256 of a token or idempotency key. */

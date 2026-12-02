@@ -83,4 +83,44 @@ class MatchPersistenceIntegrationTest {
         assertThat(after.getStatus()).isEqualTo(MatchStatus.MAGIC_SELECTION);
         assertThat(after.getVersion()).isEqualTo(before + 1);
     }
+
+    @Test
+    void tokenIsReplaceableOnlyUntilItsFirstUse() {
+        UUID id = UUID.randomUUID();
+        String original = randomHash();
+        String replacement = randomHash();
+        String deck = codec.writeDeck(Deck.starter());
+        MatchParticipantEntity human = MatchParticipantEntity.human(id, PlayerSide.PLAYER_ONE, original, deck);
+        transactions.executeWithoutResult(status -> {
+            matches.save(MatchEntity.create(id, MatchMode.QUICK_DUEL, "prototype-1",
+                    codec.writeRuleset(Ruleset.PROTOTYPE_1), null, NOW));
+            participants.save(human);
+        });
+
+        assertThat(inTransaction(() -> participants.replaceUnusedToken(human.getId(), replacement)))
+                .isEqualTo(1);
+        assertThat(inTransaction(() -> participants.markTokenUsed(human.getId(), original, NOW)))
+                .as("the replaced token can no longer be marked used").isZero();
+        assertThat(participants.holdsToken(human.getId(), original)).isFalse();
+        assertThat(inTransaction(() -> participants.markTokenUsed(human.getId(), replacement, NOW)))
+                .isEqualTo(1);
+        assertThat(inTransaction(() -> participants.markTokenUsed(human.getId(), replacement, NOW)))
+                .as("first use is recorded once").isZero();
+        assertThat(inTransaction(() -> participants.replaceUnusedToken(human.getId(), randomHash())))
+                .as("a used token is never replaced").isZero();
+
+        MatchParticipantEntity stored = participants.findById(human.getId()).orElseThrow();
+        assertThat(stored.getAccessTokenHash()).isEqualTo(replacement);
+        assertThat(stored.getAccessTokenUsedAt()).isNotNull();
+        assertThat(participants.holdsToken(human.getId(), replacement)).isTrue();
+    }
+
+    private static String randomHash() {
+        return (UUID.randomUUID().toString() + UUID.randomUUID()).replace("-", "");
+    }
+
+    private int inTransaction(java.util.function.IntSupplier update) {
+        Integer rows = transactions.execute(status -> update.getAsInt());
+        return rows == null ? -1 : rows;
+    }
 }

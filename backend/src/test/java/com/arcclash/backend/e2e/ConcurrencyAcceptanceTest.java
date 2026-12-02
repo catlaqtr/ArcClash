@@ -31,6 +31,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -175,5 +177,117 @@ class ConcurrencyAcceptanceTest {
                 .filter(status -> status == 200).count();
         assertThat(workingTokens).as("only the most recently issued token is valid").isEqualTo(1);
         assertThat(participants.findAllByMatchId(matchId)).hasSize(2);
+        assertThat(api.createMatch("QUICK_DUEL", key).status()).as("the token is in use now").isEqualTo(409);
+    }
+
+    /**
+     * A creation retry racing the token's first use: either the use wins (the retry is refused) or
+     * the retry wins (the old token is refused). Never both, so a key cannot take over a match whose
+     * owner already acts on it, and exactly one token works afterwards.
+     */
+    @Test
+    void creationRetriesRacingTheFirstUseNeverLeaveTwoWorkingTokens() throws Exception {
+        for (int round = 0; round < 5; round++) {
+            String key = UUID.randomUUID() + "-" + UUID.randomUUID();
+            Response created = api.createMatch("QUICK_DUEL", key);
+            Player owner = new Player(UUID.fromString(created.body().get("matchId").asString()),
+                    created.body().get("participantToken").asString());
+
+            List<Response> responses = concurrently(THREADS,
+                    i -> i % 2 == 0 ? api.view(owner) : api.createMatch("QUICK_DUEL", key));
+
+            List<Response> uses = new ArrayList<>();
+            List<Response> retries = new ArrayList<>();
+            for (int i = 0; i < responses.size(); i++) {
+                (i % 2 == 0 ? uses : retries).add(responses.get(i));
+            }
+            assertThat(uses).allSatisfy(r -> assertThat(r.status()).as(r.raw()).isIn(200, 404));
+            assertThat(retries).allSatisfy(r -> assertThat(r.status()).as(r.raw()).isIn(200, 409));
+            boolean ownerWon = uses.stream().anyMatch(r -> r.status() == 200);
+            boolean retryWon = retries.stream().anyMatch(r -> r.status() == 200);
+            assertThat(ownerWon).as("the owner's use and a token replacement exclude each other").isNotEqualTo(retryWon);
+
+            List<String> candidates = new ArrayList<>(List.of(owner.token()));
+            retries.stream().filter(r -> r.status() == 200)
+                    .forEach(r -> candidates.add(r.body().get("participantToken").asString()));
+            long working = candidates.stream()
+                    .filter(token -> api.view(new Player(owner.matchId(), token)).status() == 200).count();
+            assertThat(working).as("exactly one token works").isEqualTo(1);
+            assertThat(api.view(owner).status()).isEqualTo(ownerWon ? 200 : 404);
+        }
+    }
+
+    /**
+     * Every view is read from one consistent snapshot, even while commands on the same match
+     * commit concurrently: the score always matches the listed duels and the phase always matches
+     * what the view offers.
+     */
+    @Test
+    void viewsReadDuringConcurrentCommandsAreInternallyConsistent() throws Exception {
+        Player player = api.createQuickDuel();
+        AtomicBoolean finished = new AtomicBoolean();
+        AtomicInteger checkedViews = new AtomicInteger();
+        ExecutorService readers = Executors.newFixedThreadPool(4);
+        try {
+            List<Future<?>> readerResults = new ArrayList<>();
+            for (int r = 0; r < 4; r++) {
+                readerResults.add(readers.submit(() -> {
+                    while (!finished.get()) {
+                        Response response = api.view(player);
+                        assertThat(response.status()).as(response.raw()).isEqualTo(200);
+                        assertInternallyConsistent(response.body());
+                        checkedViews.incrementAndGet();
+                    }
+                    return null;
+                }));
+            }
+            JsonNode view = api.view(player).body();
+            Random random = new Random(11);
+            while (!view.get("awaiting").asString().equals("NOTHING")) {
+                Command command = HttpApiClient.nextCommand(view, random);
+                Response response = api.command(player, command.action(), command.body());
+                assertThat(response.status()).as(response.raw()).isEqualTo(200);
+                view = response.body();
+            }
+            finished.set(true);
+            for (Future<?> result : readerResults) {
+                result.get();
+            }
+        } finally {
+            finished.set(true);
+            readers.shutdownNow();
+        }
+        assertThat(checkedViews.get()).isPositive();
+    }
+
+    private static void assertInternallyConsistent(JsonNode view) {
+        String status = view.get("status").asString();
+        int set = view.get("setNumber").asInt();
+        int resolvedInSet = 0;
+        for (JsonNode duel : view.get("duels")) {
+            if (duel.get("setNumber").asInt() == set) {
+                resolvedInSet++;
+            }
+        }
+        JsonNode score = view.get("score");
+        assertThat(score.get("yourDuelWins").asInt() + score.get("opponentDuelWins").asInt())
+                .as("score matches the resolved duels: %s", view).isEqualTo(resolvedInSet);
+        switch (status) {
+            case "DRAFTING" -> {
+                assertThat(view.get("draft").get("currentOffer")).as("offer: %s", view).hasSize(3);
+                assertThat(view.get("roster")).hasSize(view.get("draft").get("pickNumber").asInt() - 1);
+            }
+            case "MAGIC_SELECTION" -> assertThat(view.get("roster")).as("roster: %s", view).hasSize(5);
+            case "EVENT_SELECTION" -> {
+                assertThat(view.get("eventChoice")).as("event choice: %s", view).hasSize(2);
+                assertThat(view.get("duelNumber").asInt()).isEqualTo(resolvedInSet);
+            }
+            case "AWAITING_DUEL_SUBMISSION" -> {
+                assertThat(view.get("duelNumber").asInt()).as("open duel: %s", view).isEqualTo(resolvedInSet + 1);
+                assertThat(view.get("magic").get("selected")).hasSize(2);
+            }
+            case "MATCH_COMPLETE" -> assertThat(view.get("winner").isNull()).isFalse();
+            default -> throw new AssertionError("unexpected status " + status);
+        }
     }
 }

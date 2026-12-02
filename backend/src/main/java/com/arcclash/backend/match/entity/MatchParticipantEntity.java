@@ -11,10 +11,17 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
-/** A seat in a match. A human holds a participant token (only its hash is stored); the CPU never does. */
+/**
+ * A seat in a match. A human holds a participant token (only its hash is stored); the CPU never does.
+ *
+ * <p>The token columns are never written through this entity after insert: they change only through
+ * the conditional updates in {@code MatchParticipantRepository}, so a stale managed copy can never
+ * overwrite a token replacement or the record of the token's first use.
+ */
 @Entity
 @Table(name = "match_participants")
 public class MatchParticipantEntity {
@@ -32,8 +39,11 @@ public class MatchParticipantEntity {
     @Column(name = "kind", nullable = false)
     private ParticipantKind kind;
 
-    @Column(name = "access_token_hash")
+    @Column(name = "access_token_hash", updatable = false)
     private String accessTokenHash;
+
+    @Column(name = "access_token_used_at", updatable = false)
+    private OffsetDateTime accessTokenUsedAt;
 
     @Column(name = "cpu_strategy")
     private String cpuStrategy;
@@ -67,14 +77,6 @@ public class MatchParticipantEntity {
         return participant;
     }
 
-    /** Replaces the human's token hash (used when a creation retry re-issues the token). */
-    public void replaceAccessTokenHash(String newHash) {
-        if (kind != ParticipantKind.HUMAN) {
-            throw new IllegalStateException("only a human participant has a token");
-        }
-        accessTokenHash = Objects.requireNonNull(newHash, "newHash");
-    }
-
     public UUID getId() {
         return id;
     }
@@ -93,6 +95,11 @@ public class MatchParticipantEntity {
 
     public String getAccessTokenHash() {
         return accessTokenHash;
+    }
+
+    /** When the current token first authorized a request; {@code null} while it is unused. */
+    public OffsetDateTime getAccessTokenUsedAt() {
+        return accessTokenUsedAt;
     }
 
     public String getCpuStrategy() {

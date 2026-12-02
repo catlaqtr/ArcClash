@@ -29,7 +29,7 @@ import com.arcclash.backend.match.model.MatchStatus;
 import com.arcclash.backend.match.repository.MatchRepository;
 import com.arcclash.backend.match.snapshot.GameSnapshotCodec;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -38,18 +38,24 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The human participant's gameplay commands. Each command is one transaction:
+ * The human participant's gameplay commands. Each command:
  * <ol>
- *     <li>authorize the participant token (before anything else, including replays);</li>
- *     <li>lock the match row, serializing all commands on this match across instances;</li>
- *     <li>reject legacy or finished matches;</li>
+ *     <li>authorizes the participant token before anything else, including replays, in its own
+ *         short transaction that records the token's first use (see {@link MatchAccessService});</li>
+ * </ol>
+ * and then, in one transaction:
+ * <ol>
+ *     <li>locks the match row, serializing all commands on this match across instances;</li>
+ *     <li>rejects legacy matches;</li>
  *     <li>if the named position was already filled with the same content, it is an idempotent
  *         replay and nothing changes; with different content it is {@code already-submitted};</li>
- *     <li>check the phase and that the position is the current one ({@code stale-position});</li>
- *     <li>validate through the domain rules and apply; CPU turns that become due run in the same
- *         transaction.</li>
+ *     <li>checks the phase and that the position is the current one ({@code stale-position});</li>
+ *     <li>validates through the domain rules and applies; CPU turns that become due run in the
+ *         same transaction.</li>
  * </ol>
- * A rule violation rolls the transaction back, so rejected commands consume nothing.
+ * A rule violation rolls the transaction back, so rejected commands consume nothing. A token that
+ * has authorized a request can never be replaced afterwards, so the authorization cannot become
+ * stale while the command waits for the lock.
  */
 @Service
 public class MatchCommandService {
@@ -61,10 +67,11 @@ public class MatchCommandService {
     private final GameSnapshotCodec codec;
     private final RandomSource random;
     private final Clock clock;
+    private final TransactionTemplate transactions;
 
     public MatchCommandService(MatchAccessService access, MatchRepository matches, MatchStateStore store,
                                MatchProgression progression, MatchDuelCoordinator coordinator, GameSnapshotCodec codec,
-                               RandomSource random, Clock clock) {
+                               RandomSource random, Clock clock, TransactionTemplate transactions) {
         this.access = access;
         this.matches = matches;
         this.store = store;
@@ -73,6 +80,7 @@ public class MatchCommandService {
         this.codec = codec;
         this.random = random;
         this.clock = clock;
+        this.transactions = transactions;
     }
 
     public record DraftPick(int setNumber, int pickNumber, String characterId) {
@@ -87,10 +95,12 @@ public class MatchCommandService {
     public record DuelSubmission(int setNumber, int duelNumber, String characterId, Stance stance, String magicId) {
     }
 
-    @Transactional
     public ParticipantAccess draftPick(UUID matchId, String authorization, DraftPick command) {
-        ParticipantAccess caller = access.authorize(matchId, authorization);
-        MatchState state = lockAndLoad(matchId);
+        return execute(matchId, authorization, (caller, state) -> draftPick(caller, state, command));
+    }
+
+    private ParticipantAccess draftPick(ParticipantAccess caller, MatchState state, DraftPick command) {
+        UUID matchId = state.matchId();
         PlayerSide human = caller.seat();
 
         var existing = state.pick(human, command.setNumber(), command.pickNumber());
@@ -117,10 +127,11 @@ public class MatchCommandService {
         return caller;
     }
 
-    @Transactional
     public ParticipantAccess selectMagic(UUID matchId, String authorization, MagicSelectionCommand command) {
-        ParticipantAccess caller = access.authorize(matchId, authorization);
-        MatchState state = lockAndLoad(matchId);
+        return execute(matchId, authorization, (caller, state) -> selectMagic(caller, state, command));
+    }
+
+    private ParticipantAccess selectMagic(ParticipantAccess caller, MatchState state, MagicSelectionCommand command) {
         PlayerSide human = caller.seat();
         List<String> requested = command.magicIds() == null ? List.of() : command.magicIds();
 
@@ -140,10 +151,12 @@ public class MatchCommandService {
         return caller;
     }
 
-    @Transactional
     public ParticipantAccess chooseEvent(UUID matchId, String authorization, EventChoice command) {
-        ParticipantAccess caller = access.authorize(matchId, authorization);
-        MatchState state = lockAndLoad(matchId);
+        return execute(matchId, authorization, (caller, state) -> chooseEvent(caller, state, command));
+    }
+
+    private ParticipantAccess chooseEvent(ParticipantAccess caller, MatchState state, EventChoice command) {
+        UUID matchId = state.matchId();
         PlayerSide human = caller.seat();
 
         List<MatchEventOfferEntity> offer = state.eventOffers(command.setNumber(), command.duelNumber());
@@ -167,10 +180,12 @@ public class MatchCommandService {
         return caller;
     }
 
-    @Transactional
     public ParticipantAccess submitDuel(UUID matchId, String authorization, DuelSubmission command) {
-        ParticipantAccess caller = access.authorize(matchId, authorization);
-        MatchState state = lockAndLoad(matchId);
+        return execute(matchId, authorization, (caller, state) -> submitDuel(caller, state, command));
+    }
+
+    private ParticipantAccess submitDuel(ParticipantAccess caller, MatchState state, DuelSubmission command) {
+        UUID matchId = state.matchId();
         PlayerSide human = caller.seat();
         PlayerSide cpuSeat = state.cpuSeat();
 
@@ -214,6 +229,17 @@ public class MatchCommandService {
         state.currentSet().recordScore(setScore);
         progression.afterDuelResolved(state, duel, game);
         return caller;
+    }
+
+    /** One command step on the locked, freshly loaded match state of an authorized caller. */
+    @FunctionalInterface
+    private interface CommandStep {
+        ParticipantAccess apply(ParticipantAccess caller, MatchState state);
+    }
+
+    private ParticipantAccess execute(UUID matchId, String authorization, CommandStep step) {
+        ParticipantAccess caller = access.authorize(matchId, authorization);
+        return transactions.execute(status -> step.apply(caller, lockAndLoad(matchId)));
     }
 
     private MatchState lockAndLoad(UUID matchId) {

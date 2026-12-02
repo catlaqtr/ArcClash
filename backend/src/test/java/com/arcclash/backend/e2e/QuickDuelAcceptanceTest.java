@@ -272,7 +272,13 @@ class QuickDuelAcceptanceTest {
         UUID matchId = UUID.fromString(first.body().get("matchId").asString());
         assertThat(api.view(new Player(matchId, oldToken)).status()).as("the earlier token is invalidated").isEqualTo(404);
         assertThat(api.view(new Player(matchId, newToken)).status()).isEqualTo(200);
+        Response afterUse = api.createMatch("QUICK_DUEL", key);
+        assertThat(afterUse.status()).as("a used token is never replaced").isEqualTo(409);
+        assertThat(afterUse.body().get("code").asString()).isEqualTo("creation-replay-expired");
+        assertThat(afterUse.raw()).doesNotContain(newToken);
+        assertThat(api.view(new Player(matchId, newToken)).status()).isEqualTo(200);
         assertThat(api.createMatch("QUICK_DUEL", "short").status()).isEqualTo(400);
+        assertThat(api.createMatch("QUICK_DUEL", "0".repeat(40)).status()).as("obviously non-random key").isEqualTo(400);
         assertThat(output.getAll()).doesNotContain(key, oldToken, newToken);
     }
 

@@ -15,6 +15,7 @@ import com.arcclash.backend.match.repository.MatchDuelRepository;
 import com.arcclash.backend.match.repository.MatchDuelSubmissionRepository;
 import com.arcclash.backend.match.repository.MatchEventOfferRepository;
 import com.arcclash.backend.match.repository.MatchMagicSelectionRepository;
+import com.arcclash.backend.match.repository.MatchParticipantRepository;
 import com.arcclash.backend.match.repository.MatchRepository;
 import com.arcclash.backend.match.repository.MatchSetRepository;
 import com.arcclash.backend.match.service.MatchCommandService.DraftPick;
@@ -89,6 +90,8 @@ class PveMatchFlowIntegrationTest {
     private MatchViewService views;
     @Autowired
     private MatchRepository matchRepository;
+    @Autowired
+    private MatchParticipantRepository participantRepository;
     @Autowired
     private MatchSetRepository setRepository;
     @Autowired
@@ -318,32 +321,69 @@ class PveMatchFlowIntegrationTest {
         assertProblem(() -> commands.draftPick(first.matchId(), second.authorization(), new DraftPick(1, 1, "x")),
                 MatchProblem.MATCH_NOT_FOUND);
         assertThat(views.view(first.matchId(), first.authorization()).matchId()).isEqualTo(first.matchId());
+
+        // An exact replay of a filled position is still authorized first: it never answers another caller.
+        String picked = driver.view(first).draft().currentOffer().getFirst().id();
+        DraftPick pick = new DraftPick(1, 1, picked);
+        commands.draftPick(first.matchId(), first.authorization(), pick);
+        assertProblem(() -> commands.draftPick(first.matchId(), null, pick), MatchProblem.PARTICIPANT_TOKEN_REQUIRED);
+        assertProblem(() -> commands.draftPick(first.matchId(), "Bearer short", pick),
+                MatchProblem.PARTICIPANT_TOKEN_MALFORMED);
+        assertProblem(() -> commands.draftPick(first.matchId(), second.authorization(), pick), MatchProblem.MATCH_NOT_FOUND);
+        commands.draftPick(first.matchId(), first.authorization(), pick); // the owner's replay succeeds
     }
 
     @Test
-    void creationRetryReissuesTheTokenWithinTheWindowOnly() {
+    void creationRetryReissuesAnUnusedTokenWithinTheWindowOnly() {
         MutableClock mutableClock = (MutableClock) clock;
         String key = "creation-key-" + UUID.randomUUID();
 
         CreatedMatch first = creation.create(MatchMode.QUICK_DUEL, key);
         CreatedMatch retry = creation.create(MatchMode.QUICK_DUEL, key);
+        CreatedMatch secondRetry = creation.create(MatchMode.QUICK_DUEL, key);
 
-        assertThat(retry.matchId()).isEqualTo(first.matchId());
+        assertThat(List.of(retry.matchId(), secondRetry.matchId())).containsOnly(first.matchId());
         assertThat(retry.replayed()).isTrue();
-        assertThat(retry.participantToken()).isNotEqualTo(first.participantToken());
+        assertThat(new HashSet<>(List.of(first.participantToken(), retry.participantToken(),
+                secondRetry.participantToken()))).hasSize(3);
         assertProblem(() -> views.view(first.matchId(), "Bearer " + first.participantToken()), MatchProblem.MATCH_NOT_FOUND);
-        assertThat(views.view(first.matchId(), "Bearer " + retry.participantToken()).matchId()).isEqualTo(first.matchId());
+        assertProblem(() -> views.view(first.matchId(), "Bearer " + retry.participantToken()), MatchProblem.MATCH_NOT_FOUND);
         assertProblem(() -> creation.create(MatchMode.CHAMPIONSHIP, key), MatchProblem.UNSUPPORTED_MATCH_MODE);
         assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, "too-short"), MatchProblem.IDEMPOTENCY_KEY_MALFORMED);
+        assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, "0".repeat(40)), MatchProblem.IDEMPOTENCY_KEY_MALFORMED);
 
         mutableClock.advance(MatchCreationService.CREATION_REPLAY_WINDOW.plusSeconds(1));
         assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, key), MatchProblem.CREATION_REPLAY_EXPIRED);
+        assertThat(views.view(first.matchId(), "Bearer " + secondRetry.participantToken()).matchId())
+                .as("an expired retry leaves the current token working").isEqualTo(first.matchId());
 
-        String secondKey = "creation-key-" + UUID.randomUUID();
-        CreatedMatch other = creation.create(MatchMode.QUICK_DUEL, secondKey);
-        Session session = new Session(other.matchId(), "Bearer " + other.participantToken());
-        driver.step(session); // first draft pick
-        assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, secondKey), MatchProblem.CREATION_REPLAY_EXPIRED);
-        assertThat(matchRepository.findById(other.matchId()).orElseThrow().getStatus()).isEqualTo(MatchStatus.DRAFTING);
+        String pickedKey = "creation-key-" + UUID.randomUUID();
+        CreatedMatch picked = creation.create(MatchMode.QUICK_DUEL, pickedKey);
+        driver.step(new Session(picked.matchId(), "Bearer " + picked.participantToken())); // first draft pick
+        assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, pickedKey), MatchProblem.CREATION_REPLAY_EXPIRED);
+        assertThat(matchRepository.findById(picked.matchId()).orElseThrow().getStatus()).isEqualTo(MatchStatus.DRAFTING);
+    }
+
+    /** A leaked or colliding idempotency key cannot take over a match whose token is already in use. */
+    @Test
+    void creationRetryCannotReplaceATokenThatWasUsed() {
+        String viewedKey = "creation-key-" + UUID.randomUUID();
+        CreatedMatch viewed = creation.create(MatchMode.QUICK_DUEL, viewedKey);
+        String owner = "Bearer " + viewed.participantToken();
+        views.view(viewed.matchId(), owner); // first use: a read
+
+        assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, viewedKey), MatchProblem.CREATION_REPLAY_EXPIRED);
+        assertThat(views.view(viewed.matchId(), owner).matchId()).isEqualTo(viewed.matchId());
+
+        String rejectedKey = "creation-key-" + UUID.randomUUID();
+        CreatedMatch rejected = creation.create(MatchMode.QUICK_DUEL, rejectedKey);
+        String rejectedOwner = "Bearer " + rejected.participantToken();
+        assertProblem(() -> commands.draftPick(rejected.matchId(), rejectedOwner, new DraftPick(1, 2, "x")),
+                MatchProblem.STALE_POSITION); // first use: a rejected command still counts
+
+        assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, rejectedKey), MatchProblem.CREATION_REPLAY_EXPIRED);
+        assertThat(views.view(rejected.matchId(), rejectedOwner).status()).isEqualTo(MatchStatus.DRAFTING);
+        assertThat(participantRepository.findByMatchIdAndSeat(rejected.matchId(), PlayerSide.PLAYER_ONE).orElseThrow()
+                .getAccessTokenUsedAt()).isNotNull();
     }
 }
