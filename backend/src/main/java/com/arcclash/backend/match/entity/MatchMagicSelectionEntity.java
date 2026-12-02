@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 import java.util.Objects;
 import java.util.UUID;
 
-/** One of a player's two selected magic cards for a set (private until committed in a duel). */
+/** One of a player's two selected magic cards for a set, in slot 1 or 2 (private until committed in a duel). */
 @Entity
 @Table(name = "match_magic_selections")
 public class MatchMagicSelectionEntity {
@@ -28,17 +28,24 @@ public class MatchMagicSelectionEntity {
     @Column(name = "player_side", nullable = false)
     private PlayerSide playerSide;
 
+    @Column(name = "slot", nullable = false)
+    private int slot;
+
     @Column(name = "magic_id", nullable = false)
     private String magicId;
 
     protected MatchMagicSelectionEntity() {
     }
 
-    public MatchMagicSelectionEntity(UUID matchId, int setNumber, PlayerSide playerSide, String magicId) {
+    public MatchMagicSelectionEntity(UUID matchId, int setNumber, PlayerSide playerSide, int slot, String magicId) {
+        if (slot < 1 || slot > 2) {
+            throw new IllegalArgumentException("magic slot must be 1 or 2");
+        }
         this.id = UUID.randomUUID();
         this.matchId = Objects.requireNonNull(matchId, "matchId");
         this.setNumber = setNumber;
         this.playerSide = Objects.requireNonNull(playerSide, "playerSide");
+        this.slot = slot;
         this.magicId = Objects.requireNonNull(magicId, "magicId");
     }
 
@@ -56,6 +63,10 @@ public class MatchMagicSelectionEntity {
 
     public PlayerSide getPlayerSide() {
         return playerSide;
+    }
+
+    public int getSlot() {
+        return slot;
     }
 
     public String getMagicId() {

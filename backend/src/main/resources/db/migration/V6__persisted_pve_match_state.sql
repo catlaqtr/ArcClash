@@ -49,16 +49,20 @@ CREATE TABLE match_participants (
     match_id          UUID        NOT NULL REFERENCES matches (id),
     seat              VARCHAR(20) NOT NULL CHECK (seat IN ('PLAYER_ONE', 'PLAYER_TWO')),
     kind              VARCHAR(10) NOT NULL CHECK (kind IN ('HUMAN', 'CPU')),
-    access_token_hash VARCHAR(64),
-    cpu_strategy      VARCHAR(40),
-    deck_snapshot     JSONB       NOT NULL,
+    access_token_hash    VARCHAR(64),
+    access_token_used_at TIMESTAMPTZ,
+    cpu_strategy         VARCHAR(40),
+    deck_snapshot        JSONB       NOT NULL,
     CONSTRAINT uq_participants_seat UNIQUE (match_id, seat),
     CONSTRAINT uq_participants_token UNIQUE (access_token_hash),
     CONSTRAINT chk_participants_human_token CHECK ((kind = 'HUMAN') = (access_token_hash IS NOT NULL)),
+    CONSTRAINT chk_participants_token_use CHECK (access_token_used_at IS NULL OR kind = 'HUMAN'),
     CONSTRAINT chk_participants_cpu_strategy CHECK ((kind = 'CPU') = (cpu_strategy IS NOT NULL))
 );
 
 COMMENT ON COLUMN match_participants.access_token_hash IS 'SHA-256 of the participant token; the token itself is never stored.';
+COMMENT ON COLUMN match_participants.access_token_used_at IS
+    'First request authorized by the current token. Once set, a creation retry can no longer replace the token.';
 COMMENT ON COLUMN match_participants.deck_snapshot IS 'The 21+8 deck pinned at creation.';
 
 -- 3. sets -----------------------------------------------------------------------------------
@@ -79,41 +83,21 @@ CREATE TABLE match_sets (
         ELSE player_two_wins = 3 AND player_one_wins < 3 END)
 );
 
--- 4. magic selections (2 per player per set, enforced by the application) --------------------
+-- 4. magic selections (2 per player per set) ------------------------------------------------
 
 CREATE TABLE match_magic_selections (
     id          UUID PRIMARY KEY,
     match_id    UUID        NOT NULL REFERENCES matches (id),
     set_number  INTEGER     NOT NULL CHECK (set_number >= 1),
     player_side VARCHAR(20) NOT NULL CHECK (player_side IN ('PLAYER_ONE', 'PLAYER_TWO')),
+    slot        INTEGER     NOT NULL CHECK (slot BETWEEN 1 AND 2),
     magic_id    VARCHAR(40) NOT NULL,
+    -- At most two different cards per player per set (LOCKED).
+    CONSTRAINT uq_magic_selections_slot UNIQUE (match_id, set_number, player_side, slot),
     CONSTRAINT uq_magic_selections UNIQUE (match_id, set_number, player_side, magic_id)
 );
 
--- 5. duels ----------------------------------------------------------------------------------
-
-CREATE TABLE match_duels (
-    id              UUID PRIMARY KEY,
-    match_id        UUID        NOT NULL REFERENCES matches (id),
-    set_number      INTEGER     NOT NULL CHECK (set_number >= 1),
-    duel_number     INTEGER     NOT NULL CHECK (duel_number BETWEEN 1 AND 5),
-    event_id        VARCHAR(40) NOT NULL,
-    priority_holder VARCHAR(20) NOT NULL CHECK (priority_holder IN ('PLAYER_ONE', 'PLAYER_TWO')),
-    winner_side     VARCHAR(20) CHECK (winner_side IN ('PLAYER_ONE', 'PLAYER_TWO')),
-    tie_break       VARCHAR(20) CHECK (tie_break IN ('NONE', 'FINAL_SPEED', 'PRIORITY_MARKER')),
-    resolution      JSONB,
-    resolved_at     TIMESTAMPTZ,
-    CONSTRAINT uq_duels_number UNIQUE (match_id, set_number, duel_number),
-    CONSTRAINT uq_duels_scope UNIQUE (id, match_id, set_number),
-    -- A duel is resolved exactly once: all result columns are written together and never partially.
-    CONSTRAINT chk_duels_resolution_complete CHECK (
-        (winner_side IS NULL AND tie_break IS NULL AND resolution IS NULL AND resolved_at IS NULL)
-        OR (winner_side IS NOT NULL AND tie_break IS NOT NULL AND resolution IS NOT NULL AND resolved_at IS NOT NULL))
-);
-
-COMMENT ON COLUMN match_duels.resolution IS 'Immutable resolution: final numbers and ordered explanation steps.';
-
--- 6. event offers ---------------------------------------------------------------------------
+-- 5. event offers ---------------------------------------------------------------------------
 
 CREATE TABLE match_event_offers (
     id            UUID PRIMARY KEY,
@@ -130,6 +114,32 @@ CREATE TABLE match_event_offers (
     CONSTRAINT chk_event_offers_first_duel_single CHECK (duel_number > 1 OR option_number = 1)
 );
 
+-- 6. duels ----------------------------------------------------------------------------------
+
+CREATE TABLE match_duels (
+    id              UUID PRIMARY KEY,
+    match_id        UUID        NOT NULL REFERENCES matches (id),
+    set_number      INTEGER     NOT NULL CHECK (set_number >= 1),
+    duel_number     INTEGER     NOT NULL CHECK (duel_number BETWEEN 1 AND 5),
+    event_id        VARCHAR(40) NOT NULL,
+    priority_holder VARCHAR(20) NOT NULL CHECK (priority_holder IN ('PLAYER_ONE', 'PLAYER_TWO')),
+    winner_side     VARCHAR(20) CHECK (winner_side IN ('PLAYER_ONE', 'PLAYER_TWO')),
+    tie_break       VARCHAR(20) CHECK (tie_break IN ('NONE', 'FINAL_SPEED', 'PRIORITY_MARKER')),
+    resolution      JSONB,
+    resolved_at     TIMESTAMPTZ,
+    CONSTRAINT uq_duels_number UNIQUE (match_id, set_number, duel_number),
+    CONSTRAINT uq_duels_scope UNIQUE (id, match_id, set_number),
+    -- Every duel's event was offered (and persisted) before the duel started.
+    CONSTRAINT fk_duels_event_offer FOREIGN KEY (match_id, set_number, duel_number, event_id)
+        REFERENCES match_event_offers (match_id, set_number, duel_number, event_id),
+    -- A duel is resolved exactly once: all result columns are written together and never partially.
+    CONSTRAINT chk_duels_resolution_complete CHECK (
+        (winner_side IS NULL AND tie_break IS NULL AND resolution IS NULL AND resolved_at IS NULL)
+        OR (winner_side IS NOT NULL AND tie_break IS NOT NULL AND resolution IS NOT NULL AND resolved_at IS NOT NULL))
+);
+
+COMMENT ON COLUMN match_duels.resolution IS 'Immutable resolution: final numbers and ordered explanation steps.';
+
 -- 7. duel submissions -----------------------------------------------------------------------
 
 CREATE TABLE match_duel_submissions (
@@ -144,6 +154,12 @@ CREATE TABLE match_duel_submissions (
     submitted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_submissions_duel_scope FOREIGN KEY (duel_id, match_id, set_number)
         REFERENCES match_duels (id, match_id, set_number),
+    -- A fighter must have been drafted by that player in that set.
+    CONSTRAINT fk_submissions_drafted_fighter FOREIGN KEY (match_id, player_side, set_number, character_id)
+        REFERENCES match_draft_picks (match_id, player_side, set_number, character_id),
+    -- Magic must be one of that player's two selected cards for that set (not checked when NULL).
+    CONSTRAINT fk_submissions_selected_magic FOREIGN KEY (match_id, set_number, player_side, magic_id)
+        REFERENCES match_magic_selections (match_id, set_number, player_side, magic_id),
     CONSTRAINT uq_submissions_per_duel UNIQUE (duel_id, player_side),
     -- A fighter fights at most once per set (LOCKED).
     CONSTRAINT uq_submissions_fighter UNIQUE (match_id, set_number, player_side, character_id)

@@ -16,7 +16,6 @@ import com.arcclash.backend.match.entity.MatchDraftPickEntity;
 import com.arcclash.backend.match.entity.MatchDuelEntity;
 import com.arcclash.backend.match.entity.MatchDuelSubmissionEntity;
 import com.arcclash.backend.match.entity.MatchEventOfferEntity;
-import com.arcclash.backend.match.entity.MatchMagicSelectionEntity;
 import com.arcclash.backend.match.entity.MatchSetEntity;
 import com.arcclash.backend.match.model.MatchStatus;
 import org.springframework.stereotype.Component;
@@ -88,9 +87,7 @@ public class MatchProgression {
             return;
         }
         List<MagicCardDefinition> cpuMagic = cpu.chooseMagic(state);
-        store.addMagicSelections(state, cpuMagic.stream()
-                .map(card -> new MatchMagicSelectionEntity(state.matchId(), set, state.cpuSeat(), card.getId()))
-                .toList());
+        store.addMagicSelection(state, set, state.cpuSeat(), cpuMagic.stream().map(MagicCardDefinition::getId).toList());
         state.match().moveTo(MatchStatus.MAGIC_SELECTION, now());
     }
 

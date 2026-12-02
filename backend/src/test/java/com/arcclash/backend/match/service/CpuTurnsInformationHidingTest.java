@@ -76,10 +76,10 @@ class CpuTurnsInformationHidingTest {
             offers.add(new MatchDraftOfferEntity(id, HUMAN, 1, pick, picked, 1));
         }
         List<MatchMagicSelectionEntity> magic = new ArrayList<>(List.of(
-                new MatchMagicSelectionEntity(id, 1, CPU, "flame-blade"),
-                new MatchMagicSelectionEntity(id, 1, CPU, "time-snare"),
-                new MatchMagicSelectionEntity(id, 1, HUMAN, humanVariant == 0 ? "iron-fortress" : "armor-shatter"),
-                new MatchMagicSelectionEntity(id, 1, HUMAN, humanVariant == 0 ? "dual-momentum" : "winters-grasp")));
+                new MatchMagicSelectionEntity(id, 1, CPU, 1, "flame-blade"),
+                new MatchMagicSelectionEntity(id, 1, CPU, 2, "time-snare"),
+                new MatchMagicSelectionEntity(id, 1, HUMAN, 1, humanVariant == 0 ? "iron-fortress" : "armor-shatter"),
+                new MatchMagicSelectionEntity(id, 1, HUMAN, 2, humanVariant == 0 ? "dual-momentum" : "winters-grasp")));
 
         MatchDuelEntity duelOne = new MatchDuelEntity(id, 1, 1, "blood-moon", CPU);
         duelOne.resolve(HUMAN, TieBreak.NONE, "{}", NOW);

@@ -145,7 +145,7 @@ class QuickDuelAcceptanceTest {
             assertThat(sidePicks).as(side + " made 5 legal picks").hasSize(5);
             assertThat(sideOffers).hasSize(15);
             assertThat(new HashSet<>(sideOffers)).as(side + " was offered 15 distinct characters").hasSize(15);
-            assertThat(magic.findAllByMatchIdOrderBySetNumberAscMagicIdAsc(matchId).stream()
+            assertThat(magic.findAllByMatchIdOrderBySetNumberAscSlotAsc(matchId).stream()
                     .filter(m -> m.getPlayerSide() == side)).as(side + " selected 2 magic cards").hasSize(2);
         }
         List<MatchDuelEntity> played = duels.findAllByMatchIdOrderBySetNumberAscDuelNumberAsc(matchId);

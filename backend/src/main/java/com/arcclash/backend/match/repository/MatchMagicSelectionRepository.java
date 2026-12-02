@@ -8,5 +8,5 @@ import java.util.UUID;
 
 public interface MatchMagicSelectionRepository extends JpaRepository<MatchMagicSelectionEntity, UUID> {
 
-    List<MatchMagicSelectionEntity> findAllByMatchIdOrderBySetNumberAscMagicIdAsc(UUID matchId);
+    List<MatchMagicSelectionEntity> findAllByMatchIdOrderBySetNumberAscSlotAsc(UUID matchId);
 }

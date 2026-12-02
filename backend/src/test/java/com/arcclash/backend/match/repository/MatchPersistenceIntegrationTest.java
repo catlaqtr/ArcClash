@@ -7,6 +7,7 @@ import com.arcclash.backend.game.duel.TieBreak;
 import com.arcclash.backend.game.match.MatchMode;
 import com.arcclash.backend.game.ruleset.Ruleset;
 import com.arcclash.backend.match.entity.MatchDuelEntity;
+import com.arcclash.backend.match.entity.MatchEventOfferEntity;
 import com.arcclash.backend.match.entity.MatchEntity;
 import com.arcclash.backend.match.entity.MatchParticipantEntity;
 import com.arcclash.backend.match.model.MatchStatus;
@@ -35,6 +36,8 @@ class MatchPersistenceIntegrationTest {
     @Autowired
     private MatchDuelRepository duels;
     @Autowired
+    private MatchEventOfferRepository eventOffers;
+    @Autowired
     private GameSnapshotCodec codec;
     @Autowired
     private TransactionTemplate transactions;
@@ -50,6 +53,7 @@ class MatchPersistenceIntegrationTest {
             matches.save(MatchEntity.create(id, MatchMode.QUICK_DUEL, "prototype-1", ruleset, null, NOW));
             participants.save(MatchParticipantEntity.human(id, PlayerSide.PLAYER_ONE, "a".repeat(64), deck));
             participants.save(MatchParticipantEntity.cpu(id, PlayerSide.PLAYER_TWO, "weighted-v1", deck));
+            eventOffers.save(new MatchEventOfferEntity(id, 1, 1, null, 1, "blood-moon"));
             MatchDuelEntity duel = new MatchDuelEntity(id, 1, 1, "blood-moon", PlayerSide.PLAYER_TWO);
             duel.resolve(PlayerSide.PLAYER_ONE, TieBreak.NONE, "{\"winner\":\"PLAYER_ONE\",\"steps\":[]}", NOW);
             duels.save(duel);

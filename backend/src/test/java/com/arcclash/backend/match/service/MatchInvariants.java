@@ -74,7 +74,7 @@ public final class MatchInvariants {
                                     && o.getPickNumber() == pick.getPickNumber()).map(MatchDraftOfferEntity::getCharacterId))
                             .as("pick comes from its offer").contains(pick.getCharacterId());
                 }
-                List<String> selected = magic.findAllByMatchIdOrderBySetNumberAscMagicIdAsc(matchId).stream()
+                List<String> selected = magic.findAllByMatchIdOrderBySetNumberAscSlotAsc(matchId).stream()
                         .filter(m -> m.getSetNumber() == n && m.getPlayerSide() == side).map(m -> m.getMagicId()).toList();
                 assertThat(selected.size()).as("0 or 2 magic cards per set").isIn(0, 2);
                 Set<String> rosterIds = new HashSet<>();

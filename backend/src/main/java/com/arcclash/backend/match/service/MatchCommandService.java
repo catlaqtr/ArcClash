@@ -8,6 +8,7 @@ import com.arcclash.backend.game.duel.DuelSet;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
+import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.magic.MagicHand;
 import com.arcclash.backend.game.magic.MagicSelection;
 import com.arcclash.backend.game.match.DuelCommitment;
@@ -21,7 +22,6 @@ import com.arcclash.backend.match.entity.MatchDuelEntity;
 import com.arcclash.backend.match.entity.MatchDuelSubmissionEntity;
 import com.arcclash.backend.match.entity.MatchEntity;
 import com.arcclash.backend.match.entity.MatchEventOfferEntity;
-import com.arcclash.backend.match.entity.MatchMagicSelectionEntity;
 import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.error.MatchProblem;
 import com.arcclash.backend.match.error.MatchProblemException;
@@ -135,9 +135,7 @@ public class MatchCommandService {
             throw new MatchProblemException(MatchProblem.STALE_POSITION);
         }
         MagicHand hand = new MagicSelection(state.deck(human).magic()).select(requested); // invalid-magic-selection
-        store.addMagicSelections(state, hand.getMagicCards().stream()
-                .map(card -> new MatchMagicSelectionEntity(matchId, set, human, card.getId()))
-                .toList());
+        store.addMagicSelection(state, set, human, hand.getMagicCards().stream().map(MagicCardDefinition::getId).toList());
         progression.afterHumanMagicSelection(state);
         return caller;
     }

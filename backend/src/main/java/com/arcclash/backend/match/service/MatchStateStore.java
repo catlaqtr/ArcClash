@@ -24,6 +24,7 @@ import com.arcclash.backend.match.repository.MatchSetRepository;
 import com.arcclash.backend.match.snapshot.GameSnapshotCodec;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -73,7 +74,7 @@ public class MatchStateStore {
                 sets.findAllByMatchIdOrderBySetNumberAsc(match.getId()),
                 offers.findAllByMatchIdOrderBySetNumberAscPickNumberAscOptionNumberAsc(match.getId()),
                 picks.findAllByMatchIdOrderBySetNumberAscPickNumberAsc(match.getId()),
-                magic.findAllByMatchIdOrderBySetNumberAscMagicIdAsc(match.getId()),
+                magic.findAllByMatchIdOrderBySetNumberAscSlotAsc(match.getId()),
                 eventOffers.findAllByMatchIdOrderBySetNumberAscDuelNumberAscOptionNumberAsc(match.getId()),
                 duels.findAllByMatchIdOrderBySetNumberAscDuelNumberAsc(match.getId()),
                 submissions.findAllByMatchId(match.getId()));
@@ -91,8 +92,13 @@ public class MatchStateStore {
         state.picks.add(picks.save(pick));
     }
 
-    public void addMagicSelections(MatchState state, List<MatchMagicSelectionEntity> selections) {
-        state.magicSelections.addAll(magic.saveAll(selections));
+    /** Stores a player's selected magic for a set in slots 1 and 2, in the given order. */
+    public void addMagicSelection(MatchState state, int setNumber, PlayerSide side, List<String> magicIds) {
+        List<MatchMagicSelectionEntity> rows = new ArrayList<>();
+        for (int i = 0; i < magicIds.size(); i++) {
+            rows.add(new MatchMagicSelectionEntity(state.matchId(), setNumber, side, i + 1, magicIds.get(i)));
+        }
+        state.magicSelections.addAll(magic.saveAll(rows));
     }
 
     public void addEventOffers(MatchState state, List<MatchEventOfferEntity> newOffers) {
