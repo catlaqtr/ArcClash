@@ -16,10 +16,15 @@
    - the deck snapshot pinned on each participant (21 characters and 8 magic cards);
    - the duel resolution written once (final numbers and the ordered explanation steps).
 
-   Running matches therefore never change when catalog or balance values change.
-3. **Each command is one transaction:**
-   1. Authorize the participant.
-   2. `SELECT … FOR UPDATE` the match row (5 s lock timeout).
+   Running matches therefore never change when catalog or balance values change. Each document
+   carries a `formatVersion`. The codec reads every supported version: additive fields are
+   tolerated, semantic changes need a new version, and unknown newer versions are rejected. It uses
+   its own JSON mapper, independent of the HTTP configuration. Committed fixtures of format 1 must
+   keep decoding (`GameSnapshotCodecTest`).
+3. **Each command:**
+   1. Authorizes the participant in its own short transaction (which records the token's first
+      use, ADR-0002).
+   2. Then, in one transaction: `SELECT … FOR UPDATE` the match row (5 s lock timeout).
    3. Load the match's rows.
    4. Rebuild the transient domain objects (`restore(...)` factories).
    5. Apply the rules through the existing domain code (`DraftSystem`, `MagicSelection`,
@@ -28,7 +33,11 @@
    7. Commit.
 
    No match state is kept in memory between requests, so any instance can serve any request and a
-   restart loses nothing.
+   restart loses nothing. Every change moves the match's `updated_at` strictly forward, so its
+   `@Version` (the view `version`) increases on every change even if the clock has not advanced.
+   **Views** are read in one read-only `REPEATABLE READ` transaction, so all of a view's queries
+   see the same snapshot. Under the default `READ COMMITTED` a view could mix the states before
+   and after a concurrent command; a regression test reproduced that.
 4. **Natural idempotency.** Every command names the slot it fills (set plus pick number or duel
    number).
    - Same content already stored: a replay that returns the current view and changes nothing.
@@ -39,6 +48,10 @@
 5. **Defence in depth.** `@Version` on the match. Database constraints reject:
    - a second submission per side per duel;
    - a fighter or magic card used twice in a set;
+   - a submitted fighter the player did not draft in that set, or magic the player did not
+     select;
+   - more than two magic selections per player and set;
+   - a duel whose event was not offered;
    - partially resolved duels;
    - repeated draft or event offers;
    - a set winner that does not match the score.

@@ -1,8 +1,9 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-11-28 with `./mvnw clean verify`: 207 tests, all passing. This includes
+**Last verified:** 2026-12-02 with `./mvnw clean verify`: 219 tests, all passing. This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
-Testcontainers. Coverage: 94% of instructions, 83% of branches.
+Testcontainers. Coverage: 95% of instructions, 83% of branches. Server-side randomness in tests is
+seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
 This page records what the code actually does, verified by tests. Game rules live in
 `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` and the API contract in `docs/api.md`. Update this page
@@ -37,10 +38,10 @@ against a rule-based CPU (see `docs/api.md`).
 |---|---|---|
 | Server-authoritative lifecycle | Done | DRAFTING → MAGIC_SELECTION → (EVENT_SELECTION) → AWAITING_DUEL_SUBMISSION → MATCH_COMPLETE; CPU turns run in the same transaction |
 | Authoritative persistence | Done | V6 normalized tables + JSONB snapshots and resolution logs (ADR-0001); state survives restarts |
-| Pinned rules and cards | Done | Ruleset and deck snapshots per match; running matches ignore later catalog changes |
-| Idempotent retries | Done | Position-based replays; creation retries via `Idempotency-Key` |
-| Concurrency protection | Done | Per-match row lock, `@Version`, database constraints; one resolution and one consumption under parallel requests |
-| Viewer-specific views | Done | Structural privacy; verified exactly against the database in acceptance tests |
+| Pinned rules and cards | Done | Ruleset and deck snapshots per match; running matches ignore later catalog changes; versioned snapshot format with committed v1 fixtures |
+| Idempotent retries | Done | Position-based replays (token checked first); creation retries via `Idempotency-Key` only until the token's first use |
+| Concurrency protection | Done | Per-match row lock, `@Version` (increases on every change), database constraints; one resolution and one consumption under parallel requests; token replacement and first use cannot both win |
+| Viewer-specific views | Done | Structural privacy; one consistent snapshot per view; verified exactly against the database in acceptance tests |
 | Errors | Done | RFC 9457 problems with typed codes; no leaked internals |
 | Access control | Partial — **prototype only** | Per-match participant tokens (ADR-0002). Not production authentication |
 | Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
@@ -56,8 +57,9 @@ against a rule-based CPU (see `docs/api.md`).
    - Tokens have no expiry or revocation.
    - There are no accounts and no rate limiting.
    - **Do not deploy publicly before Milestone 7 (accounts, authentication, match ownership).**
-2. **Retry window.** A creation retry re-issues the token only within 10 minutes and before the
-   first pick; after that a lost token means the match cannot be resumed.
+2. **Retry window.** A creation retry re-issues the token only while the current token has never
+   been used, within 10 minutes and before the first pick. After that a lost token means the match
+   cannot be resumed. Until first use, the `Idempotency-Key` is as powerful as the token.
 3. **Legacy matches.** Matches created before V6 are classified `LEGACY` and cannot be resumed
    (`docs/upgrades/V6-legacy-matches.md`). Optional manual cleanup scripts are provided.
 4. **Local databases from before V5** may need the manual V5 recovery

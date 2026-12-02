@@ -51,7 +51,9 @@ be acted for.
 { "mode": "QUICK_DUEL" }
 ```
 
-Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`. Treat the key as a secret.
+Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`. Generate it with a
+cryptographically secure random generator (a random UUID is fine) and treat it as a secret. Keys
+with fewer than 8 distinct characters are rejected as obviously non-random.
 
 - **201 Created** with `Location: /api/matches/{id}`. The body is the only place the token is
   ever shown:
@@ -60,10 +62,16 @@ Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`. Treat t
   { "matchId": "…", "participantToken": "…43 chars…", "tokenType": "Bearer", "match": { …view… } }
   ```
 
-- **200 OK:** a retry with the same `Idempotency-Key` and body, within 10 minutes and before your
-  first draft pick. You get the **same match with a newly issued token**, and earlier tokens stop
-  working.
-- **409 `creation-replay-expired`:** a later retry with the same key. Create a new match instead.
+- **200 OK:** a retry with the same `Idempotency-Key` and body, while the previously issued token
+  has **never been used**, within 10 minutes and before your first draft pick. You get the **same
+  match with a newly issued token**, and earlier tokens stop working.
+  - Your first request with a token (any endpoint, even a rejected command) ends this for good.
+    After that the key can never replace your token.
+  - If you sent several attempts at once, only the token of the last completed attempt works. If
+    a token from a creation response gets 404 `match-not-found` before you ever used it, retry
+    with the same key to get a fresh one.
+- **409 `creation-replay-expired`:** a retry after your token was used, after 10 minutes or after
+  your first pick. Use the token you have, or create a new match.
 - **422 `idempotency-key-reused`:** the same key with a different body.
 - **400 `idempotency-key-malformed`:** the key doesn't have the required format.
 - **422 `unsupported-match-mode`:** `CHAMPIONSHIP`. Only Quick Duel is playable in Phase 2, and
@@ -72,7 +80,9 @@ Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`. Treat t
 
 ### Read your view — `GET /api/matches/{matchId}`
 
-Read-only; it never generates or changes anything.
+It never generates or changes anything in the match. (The first request with a new token, including
+this one, records that the token is in use; see creation retries above.) All of a view's data comes
+from one consistent database snapshot, even while commands on the same match commit.
 
 ### Commands
 
@@ -95,8 +105,9 @@ Rules enforced:
 
 ## Retries and concurrency
 
-- **Same position, same content** (e.g. a lost response): a **replay**. 200 with your current view;
-  nothing changes.
+- **Same position, same content** (e.g. a lost response): a **replay**. 200 with your current view
+  (never older than the original response); nothing changes. The token is checked first, as on
+  every request.
 - **Same position, different content:** 409 `already-submitted`.
 - **Not the current position:** 409 `stale-position`. Reload the view.
 - **Wrong phase for the command:** 409 `wrong-phase`. A finished match returns 409
@@ -126,7 +137,7 @@ All fields are always present (`null` or empty when not applicable).
 | `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic` |
 | `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, both sides' fighter, stance, magic, final stats, power and counter bonus, and the ordered `steps` explanation log |
 | `winner` | Match winner once complete |
-| `version` | Increases on every change |
+| `version` | Strictly increases with every change to the match; replays and rejected commands leave it unchanged. Responses can arrive out of order, so keep the view with the highest version |
 
 Cards appear as `{id, name, factions, attack, defense, speed}`; magic and events as
 `{id, name, description}`.
