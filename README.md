@@ -15,7 +15,8 @@ transparent Duel Power calculation decides every duel — no HP bars, no combat 
 ```
 backend/   Java 21 + Spring Boot 4 modular monolith (Maven)
   src/main/java/com/arcclash/backend/
-    game/      pure, framework-free rules: duel engine, draft, magic, events, match scoring
+    game/      pure, framework-free rules: duel engine and effects, draft, magic, events,
+               synergies, abilities, match scoring
     match/     Spring layer: REST API, orchestration (state machine, CPU turns), access, JPA persistence
     config/    Spring wiring for the game domain
     web/       API error handling

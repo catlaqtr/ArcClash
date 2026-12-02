@@ -252,4 +252,39 @@ class WeightedCpuStrategyTest {
         }
         assertThat(used).contains("spell-shield", "mirror-curse");
     }
+
+    /** Every printed effect kind, on both targets, is scored and played legally. */
+    @Test
+    void everyPrintedEffectKindIsHandledLegally() {
+        List<MagicCardDefinition> deck = List.of(
+                card("self-swap", new PrintedEffect.Swap(EffectTarget.SELF, Stat.ATTACK, Stat.SPEED)),
+                card("force-self", new PrintedEffect.ForceStance(EffectTarget.SELF, Stance.DEFENSE)),
+                card("force-opponent", new PrintedEffect.ForceStance(EffectTarget.OPPONENT, Stance.SPEED)),
+                card("randomize-self", new PrintedEffect.RandomizeStance(EffectTarget.SELF)),
+                card("randomize-opponent", new PrintedEffect.RandomizeStance(EffectTarget.OPPONENT)),
+                card("cancel-self", new PrintedEffect.CancelCounterBonus(EffectTarget.SELF)),
+                card("cancel-opponent", new PrintedEffect.CancelCounterBonus(EffectTarget.OPPONENT)),
+                card("power-down", new PrintedEffect.PowerChange(EffectTarget.OPPONENT, -2)));
+        WeightedCpuStrategy cpu = new WeightedCpuStrategy(new SeededRandomSource(15));
+        Random scenario = new Random(16);
+        Set<String> used = new HashSet<>();
+        for (int run = 0; run < 400; run++) {
+            List<CharacterDefinition> roster = randomSubset(DECK.characters(), 5, scenario);
+            List<MagicCardDefinition> magic = cpu.chooseMagic(new CpuMagicContext(deck, roster));
+            List<MagicCardDefinition> hand = List.of(deck.get(scenario.nextInt(8)), deck.get(scenario.nextInt(8)))
+                    .stream().distinct().toList();
+            CpuDuelDecision decision = cpu.chooseDuel(new CpuDuelContext(PlayerSide.PLAYER_TWO, DuelRules.PROTOTYPE,
+                    SynergyRules.NONE, EVENTS.get(scenario.nextInt(4)), roster, roster, null, hand, List.of(), 0, 0));
+            assertThat(deck).containsAll(magic);
+            if (decision.magic() != null) {
+                assertThat(hand).contains(decision.magic());
+                used.add(decision.magic().getId());
+            }
+        }
+        assertThat(used).hasSizeGreaterThan(4);
+    }
+
+    private static MagicCardDefinition card(String id, PrintedEffect effect) {
+        return new MagicCardDefinition(id, id, "Test card " + id + ".", List.of(effect));
+    }
 }

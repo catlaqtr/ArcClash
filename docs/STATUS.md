@@ -1,8 +1,8 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-02 with `./mvnw clean verify`: 221 tests, all passing. This includes
+**Last verified:** 2026-12-02 with `./mvnw clean verify`: 281 tests, all passing. This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
-Testcontainers. Coverage: 95% of instructions, 83% of branches. Server-side randomness in tests is
+Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
 This page records what the code actually does, verified by tests. Game rules live in
@@ -23,14 +23,16 @@ against a rule-based CPU (see `docs/api.md`).
 |---|---|---|
 | Stats, stances, counter cycle, Duel Power formula | Done | Section 4.4 examples A–C, full stance/power matrix |
 | Counter bonus, stat floor, tie-break | Done | +4 (PROVISIONAL); summed-then-floored (D3); final SPD, then alternating marker (D4) |
-| Duel explanation log | Done | Ordered steps in every resolution, stored as JSONB |
-| Effect types | Partial | Additive stat and direct power modifiers. Swap, stance change, counter cancel and protection are not started, so example D's swap is not testable yet |
+| Duel explanation log | Done | Ordered steps in every resolution, stored as JSONB (Phase 3 step types: engine only, storage pending D10) |
+| Effect types | Done in the engine | Additive stat, direct power, stat swaps, forced/random stance changes, counter cancellation, protection; timing contract v2 (design 5.5); example D verified natively. Not yet in play: storage (D10) and rollout (D11) pending |
+| Historical behaviour | Done | Golden tests: 500 seeded prototype-1 resolutions and 300 weighted-v1 decision sets from before Phase 3 are reproduced exactly |
 | Draft | Done | 3 never-before-offered cards per pick; 15/5/10/6 per set; fresh draft each set |
 | Magic | Done | Free choice of 2 of 8; once per set; ≤ 1 per duel; consumed on resolution even if blocked; rejected submissions consume nothing |
 | Battlefield events | Done | 4 PROVISIONAL events (all-fighter and faction effects); random first event; loser chooses 1 of 2, never the previous event |
 | Set and match scoring | Done | First to 3; Quick Duel 1 set; Championship 2 of 3 in the domain and orchestration |
 | CPU opponent | Done | Rule-based weighted strategy (weighted-v1); only its own and public information (ADR-0003) |
-| Roster / battle-order synergies, character abilities | Not started | |
+| Roster / battle-order synergies, character abilities | Mechanism done | Highest tier only, full drafted roster (D2/D3); own previous fighter, reset per set (D4); typed abilities (D5). No content: synergy values await owner review; no character has an ability |
+| Phase 3 content | Defined, not in play | Mirror Curse, Spell Shield, revised starter deck (D1), Chaotic Battlefield (D9) |
 
 ## Backend service, API, persistence
 
@@ -68,8 +70,8 @@ against a rule-based CPU (see `docs/api.md`).
    (`docs/upgrades/V5-draft-uniqueness.md`).
 5. **No timeouts or forfeits.** Abandoned matches stay open indefinitely (timeouts are a PvP-phase
    decision).
-6. **Provisional balance.** The CPU heuristics, event and magic values are untuned; the catalog is
-   Ninja-heavy (D8).
+6. **Provisional balance.** The CPU heuristics, event, magic and synergy values are untuned; the
+   catalog is Ninja-heavy (D8). Nothing has been balance-simulated yet.
 
 ## Progress against the design roadmap (section 16)
 
@@ -79,7 +81,7 @@ against a rule-based CPU (see `docs/api.md`).
 | M1 Pure Duel Engine | Done |
 | M2 Set and draft mechanics | Done |
 | M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
-| M4 Effect system | Partial (additive stat, direct power, faction-targeted events, magic) |
+| M4 Effect system | Engine done (all effect types, synergies, abilities); storage and rollout pending D10/D11 |
 | M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
 | M6 React UI | Not started |
 | M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
@@ -90,8 +92,8 @@ against a rule-based CPU (see `docs/api.md`).
 
 1. ~~Rules-correct core~~ (done 2026-11-28).
 2. ~~Playable PvE Quick Duel via REST~~ (done 2026-11-28).
-3. Effect system expansion: synergies, swap, stance change, counter cancel, protection; example D
-   natively.
+3. Effect system expansion: engine, synergies, abilities and content definitions done (2026-12-02);
+   storage format (D10), rollout (D11) and synergy values awaiting owner decisions.
 4. React + TypeScript frontend with log-driven animations.
 5. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
    any public deployment.**

@@ -43,9 +43,17 @@ Until saved decks exist, both players use this fixed starter deck.
 the first prototype (section 18). Kept as-is for now (owner decision D8, 2026-11-28); a
 data-driven balance pass is planned once matches can be simulated.
 
-Characters have no abilities yet.
+Characters have no abilities. The ability mechanism exists (typed conditions and effects), but
+abilities are designed and balanced separately before any character gets one (owner decision D5,
+2026-12-02).
 
-## Magic (8)
+## Magic
+
+A player's deck has exactly 8 magic cards (LOCKED). The catalog itself may hold more cards, for
+custom decks later. Every named deck lists its cards explicitly, so adding a card never changes an
+existing deck, and running matches keep the definitions pinned at creation.
+
+### Starter deck in play (ruleset `prototype-1`, 8 cards)
 
 Each set a player chooses any 2 of these 8; each chosen card can be committed once per set, at most
 one per duel. Effects apply to the committed fighters of that duel only. "Self" is the caster's
@@ -65,8 +73,31 @@ fighter; "opponent" is the opposing fighter.
 Stat changes count twice when they hit the stat matching the fighter's final stance. Stats are
 floored at 0 after all additive changes are summed.
 
+### Approved, not yet in play
+
+Approved provisionally on 2026-12-02 (D1). They are defined in the catalog, but no new match uses
+them until the storage format (D10) and rollout (D11) decisions are made.
+
+| ID | Name | Effect |
+|---|---|---|
+| `mirror-curse` | Mirror Curse | Swap the opposing fighter's **current** ATK and DEF (transformation stage, after additive changes and the floor) |
+| `spell-shield` | Spell Shield | Negate one harmful card, ability or synergy the opponent aims at your fighter this duel. Battlefield events and your own effects cannot be negated. A negated card is still consumed |
+
+**Revised starter deck (approved, not yet in play):** Flame Blade, Iron Fortress, Lightning Dash,
+Mirror Curse, Weakening Curse, Armor Shatter, Time Snare and Spell Shield. Mirror Curse and Spell
+Shield replace Dual Momentum and Winter's Grasp.
+
+Spell Shield rules (D6):
+- The shield negates the first eligible harmful source in resolution order, meaning one opposing
+  card, ability or synergy with a harmful effect on your fighter.
+- Harmful means: a negative stat change, negative direct Duel Power, a stat swap, a stance change
+  or counter cancellation.
+- All of that source's harmful effects on your fighter are negated; its other effects still apply.
+- The duel log explains what was blocked and why.
+
 **Change history**
 
+- 2026-12-02: Mirror Curse and Spell Shield defined; revised starter deck approved (not yet in play).
 - 2026-11-28 — Removed *Spirit Burst* (+5 direct Duel Power) to bring the magic deck to the LOCKED
   size of 8 (owner decision D1). The engine still supports direct Duel Power modifiers.
 
@@ -85,13 +116,32 @@ before magic (design section 5.5).
 | `knights-kingdom` | Knight's Kingdom | Knight fighters +3 DEF; Pirate fighters −1 ATK |
 | `wind-festival` | Wind Festival | Ninja fighters +1 SPD |
 
-Source in code: `backend/src/main/java/com/arcclash/backend/game/event/BattlefieldEventCatalog.java`
-(ruleset `prototype-1`). Events with stat swaps, protection or stance manipulation are planned for
-the effect-system milestone.
+Source in code: `backend/src/main/java/com/arcclash/backend/game/event/BattlefieldEventCatalog.java`.
+The four events above form the fixed event pool of ruleset `prototype-1`.
+
+**Approved, not yet in play** (D9, 2026-12-02; no event pool contains it until the rollout decision):
+
+| ID | Name | Effect |
+|---|---|---|
+| `chaotic-battlefield` | Chaotic Battlefield | Both fighters' **current** ATK and DEF are swapped (transformation stage). As a public event it can never be negated |
+
+*Magic Seal* is deferred until its interaction with protection, magic cancellation and consumption
+is designed.
 
 **Change history**
 
+- 2026-12-02: Chaotic Battlefield defined (not yet in a pool).
 - 2026-11-28: initial four events approved by the owner (values PROVISIONAL).
+
+## Synergies
+
+Roster and battle-order synergy **mechanisms** exist; no ruleset in play has synergies yet. The
+approved rules are listed below; the proposed values for every faction and battle order await owner
+review (`docs/plans/phase3-effect-system.md`).
+- A roster synergy counts the five drafted fighters, including consumed ones.
+- The highest tier replaces lower ones (D3).
+- A battle-order synergy uses the player's own previous fighter in the set, whether it won or lost,
+  with none in duel 1 (D4).
 
 ## Versioning
 
