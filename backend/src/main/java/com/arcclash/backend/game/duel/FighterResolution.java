@@ -6,15 +6,15 @@ package com.arcclash.backend.game.duel;
  * @param side                 the player
  * @param characterId          the revealed fighter
  * @param baseStats            catalog stats before any effect
- * @param finalStats           stats after all modifiers and the floor at 0
+ * @param finalStats           stats after all modifiers, the floor at 0 and transformations
  * @param submittedStance      the stance the player committed
- * @param finalStance          the stance used for scoring (equal to the submitted stance until
- *                             stance-changing effects exist)
+ * @param finalStance          the stance used for scoring, after stance-changing effects
  * @param baseTotal            final ATK + DEF + SPD
  * @param stanceStatValue      the final stat matching the final stance, counted a second time
  * @param counterBonus         counter bonus received (0 if the stance did not counter)
  * @param directPowerModifier  sum of explicit direct Duel Power modifiers
  * @param finalPower           the Duel Power compared to decide the winner
+ * @param counterBonusCancelled whether an effect cancelled this fighter's counter bonus
  */
 public record FighterResolution(
         PlayerSide side,
@@ -27,7 +27,8 @@ public record FighterResolution(
         int stanceStatValue,
         int counterBonus,
         int directPowerModifier,
-        int finalPower
+        int finalPower,
+        boolean counterBonusCancelled
 ) {
     public boolean receivedCounterBonus() {
         return counterBonus > 0;

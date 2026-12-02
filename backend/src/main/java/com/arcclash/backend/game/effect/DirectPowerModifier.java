@@ -14,4 +14,9 @@ public record DirectPowerModifier(EffectSource source, PlayerSide target, int am
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(target, "target");
     }
+
+    @Override
+    public boolean isHarmful() {
+        return amount < 0;
+    }
 }

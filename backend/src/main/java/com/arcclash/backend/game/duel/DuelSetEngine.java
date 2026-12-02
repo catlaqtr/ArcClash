@@ -4,6 +4,8 @@ import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.character.CharacterRoster;
 import com.arcclash.backend.game.effect.DuelEffect;
 
+import com.arcclash.backend.game.random.RandomSource;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -29,6 +31,20 @@ public class DuelSetEngine {
                                    CharacterRoster secondRoster,
                                    DuelChoice secondChoice,
                                    List<DuelEffect> effects) {
+        return playDuel(set, firstRoster, firstChoice, secondRoster, secondChoice, effects, bound -> {
+            throw new IllegalStateException("this duel has a random effect but no random source");
+        });
+    }
+
+    /** Plays a duel whose effects may need server-side randomness (e.g. a random stance change). */
+    public DuelResolution playDuel(DuelSet set,
+                                   CharacterRoster firstRoster,
+                                   DuelChoice firstChoice,
+                                   CharacterRoster secondRoster,
+                                   DuelChoice secondChoice,
+                                   List<DuelEffect> effects,
+                                   RandomSource random) {
+        Objects.requireNonNull(random, "random");
         Objects.requireNonNull(set, "set");
         Objects.requireNonNull(firstRoster, "firstRoster");
         Objects.requireNonNull(firstChoice, "firstChoice");
@@ -50,7 +66,8 @@ public class DuelSetEngine {
                 new DuelSide(firstFighter, firstChoice.getStance()),
                 new DuelSide(secondFighter, secondChoice.getStance()),
                 effects,
-                set.getPriorityHolder());
+                set.getPriorityHolder(),
+                random);
 
         set.recordWin(resolution.winner());
         firstRoster.playCharacter(firstChoice.getCharacterId());

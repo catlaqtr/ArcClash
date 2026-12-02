@@ -148,6 +148,16 @@ public class GameSnapshotCodec {
 
     // --- helpers ------------------------------------------------------------------------------
 
+    /**
+     * Phase 3 effects (protection, swaps, stance changes, counter cancellation) have no persisted
+     * format yet: that is pending the owner's storage decision (D10). No pinned content produces
+     * them, so reaching this is a programming error, never a silent loss of information.
+     */
+    private static IllegalStateException notPersistedYet(Object element) {
+        return new IllegalStateException("no persisted format yet for " + element.getClass().getSimpleName()
+                + " (pending storage decision D10)");
+    }
+
     private static void requireSupported(int formatVersion, String document) {
         if (formatVersion != FORMAT_VERSION) {
             throw new MatchDataCorruptionException("stored " + document + " snapshot has unsupported format version "
@@ -298,6 +308,12 @@ public class GameSnapshotCodec {
                 map.put("winnerPower", s.winnerPower());
                 map.put("loserPower", s.loserPower());
             }
+            case DuelStep.ProtectionGranted s -> throw notPersistedYet(s);
+            case DuelStep.EffectNegated s -> throw notPersistedYet(s);
+            case DuelStep.StatsSwapped s -> throw notPersistedYet(s);
+            case DuelStep.StanceChanged s -> throw notPersistedYet(s);
+            case DuelStep.CounterBonusCancelled s -> throw notPersistedYet(s);
+            case DuelStep.CounterBonusWithheld s -> throw notPersistedYet(s);
         }
         return map;
     }
