@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class WeightedCpuStrategyTest {
 
     private static final Deck DECK = Deck.starter();
-    private static final List<BattlefieldEventDefinition> EVENTS = new BattlefieldEventCatalog().getEvents();
+    private static final List<BattlefieldEventDefinition> EVENTS = new BattlefieldEventCatalog().getPrototype1Events();
 
     private static List<CharacterDefinition> randomSubset(List<CharacterDefinition> source, int size, Random random) {
         List<CharacterDefinition> copy = new ArrayList<>(source);

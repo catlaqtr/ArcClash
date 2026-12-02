@@ -29,7 +29,7 @@ class BattlefieldEventCatalogTest {
     private static final CharacterDefinition NINJA = fighter("n", "Ninja");
     private static final CharacterDefinition MAGE = fighter("m", "Mage");
 
-    private final List<BattlefieldEventDefinition> events = new BattlefieldEventCatalog().getEvents();
+    private final List<BattlefieldEventDefinition> events = new BattlefieldEventCatalog().getPrototype1Events();
 
     private static CharacterDefinition fighter(String id, String faction) {
         return new CharacterDefinition(id, id, new CharacterStats(5, 5, 5), Set.of(faction));
@@ -100,5 +100,27 @@ class BattlefieldEventCatalogTest {
         assertThat(result.playerOne().finalStats().getSpeed()).isZero();
         assertThat(result.steps()).contains(new DuelStep.StatFloored(PLAYER_ONE, Stat.SPEED, -2));
         assertThat(result.playerTwo().finalStats().getSpeed()).isEqualTo(8); // 10 - 2
+    }
+
+    @Test
+    void prototypeOnePoolNeverChangesWhenTheCatalogGrows() {
+        BattlefieldEventCatalog catalog = new BattlefieldEventCatalog();
+        assertThat(catalog.getPrototype1Events()).extracting(BattlefieldEventDefinition::getId)
+                .containsExactly("blood-moon", "heavy-fog", "knights-kingdom", "wind-festival");
+        assertThat(com.arcclash.backend.game.ruleset.Ruleset.PROTOTYPE_1.events()).isEqualTo(catalog.getPrototype1Events());
+        assertThat(catalog.getAllEvents()).extracting(BattlefieldEventDefinition::getId)
+                .contains("chaotic-battlefield").doesNotHaveDuplicates();
+    }
+
+    /** D9: Chaotic Battlefield swaps both fighters' current ATK and DEF at the transformation stage. */
+    @Test
+    void chaoticBattlefieldSwapsBothFightersAttackAndDefense() {
+        BattlefieldEventDefinition chaos = new BattlefieldEventCatalog().event("chaotic-battlefield");
+        EffectSource source = EffectSource.battlefieldEvent("chaotic-battlefield", "Chaotic Battlefield");
+
+        assertThat(chaos.effectsFor(KNIGHT, PIRATE)).containsExactly(
+                new com.arcclash.backend.game.effect.StatSwap(source, PLAYER_ONE, Stat.ATTACK, Stat.DEFENSE),
+                new com.arcclash.backend.game.effect.StatSwap(source, PLAYER_TWO, Stat.ATTACK, Stat.DEFENSE));
+        assertThat(source.controller()).as("a public event can never be negated").isNull();
     }
 }

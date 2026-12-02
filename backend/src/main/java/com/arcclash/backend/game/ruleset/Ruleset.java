@@ -24,7 +24,7 @@ public record Ruleset(String version, DuelRules duelRules, List<BattlefieldEvent
 
     /** First PvE prototype ruleset: +4 counter bonus and the four initial events. */
     public static final Ruleset PROTOTYPE_1 =
-            new Ruleset("prototype-1", DuelRules.PROTOTYPE, new BattlefieldEventCatalog().getEvents());
+            new Ruleset("prototype-1", DuelRules.PROTOTYPE, new BattlefieldEventCatalog().getPrototype1Events());
 
     public Ruleset {
         if (version == null || version.isBlank()) {

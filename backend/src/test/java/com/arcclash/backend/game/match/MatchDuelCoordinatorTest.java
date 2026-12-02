@@ -37,7 +37,7 @@ class MatchDuelCoordinatorTest {
     };
     private final MatchDuelCoordinator coordinator = new MatchDuelCoordinator();
     private final MagicSelection magicSelection = new MagicSelection(new MagicCardCatalog().getStarterDeck());
-    private final List<BattlefieldEventDefinition> events = new BattlefieldEventCatalog().getEvents();
+    private final List<BattlefieldEventDefinition> events = new BattlefieldEventCatalog().getPrototype1Events();
     private GameMatch match;
     private CharacterRoster roster1;
     private CharacterRoster roster2;
