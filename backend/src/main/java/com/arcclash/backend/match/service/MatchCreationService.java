@@ -1,9 +1,9 @@
 package com.arcclash.backend.match.service;
 
-import com.arcclash.backend.game.deck.Deck;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.match.MatchMode;
 import com.arcclash.backend.game.ruleset.Ruleset;
+import com.arcclash.backend.game.ruleset.StarterContent;
 import com.arcclash.backend.match.access.ParticipantTokens;
 import com.arcclash.backend.match.access.ParticipantTokens.IssuedToken;
 import com.arcclash.backend.match.entity.MatchEntity;
@@ -63,11 +63,12 @@ public class MatchCreationService {
     private final GameSnapshotCodec codec;
     private final TransactionTemplate transactions;
     private final Clock clock;
+    private final StarterContent content;
 
     public MatchCreationService(MatchRepository matches, MatchParticipantRepository participants,
                                 MatchStateStore store, MatchProgression progression, MatchModePolicy modes,
                                 ParticipantTokens tokens, GameSnapshotCodec codec, TransactionTemplate transactions,
-                                Clock clock) {
+                                Clock clock, StarterContent newMatchContent) {
         this.matches = matches;
         this.participants = participants;
         this.store = store;
@@ -77,6 +78,7 @@ public class MatchCreationService {
         this.codec = codec;
         this.transactions = transactions;
         this.clock = clock;
+        this.content = newMatchContent;
     }
 
     /** The new (or replayed) match and the plain participant token for its human seat. */
@@ -119,8 +121,9 @@ public class MatchCreationService {
 
     private CreatedMatch createNew(MatchMode mode, String keyHash) {
         OffsetDateTime now = OffsetDateTime.now(clock);
-        Ruleset ruleset = Ruleset.PROTOTYPE_1;
-        String deckSnapshot = codec.writeDeck(Deck.starter());
+        // Pinned for the match's whole life: later content changes never alter it (D11).
+        Ruleset ruleset = content.ruleset();
+        String deckSnapshot = codec.writeDeck(content.deck());
         IssuedToken token = tokens.issue();
         UUID id = UUID.randomUUID();
         MatchEntity match = MatchEntity.create(id, mode, ruleset.version(), codec.writeRuleset(ruleset), keyHash, now);

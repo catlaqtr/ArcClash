@@ -90,8 +90,13 @@ public record MatchView(
     public record StatsView(int attack, int defense, int speed) {
     }
 
-    public record DuelSideView(CardView fighter, Stance stance, MagicCardView magic, StatsView finalStats,
-                               int finalPower, int counterBonus, int directPowerModifier) {
+    /**
+     * @param stance      the stance the player submitted
+     * @param finalStance the stance used for scoring, after stance-changing effects (equal to
+     *                    {@code stance} unless an effect changed it)
+     */
+    public record DuelSideView(CardView fighter, Stance stance, Stance finalStance, MagicCardView magic,
+                               StatsView finalStats, int finalPower, int counterBonus, int directPowerModifier) {
     }
 
     /** @param steps the ordered explanation log stored at resolution */

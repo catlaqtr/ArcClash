@@ -4,6 +4,9 @@ import com.arcclash.backend.BackendApplication;
 import com.arcclash.backend.e2e.HttpApiClient.Command;
 import com.arcclash.backend.e2e.HttpApiClient.Player;
 import org.junit.jupiter.api.Test;
+import com.arcclash.backend.game.ruleset.StarterContent;
+import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.testcontainers.junit.jupiter.Container;
@@ -11,7 +14,15 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,8 +37,26 @@ class RestartRecoveryAcceptanceTest {
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17");
 
     private static ConfigurableApplicationContext startApplication() {
+        return startApplication(null);
+    }
+
+    /**
+     * @param newMatchContent content for newly created matches, or {@code null} for the default.
+     *                        Test-only: replaces the {@code newMatchContent} bean definition, so no
+     *                        property or runtime flag is involved.
+     */
+    private static ConfigurableApplicationContext startApplication(StarterContent newMatchContent) {
+        SpringApplicationBuilder builder = new SpringApplicationBuilder(BackendApplication.class);
+        if (newMatchContent != null) {
+            builder.initializers(context -> context.addBeanFactoryPostProcessor(beanFactory -> {
+                BeanDefinitionRegistry registry = (BeanDefinitionRegistry) beanFactory;
+                registry.removeBeanDefinition("newMatchContent");
+                registry.registerBeanDefinition("newMatchContent",
+                        new RootBeanDefinition(StarterContent.class, () -> newMatchContent));
+            }));
+        }
         // Command-line arguments outrank application.properties (builder properties would not).
-        return new SpringApplicationBuilder(BackendApplication.class).run(
+        return builder.run(
                 "--server.port=0",
                 "--spring.datasource.url=" + POSTGRES.getJdbcUrl(),
                 "--spring.datasource.username=" + POSTGRES.getUsername(),
@@ -40,10 +69,62 @@ class RestartRecoveryAcceptanceTest {
 
     @Test
     void aMatchSurvivesAnApplicationRestart() {
-        Random random = new Random(11);
+        Player player = playAcrossARestart(null, new Random(11));
+        assertStoredFormat(player, 2);
+    }
+
+    /**
+     * A match created under prototype-1 keeps its pinned rules, cards and version-1 documents after
+     * the application restarts with prototype-2 as the default for new matches (D11).
+     */
+    @Test
+    void aPrototypeOneMatchKeepsItsRulesAcrossARestartToTheNewDefault() {
+        Player player = playAcrossARestart(StarterContent.PROTOTYPE_1, new Random(12));
+
+        assertStoredFormat(player, 1);
+        assertThat(query("SELECT DISTINCT ruleset_version FROM matches WHERE id = ?", player.matchId()))
+                .containsExactly("prototype-1");
+        assertThat(query("SELECT DISTINCT event_id FROM match_duels WHERE match_id = ?", player.matchId()))
+                .isSubsetOf("blood-moon", "heavy-fog", "knights-kingdom", "wind-festival");
+        assertThat(query("SELECT magic_id FROM match_magic_selections WHERE match_id = ?", player.matchId()))
+                .isSubsetOf("flame-blade", "iron-fortress", "lightning-dash", "dual-momentum", "weakening-curse",
+                        "armor-shatter", "time-snare", "winters-grasp");
+        assertThat(query("SELECT resolution::text FROM match_duels WHERE match_id = ?", player.matchId()))
+                .noneMatch(json -> json.contains("SYNERGY"));
+    }
+
+    /** Every stored document of the match (ruleset, both decks, every resolution) has this format version. */
+    private static void assertStoredFormat(Player player, int version) {
+        List<String> versions = new ArrayList<>();
+        versions.addAll(query("SELECT ruleset_snapshot ->> 'formatVersion' FROM matches WHERE id = ?", player.matchId()));
+        versions.addAll(query("SELECT deck_snapshot ->> 'formatVersion' FROM match_participants WHERE match_id = ?",
+                player.matchId()));
+        versions.addAll(query("SELECT resolution ->> 'formatVersion' FROM match_duels WHERE match_id = ?",
+                player.matchId()));
+        assertThat(versions).hasSizeGreaterThan(5).containsOnly(String.valueOf(version));
+    }
+
+    private static List<String> query(String sql, UUID matchId) {
+        try (Connection connection = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
+                POSTGRES.getPassword()); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setObject(1, matchId);
+            List<String> values = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    values.add(rows.getString(1));
+                }
+            }
+            return values;
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Plays part of a match on one instance, stops it, and finishes the match on a fresh default instance. */
+    private static Player playAcrossARestart(StarterContent contentBeforeRestart, Random random) {
         Player player;
         JsonNode beforeRestart;
-        try (ConfigurableApplicationContext first = startApplication()) {
+        try (ConfigurableApplicationContext first = startApplication(contentBeforeRestart)) {
             HttpApiClient api = client(first);
             player = api.createQuickDuel();
             JsonNode view = api.view(player).body();
@@ -70,6 +151,8 @@ class RestartRecoveryAcceptanceTest {
             }
             assertThat(view.get("status").asString()).isEqualTo("MATCH_COMPLETE");
             assertThat(view.get("duels").size()).isGreaterThanOrEqualTo(beforeRestart.get("duels").size());
+            assertThat(view.get("rulesetVersion").asString()).isEqualTo(beforeRestart.get("rulesetVersion").asString());
         }
+        return player;
     }
 }

@@ -161,7 +161,7 @@ public class MatchViewAssembler {
     private static DuelSideView side(MatchState state, PlayerSide side, FighterDocument fighter) {
         Deck deck = state.deck(side);
         return new DuelSideView(card(deck.character(fighter.characterId())), Stance.valueOf(fighter.submittedStance()),
-                fighter.magicId() == null ? null : magicCard(deck.magicCard(fighter.magicId())),
+                Stance.valueOf(fighter.finalStance()), fighter.magicId() == null ? null : magicCard(deck.magicCard(fighter.magicId())),
                 new StatsView(fighter.finalStats().attack(), fighter.finalStats().defense(), fighter.finalStats().speed()),
                 fighter.finalPower(), fighter.counterBonus(), fighter.directPowerModifier());
     }

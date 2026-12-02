@@ -6,6 +6,7 @@ import com.arcclash.backend.game.cpu.WeightedCpuStrategy;
 import com.arcclash.backend.game.match.MatchDuelCoordinator;
 import com.arcclash.backend.game.random.RandomSource;
 import com.arcclash.backend.game.random.SecureRandomSource;
+import com.arcclash.backend.game.ruleset.StarterContent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -18,6 +19,15 @@ public class GameConfiguration {
     @Bean
     RandomSource randomSource() {
         return new SecureRandomSource();
+    }
+
+    /**
+     * What newly created matches pin (owner decision D11). Fixed in code; tests may override the
+     * bean to create matches of an older ruleset. Not a runtime flag: no property selects it.
+     */
+    @Bean
+    StarterContent newMatchContent() {
+        return StarterContent.FOR_NEW_MATCHES;
     }
 
     @Bean

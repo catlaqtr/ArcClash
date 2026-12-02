@@ -3,6 +3,7 @@ package com.arcclash.backend.match.service;
 import com.arcclash.backend.TestcontainersConfiguration;
 import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.deck.Deck;
+import com.arcclash.backend.game.ruleset.StarterContent;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
@@ -146,7 +147,7 @@ class PveMatchFlowIntegrationTest {
         assertThat(view.you()).isEqualTo(PlayerSide.PLAYER_ONE);
         assertThat(view.draft().pickNumber()).isEqualTo(1);
         assertThat(view.draft().currentOffer()).hasSize(3);
-        assertThat(view.rulesetVersion()).isEqualTo("prototype-1");
+        assertThat(view.rulesetVersion()).as("new matches pin prototype-2 (D11)").isEqualTo("prototype-2");
         List<MatchDraftOfferEntity> cpuOffers = offerRepository
                 .findAllByMatchIdOrderBySetNumberAscPickNumberAscOptionNumberAsc(session.matchId()).stream()
                 .filter(o -> o.getPlayerSide() == PlayerSide.PLAYER_TWO).toList();
@@ -236,7 +237,7 @@ class PveMatchFlowIntegrationTest {
         MatchView view = advanceUntil(session, AwaitingAction.YOUR_DUEL_SUBMISSION);
         DuelSubmission legal = driver.submission(view);
         List<String> selected = view.magic().selected().stream().map(e -> e.card().id()).toList();
-        String unselected = Deck.starter().magic().stream().map(MagicCardDefinition::getId)
+        String unselected = StarterContent.FOR_NEW_MATCHES.deck().magic().stream().map(MagicCardDefinition::getId)
                 .filter(id -> !selected.contains(id)).findFirst().orElseThrow();
         assertViolation(() -> commands.submitDuel(session.matchId(), session.authorization(),
                 new DuelSubmission(1, 1, legal.characterId(), Stance.ATTACK, unselected)), RuleViolation.MAGIC_NOT_SELECTED);
