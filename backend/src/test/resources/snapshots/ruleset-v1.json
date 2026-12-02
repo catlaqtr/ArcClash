@@ -1,0 +1,56 @@
+{
+  "formatVersion" : 1,
+  "version" : "prototype-1",
+  "counterBonus" : 4,
+  "events" : [ {
+    "id" : "blood-moon",
+    "name" : "Blood Moon",
+    "description" : "All fighters gain +2 ATK.",
+    "effects" : [ {
+      "kind" : "ALL_FIGHTERS",
+      "target" : null,
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : 2
+    } ]
+  }, {
+    "id" : "heavy-fog",
+    "name" : "Heavy Fog",
+    "description" : "All fighters lose 2 SPD.",
+    "effects" : [ {
+      "kind" : "ALL_FIGHTERS",
+      "target" : null,
+      "faction" : null,
+      "stat" : "SPEED",
+      "amount" : -2
+    } ]
+  }, {
+    "id" : "knights-kingdom",
+    "name" : "Knight's Kingdom",
+    "description" : "Knight fighters gain +3 DEF; Pirate fighters lose 1 ATK.",
+    "effects" : [ {
+      "kind" : "FACTION",
+      "target" : null,
+      "faction" : "Knight",
+      "stat" : "DEFENSE",
+      "amount" : 3
+    }, {
+      "kind" : "FACTION",
+      "target" : null,
+      "faction" : "Pirate",
+      "stat" : "ATTACK",
+      "amount" : -1
+    } ]
+  }, {
+    "id" : "wind-festival",
+    "name" : "Wind Festival",
+    "description" : "Ninja fighters gain +1 SPD.",
+    "effects" : [ {
+      "kind" : "FACTION",
+      "target" : null,
+      "faction" : "Ninja",
+      "stat" : "SPEED",
+      "amount" : 1
+    } ]
+  } ]
+}

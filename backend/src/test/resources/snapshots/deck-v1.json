@@ -1,0 +1,252 @@
+{
+  "formatVersion" : 1,
+  "characters" : [ {
+    "id" : "ninja_shadow_blade",
+    "name" : "Shadow Blade",
+    "attack" : 8,
+    "defense" : 4,
+    "speed" : 9,
+    "factions" : [ "Ninja" ]
+  }, {
+    "id" : "ninja_mist_runner",
+    "name" : "Mist Runner",
+    "attack" : 6,
+    "defense" : 5,
+    "speed" : 10,
+    "factions" : [ "Ninja" ]
+  }, {
+    "id" : "ninja_silent_fang",
+    "name" : "Silent Fang",
+    "attack" : 9,
+    "defense" : 3,
+    "speed" : 8,
+    "factions" : [ "Ninja" ]
+  }, {
+    "id" : "ninja_ember_step",
+    "name" : "Ember Step",
+    "attack" : 7,
+    "defense" : 5,
+    "speed" : 8,
+    "factions" : [ "Ninja" ]
+  }, {
+    "id" : "ninja_moon_veil",
+    "name" : "Moon Veil",
+    "attack" : 5,
+    "defense" : 7,
+    "speed" : 9,
+    "factions" : [ "Ninja" ]
+  }, {
+    "id" : "ninja_steel_leaf",
+    "name" : "Steel Leaf",
+    "attack" : 7,
+    "defense" : 7,
+    "speed" : 7,
+    "factions" : [ "Ninja" ]
+  }, {
+    "id" : "pirate_storm_captain",
+    "name" : "Storm Captain",
+    "attack" : 8,
+    "defense" : 6,
+    "speed" : 6,
+    "factions" : [ "Pirate" ]
+  }, {
+    "id" : "pirate_reef_warden",
+    "name" : "Reef Warden",
+    "attack" : 5,
+    "defense" : 9,
+    "speed" : 5,
+    "factions" : [ "Pirate" ]
+  }, {
+    "id" : "pirate_tide_raider",
+    "name" : "Tide Raider",
+    "attack" : 8,
+    "defense" : 5,
+    "speed" : 8,
+    "factions" : [ "Pirate" ]
+  }, {
+    "id" : "pirate_blackwake",
+    "name" : "Blackwake",
+    "attack" : 9,
+    "defense" : 5,
+    "speed" : 5,
+    "factions" : [ "Pirate" ]
+  }, {
+    "id" : "pirate_salt_scout",
+    "name" : "Salt Scout",
+    "attack" : 6,
+    "defense" : 5,
+    "speed" : 9,
+    "factions" : [ "Pirate" ]
+  }, {
+    "id" : "mage_flame_weaver",
+    "name" : "Flame Weaver",
+    "attack" : 9,
+    "defense" : 3,
+    "speed" : 6,
+    "factions" : [ "Mage" ]
+  }, {
+    "id" : "mage_frost_seer",
+    "name" : "Frost Seer",
+    "attack" : 6,
+    "defense" : 7,
+    "speed" : 6,
+    "factions" : [ "Mage" ]
+  }, {
+    "id" : "mage_rune_keeper",
+    "name" : "Rune Keeper",
+    "attack" : 7,
+    "defense" : 8,
+    "speed" : 4,
+    "factions" : [ "Mage" ]
+  }, {
+    "id" : "mage_star_sage",
+    "name" : "Star Sage",
+    "attack" : 8,
+    "defense" : 5,
+    "speed" : 6,
+    "factions" : [ "Mage" ]
+  }, {
+    "id" : "mage_storm_caller",
+    "name" : "Storm Caller",
+    "attack" : 9,
+    "defense" : 4,
+    "speed" : 7,
+    "factions" : [ "Mage" ]
+  }, {
+    "id" : "knight_iron_guard",
+    "name" : "Iron Guard",
+    "attack" : 5,
+    "defense" : 10,
+    "speed" : 3,
+    "factions" : [ "Knight" ]
+  }, {
+    "id" : "knight_sun_lancer",
+    "name" : "Sun Lancer",
+    "attack" : 8,
+    "defense" : 7,
+    "speed" : 5,
+    "factions" : [ "Knight" ]
+  }, {
+    "id" : "knight_stone_wall",
+    "name" : "Stone Wall",
+    "attack" : 4,
+    "defense" : 10,
+    "speed" : 4,
+    "factions" : [ "Knight" ]
+  }, {
+    "id" : "knight_dawn_sentinel",
+    "name" : "Dawn Sentinel",
+    "attack" : 7,
+    "defense" : 8,
+    "speed" : 5,
+    "factions" : [ "Knight" ]
+  }, {
+    "id" : "knight_ash_paladin",
+    "name" : "Ash Paladin",
+    "attack" : 7,
+    "defense" : 9,
+    "speed" : 4,
+    "factions" : [ "Knight" ]
+  } ],
+  "magic" : [ {
+    "id" : "flame-blade",
+    "name" : "Flame Blade",
+    "description" : "Your fighter gains +3 ATK.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : 3
+    } ]
+  }, {
+    "id" : "iron-fortress",
+    "name" : "Iron Fortress",
+    "description" : "Your fighter gains +3 DEF.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "DEFENSE",
+      "amount" : 3
+    } ]
+  }, {
+    "id" : "lightning-dash",
+    "name" : "Lightning Dash",
+    "description" : "Your fighter gains +3 SPD.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "SPEED",
+      "amount" : 3
+    } ]
+  }, {
+    "id" : "dual-momentum",
+    "name" : "Dual Momentum",
+    "description" : "Your fighter gains +2 ATK and +2 SPD.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : 2
+    }, {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "SPEED",
+      "amount" : 2
+    } ]
+  }, {
+    "id" : "weakening-curse",
+    "name" : "Weakening Curse",
+    "description" : "The opposing fighter loses 3 ATK.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "OPPONENT",
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : -3
+    } ]
+  }, {
+    "id" : "armor-shatter",
+    "name" : "Armor Shatter",
+    "description" : "The opposing fighter loses 3 DEF.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "OPPONENT",
+      "faction" : null,
+      "stat" : "DEFENSE",
+      "amount" : -3
+    } ]
+  }, {
+    "id" : "time-snare",
+    "name" : "Time Snare",
+    "description" : "The opposing fighter loses 3 SPD.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "OPPONENT",
+      "faction" : null,
+      "stat" : "SPEED",
+      "amount" : -3
+    } ]
+  }, {
+    "id" : "winters-grasp",
+    "name" : "Winter's Grasp",
+    "description" : "The opposing fighter loses 2 DEF and 2 SPD.",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "OPPONENT",
+      "faction" : null,
+      "stat" : "DEFENSE",
+      "amount" : -2
+    }, {
+      "kind" : "STAT_CHANGE",
+      "target" : "OPPONENT",
+      "faction" : null,
+      "stat" : "SPEED",
+      "amount" : -2
+    } ]
+  } ]
+}

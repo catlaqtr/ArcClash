@@ -27,8 +27,10 @@ import com.arcclash.backend.match.snapshot.SnapshotDocuments.RulesetDocument;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.StatsDocument;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -39,15 +41,22 @@ import java.util.Map;
  * Converts pinned decks and rulesets to and from their JSONB snapshots, and writes the immutable
  * duel resolution document. Snapshots are written once at match creation and are the only source
  * of card and rule values for that match afterwards.
+ *
+ * <p>The codec owns its JSON mapper. Persisted formats must not change when the HTTP API's JSON
+ * configuration changes. Unknown fields are ignored and missing numbers read as 0, so that
+ * documents stay readable under the compatibility rules in {@link SnapshotDocuments}; the
+ * {@code formatVersion} decides whether a document can be read at all.
  */
 @Component
 public class GameSnapshotCodec {
 
-    private final ObjectMapper objectMapper;
+    /** The format version this code writes. */
+    public static final int FORMAT_VERSION = 1;
 
-    public GameSnapshotCodec(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-    }
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .build();
 
     // --- deck -----------------------------------------------------------------------------------
 
@@ -60,11 +69,12 @@ public class GameSnapshotCodec {
                 .map(m -> new MagicDocument(m.getId(), m.getName(), m.getDescription(),
                         m.getEffects().stream().map(GameSnapshotCodec::magicEffectDocument).toList()))
                 .toList();
-        return write(new DeckDocument(characters, magic));
+        return write(new DeckDocument(FORMAT_VERSION, characters, magic));
     }
 
     public Deck readDeck(String json) {
         DeckDocument document = read(json, DeckDocument.class);
+        requireSupported(document.formatVersion(), "deck");
         try {
             return toDeck(document);
         } catch (RuntimeException invalid) {
@@ -91,11 +101,12 @@ public class GameSnapshotCodec {
                 .map(e -> new EventDocument(e.getId(), e.getName(), e.getDescription(),
                         e.getEffects().stream().map(GameSnapshotCodec::eventEffectDocument).toList()))
                 .toList();
-        return write(new RulesetDocument(ruleset.version(), ruleset.duelRules().counterBonus(), events));
+        return write(new RulesetDocument(FORMAT_VERSION, ruleset.version(), ruleset.duelRules().counterBonus(), events));
     }
 
     public Ruleset readRuleset(String json) {
         RulesetDocument document = read(json, RulesetDocument.class);
+        requireSupported(document.formatVersion(), "ruleset");
         try {
             return toRuleset(document);
         } catch (RuntimeException invalid) {
@@ -116,13 +127,15 @@ public class GameSnapshotCodec {
     public String writeResolution(String rulesetVersion, String eventId, DuelResolution resolution,
                                   String playerOneMagicId, String playerTwoMagicId) {
         List<Map<String, Object>> steps = resolution.steps().stream().map(GameSnapshotCodec::stepDocument).toList();
-        return write(new ResolutionDocument(rulesetVersion, eventId, resolution.winner().name(),
+        return write(new ResolutionDocument(FORMAT_VERSION, rulesetVersion, eventId, resolution.winner().name(),
                 resolution.tieBreak().name(), fighterDocument(resolution.playerOne(), playerOneMagicId),
                 fighterDocument(resolution.playerTwo(), playerTwoMagicId), steps));
     }
 
     public ResolutionDocument readResolution(String json) {
-        return read(json, ResolutionDocument.class);
+        ResolutionDocument document = read(json, ResolutionDocument.class);
+        requireSupported(document.formatVersion(), "resolution");
+        return document;
     }
 
     public JsonNode readTree(String json) {
@@ -134,6 +147,13 @@ public class GameSnapshotCodec {
     }
 
     // --- helpers ------------------------------------------------------------------------------
+
+    private static void requireSupported(int formatVersion, String document) {
+        if (formatVersion != FORMAT_VERSION) {
+            throw new MatchDataCorruptionException("stored " + document + " snapshot has unsupported format version "
+                    + formatVersion);
+        }
+    }
 
     private String write(Object document) {
         try {

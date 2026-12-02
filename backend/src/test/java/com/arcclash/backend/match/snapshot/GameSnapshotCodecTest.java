@@ -2,21 +2,28 @@ package com.arcclash.backend.match.snapshot;
 
 import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.deck.Deck;
+import com.arcclash.backend.game.duel.CharacterStats;
 import com.arcclash.backend.game.duel.DuelEngine;
 import com.arcclash.backend.game.duel.DuelResolution;
 import com.arcclash.backend.game.duel.DuelSide;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
+import com.arcclash.backend.game.duel.Stat;
 import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
+import com.arcclash.backend.game.event.EventEffect;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
+import com.arcclash.backend.game.magic.MagicEffect;
+import com.arcclash.backend.game.magic.MagicTarget;
 import com.arcclash.backend.game.ruleset.Ruleset;
 import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.ResolutionDocument;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GameSnapshotCodecTest {
 
-    private final GameSnapshotCodec codec = new GameSnapshotCodec(JsonMapper.builder().build());
+    private final GameSnapshotCodec codec = new GameSnapshotCodec();
 
     @Test
     void deckRoundTripsWithAllCardValues() {
@@ -87,6 +94,69 @@ class GameSnapshotCodecTest {
         assertThat(tree.get("steps").get(0).get("type").asString()).isEqualTo("FIGHTER_REVEALED");
         assertThat(tree.get("steps").get(tree.get("steps").size() - 1).get("type").asString()).isEqualTo("WINNER_DECLARED");
         assertThat(tree.get("steps").get(2).get("source").get("type").asString()).isEqualTo("BATTLEFIELD_EVENT");
+    }
+
+    /**
+     * Documents stored by earlier code must stay readable for the life of their matches. These
+     * fixtures were written by format version 1 and must never be edited; the expected values are
+     * literals from the fixtures, not from today's catalog.
+     */
+    @Test
+    void committedFormatVersionOneFixturesStayReadable() throws IOException {
+        Deck deck = codec.readDeck(fixture("deck-v1.json"));
+        assertThat(deck.characters()).hasSize(21);
+        CharacterDefinition first = deck.characters().getFirst();
+        assertThat(first.getId()).isEqualTo("ninja_shadow_blade");
+        assertThat(first.getStats()).isEqualTo(new CharacterStats(8, 4, 9));
+        assertThat(first.getFactions()).containsExactly("Ninja");
+        assertThat(deck.magic()).hasSize(8);
+        assertThat(deck.magicCard("flame-blade").getEffects())
+                .containsExactly(new MagicEffect.StatChange(MagicTarget.SELF, Stat.ATTACK, 3));
+
+        Ruleset ruleset = codec.readRuleset(fixture("ruleset-v1.json"));
+        assertThat(ruleset.version()).isEqualTo("prototype-1");
+        assertThat(ruleset.duelRules().counterBonus()).isEqualTo(4);
+        assertThat(ruleset.eventRules().find("knights-kingdom").getEffects()).containsExactly(
+                new EventEffect.FactionFighters("Knight", Stat.DEFENSE, 3),
+                new EventEffect.FactionFighters("Pirate", Stat.ATTACK, -1));
+
+        ResolutionDocument resolution = codec.readResolution(fixture("resolution-v1.json"));
+        assertThat(resolution.winner()).isEqualTo("PLAYER_ONE");
+        assertThat(resolution.playerOne().finalPower()).isEqualTo(35);
+        assertThat(resolution.playerTwo().finalPower()).isEqualTo(26);
+        assertThat(resolution.playerTwo().magicId()).isEqualTo("time-snare");
+        assertThat(codec.readTree(fixture("resolution-v1.json")).get("steps")).hasSize(11);
+    }
+
+    @Test
+    void additiveFieldsAreToleratedButNewerFormatVersionsAreRejected() throws IOException {
+        String withExtraField = fixture("ruleset-v1.json").replaceFirst("\\{", "{\"addedLater\": [1, 2],");
+        assertThat(codec.readRuleset(withExtraField).version()).isEqualTo("prototype-1");
+
+        String newer = fixture("ruleset-v1.json").replace("\"formatVersion\" : 1", "\"formatVersion\" : 2");
+        assertThatThrownBy(() -> codec.readRuleset(newer)).isInstanceOf(MatchDataCorruptionException.class)
+                .hasMessageContaining("format version 2");
+        String unversioned = codec.writeDeck(Deck.starter()).replace("\"formatVersion\":1,", "");
+        assertThatThrownBy(() -> codec.readDeck(unversioned)).isInstanceOf(MatchDataCorruptionException.class);
+        String newerResolution = fixture("resolution-v1.json").replace("\"formatVersion\" : 1", "\"formatVersion\" : 9");
+        assertThatThrownBy(() -> codec.readResolution(newerResolution)).isInstanceOf(MatchDataCorruptionException.class);
+    }
+
+    @Test
+    void writtenDocumentsCarryTheCurrentFormatVersion() {
+        assertThat(codec.readTree(codec.writeDeck(Deck.starter())).get("formatVersion").asInt())
+                .isEqualTo(GameSnapshotCodec.FORMAT_VERSION);
+        assertThat(codec.readTree(codec.writeRuleset(Ruleset.PROTOTYPE_1)).get("formatVersion").asInt())
+                .isEqualTo(GameSnapshotCodec.FORMAT_VERSION);
+    }
+
+    private static String fixture(String name) throws IOException {
+        try (InputStream in = GameSnapshotCodecTest.class.getResourceAsStream("/snapshots/" + name)) {
+            if (in == null) {
+                throw new IOException("missing fixture " + name);
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     @Test
