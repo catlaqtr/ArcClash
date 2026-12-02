@@ -1,107 +1,96 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-11-28 by running `./mvnw verify`: 145 tests, all passing, including
-PostgreSQL integration and migration tests via Testcontainers.
+**Last verified:** 2026-11-28 with `./mvnw clean verify`: 207 tests, all passing. This includes
+PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
+Testcontainers. Coverage: 94% of instructions, 83% of branches.
 
 This page records what the code actually does, verified by tests. Game rules live in
-`GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md`; this page only tracks progress against them. Update it
+`GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` and the API contract in `docs/api.md`. Update this page
 whenever a feature's status changes.
 
 Legend: **Done** = implemented and covered by tests · **Partial** = exists with known gaps ·
 **Not started**
 
-## Rules engine (`backend/.../game`, framework-free)
+## Playable today
+
+A complete **PvE Quick Duel** over the REST API, from match creation to the final winner,
+against a rule-based CPU (see `docs/api.md`).
+
+## Rules engine (`backend/.../game`, framework-free; enforced by `DomainPurityTest`)
 
 | Area | Status | Notes |
 |---|---|---|
-| Stats, stances, counter cycle | Done | 3×3 counter matrix tested |
-| Duel Power formula | Done | `DuelEngine`; section 4.4 examples A–C, full stance/power matrix, double counting |
-| Counter bonus | Done | `DuelRules.PROTOTYPE` = +4 (PROVISIONAL) |
-| Stat floor at 0 | Done | Additive modifiers summed per stat, then floored once (decision D3) |
-| Tie-break | Done | Final SPD, then the priority marker. Random holder at set start, passes after every duel (D4) |
-| Duel explanation log | Done | Ordered `DuelStep` list in every `DuelResolution` |
-| Effect ordering | Done | Source order: roster synergy → battle-order synergy → event → ability → magic; stable within a type |
-| Effect types | Partial | Stat modifier and direct power modifier only. Swap, stance change, counter cancel and protection not started; example D's swap therefore not testable yet |
-| Set and match scoring | Done | First to 3 duel wins; Quick Duel = 1 set; Championship = first to 2 sets |
-| Fighter consumption | Done | Both fighters consumed regardless of result |
-| Character draft | Done | 3 never-before-offered cards per pick; 15/5/10/6 property; fresh draft each set |
-| Magic selection | Done | Free choice of 2 from 8; once per set; ≤ 1 per duel; fresh selection each set |
-| Magic effects | Done | Typed effect data on each card (PROVISIONAL values; see `docs/card-catalog.md`) |
-| Battlefield event flow | Partial | Random first event and loser-chooses-one-of-two exist in the domain; events have no effects and are not connected to duels |
-| Roster / battle-order synergies | Not started | |
-| Character abilities | Not started | |
-| Randomness | Done | Injected `RandomSource`: `SecureRandomSource` in production, `SeededRandomSource` in tests |
-| PvE opponent | Partial | `CpuDraftService` always takes option 1 and is not called anywhere; no CPU magic or duel choices |
+| Stats, stances, counter cycle, Duel Power formula | Done | Section 4.4 examples A–C, full stance/power matrix |
+| Counter bonus, stat floor, tie-break | Done | +4 (PROVISIONAL); summed-then-floored (D3); final SPD, then alternating marker (D4) |
+| Duel explanation log | Done | Ordered steps in every resolution, stored as JSONB |
+| Effect types | Partial | Additive stat and direct power modifiers. Swap, stance change, counter cancel and protection are not started, so example D's swap is not testable yet |
+| Draft | Done | 3 never-before-offered cards per pick; 15/5/10/6 per set; fresh draft each set |
+| Magic | Done | Free choice of 2 of 8; once per set; ≤ 1 per duel; consumed on resolution even if blocked; rejected submissions consume nothing |
+| Battlefield events | Done | 4 PROVISIONAL events (all-fighter and faction effects); random first event; loser chooses 1 of 2, never the previous event |
+| Set and match scoring | Done | First to 3; Quick Duel 1 set; Championship 2 of 3 in the domain and orchestration |
+| CPU opponent | Done | Rule-based weighted strategy (weighted-v1); only its own and public information (ADR-0003) |
+| Roster / battle-order synergies, character abilities | Not started | |
 
 ## Backend service, API, persistence
 
 | Area | Status | Notes |
 |---|---|---|
-| Match create / read | Done | `POST /api/matches`, `GET /api/matches/{id}` |
-| Draft over HTTP | Done | Persisted offers (re-requests never re-roll) and picks; set number bounded by mode |
-| Magic selection, events, duels over HTTP | Not started | Domain exists; no persistence or endpoints |
-| Server-driven match state machine | Not started | `start-playing` / `finish` are client-driven placeholders |
-| Persistence | Partial | Flyway V1–V5: `matches`, `match_draft_offers`, `match_draft_picks`. Set-scoped uniqueness enforced by the database |
-| Error responses | Done | `{"error": ...}`; 400/404/409/500; no library or internal messages leaked |
-| Concurrency | Partial | Duplicate concurrent draft writes are rejected by constraints and return 409. No optimistic locking (`@Version`) or idempotency keys yet |
-| Authentication / authorization | Not started | |
+| Server-authoritative lifecycle | Done | DRAFTING → MAGIC_SELECTION → (EVENT_SELECTION) → AWAITING_DUEL_SUBMISSION → MATCH_COMPLETE; CPU turns run in the same transaction |
+| Authoritative persistence | Done | V6 normalized tables + JSONB snapshots and resolution logs (ADR-0001); state survives restarts |
+| Pinned rules and cards | Done | Ruleset and deck snapshots per match; running matches ignore later catalog changes |
+| Idempotent retries | Done | Position-based replays; creation retries via `Idempotency-Key` |
+| Concurrency protection | Done | Per-match row lock, `@Version`, database constraints; one resolution and one consumption under parallel requests |
+| Viewer-specific views | Done | Structural privacy; verified exactly against the database in acceptance tests |
+| Errors | Done | RFC 9457 problems with typed codes; no leaked internals |
+| Access control | Partial — **prototype only** | Per-match participant tokens (ADR-0002). Not production authentication |
+| Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
+| Accounts / authentication / match ownership | Not started | Required before any public deployment |
 | Frontend | Not started | |
-| CI | Done | GitHub Actions `backend-ci.yml` runs `./mvnw verify` |
+| CI | Done | GitHub Actions runs `./mvnw verify` |
 | Deployment | Not started | |
 
 ## Known limitations and security notes
 
-These are known issues. They are acceptable only because nothing is deployed:
-
-1. **Private draft state is not protected.** The client sends `playerSide`, so any caller can
-   request the CPU's (PLAYER_TWO) private offers or pick for it. To be fixed in the PvE API phase:
-   the server assigns seats, and requests never carry a side.
-2. **The match lifecycle is client-driven.** `start-playing` and `finish` can be called at any time
-   (e.g. finishing with no duels played). To be replaced by server-driven transitions.
-3. **No authentication.** Any caller can act on any match.
-4. **Error-message filtering is a heuristic.** `ApiExceptionHandler` returns `IllegalArgument`
-   and `IllegalState` messages only when ArcClash code threw them. Typed API errors (RFC 9457 problem
-   details) should replace this in the PvE API phase.
-5. **Retries are not idempotent.** A concurrent duplicate request gets a 409 instead of the
-   original result.
-6. **Local databases created before V5** may hold repeated draft offers that make V5 fail. The
-   failure is rolled back. A manual, opt-in recovery is in
-   [docs/upgrades/V5-draft-uniqueness.md](upgrades/V5-draft-uniqueness.md) and is verified by
-   `V5DraftUniquenessMigrationTest`.
+1. **The prototype access control is not production authentication.**
+   - Whoever holds a participant token controls that seat.
+   - Tokens have no expiry or revocation.
+   - There are no accounts and no rate limiting.
+   - **Do not deploy publicly before Milestone 7 (accounts, authentication, match ownership).**
+2. **Retry window.** A creation retry re-issues the token only within 10 minutes and before the
+   first pick; after that a lost token means the match cannot be resumed.
+3. **Legacy matches.** Matches created before V6 are classified `LEGACY` and cannot be resumed
+   (`docs/upgrades/V6-legacy-matches.md`). Optional manual cleanup scripts are provided.
+4. **Local databases from before V5** may need the manual V5 recovery
+   (`docs/upgrades/V5-draft-uniqueness.md`).
+5. **No timeouts or forfeits.** Abandoned matches stay open indefinitely (timeouts are a PvP-phase
+   decision).
+6. **Provisional balance.** The CPU heuristics, event and magic values are untuned; the catalog is
+   Ninja-heavy (D8).
 
 ## Progress against the design roadmap (section 16)
 
 | Milestone | Status |
 |---|---|
-| M0 Preparation | Done (repo, README, CI, conventions) |
+| M0 Preparation | Done |
 | M1 Pure Duel Engine | Done |
-| M2 Set and draft mechanics | Done in the domain; draft also persisted |
-| M3 Computer opponent and playable PvE | Not started (event flow exists in the domain only) |
-| M4 Effect system | Partial (additive stat and direct power effects; magic) |
-| M5 REST + PostgreSQL | Partial (drafting only) |
-| M6–M9 | Not started |
+| M2 Set and draft mechanics | Done |
+| M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
+| M4 Effect system | Partial (additive stat, direct power, faction-targeted events, magic) |
+| M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
+| M6 React UI | Not started |
+| M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
+| M8 Decks, Championship, public PvE deployment | Not started |
+| M9–M10 PvP, social and competitive | Not started |
 
 ## Planned sequence
 
-The design allows milestone order to adapt. Agreed order from the 2026-11-28 audit:
-
-1. ~~Rules-correct core~~ — done (2026-11-28).
-2. **Playable PvE Quick Duel via REST.**
-   - Persisted sets, magic selections, event offers, duels and results.
-   - Server-driven state machine.
-   - Server-assigned seats with viewer-specific views; `playerSide` removed from requests.
-   - A CPU that drafts, selects magic and plays using only legal, non-hidden information.
-   - Optimistic locking and idempotent commands; typed error responses.
-   - Minimal event effects.
-3. Effect system expansion: synergies, swap, stance change, counter cancel, protection.
+1. ~~Rules-correct core~~ (done 2026-11-28).
+2. ~~Playable PvE Quick Duel via REST~~ (done 2026-11-28).
+3. Effect system expansion: synergies, swap, stance change, counter cancel, protection; example D
+   natively.
 4. React + TypeScript frontend with log-driven animations.
-5. Championship API, saved decks, first public PvE deployment.
-6. Accounts and authentication.
+5. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
+   any public deployment.**
+6. Championship API, saved decks, first public PvE deployment.
 7. PvP.
 8. Matchmaking, ranking, social features, scale testing.
-
-Decisions needed before phase 2:
-- the persistence model for full match state;
-- event content, and whether the current event can be offered again;
-- whether magic is consumed when blocked;
-- the CPU strategy.

@@ -1,0 +1,185 @@
+# ArcClash PvE API (Phase 2)
+
+Base path: `/api/matches`. JSON over HTTP. All responses about a match carry
+`Cache-Control: no-store`, because they contain private player data.
+
+> **Prototype authorization.** Access uses per-match participant tokens
+> ([ADR-0002](decisions/ADR-0002-prototype-participant-tokens.md)). They are **not** production
+> authentication. Accounts, authentication and match ownership must be completed before any public
+> deployment (design Milestone 7).
+
+## Flow
+
+```
+POST /api/matches                      → DRAFTING (CPU already drafted; your first offer is ready)
+POST …/draft-picks          ×5         → MAGIC_SELECTION
+POST …/magic-selection                 → AWAITING_DUEL_SUBMISSION (random public event, CPU committed)
+POST …/duel-submissions                → result; then one of:
+      MATCH_COMPLETE                     (a side reached 3 duel wins)
+      AWAITING_DUEL_SUBMISSION           (you won: the CPU chose the next event)
+      EVENT_SELECTION → POST …/event-choice → AWAITING_DUEL_SUBMISSION   (you lost)
+```
+
+Every command returns your updated **match view**. The view's `awaiting` field says what the server
+expects next: `YOUR_DRAFT_PICK`, `YOUR_MAGIC_SELECTION`, `YOUR_EVENT_CHOICE`,
+`YOUR_DUEL_SUBMISSION` or `NOTHING`.
+
+## Authentication
+
+Send the participant token on every match-specific request:
+
+```
+Authorization: Bearer <participantToken>
+```
+
+The token is accepted only in this header, never in the URL.
+
+| Situation | Response |
+|---|---|
+| Header missing | 401 `participant-token-required` (`WWW-Authenticate: Bearer`) |
+| Header or token malformed | 401 `participant-token-malformed` |
+| Token unknown, or belongs to another match | 404 `match-not-found` (existence is not revealed) |
+
+No request names a player side; the token decides who acts. The CPU has no token, so it can never
+be acted for.
+
+## Endpoints
+
+### Create a match — `POST /api/matches`
+
+```json
+{ "mode": "QUICK_DUEL" }
+```
+
+Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`. Treat the key as a secret.
+
+- **201 Created** with `Location: /api/matches/{id}`. The body is the only place the token is
+  ever shown:
+
+  ```json
+  { "matchId": "…", "participantToken": "…43 chars…", "tokenType": "Bearer", "match": { …view… } }
+  ```
+
+- **200 OK:** a retry with the same `Idempotency-Key` and body, within 10 minutes and before your
+  first draft pick. You get the **same match with a newly issued token**, and earlier tokens stop
+  working.
+- **409 `creation-replay-expired`:** a later retry with the same key. Create a new match instead.
+- **422 `idempotency-key-reused`:** the same key with a different body.
+- **400 `idempotency-key-malformed`:** the key doesn't have the required format.
+- **422 `unsupported-match-mode`:** `CHAMPIONSHIP`. Only Quick Duel is playable in Phase 2, and
+  nothing is created.
+- **400:** an unknown mode value.
+
+### Read your view — `GET /api/matches/{matchId}`
+
+Read-only; it never generates or changes anything.
+
+### Commands
+
+Each command names the position it fills. That detects stale clients and makes retries safe.
+
+| Endpoint | Body |
+|---|---|
+| `POST /api/matches/{id}/draft-picks` | `{"setNumber":1,"pickNumber":1,"characterId":"ninja_moon_veil"}` |
+| `POST /api/matches/{id}/magic-selection` | `{"setNumber":1,"magicIds":["flame-blade","time-snare"]}` |
+| `POST /api/matches/{id}/event-choice` | `{"setNumber":1,"duelNumber":2,"eventId":"heavy-fog"}` |
+| `POST /api/matches/{id}/duel-submissions` | `{"setNumber":1,"duelNumber":1,"characterId":"ninja_moon_veil","stance":"SPEED","magicId":"flame-blade"}` (`magicId` optional) |
+
+Rules enforced:
+- A pick must come from your current offer.
+- Magic: exactly 2 different cards from your 8.
+- An event must be one of the two you were offered.
+- A fighter fights once per set; each selected magic card is used once per set, at most one per
+  duel.
+- `stance` is `ATTACK`, `DEFENSE` or `SPEED`.
+
+## Retries and concurrency
+
+- **Same position, same content** (e.g. a lost response): a **replay**. 200 with your current view;
+  nothing changes.
+- **Same position, different content:** 409 `already-submitted`.
+- **Not the current position:** 409 `stale-position`. Reload the view.
+- **Wrong phase for the command:** 409 `wrong-phase`. A finished match returns 409
+  `match-finished`.
+- **Concurrent requests on one match are serialized on the server.** Identical parallel requests
+  all receive the same result with a single effect. A duel resolves exactly once, and no fighter or
+  magic card is consumed twice.
+- **Rejected commands (4xx) never consume anything.**
+
+## The match view
+
+All fields are always present (`null` or empty when not applicable).
+
+| Field | Meaning |
+|---|---|
+| `matchId`, `mode`, `status`, `rulesetVersion` | Identity, format, phase, pinned ruleset (`prototype-1`) |
+| `you` | Your seat (`PLAYER_ONE`) |
+| `setNumber`, `duelNumber` | Current set; current or latest duel of that set (`null` before duel 1) |
+| `awaiting` | What the server waits for from you |
+| `score` | `yourDuelWins`, `opponentDuelWins` (current set), `yourSetWins`, `opponentSetWins` |
+| `priorityHolder` | Who wins the next full tie (alternating marker) |
+| `activeEvent` | The public event of the current/latest duel (`id`, `name`, `description`) |
+| `draft` | Only while drafting: `pickNumber` and your `currentOffer` (3 cards) |
+| `roster` | Your own drafted fighters this set, each with `played` |
+| `magic` | `deck` (your 8 cards, only during magic selection) and `selected` (your 2, each with `used`) |
+| `eventChoice` | Only when you must choose: your 2 options |
+| `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic` |
+| `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, both sides' fighter, stance, magic, final stats, power and counter bonus, and the ordered `steps` explanation log |
+| `winner` | Match winner once complete |
+| `version` | Increases on every change |
+
+Cards appear as `{id, name, factions, attack, defense, speed}`; magic and events as
+`{id, name, description}`.
+
+**Privacy guarantee:** the view types have no field that could carry the opponent's draft offers or
+picks, unplayed roster, magic selection or unrevealed commitment. Everything about the opponent
+comes from resolved duels. Acceptance tests compare every response exactly against the stored rows.
+
+Each `steps` entry has a `type`:
+- `FIGHTER_REVEALED`, `STAT_MODIFIED` (with its `source`: event or magic), `STAT_FLOORED`;
+- `BASE_POWER_CALCULATED`, `COUNTER_BONUS_APPLIED`, `POWER_MODIFIED`;
+- `FINAL_POWER`, `TIE_BROKEN`, `WINNER_DECLARED`.
+
+The frontend can animate the steps in order.
+
+## Errors
+
+All errors are RFC 9457 problems (`application/problem+json`):
+
+```json
+{
+  "type": "urn:arcclash:problem:stale-position",
+  "title": "Stale position",
+  "status": 409,
+  "detail": "This action is not for the current pick or duel. Reload the match and try again.",
+  "instance": "/api/matches/…/draft-picks",
+  "code": "stale-position"
+}
+```
+
+`detail` is always a fixed text and never echoes request input, tokens or hidden state.
+
+| Status | Codes |
+|---|---|
+| 400 | `invalid-request` (validation, wrong parameter format), `malformed-request` (unreadable JSON), `idempotency-key-malformed` |
+| 401 | `participant-token-required`, `participant-token-malformed` |
+| 404 | `match-not-found`, `not-found` (unknown path) |
+| 405 / 415 | `method-not-allowed`, `unsupported-media-type` |
+| 409 | `wrong-phase`, `stale-position`, `already-submitted`, `match-finished`, `legacy-match`, `creation-replay-expired`, `concurrent-update` |
+| 422 | `unsupported-match-mode`, `idempotency-key-reused`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered` |
+| 500 | `internal-error` (details are only logged) |
+
+## Example session
+
+```bash
+curl -s -X POST localhost:8081/api/matches -H 'Content-Type: application/json' -d '{"mode":"QUICK_DUEL"}'
+```
+
+```bash
+curl -s localhost:8081/api/matches/$MATCH -H "Authorization: Bearer $TOKEN"
+```
+
+```bash
+curl -s -X POST localhost:8081/api/matches/$MATCH/draft-picks -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"setNumber":1,"pickNumber":1,"characterId":"ninja_moon_veil"}'
+```

@@ -78,6 +78,34 @@ class V6PersistedMatchStateMigrationTest {
                 .containsExactly("0");
     }
 
+    /** The optional manual cleanup in docs/upgrades/V6-legacy-matches.md, executed as documented. */
+    @Test
+    void documentedLegacyCleanupRemovesOnlyLegacyMatches() throws Exception {
+        flyway("5").migrate();
+        UUID legacy = legacyMatch("QUICK_DUEL", "DRAFTING", false, 0, 0);
+        execute("INSERT INTO match_draft_offers VALUES ('" + UUID.randomUUID() + "','" + legacy
+                + "','PLAYER_ONE',1,1,'ninja_moon_veil',1)");
+        execute("INSERT INTO match_draft_picks VALUES ('" + UUID.randomUUID() + "','" + legacy
+                + "','PLAYER_ONE',1,1,'ninja_moon_veil')");
+        flyway(null).migrate();
+        UUID active = activeMatch();
+        execute("INSERT INTO match_draft_offers VALUES ('" + UUID.randomUUID() + "','" + active
+                + "','PLAYER_ONE',1,1,'ninja_mist_runner',1)");
+
+        assertThat(query(script("v6-list-legacy-matches.sql"))).containsExactly(legacy.toString());
+
+        execute(script("v6-delete-legacy-matches.sql"));
+
+        assertThat(query(script("v6-list-legacy-matches.sql"))).isEmpty();
+        assertThat(query("SELECT id FROM matches")).containsExactly(active.toString());
+        assertThat(query("SELECT match_id FROM match_draft_offers")).containsExactly(active.toString());
+        assertThat(query("SELECT COUNT(*) FROM match_draft_picks")).containsExactly("0");
+    }
+
+    private static String script(String name) throws java.io.IOException {
+        return java.nio.file.Files.readString(java.nio.file.Path.of("..", "docs", "upgrades", name));
+    }
+
     @Test
     void schemaEnforcesMatchIntegrity() throws SQLException {
         flyway(null).migrate();

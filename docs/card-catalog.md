@@ -70,8 +70,31 @@ floored at 0 after all additive changes are summed.
 - 2026-11-28 — Removed *Spirit Burst* (+5 direct Duel Power) to bring the magic deck to the LOCKED
   size of 8 (owner decision D1). The engine still supports direct Duel Power modifiers.
 
-## Battlefield events
+## Battlefield events (4)
 
-No event content or event effects are implemented yet. The event *flow* exists in the domain
-(random first event; previous loser chooses one of two offers) but is not wired into duels. The
-design document's events (Blood Moon, Heavy Fog, Knight's Kingdom, …) are illustrative only.
+Every duel has one public event, announced before either player commits. The first duel of each
+set gets a random event from the whole pool. After every non-final duel, the previous loser
+chooses one of two distinct random events; the event that was just active is never offered, but
+earlier events may return. Event effects apply to the two committed fighters of that duel only,
+before magic (design section 5.5).
+
+| ID | Name | Effect |
+|---|---|---|
+| `blood-moon` | Blood Moon | All fighters +2 ATK |
+| `heavy-fog` | Heavy Fog | All fighters −2 SPD (summed with other changes, then floored at 0) |
+| `knights-kingdom` | Knight's Kingdom | Knight fighters +3 DEF; Pirate fighters −1 ATK |
+| `wind-festival` | Wind Festival | Ninja fighters +1 SPD |
+
+Source in code: `backend/src/main/java/com/arcclash/backend/game/event/BattlefieldEventCatalog.java`
+(ruleset `prototype-1`). Events with stat swaps, protection or stance manipulation are planned for
+the effect-system milestone.
+
+**Change history**
+
+- 2026-11-28: initial four events approved by the owner (values PROVISIONAL).
+
+## Versioning
+
+Every match pins a snapshot of the ruleset (counter bonus and event pool) and of both decks at
+creation. Changing values here therefore affects only matches created afterwards. Bump the ruleset
+version in `Ruleset.java` whenever rule values change.

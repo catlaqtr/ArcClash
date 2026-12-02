@@ -1,6 +1,6 @@
 # Card-Drafting Duel Game — Game Design & System Architecture
 
-**Version:** 1.2 — design baseline (implementation audit update)  
+**Version:** 1.3 — design baseline (Phase 2 PvE decisions)  
 **Last updated:** 2026-11-28  
 **Project name:** ArcClash (adopted 2026-11-28)  
 **Status:** Product concept and agreed combat rules; implementation in progress — see `docs/STATUS.md` for what is built and verified  
@@ -109,7 +109,7 @@ For PvP, both players can draft independently. The server must not reveal the op
 - During a duel, they may secretly choose **zero or one** of those two magic cards.
 - A selected magic card may be committed **once per set**; magic consumed in one duel is unavailable in later duels of that set.
 - In the next Championship set, magic selections and usage reset, so the player can choose two again.
-- **Recommended initial behavior:** A committed card is consumed even if its effect gets blocked; document this visibly if adopted.
+- **Decided 2026-11-28:** A legally committed magic card is consumed when the duel resolves, even if its effect is blocked or cancelled. Invalid or rejected submissions consume nothing. Selections and usage reset at the start of every set.
 - Unused and selected magic must remain secret until legally revealed.
 
 ### 3.5 Battlefield events — LOCKED
@@ -121,6 +121,7 @@ For PvP, both players can draft independently. The server must not reveal the op
 - The new event **replaces** the previous duel's event; normally its effects last only that duel.
 - If a set has ended, don't offer another event.
 - Event options should be generated and stored server-side so a repeated request cannot reroll them.
+- **Decided 2026-11-28 (offer rule):** the two options are distinct and never include the event that was active in the duel just played; earlier events may return in later offers. Duel 1 of a set draws from the whole pool.
 - Event options may bias the game toward the loser as a comeback mechanic. Test for deliberate-loss exploits.
 
 Example event ideas (not final cards):
@@ -563,6 +564,8 @@ Match and selections persist, not just Java memory. On reconnect, user requests 
 
 Computer opponent sees **its own** hidden state and **public** state, but must not inspect the human's unrevealed fighter/stance/magic or draft options to select counters. Start with a simple rule-based or weighted-random legal-action strategy. Improve difficulty later without cheating.
 
+**Implemented (Phase 2, decided 2026-11-28):** a rule-based CPU with weighted randomness ("weighted-v1"). It may use its own private information, the public battlefield events, its available magic, the opponent's revealed actions and public match history; it commits its duel choice before the human can submit. Decision-making is separated from match orchestration (`CpuStrategy`), so difficulty levels can be added as further strategies.
+
 ### 12.5 Server restart and deployments
 
 Preserve ongoing matches in PostgreSQL before production PvP. Provide health checks, graceful shutdowns, reconnect paths, database backup/restore exercises, and deployment rollback. Rule/version snapshot avoids changing active match behavior mid-game when balances change.
@@ -580,7 +583,7 @@ Preserve ongoing matches in PostgreSQL before production PvP. Provide health che
 | Stage | Suggested deployment |
 |---|---|
 | Learning/first prototype | React + Spring Boot + PostgreSQL locally (Postgres/Docker when ready) |
-| Public early PvE | React on Vercel, Spring Boot Docker on Render, managed PostgreSQL |
+| Public early PvE | React on Vercel, Spring Boot Docker on Render, managed PostgreSQL — only after accounts, authentication and match ownership (Milestone 7) |
 | First PvP | Same stack with auth, transactional state, REST commits and WebSocket notifications |
 | Growth | Multiple Spring Boot instances, pooled DB connections, tuned indexes, shared pub/sub, monitoring, load tests |
 | More complex ops / economics | Evaluate AWS ECS/Fargate, ALB, RDS PostgreSQL, ElastiCache, S3/CloudFront, etc. |
@@ -727,19 +730,25 @@ Logs, metrics, alerts, error tracking, database backups and restore tests, secre
 - Fast/reduced motion and mobile-readable layout.
 - **Done when:** Nontechnical player can complete Quick Duel in browser and understand every result.
 
-### Milestone 7 — Deck building, Championship, public PvE deployment
+### Milestone 7 — Accounts, authentication and match ownership (before any public deployment)
 
-- Saved deck validation for 21+8; Championship best-of-three sets.
+- Player accounts, Spring Security authentication, match ownership checks on every match request; replaces the temporary per-match participant tokens.
+- Account security basics: credential storage, session handling, rate limits on sensitive actions.
+- **Done when:** Only authenticated owners can read or act on their matches; prototype tokens are retired. **No public deployment happens before this milestone is complete** (corrected 2026-11-28).
+
+### Milestone 8 — Deck building, Championship, public PvE deployment
+
+- Saved deck validation for 21+8; Championship best-of-three sets over the API.
 - Docker/dev setup, CI, initial Vercel/Render deployment, managed database, monitoring and backup plans.
-- **Done when:** Publicly playable end-to-end PvE with documented setup and tested core rules.
+- **Done when:** Publicly playable end-to-end PvE with authentication, documented setup and tested core rules.
 
-### Milestone 8 — Secure multiplayer foundation
+### Milestone 9 — Secure multiplayer foundation
 
-- Accounts/auth, server-side visibility, two human commits, WebSocket notifications, reconnects/timeouts.
+- Two human commits on the existing server-side visibility model, WebSocket notifications, reconnects/timeouts.
 - Friend invitations can be a follow-up after simple PvP.
 - **Done when:** Two independent browsers play valid PvP without leaks or double resolution, even with retries.
 
-### Milestone 9 — Social and competitive growth
+### Milestone 10 — Social and competitive growth
 
 - Profiles, friends, invitations, presence, emotes; later chat, casual queue, ranked.
 - Only add multi-instance and shared message infrastructure after baseline multiplayer is correct and load metrics justify it.
@@ -780,8 +789,8 @@ These are NOT locked; they should be decided when implementation reaches the rel
 | Negative stat values | Floor at 0, once, after summing additive modifiers — **adopted 2026-11-28** | Avoids unintuitive negative power |
 | Two effect sources targeting same stat | Additive modifiers sum, transformations in explicit later phase | Easy explanation; watch extreme stacks |
 | Same-phase effect ordering | Explicit priority, then stable source identifiers | Determinism instead of accidental iteration order |
-| Magic consumed if blocked | Yes once committed | Predictable resource cost |
-| Event option restrictions | Two distinct eligible events, offered once per duel | Prevent reroll abuse; repetition across duels remains undecided |
+| Magic consumed if blocked | Yes once committed — **adopted 2026-11-28** (consumed on resolution; rejected submissions consume nothing) | Predictable resource cost |
+| Event option restrictions | Two distinct events, stored once per duel, never the event just active — **adopted 2026-11-28** | Prevent reroll abuse; earlier events may return |
 | Timeouts/forfeits | Define during PvP milestone | Must not allow infinite waiting |
 | Disconnections | Reconnect to persisted match; temporary grace period | Avoid accidental instant forfeits |
 | Ruleset updates | Pin match to a snapshot/version | Prevent balance updates altering live matches |
@@ -824,6 +833,13 @@ Start with the **Duel Engine and a complete 3×3 stance test matrix**. This is t
 - **2026-11-28 — Tie-priority marker (PROVISIONAL):** random holder at set start; holder wins full ties; passes after every duel (section 4.3).
 - **2026-11-28 — Effect ordering (PROVISIONAL):** additive effects apply roster synergy → battle-order synergy → event → ability → magic (section 5.5).
 - **2026-11-28 — Starter magic content (PROVISIONAL):** Spirit Burst removed to reach the LOCKED 8-card magic deck; see `docs/card-catalog.md`.
+- **2026-11-28 — Phase 2 persistence:** PostgreSQL is the single authoritative match model: normalized tables for participants, sets, drafting, magic selections, event offers, duel submissions, results and scores; JSONB for the immutable duel resolution log and for the deck and ruleset snapshots pinned at match creation. The rules engine stays framework-independent. See `docs/decisions/ADR-0001-authoritative-persisted-match-state.md`.
+- **2026-11-28 — Battlefield events (PROVISIONAL values):** Blood Moon (all fighters +2 ATK), Heavy Fog (all fighters −2 SPD, floored per section 4.3), Knight's Kingdom (Knights +3 DEF, Pirates −1 ATK), Wind Festival (Ninjas +1 SPD). Duel 1 of each set gets a random public event; after every non-final duel the previous loser chooses one of two distinct random events, never the event just active. Offers are persisted and never re-rolled. Transformation, protection and stance events wait for the effect-system milestone.
+- **2026-11-28 — Magic consumption:** consumed on resolution even if blocked; rejected submissions consume nothing; reset every set (section 3.4).
+- **2026-11-28 — CPU strategy:** rule-based with weighted randomness, using only its own private and public information (section 12.4). See `docs/decisions/ADR-0003-cpu-information-boundary.md`.
+- **2026-11-28 — Prototype access:** temporary per-match participant tokens (server-generated, stored only as hashes, sent only in the Authorization header) until real authentication; see `docs/decisions/ADR-0002-prototype-participant-tokens.md`.
+- **2026-11-28 — Phase 2 scope:** only Quick Duel can be created over the API; the persisted model and orchestration support multiple sets for Championship later. Matches created before migration V6 are classified LEGACY, kept, and cannot be resumed.
+- **2026-11-28 — Roadmap correction:** accounts, authentication and match ownership (Milestone 7) are completed before any public deployment (Milestone 8).
 
 ---
 
