@@ -38,7 +38,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The CPU must decide only from its own private state and public information. Two match states
  * that are identical in everything the CPU may see, but differ in all of the human's hidden data
- * (draft offers, picks, magic selection), must produce identical CPU decisions.
+ * (draft offers, picks, magic selection), must produce identical CPU decisions: draft picks, magic
+ * selection, event choices and duel commitments.
  */
 class CpuTurnsInformationHidingTest {
 
@@ -101,6 +102,7 @@ class CpuTurnsInformationHidingTest {
     private static final class RecordingStrategy implements CpuStrategy {
         private final WeightedCpuStrategy delegate = new WeightedCpuStrategy(new SeededRandomSource(2026));
         private final AtomicReference<CpuDuelContext> lastDuelContext = new AtomicReference<>();
+        private final AtomicReference<CpuDraftContext> lastDraftContext = new AtomicReference<>();
 
         @Override
         public String id() {
@@ -109,6 +111,7 @@ class CpuTurnsInformationHidingTest {
 
         @Override
         public com.arcclash.backend.game.character.CharacterDefinition chooseDraftPick(CpuDraftContext context) {
+            lastDraftContext.set(context);
             return delegate.chooseDraftPick(context);
         }
 
@@ -141,11 +144,20 @@ class CpuTurnsInformationHidingTest {
         MatchState variantA = state(0);
         MatchState variantB = state(1);
 
+        List<com.arcclash.backend.game.character.CharacterDefinition> cpuOffer = DECK.characters().subList(15, 18);
         for (int i = 0; i < 25; i++) {
+            assertThat(turnsB.chooseDraftPick(variantB, 1, cpuOffer)).isEqualTo(turnsA.chooseDraftPick(variantA, 1, cpuOffer));
             assertThat(turnsB.chooseDuel(variantB, event)).isEqualTo(turnsA.chooseDuel(variantA, event));
             assertThat(turnsB.chooseEvent(variantB, eventOptions)).isEqualTo(turnsA.chooseEvent(variantA, eventOptions));
             assertThat(turnsB.chooseMagic(variantB)).isEqualTo(turnsA.chooseMagic(variantA));
         }
+
+        CpuDraftContext draftContext = first.lastDraftContext.get();
+        assertThat(draftContext.offer()).isEqualTo(cpuOffer);
+        assertThat(draftContext.rosterSoFar()).extracting(c -> c.getId()).as("only the CPU's own picks")
+                .containsExactly(DECK.characters().get(0).getId(), DECK.characters().get(3).getId(),
+                        DECK.characters().get(6).getId(), DECK.characters().get(9).getId(),
+                        DECK.characters().get(12).getId());
 
         CpuDuelContext context = first.lastDuelContext.get();
         assertThat(context.opponentRevealedActions()).singleElement()

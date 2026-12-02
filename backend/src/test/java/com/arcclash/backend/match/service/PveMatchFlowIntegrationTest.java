@@ -1,8 +1,11 @@
 package com.arcclash.backend.match.service;
 
 import com.arcclash.backend.TestcontainersConfiguration;
+import com.arcclash.backend.game.character.CharacterDefinition;
+import com.arcclash.backend.game.deck.Deck;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
+import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.match.MatchMode;
 import com.arcclash.backend.game.rules.RuleViolation;
 import com.arcclash.backend.match.entity.MatchDraftOfferEntity;
@@ -181,15 +184,16 @@ class PveMatchFlowIntegrationTest {
 
         assertProblem(() -> commands.draftPick(session.matchId(), session.authorization(), new DraftPick(1, 2, offered)),
                 MatchProblem.STALE_POSITION);
-        String notOffered = "knight_iron_guard".equals(offered) || view.draft().currentOffer().stream()
-                .anyMatch(c -> c.id().equals("knight_iron_guard")) ? "mage_star_sage" : "knight_iron_guard";
-        if (view.draft().currentOffer().stream().noneMatch(c -> c.id().equals(notOffered))) {
-            assertViolation(() -> commands.draftPick(session.matchId(), session.authorization(),
-                    new DraftPick(1, 1, notOffered)), RuleViolation.CHARACTER_NOT_OFFERED);
-        }
+        List<String> offerIds = view.draft().currentOffer().stream().map(MatchView.CardView::id).toList();
+        String notOffered = Deck.starter().characters().stream().map(CharacterDefinition::getId)
+                .filter(id -> !offerIds.contains(id)).findFirst().orElseThrow();
+        assertViolation(() -> commands.draftPick(session.matchId(), session.authorization(),
+                new DraftPick(1, 1, notOffered)), RuleViolation.CHARACTER_NOT_OFFERED);
+        assertThat(driver.view(session).version()).as("rejected commands change nothing").isEqualTo(view.version());
 
         commands.draftPick(session.matchId(), session.authorization(), new DraftPick(1, 1, offered));
         long version = driver.view(session).version();
+        assertThat(version).isGreaterThan(view.version());
         commands.draftPick(session.matchId(), session.authorization(), new DraftPick(1, 1, offered)); // replay
 
         assertThat(driver.view(session).version()).as("replay changes nothing").isEqualTo(version);
@@ -228,12 +232,11 @@ class PveMatchFlowIntegrationTest {
         Session session = driver.create(MatchMode.QUICK_DUEL);
         MatchView view = advanceUntil(session, AwaitingAction.YOUR_DUEL_SUBMISSION);
         DuelSubmission legal = driver.submission(view);
-        String unselected = view.magic().selected().stream().map(e -> e.card().id()).toList().contains("iron-fortress")
-                ? "lightning-dash" : "iron-fortress";
-        if (view.magic().selected().stream().noneMatch(e -> e.card().id().equals(unselected))) {
-            assertViolation(() -> commands.submitDuel(session.matchId(), session.authorization(),
-                    new DuelSubmission(1, 1, legal.characterId(), Stance.ATTACK, unselected)), RuleViolation.MAGIC_NOT_SELECTED);
-        }
+        List<String> selected = view.magic().selected().stream().map(e -> e.card().id()).toList();
+        String unselected = Deck.starter().magic().stream().map(MagicCardDefinition::getId)
+                .filter(id -> !selected.contains(id)).findFirst().orElseThrow();
+        assertViolation(() -> commands.submitDuel(session.matchId(), session.authorization(),
+                new DuelSubmission(1, 1, legal.characterId(), Stance.ATTACK, unselected)), RuleViolation.MAGIC_NOT_SELECTED);
         assertViolation(() -> commands.submitDuel(session.matchId(), session.authorization(),
                 new DuelSubmission(1, 1, "not-in-roster", Stance.ATTACK, null)), RuleViolation.CHARACTER_NOT_IN_ROSTER);
         assertThat(driver.view(session).duels()).as("rejected submissions resolve nothing").isEmpty();
@@ -248,10 +251,13 @@ class PveMatchFlowIntegrationTest {
         assertProblem(() -> commands.submitDuel(session.matchId(), session.authorization(),
                 new DuelSubmission(1, 1, legal.characterId(), legal.stance() == Stance.ATTACK ? Stance.SPEED : Stance.ATTACK,
                         legal.magicId())), MatchProblem.ALREADY_SUBMITTED);
-        if (afterReplay.awaiting() == AwaitingAction.YOUR_DUEL_SUBMISSION) {
-            assertViolation(() -> commands.submitDuel(session.matchId(), session.authorization(),
-                    new DuelSubmission(1, 2, legal.characterId(), Stance.ATTACK, null)), RuleViolation.CHARACTER_ALREADY_PLAYED);
+        if (afterReplay.awaiting() == AwaitingAction.YOUR_EVENT_CHOICE) { // the human lost duel 1
+            commands.chooseEvent(session.matchId(), session.authorization(),
+                    new EventChoice(1, 2, afterReplay.eventChoice().getFirst().id()));
         }
+        assertThat(driver.view(session).awaiting()).isEqualTo(AwaitingAction.YOUR_DUEL_SUBMISSION);
+        assertViolation(() -> commands.submitDuel(session.matchId(), session.authorization(),
+                new DuelSubmission(1, 2, legal.characterId(), Stance.ATTACK, null)), RuleViolation.CHARACTER_ALREADY_PLAYED);
         invariants.assertConsistent(session.matchId());
     }
 
