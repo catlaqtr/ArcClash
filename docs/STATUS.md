@@ -1,6 +1,6 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-02 with `./mvnw clean verify`: 296 tests, all passing. This includes
+**Last verified:** 2026-12-02 with `./mvnw clean verify`: 297 tests, all passing. This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
 Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
