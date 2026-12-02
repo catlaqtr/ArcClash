@@ -17,10 +17,16 @@ public sealed interface DuelEffect permits StatModifier, DirectPowerModifier, St
     PlayerSide target();
 
     /**
-     * Whether this effect counts as harmful to its target, judged by its kind and sign alone, never
-     * by its outcome: negative stat or Duel Power changes, stat swaps, stance changes and counter
-     * cancellation are harmful; buffs and protection are not. A harmful effect whose source is
-     * controlled by the target's opponent can be negated by protection (decision D6).
+     * Whether this effect counts as harmful to its target (decision D6). Judged by the effect's kind
+     * and sign alone, never by its situational outcome, so eligibility for protection is predictable:
+     * <ul>
+     *     <li>stat and direct Duel Power changes: harmful when negative;</li>
+     *     <li>stat swaps (one atomic transformation), forced and random stance changes, and
+     *         counter-bonus cancellation: always harmful, even when they happen to help;</li>
+     *     <li>protection: never harmful.</li>
+     * </ul>
+     * A harmful effect is eligible for negation only when its source is controlled by the target's
+     * opponent.
      */
     boolean isHarmful();
 }

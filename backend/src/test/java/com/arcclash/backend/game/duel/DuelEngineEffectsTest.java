@@ -328,21 +328,58 @@ class DuelEngineEffectsTest {
             assertThat(result.playerOne().finalPower()).isEqualTo(18 + 2 + 7 + 1);
         }
 
+        /** D6: one shield blocks one atomic effect; the same card's other harmful effect applies normally. */
         @Test
-        void oneShieldNegatesEveryHarmfulEffectOfOneSourceButNotItsOtherEffects() {
+        void oneShieldNegatesOnlyTheFirstEligibleEffectEvenWithinOneSource() {
+            StatModifier minusDefense = new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.DEFENSE, -2);
+            StatModifier minusSpeed = new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.SPEED, -2);
             DuelResolution result = duel(KNIGHT, Stance.DEFENSE, NINJA, Stance.ATTACK, List.of(
-                    shield(),
-                    new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.DEFENSE, -2),
-                    new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.SPEED, -2),
-                    new StatModifier(MAGIC_TWO, PLAYER_TWO, Stat.ATTACK, 2)));
+                    shield(), minusDefense, minusSpeed, new StatModifier(MAGIC_TWO, PLAYER_TWO, Stat.ATTACK, 2)));
 
-            assertThat(steps(result, DuelStep.EffectNegated.class)).hasSize(2);
-            assertThat(result.playerOne().finalStats()).isEqualTo(KNIGHT.getStats());
+            assertThat(steps(result, DuelStep.EffectNegated.class)).extracting(DuelStep.EffectNegated::negated)
+                    .containsExactly(minusDefense);
+            assertThat(result.playerOne().finalStats()).as("the second debuff applies normally")
+                    .isEqualTo(new CharacterStats(5, 9, 2));
             assertThat(result.playerTwo().finalStats().getAttack()).as("the caster's own buff applies").isEqualTo(10);
         }
 
         @Test
-        void theFirstEligibleSourceInResolutionOrderIsNegated() {
+        void twoShieldsNegateTwoEffectsOfOneSourceAndIdenticalEffectsCountSeparately() {
+            EffectSource ward = EffectSource.characterAbility("ward", "Ward", PLAYER_ONE);
+            StatModifier minusTwo = new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.DEFENSE, -2);
+            DuelResolution twoShields = duel(KNIGHT, Stance.DEFENSE, NINJA, Stance.ATTACK, List.of(
+                    shield(), new Protection(ward, PLAYER_ONE), minusTwo,
+                    new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.DEFENSE, -2)));
+            assertThat(steps(twoShields, DuelStep.EffectNegated.class)).hasSize(2);
+            assertThat(twoShields.playerOne().finalStats()).isEqualTo(KNIGHT.getStats());
+
+            // Two equal records from one card are two effects: one shield blocks only the first.
+            DuelResolution oneShield = duel(KNIGHT, Stance.DEFENSE, NINJA, Stance.ATTACK, List.of(
+                    shield(), minusTwo, new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.DEFENSE, -2)));
+            assertThat(steps(oneShield, DuelStep.EffectNegated.class)).hasSize(1);
+            assertThat(oneShield.playerOne().finalStats().getDefense()).isEqualTo(7);
+        }
+
+        /** A swap is one atomic transformation: one shield blocks the whole swap, not one of its two stats. */
+        @Test
+        void aSwapIsOneEffect() {
+            StatSwap swap = new StatSwap(MAGIC_TWO, PLAYER_ONE, Stat.ATTACK, Stat.DEFENSE);
+            DuelResolution result = duel(KNIGHT, Stance.DEFENSE, NINJA, Stance.ATTACK, List.of(shield(), swap,
+                    new StatModifier(MAGIC_TWO, PLAYER_ONE, Stat.SPEED, -1)));
+
+            // The stat debuff resolves first (stat phase) and takes the shield; the swap then applies whole.
+            assertThat(steps(result, DuelStep.EffectNegated.class)).extracting(DuelStep.EffectNegated::negated)
+                    .singleElement().isInstanceOf(StatModifier.class);
+            assertThat(result.playerOne().finalStats()).isEqualTo(new CharacterStats(9, 5, 4));
+
+            DuelResolution swapOnly = duel(KNIGHT, Stance.DEFENSE, NINJA, Stance.ATTACK, List.of(shield(), swap));
+            assertThat(steps(swapOnly, DuelStep.EffectNegated.class)).extracting(DuelStep.EffectNegated::negated)
+                    .containsExactly(swap);
+            assertThat(swapOnly.playerOne().finalStats()).isEqualTo(KNIGHT.getStats());
+        }
+
+        @Test
+        void theFirstEligibleEffectInResolutionOrderIsNegated() {
             // Phase order first: the magic's stat debuff (stat phase) precedes the ability's swap
             // (transformation phase), even though abilities precede magic within one phase.
             DuelResolution byPhase = duel(KNIGHT, Stance.DEFENSE, NINJA, Stance.ATTACK, List.of(

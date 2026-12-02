@@ -37,8 +37,8 @@ public final class MagicCardCatalog {
             card("mirror-curse", "Mirror Curse", "Swap the opposing fighter's current ATK and DEF.",
                     new PrintedEffect.Swap(OPPONENT, Stat.ATTACK, Stat.DEFENSE)),
             card("spell-shield", "Spell Shield",
-                    "Negate one harmful card, ability or synergy the opponent aims at your fighter this duel."
-                            + " Battlefield events cannot be negated.",
+                    "Negate the first harmful effect the opponent aims at your fighter this duel."
+                            + " Battlefield events and your own effects cannot be negated.",
                     new PrintedEffect.Shield())
     );
 

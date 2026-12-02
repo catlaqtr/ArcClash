@@ -3,7 +3,6 @@ package com.arcclash.backend.game.duel;
 import com.arcclash.backend.game.effect.CounterBonusCancel;
 import com.arcclash.backend.game.effect.DirectPowerModifier;
 import com.arcclash.backend.game.effect.DuelEffect;
-import com.arcclash.backend.game.effect.EffectSource;
 import com.arcclash.backend.game.effect.ForcedStance;
 import com.arcclash.backend.game.effect.NegationReason;
 import com.arcclash.backend.game.effect.Protection;
@@ -17,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -36,7 +34,8 @@ import java.util.Objects;
  * <ol>
  *     <li>Reveal both fighters and their submitted stances.</li>
  *     <li><b>Protection:</b> protections are raised before anything applies. Each one negates the
- *         first eligible harmful source (in resolution order) aimed at its fighter (decision D6).</li>
+ *         first eligible harmful effect (in resolution order) aimed at its fighter: one atomic
+ *         effect, never a whole source (decision D6).</li>
  *     <li><b>Additive stat modifiers</b>, summed per stat.</li>
  *     <li><b>Floor:</b> each summed stat is floored at 0, once (decision D3).</li>
  *     <li><b>Transformations:</b> stat swaps on the current, floored values (decision D8).</li>
@@ -128,6 +127,11 @@ public final class DuelEngine {
             byPhase.put(phase, new ArrayList<>());
         }
         ordered.forEach(effect -> byPhase.get(phaseOf(effect)).add(effect));
+        // Positions in the resolution order: negation is decided per effect, even for equal records.
+        Map<DuelEffect, Deque<Integer>> positions = new java.util.IdentityHashMap<>();
+        for (int i = 0; i < ordered.size(); i++) {
+            positions.computeIfAbsent(ordered.get(i), e -> new ArrayDeque<>()).add(i);
+        }
 
         Map<PlayerSide, SideState> sides = new EnumMap<>(PlayerSide.class);
         sides.put(PlayerSide.PLAYER_ONE, new SideState(PlayerSide.PLAYER_ONE, playerOne));
@@ -139,7 +143,8 @@ public final class DuelEngine {
                     side.input.fighter().getStats(), side.input.stance()));
         }
 
-        Map<NegationKey, Protection> negations = planNegations(byPhase.get(Phase.PROTECTION), ordered, steps);
+        Protection[] negatedBy = planNegations(ordered, steps);
+        Negations negations = new Negations(negatedBy, positions);
 
         for (DuelEffect effect : byPhase.get(Phase.STAT)) {
             if (negated(effect, negations, steps)) {
@@ -261,53 +266,52 @@ public final class DuelEngine {
         return new DuelResolution(winner, tieBreak, one.toResolution(), two.toResolution(), steps);
     }
 
-    /** A harmful source aimed at one fighter; the unit a protection negates (decision D6). */
-    private record NegationKey(PlayerSide target, EffectSource source) {
-    }
-
     /**
-     * Raises all protections (logged first) and decides up front which sources they negate: each
-     * protection, in resolution order, takes the first eligible harmful source aimed at its fighter
-     * that no earlier protection took. Deciding up front keeps the result independent of phases.
+     * Raises all protections (logged first, in resolution order) and decides up front which effects
+     * they negate (decision D6): walking the resolution order, each eligible harmful effect aimed at
+     * a fighter takes that fighter's next unused protection. A protection negates exactly one atomic
+     * effect; the source's other effects still apply. Deciding up front keeps the result
+     * independent of the phases.
+     *
+     * @return for each position in {@code ordered}, the protection that negates it, or {@code null}
      */
-    private static Map<NegationKey, Protection> planNegations(List<DuelEffect> protections, List<DuelEffect> ordered,
-                                                             List<DuelStep> steps) {
+    private static Protection[] planNegations(List<DuelEffect> ordered, List<DuelStep> steps) {
         Map<PlayerSide, Deque<Protection>> available = new EnumMap<>(PlayerSide.class);
         for (PlayerSide side : PlayerSide.values()) {
             available.put(side, new ArrayDeque<>());
         }
-        for (DuelEffect effect : protections) {
-            Protection protection = (Protection) effect;
-            available.get(protection.target()).add(protection);
-            steps.add(new DuelStep.ProtectionGranted(protection.target(), protection.source()));
-        }
-        Map<NegationKey, Protection> negations = new HashMap<>(); // lookups only, never iterated
         for (DuelEffect effect : ordered) {
-            if (!isEligibleForNegation(effect)) {
-                continue;
-            }
-            NegationKey key = new NegationKey(effect.target(), effect.source());
-            if (negations.containsKey(key)) {
-                continue;
-            }
-            Protection protection = available.get(effect.target()).poll();
-            if (protection != null) {
-                negations.put(key, protection);
+            if (effect instanceof Protection protection) {
+                available.get(protection.target()).add(protection);
+                steps.add(new DuelStep.ProtectionGranted(protection.target(), protection.source()));
             }
         }
-        return negations;
+        Protection[] negatedBy = new Protection[ordered.size()];
+        for (int i = 0; i < ordered.size(); i++) {
+            DuelEffect effect = ordered.get(i);
+            if (isEligibleForNegation(effect)) {
+                negatedBy[i] = available.get(effect.target()).poll();
+            }
+        }
+        return negatedBy;
     }
 
-    /** Harmful, and from a source controlled by the target's opponent (events have no controller). */
+    /**
+     * Eligible for negation (decision D6): harmful by kind and sign (see {@link DuelEffect#isHarmful()})
+     * and controlled by the target's opponent. Public events have no controller, and a player's own
+     * effects are controlled by that player, so neither is ever eligible.
+     */
     static boolean isEligibleForNegation(DuelEffect effect) {
         return effect.isHarmful() && effect.source().controller() == effect.target().opponent();
     }
 
-    private static boolean negated(DuelEffect effect, Map<NegationKey, Protection> negations, List<DuelStep> steps) {
-        if (!isEligibleForNegation(effect)) {
-            return false;
-        }
-        Protection protection = negations.get(new NegationKey(effect.target(), effect.source()));
+    /** Which positions of the resolution order are negated; consumed as the phases apply them. */
+    private record Negations(Protection[] negatedBy, Map<DuelEffect, Deque<Integer>> positions) {
+    }
+
+    private static boolean negated(DuelEffect effect, Negations negations, List<DuelStep> steps) {
+        int position = negations.positions().get(effect).poll();
+        Protection protection = negations.negatedBy()[position];
         if (protection == null) {
             return false;
         }
