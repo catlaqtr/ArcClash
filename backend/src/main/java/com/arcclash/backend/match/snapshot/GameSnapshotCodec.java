@@ -61,6 +61,9 @@ public class GameSnapshotCodec {
     // --- deck -----------------------------------------------------------------------------------
 
     public String writeDeck(Deck deck) {
+        deck.characters().stream().filter(c -> !c.getAbilities().isEmpty()).findFirst().ifPresent(c -> {
+            throw notPersistedYet(c.getAbilities().getFirst());
+        });
         List<CharacterDocument> characters = deck.characters().stream()
                 .map(c -> new CharacterDocument(c.getId(), c.getName(), c.getStats().getAttack(),
                         c.getStats().getDefense(), c.getStats().getSpeed(), c.getFactions().stream().sorted().toList()))
@@ -97,6 +100,9 @@ public class GameSnapshotCodec {
     // --- ruleset --------------------------------------------------------------------------------
 
     public String writeRuleset(Ruleset ruleset) {
+        if (!ruleset.synergies().isEmpty()) {
+            throw notPersistedYet(ruleset.synergies());
+        }
         List<EventDocument> events = ruleset.events().stream()
                 .map(e -> new EventDocument(e.getId(), e.getName(), e.getDescription(),
                         e.getEffects().stream().map(GameSnapshotCodec::eventEffectDocument).toList()))
@@ -149,9 +155,10 @@ public class GameSnapshotCodec {
     // --- helpers ------------------------------------------------------------------------------
 
     /**
-     * Phase 3 effects (protection, swaps, stance changes, counter cancellation) have no persisted
-     * format yet: that is pending the owner's storage decision (D10). No pinned content produces
-     * them, so reaching this is a programming error, never a silent loss of information.
+     * Phase 3 content (protection, swaps, stance changes, counter cancellation, synergies and
+     * abilities) has no persisted format yet: that is pending the owner's storage decision (D10).
+     * No pinned content contains it, so reaching this is a programming error, never a silent loss
+     * of information.
      */
     private static IllegalStateException notPersistedYet(Object element) {
         return new IllegalStateException("no persisted format yet for " + element.getClass().getSimpleName()
@@ -187,6 +194,11 @@ public class GameSnapshotCodec {
                     new EffectDocument("STAT_CHANGE", change.target().name(), null, change.stat().name(), change.amount());
             case PrintedEffect.PowerChange change ->
                     new EffectDocument("POWER_CHANGE", change.target().name(), null, null, change.amount());
+            case PrintedEffect.Swap swap -> throw notPersistedYet(swap);
+            case PrintedEffect.Shield shield -> throw notPersistedYet(shield);
+            case PrintedEffect.ForceStance force -> throw notPersistedYet(force);
+            case PrintedEffect.RandomizeStance randomize -> throw notPersistedYet(randomize);
+            case PrintedEffect.CancelCounterBonus cancel -> throw notPersistedYet(cancel);
         };
     }
 
@@ -205,6 +217,7 @@ public class GameSnapshotCodec {
                     new EffectDocument("ALL_FIGHTERS", null, null, all.stat().name(), all.amount());
             case EventEffect.FactionFighters faction ->
                     new EffectDocument("FACTION", null, faction.faction(), faction.stat().name(), faction.amount());
+            case EventEffect.SwapAllFighters swap -> throw notPersistedYet(swap);
         };
     }
 

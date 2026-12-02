@@ -6,6 +6,7 @@ import com.arcclash.backend.game.duel.Stat;
 import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.effect.EffectSource;
 import com.arcclash.backend.game.effect.StatModifier;
+import com.arcclash.backend.game.effect.StatSwap;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -48,6 +49,22 @@ public sealed interface EventEffect {
             return fighter.getFactions().contains(faction)
                     ? Optional.of(new StatModifier(source, side, stat, amount))
                     : Optional.empty();
+        }
+    }
+
+    /** Every fighter's two current stats are swapped (e.g. Chaotic Battlefield), at the transformation stage. */
+    record SwapAllFighters(Stat first, Stat second) implements EventEffect {
+        public SwapAllFighters {
+            Objects.requireNonNull(first, "first");
+            Objects.requireNonNull(second, "second");
+            if (first == second) {
+                throw new IllegalArgumentException("a swap needs two different stats");
+            }
+        }
+
+        @Override
+        public Optional<DuelEffect> toDuelEffect(EffectSource source, PlayerSide side, CharacterDefinition fighter) {
+            return Optional.of(new StatSwap(source, side, first, second));
         }
     }
 }

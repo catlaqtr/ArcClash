@@ -7,7 +7,14 @@ import com.arcclash.backend.game.duel.DuelSide;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.duel.Stat;
+import com.arcclash.backend.game.character.AbilityContext;
+import com.arcclash.backend.game.duel.DuelRules;
+import com.arcclash.backend.game.effect.CounterBonusCancel;
 import com.arcclash.backend.game.effect.DirectPowerModifier;
+import com.arcclash.backend.game.effect.ForcedStance;
+import com.arcclash.backend.game.effect.Protection;
+import com.arcclash.backend.game.effect.RandomStanceChange;
+import com.arcclash.backend.game.effect.StatSwap;
 import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.effect.StatModifier;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
@@ -47,6 +54,10 @@ public final class WeightedCpuStrategy implements CpuStrategy {
     private static final double EVENT_TEMPERATURE = 1.0;
     private static final double DUEL_TEMPERATURE = 2.0;
     private static final double MAGIC_RESERVE_COST = 2.5;
+    /** PROVISIONAL estimates for effects whose value depends on the opponent's hidden choice. */
+    private static final double AVERAGE_STAT_GAP = 3.0;
+    private static final double SHIELD_VALUE = 3.0;
+    private static final double STANCE_DISRUPTION_VALUE = 2.0;
     private static final int WEIGHT_SCALE = 10_000;
 
     /** Neutral evaluation opponent: zero stats and no real faction, so it never alters own power. */
@@ -95,9 +106,9 @@ public final class WeightedCpuStrategy implements CpuStrategy {
         double[] scores = new double[options.size()];
         for (int i = 0; i < options.size(); i++) {
             BattlefieldEventDefinition event = options.get(i);
-            double own = averageEventGain(event, context.ownAvailableFighters());
+            double own = averageEventGain(context.rules(), event, context.ownAvailableFighters());
             double opponent = context.opponentCandidateFighters().isEmpty()
-                    ? 0 : averageEventGain(event, context.opponentCandidateFighters());
+                    ? 0 : averageEventGain(context.rules(), event, context.opponentCandidateFighters());
             scores[i] = own - opponent;
         }
         return options.get(sample(scores, EVENT_TEMPERATURE));
@@ -114,15 +125,22 @@ public final class WeightedCpuStrategy implements CpuStrategy {
         List<CpuDuelDecision> options = new ArrayList<>();
         List<Double> scores = new ArrayList<>();
         for (CharacterDefinition fighter : context.ownAvailableFighters()) {
-            List<DuelEffect> eventEffects = eventEffectsOn(context.activeEvent(), fighter);
+            List<DuelEffect> passiveEffects = new ArrayList<>(eventEffectsOn(context.activeEvent(), fighter));
+            // Own synergies from the CPU's own drafted roster and own previous fighter only.
+            passiveEffects.addAll(ownTargeted(context.synergies().effectsFor(PlayerSide.PLAYER_ONE,
+                    context.ownDraftedRoster(), fighter, context.ownPreviousFighter())));
             for (MagicCardDefinition magic : magicOptions) {
-                List<DuelEffect> ownEffects = new ArrayList<>(eventEffects);
                 double opponentDebuff = 0;
+                List<DuelEffect> magicEffects = List.of();
                 if (magic != null) {
-                    ownEffects.addAll(selfEffects(magic));
-                    opponentDebuff = opponentDebuffValue(magic, opponentStance);
+                    magicEffects = selfEffects(magic);
+                    opponentDebuff = opponentDebuffValue(magic, opponentStance, context.rules().counterBonus());
                 }
                 for (Stance stance : Stance.values()) {
+                    List<DuelEffect> ownEffects = new ArrayList<>(passiveEffects);
+                    // The opposing fighter is unknown before the reveal, so opponent-dependent abilities don't count.
+                    ownEffects.addAll(ownTargeted(abilityEffects(fighter, stance, context.activeEvent())));
+                    ownEffects.addAll(magicEffects);
                     double score = ownPower(engine, fighter, stance, ownEffects)
                             + opponentDebuff
                             + expectedCounterSwing(stance, opponentStance, context.rules().counterBonus())
@@ -162,15 +180,29 @@ public final class WeightedCpuStrategy implements CpuStrategy {
                     case PrintedEffect.StatChange change -> -change.amount() * (1.0 + 1.0 / 3.0);
                     case PrintedEffect.PowerChange change when change.target() == EffectTarget.SELF -> change.amount();
                     case PrintedEffect.PowerChange change -> -change.amount();
+                    // A swap moves the doubled stat: worth the average ATK/DEF gap when it hits the
+                    // opponent's doubled stat (2 stances in 3); swapping one's own stats gains nothing.
+                    case PrintedEffect.Swap swap when swap.target() == EffectTarget.OPPONENT -> AVERAGE_STAT_GAP * 2.0 / 3.0;
+                    case PrintedEffect.Swap swap -> 0.0;
+                    case PrintedEffect.Shield shield -> SHIELD_VALUE;
+                    case PrintedEffect.ForceStance force when force.target() == EffectTarget.OPPONENT -> STANCE_DISRUPTION_VALUE;
+                    case PrintedEffect.ForceStance force -> 0.0;
+                    case PrintedEffect.RandomizeStance randomize when randomize.target() == EffectTarget.OPPONENT ->
+                            STANCE_DISRUPTION_VALUE;
+                    case PrintedEffect.RandomizeStance randomize -> -STANCE_DISRUPTION_VALUE;
+                    case PrintedEffect.CancelCounterBonus cancel when cancel.target() == EffectTarget.OPPONENT ->
+                            STANCE_DISRUPTION_VALUE;
+                    case PrintedEffect.CancelCounterBonus cancel -> -STANCE_DISRUPTION_VALUE;
                 };
             }
         }
         return roster.isEmpty() ? 0 : total / roster.size();
     }
 
-    /** Average improvement of each fighter's best-stance power under the event. */
-    private static double averageEventGain(BattlefieldEventDefinition event, List<CharacterDefinition> fighters) {
-        DuelEngine engine = new DuelEngine();
+    /** Average improvement of each fighter's best-stance power under the event, with the match's rules. */
+    private double averageEventGain(DuelRules rules, BattlefieldEventDefinition event,
+                                    List<CharacterDefinition> fighters) {
+        DuelEngine engine = new DuelEngine(rules);
         double total = 0;
         for (CharacterDefinition fighter : fighters) {
             total += bestPower(engine, fighter, eventEffectsOn(event, fighter)) - bestPower(engine, fighter, List.of());
@@ -192,13 +224,30 @@ public final class WeightedCpuStrategy implements CpuStrategy {
                 .toList();
     }
 
-    private static double opponentDebuffValue(MagicCardDefinition card, Map<Stance, Double> opponentStance) {
+    private static double opponentDebuffValue(MagicCardDefinition card, Map<Stance, Double> opponentStance,
+                                              int counterBonus) {
         double value = 0;
         for (DuelEffect effect : card.effectsFor(PlayerSide.PLAYER_ONE)) {
+            if (effect instanceof Protection) {
+                value += SHIELD_VALUE; // blocks an opposing debuff the CPU cannot see in advance
+                continue;
+            }
             if (effect.target() != PlayerSide.PLAYER_TWO) {
                 continue;
             }
-            if (effect instanceof StatModifier modifier) {
+            if (effect instanceof StatSwap swap) {
+                double doubled = 0;
+                for (Stance stance : Stance.values()) {
+                    if (stance.matchingStat() == swap.first() || stance.matchingStat() == swap.second()) {
+                        doubled += opponentStance.get(stance);
+                    }
+                }
+                value += AVERAGE_STAT_GAP * doubled;
+            } else if (effect instanceof ForcedStance || effect instanceof RandomStanceChange) {
+                value += STANCE_DISRUPTION_VALUE;
+            } else if (effect instanceof CounterBonusCancel) {
+                value += counterBonus / 3.0;
+            } else if (effect instanceof StatModifier modifier) {
                 double doubled = 0;
                 for (Stance stance : Stance.values()) {
                     if (stance.matchingStat() == modifier.stat()) {
@@ -213,13 +262,28 @@ public final class WeightedCpuStrategy implements CpuStrategy {
         return value;
     }
 
-    private static double ownPower(DuelEngine engine, CharacterDefinition fighter, Stance stance, List<DuelEffect> effects) {
+    private double ownPower(DuelEngine engine, CharacterDefinition fighter, Stance stance, List<DuelEffect> effects) {
         // Mirror stance against a neutral opponent: no counter bonus, so this is the fighter's own power.
+        // The random source is used only by random effects, which the current content does not have.
         return engine.resolve(new DuelSide(fighter, stance), new DuelSide(EVALUATION_OPPONENT, stance), effects,
-                PlayerSide.PLAYER_ONE).playerOne().finalPower();
+                PlayerSide.PLAYER_ONE, random).playerOne().finalPower();
     }
 
-    private static double bestPower(DuelEngine engine, CharacterDefinition fighter, List<DuelEffect> effects) {
+    /** Effects of the fighter's own abilities that can be judged before the reveal, as player one. */
+    private static List<DuelEffect> abilityEffects(CharacterDefinition fighter, Stance stance,
+                                                   BattlefieldEventDefinition event) {
+        List<DuelEffect> effects = new ArrayList<>();
+        AbilityContext context = new AbilityContext(stance, event.getId(), null);
+        fighter.getAbilities().forEach(ability -> effects.addAll(ability.effectsFor(PlayerSide.PLAYER_ONE, context)));
+        return effects;
+    }
+
+    /** Only the effects on the CPU's own fighter (evaluated as player one). */
+    private static List<DuelEffect> ownTargeted(List<DuelEffect> effects) {
+        return effects.stream().filter(effect -> effect.target() == PlayerSide.PLAYER_ONE).toList();
+    }
+
+    private double bestPower(DuelEngine engine, CharacterDefinition fighter, List<DuelEffect> effects) {
         double best = Double.NEGATIVE_INFINITY;
         for (Stance stance : Stance.values()) {
             best = Math.max(best, ownPower(engine, fighter, stance, effects));

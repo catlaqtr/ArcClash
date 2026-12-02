@@ -4,7 +4,6 @@ import com.arcclash.backend.game.character.CharacterRoster;
 import com.arcclash.backend.game.character.DraftSystem;
 import com.arcclash.backend.game.duel.DuelChoice;
 import com.arcclash.backend.game.duel.DuelResolution;
-import com.arcclash.backend.game.duel.DuelRules;
 import com.arcclash.backend.game.duel.DuelSet;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
@@ -16,6 +15,7 @@ import com.arcclash.backend.game.match.DuelCommitment;
 import com.arcclash.backend.game.match.GameMatch;
 import com.arcclash.backend.game.match.MatchDuelCoordinator;
 import com.arcclash.backend.game.random.RandomSource;
+import com.arcclash.backend.game.ruleset.Ruleset;
 import com.arcclash.backend.match.access.MatchAccessService;
 import com.arcclash.backend.match.access.ParticipantAccess;
 import com.arcclash.backend.match.entity.MatchDraftPickEntity;
@@ -216,10 +216,10 @@ public class MatchCommandService {
         DuelCommitment cpuCommitment = new DuelCommitment(state.roster(cpuSeat), state.hand(cpuSeat),
                 new DuelChoice(cpuSubmission.getCharacterId(), cpuSubmission.getStance()), cpuSubmission.getMagicId());
         BattlefieldEventDefinition event = state.ruleset().eventRules().find(duel.getEventId());
-        DuelRules rules = state.ruleset().duelRules(); // pinned at creation, never the current default
+        Ruleset ruleset = state.ruleset(); // pinned at creation, never the current default
         DuelResolution resolution = human == PlayerSide.PLAYER_ONE
-                ? coordinator.playDuel(game, rules, humanCommitment, cpuCommitment, event)
-                : coordinator.playDuel(game, rules, cpuCommitment, humanCommitment, event); // rule violations roll back
+                ? coordinator.playDuel(game, ruleset, random, humanCommitment, cpuCommitment, event)
+                : coordinator.playDuel(game, ruleset, random, cpuCommitment, humanCommitment, event); // violations roll back
 
         OffsetDateTime now = OffsetDateTime.now(clock);
         store.addSubmission(state, new MatchDuelSubmissionEntity(duel, human, command.characterId(), command.stance(),

@@ -6,6 +6,8 @@ import com.arcclash.backend.game.duel.CharacterStats;
 import com.arcclash.backend.game.duel.DuelChoice;
 import com.arcclash.backend.game.duel.DuelResolution;
 import com.arcclash.backend.game.duel.DuelRules;
+import com.arcclash.backend.game.random.RandomSource;
+import com.arcclash.backend.game.ruleset.Ruleset;
 import com.arcclash.backend.game.duel.DuelStep;
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.duel.Stat;
@@ -30,6 +32,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MatchDuelCoordinatorTest {
 
+    private static final RandomSource NO_RANDOMNESS = bound -> {
+        throw new AssertionError("no random effect expected");
+    };
     private final MatchDuelCoordinator coordinator = new MatchDuelCoordinator();
     private final MagicSelection magicSelection = new MagicSelection(new MagicCardCatalog().getStarterDeck());
     private final List<BattlefieldEventDefinition> events = new BattlefieldEventCatalog().getEvents();
@@ -54,7 +59,7 @@ class MatchDuelCoordinatorTest {
 
     private DuelResolution play(String fighter1, Stance stance1, String magic1,
                                 String fighter2, Stance stance2, String magic2, String eventId) {
-        return coordinator.playDuel(match, DuelRules.PROTOTYPE,
+        return coordinator.playDuel(match, Ruleset.PROTOTYPE_1, NO_RANDOMNESS,
                 new DuelCommitment(roster1, hand1, new DuelChoice(fighter1, stance1), magic1),
                 new DuelCommitment(roster2, hand2, new DuelChoice(fighter2, stance2), magic2),
                 event(eventId));
@@ -153,7 +158,7 @@ class MatchDuelCoordinatorTest {
 
     @Test
     void playersCannotShareAMagicHand() {
-        assertThatThrownBy(() -> coordinator.playDuel(match, DuelRules.PROTOTYPE,
+        assertThatThrownBy(() -> coordinator.playDuel(match, Ruleset.PROTOTYPE_1, NO_RANDOMNESS,
                 new DuelCommitment(roster1, hand1, new DuelChoice("p1-1", Stance.ATTACK), null),
                 new DuelCommitment(roster2, hand1, new DuelChoice("p2-1", Stance.ATTACK), null),
                 event("blood-moon")))
@@ -163,7 +168,7 @@ class MatchDuelCoordinatorTest {
 
     @Test
     void resolvesWithTheRulesItIsGivenNotAGlobalDefault() {
-        DuelResolution resolution = coordinator.playDuel(match, new DuelRules(9),
+        DuelResolution resolution = coordinator.playDuel(match, new Ruleset("test", new DuelRules(9), events), NO_RANDOMNESS,
                 new DuelCommitment(roster1, hand1, new DuelChoice("p1-1", Stance.DEFENSE), null),
                 new DuelCommitment(roster2, hand2, new DuelChoice("p2-1", Stance.ATTACK), null),
                 event("wind-festival"));

@@ -159,6 +159,33 @@ class GameSnapshotCodecTest {
         }
     }
 
+    /** Abilities, synergies and the new effect kinds have no stored format before decision D10. */
+    @Test
+    void phaseThreeContentIsRefusedUntilItsStorageFormatIsDecided() {
+        CharacterDefinition withAbility = new CharacterDefinition("x", "X", new CharacterStats(5, 5, 5),
+                java.util.Set.of("Mage"), List.of(new com.arcclash.backend.game.character.AbilityDefinition("a", "A", "An ability.",
+                        new com.arcclash.backend.game.character.AbilityCondition.Always(),
+                        List.of(new PrintedEffect.StatChange(EffectTarget.SELF, Stat.ATTACK, 1)))));
+        List<CharacterDefinition> characters = new ArrayList<>(Deck.starter().characters());
+        characters.set(0, withAbility);
+        assertThatThrownBy(() -> codec.writeDeck(new Deck(characters, Deck.starter().magic())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("D10");
+
+        List<MagicCardDefinition> magic = new ArrayList<>(Deck.starter().magic());
+        magic.set(0, new MagicCardDefinition("spell-shield", "Spell Shield", "Negates one harmful effect.",
+                List.of(new PrintedEffect.Shield())));
+        assertThatThrownBy(() -> codec.writeDeck(new Deck(Deck.starter().characters(), magic)))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("D10");
+
+        Ruleset withSynergies = new Ruleset("x", Ruleset.PROTOTYPE_1.duelRules(), Ruleset.PROTOTYPE_1.events(),
+                new com.arcclash.backend.game.synergy.SynergyRules(List.of(new com.arcclash.backend.game.synergy.RosterSynergy(
+                        "ninja-pack", "Ninja", List.of(new com.arcclash.backend.game.synergy.RosterSynergy.Tier(2, "Ninja Pack I",
+                        List.of(new PrintedEffect.StatChange(EffectTarget.SELF, Stat.SPEED, 1)))))),
+                        List.of()));
+        assertThatThrownBy(() -> codec.writeRuleset(withSynergies))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("D10");
+    }
+
     @Test
     void unreadableSnapshotIsReportedAsCorruption() {
         assertThatThrownBy(() -> codec.readDeck("{\"characters\": []}")).isInstanceOf(MatchDataCorruptionException.class);

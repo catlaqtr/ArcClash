@@ -160,6 +160,13 @@ class CpuTurnsInformationHidingTest {
                         DECK.characters().get(12).getId());
 
         CpuDuelContext context = first.lastDuelContext.get();
+        assertThat(context.ownDraftedRoster()).extracting(c -> c.getId()).as("the CPU's own five picks only")
+                .containsExactly(DECK.characters().get(0).getId(), DECK.characters().get(3).getId(),
+                        DECK.characters().get(6).getId(), DECK.characters().get(9).getId(),
+                        DECK.characters().get(12).getId());
+        assertThat(context.ownPreviousFighter().getId()).as("the CPU's own duel-1 fighter")
+                .isEqualTo(DECK.characters().getFirst().getId());
+        assertThat(context.synergies()).isEqualTo(Ruleset.PROTOTYPE_1.synergies());
         assertThat(context.opponentRevealedActions()).singleElement()
                 .satisfies(action -> assertThat(action.fighter().getId()).isEqualTo(DECK.characters().get(20).getId()));
         assertThat(context.ownAvailableFighters()).hasSize(4);
