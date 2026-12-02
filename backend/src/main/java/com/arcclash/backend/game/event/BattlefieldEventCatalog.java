@@ -25,7 +25,7 @@ public final class BattlefieldEventCatalog {
                             new FactionFighters("Pirate", Stat.ATTACK, -1))),
             new BattlefieldEventDefinition("wind-festival", "Wind Festival", "Ninja fighters gain +1 SPD.",
                     List.of(new FactionFighters("Ninja", Stat.SPEED, 1))),
-            // Approved provisionally 2026-12-02 (D9); in no ruleset's pool until the rollout decision (D11).
+            // Approved provisionally 2026-12-02 (D9); in the pool of ruleset prototype-2.
             new BattlefieldEventDefinition("chaotic-battlefield", "Chaotic Battlefield",
                     "Every fighter's current ATK and DEF are swapped.",
                     List.of(new SwapAllFighters(Stat.ATTACK, Stat.DEFENSE)))
@@ -35,6 +35,10 @@ public final class BattlefieldEventCatalog {
     private static final List<String> PROTOTYPE_1_POOL =
             List.of("blood-moon", "heavy-fog", "knights-kingdom", "wind-festival");
 
+    /** The event pool of ruleset prototype-2: the prototype-1 events plus Chaotic Battlefield (D11). */
+    private static final List<String> PROTOTYPE_2_POOL =
+            List.of("blood-moon", "heavy-fog", "knights-kingdom", "wind-festival", "chaotic-battlefield");
+
     /** Every defined event, including ones that are in no ruleset yet. */
     public List<BattlefieldEventDefinition> getAllEvents() {
         return ALL_EVENTS;
@@ -43,6 +47,11 @@ public final class BattlefieldEventCatalog {
     /** The event pool of ruleset prototype-1, in its fixed order. */
     public List<BattlefieldEventDefinition> getPrototype1Events() {
         return PROTOTYPE_1_POOL.stream().map(this::event).toList();
+    }
+
+    /** The event pool of ruleset prototype-2, in its fixed order. */
+    public List<BattlefieldEventDefinition> getPrototype2Events() {
+        return PROTOTYPE_2_POOL.stream().map(this::event).toList();
     }
 
     public BattlefieldEventDefinition event(String id) {

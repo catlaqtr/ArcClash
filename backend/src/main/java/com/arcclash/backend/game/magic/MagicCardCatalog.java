@@ -33,7 +33,7 @@ public final class MagicCardCatalog {
                     new StatChange(OPPONENT, Stat.SPEED, -3)),
             card("winters-grasp", "Winter's Grasp", "The opposing fighter loses 2 DEF and 2 SPD.",
                     new StatChange(OPPONENT, Stat.DEFENSE, -2), new StatChange(OPPONENT, Stat.SPEED, -2)),
-            // Approved provisionally 2026-12-02 (D1); in no deck used for play until the rollout decision (D11).
+            // Approved provisionally 2026-12-02 (D1); in the revised starter deck of prototype-2.
             card("mirror-curse", "Mirror Curse", "Swap the opposing fighter's current ATK and DEF.",
                     new PrintedEffect.Swap(OPPONENT, Stat.ATTACK, Stat.DEFENSE)),
             card("spell-shield", "Spell Shield",
@@ -48,8 +48,7 @@ public final class MagicCardCatalog {
 
     /**
      * The revised starter deck approved provisionally on 2026-12-02 (D1): Mirror Curse and Spell
-     * Shield replace Dual Momentum and Winter's Grasp. Not used for new matches until the rollout
-     * decision (D11).
+     * Shield replace Dual Momentum and Winter's Grasp. Used by ruleset prototype-2 (D11).
      */
     private static final List<String> REVISED_STARTER_DECK = List.of("flame-blade", "iron-fortress", "lightning-dash",
             "mirror-curse", "weakening-curse", "armor-shatter", "time-snare", "spell-shield");
@@ -59,12 +58,12 @@ public final class MagicCardCatalog {
         return ALL_CARDS;
     }
 
-    /** The 8-card starter deck both players use until saved decks exist (prototype-1 content). */
+    /** The starter deck of ruleset prototype-1, fixed forever. */
     public List<MagicCardDefinition> getStarterDeck() {
         return STARTER_DECK.stream().map(this::card).toList();
     }
 
-    /** The approved revised starter deck (D1), not yet used for play. */
+    /** The revised starter deck (D1) of ruleset prototype-2. */
     public List<MagicCardDefinition> getRevisedStarterDeck() {
         return REVISED_STARTER_DECK.stream().map(this::card).toList();
     }

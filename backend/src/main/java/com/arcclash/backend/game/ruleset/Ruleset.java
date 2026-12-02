@@ -5,6 +5,7 @@ import com.arcclash.backend.game.event.BattlefieldEventCatalog;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.event.EventRules;
 
+import com.arcclash.backend.game.synergy.SynergyCatalog;
 import com.arcclash.backend.game.synergy.SynergyRules;
 
 import java.util.List;
@@ -25,6 +26,13 @@ public record Ruleset(String version, DuelRules duelRules, List<BattlefieldEvent
     /** First PvE prototype ruleset: +4 counter bonus and the four initial events. */
     public static final Ruleset PROTOTYPE_1 =
             new Ruleset("prototype-1", DuelRules.PROTOTYPE, new BattlefieldEventCatalog().getPrototype1Events());
+
+    /**
+     * Phase 3 ruleset (owner decision D11, 2026-12-02): +4 counter bonus, the prototype-1 events plus
+     * Chaotic Battlefield, and the approved faction and battle-order synergies. Values PROVISIONAL.
+     */
+    public static final Ruleset PROTOTYPE_2 = new Ruleset("prototype-2", DuelRules.PROTOTYPE,
+            new BattlefieldEventCatalog().getPrototype2Events(), new SynergyCatalog().getPrototype2Synergies());
 
     public Ruleset {
         if (version == null || version.isBlank()) {
