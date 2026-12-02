@@ -103,10 +103,6 @@ public final class MatchState {
 
     // --- sets ----------------------------------------------------------------------------------
 
-    public List<MatchSetEntity> sets() {
-        return List.copyOf(sets);
-    }
-
     public MatchSetEntity currentSet() {
         int number = currentSetNumber();
         return sets.stream().filter(s -> s.getSetNumber() == number).findFirst()
@@ -160,10 +156,6 @@ public final class MatchState {
 
     public List<MatchEventOfferEntity> eventOffers(int setNumber, int duelNumber) {
         return eventOffers.stream().filter(o -> o.getSetNumber() == setNumber && o.getDuelNumber() == duelNumber).toList();
-    }
-
-    public List<MatchEventOfferEntity> eventOffers() {
-        return List.copyOf(eventOffers);
     }
 
     public List<MatchDuelEntity> duels() {
