@@ -1,0 +1,250 @@
+{
+  "formatVersion" : 2,
+  "rulesetVersion" : "prototype-2",
+  "eventId" : "chaotic-battlefield",
+  "winner" : "PLAYER_TWO",
+  "tieBreak" : "NONE",
+  "playerOne" : {
+    "characterId" : "knight_iron_guard",
+    "magicId" : "spell-shield",
+    "baseStats" : {
+      "attack" : 5,
+      "defense" : 10,
+      "speed" : 3
+    },
+    "finalStats" : {
+      "attack" : 12,
+      "defense" : 5,
+      "speed" : 3
+    },
+    "submittedStance" : "ATTACK",
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 20,
+    "stanceStatValue" : 5,
+    "counterBonus" : 0,
+    "directPowerModifier" : 0,
+    "finalPower" : 25,
+    "counterBonusCancelled" : true
+  },
+  "playerTwo" : {
+    "characterId" : "ninja_moon_veil",
+    "magicId" : "mirror-curse",
+    "baseStats" : {
+      "attack" : 5,
+      "defense" : 7,
+      "speed" : 9
+    },
+    "finalStats" : {
+      "attack" : 7,
+      "defense" : 5,
+      "speed" : 12
+    },
+    "submittedStance" : "SPEED",
+    "finalStance" : "SPEED",
+    "baseTotal" : 24,
+    "stanceStatValue" : 12,
+    "counterBonus" : 4,
+    "directPowerModifier" : 0,
+    "finalPower" : 40,
+    "counterBonusCancelled" : false
+  },
+  "steps" : [ {
+    "type" : "FIGHTER_REVEALED",
+    "side" : "PLAYER_ONE",
+    "characterId" : "knight_iron_guard",
+    "baseStats" : {
+      "attack" : 5,
+      "defense" : 10,
+      "speed" : 3
+    },
+    "stance" : "ATTACK"
+  }, {
+    "type" : "FIGHTER_REVEALED",
+    "side" : "PLAYER_TWO",
+    "characterId" : "ninja_moon_veil",
+    "baseStats" : {
+      "attack" : 5,
+      "defense" : 7,
+      "speed" : 9
+    },
+    "stance" : "SPEED"
+  }, {
+    "type" : "PROTECTION_GRANTED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "type" : "MAGIC",
+      "id" : "spell-shield",
+      "name" : "Spell Shield",
+      "controller" : "PLAYER_ONE"
+    }
+  }, {
+    "type" : "STAT_MODIFIED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "type" : "ROSTER_SYNERGY",
+      "id" : "knight-guard",
+      "name" : "Knight Guard II",
+      "controller" : "PLAYER_ONE"
+    },
+    "stat" : "DEFENSE",
+    "amount" : 2,
+    "before" : 10,
+    "after" : 12
+  }, {
+    "type" : "STAT_MODIFIED",
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "type" : "ROSTER_SYNERGY",
+      "id" : "ninja-pack",
+      "name" : "Ninja Pack I",
+      "controller" : "PLAYER_TWO"
+    },
+    "stat" : "SPEED",
+    "amount" : 1,
+    "before" : 9,
+    "after" : 10
+  }, {
+    "type" : "STAT_MODIFIED",
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "type" : "BATTLE_ORDER_SYNERGY",
+      "id" : "tide-ambush",
+      "name" : "Tide Ambush",
+      "controller" : "PLAYER_TWO"
+    },
+    "stat" : "SPEED",
+    "amount" : 2,
+    "before" : 10,
+    "after" : 12
+  }, {
+    "type" : "STATS_SWAPPED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "type" : "BATTLEFIELD_EVENT",
+      "id" : "chaotic-battlefield",
+      "name" : "Chaotic Battlefield",
+      "controller" : null
+    },
+    "first" : "ATTACK",
+    "second" : "DEFENSE",
+    "before" : {
+      "attack" : 5,
+      "defense" : 12,
+      "speed" : 3
+    },
+    "after" : {
+      "attack" : 12,
+      "defense" : 5,
+      "speed" : 3
+    }
+  }, {
+    "type" : "STATS_SWAPPED",
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "type" : "BATTLEFIELD_EVENT",
+      "id" : "chaotic-battlefield",
+      "name" : "Chaotic Battlefield",
+      "controller" : null
+    },
+    "first" : "ATTACK",
+    "second" : "DEFENSE",
+    "before" : {
+      "attack" : 5,
+      "defense" : 7,
+      "speed" : 12
+    },
+    "after" : {
+      "attack" : 7,
+      "defense" : 5,
+      "speed" : 12
+    }
+  }, {
+    "type" : "EFFECT_NEGATED",
+    "side" : "PLAYER_ONE",
+    "protection" : {
+      "type" : "MAGIC",
+      "id" : "spell-shield",
+      "name" : "Spell Shield",
+      "controller" : "PLAYER_ONE"
+    },
+    "negated" : {
+      "kind" : "STAT_SWAP",
+      "first" : "ATTACK",
+      "second" : "DEFENSE",
+      "target" : "PLAYER_ONE",
+      "source" : {
+        "type" : "MAGIC",
+        "id" : "mirror-curse",
+        "name" : "Mirror Curse",
+        "controller" : "PLAYER_TWO"
+      }
+    },
+    "reason" : "HARMFUL_EFFECT_FROM_OPPONENT"
+  }, {
+    "type" : "STANCE_CHANGED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "type" : "CHARACTER_ABILITY",
+      "id" : "fixture-ability",
+      "name" : "Fixture Ability",
+      "controller" : "PLAYER_ONE"
+    },
+    "from" : "ATTACK",
+    "to" : "DEFENSE",
+    "random" : true
+  }, {
+    "type" : "COUNTER_BONUS_CANCELLED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "type" : "CHARACTER_ABILITY",
+      "id" : "fixture-cancel",
+      "name" : "Fixture Cancel",
+      "controller" : "PLAYER_TWO"
+    }
+  }, {
+    "type" : "BASE_POWER_CALCULATED",
+    "side" : "PLAYER_ONE",
+    "finalStats" : {
+      "attack" : 12,
+      "defense" : 5,
+      "speed" : 3
+    },
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 20,
+    "stanceStatValue" : 5,
+    "power" : 25
+  }, {
+    "type" : "BASE_POWER_CALCULATED",
+    "side" : "PLAYER_TWO",
+    "finalStats" : {
+      "attack" : 7,
+      "defense" : 5,
+      "speed" : 12
+    },
+    "finalStance" : "SPEED",
+    "baseTotal" : 24,
+    "stanceStatValue" : 12,
+    "power" : 36
+  }, {
+    "type" : "COUNTER_BONUS_APPLIED",
+    "side" : "PLAYER_TWO",
+    "stance" : "SPEED",
+    "opponentStance" : "DEFENSE",
+    "bonus" : 4,
+    "before" : 36,
+    "after" : 40
+  }, {
+    "type" : "FINAL_POWER",
+    "side" : "PLAYER_ONE",
+    "power" : 25
+  }, {
+    "type" : "FINAL_POWER",
+    "side" : "PLAYER_TWO",
+    "power" : 40
+  }, {
+    "type" : "WINNER_DECLARED",
+    "winner" : "PLAYER_TWO",
+    "winnerPower" : 40,
+    "loserPower" : 25
+  } ]
+}

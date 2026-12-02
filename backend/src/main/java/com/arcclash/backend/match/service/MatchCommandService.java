@@ -226,7 +226,7 @@ public class MatchCommandService {
                 command.magicId(), now));
         String playerOneMagic = human == PlayerSide.PLAYER_ONE ? command.magicId() : cpuSubmission.getMagicId();
         String playerTwoMagic = human == PlayerSide.PLAYER_TWO ? command.magicId() : cpuSubmission.getMagicId();
-        duel.resolve(resolution.winner(), resolution.tieBreak(), codec.writeResolution(state.ruleset().version(),
+        duel.resolve(resolution.winner(), resolution.tieBreak(), codec.writeResolution(state.ruleset(),
                 duel.getEventId(), resolution, playerOneMagic, playerTwoMagic), now);
         state.currentSet().recordScore(setScore);
         progression.afterDuelResolved(state, duel, game);

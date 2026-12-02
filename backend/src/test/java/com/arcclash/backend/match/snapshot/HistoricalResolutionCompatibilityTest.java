@@ -29,7 +29,6 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Phase 2 matches must keep their exact historical behaviour. The committed hashes are the
@@ -71,24 +70,26 @@ class HistoricalResolutionCompatibilityTest {
             }
             DuelResolution resolution = engine.resolve(new DuelSide(one, stanceOne), new DuelSide(two, stanceTwo),
                     effects, priority);
-            String json = codec.writeResolution("prototype-1", event.getId(), resolution,
+            String json = codec.writeResolution(Ruleset.PROTOTYPE_1, event.getId(), resolution,
                     cardOne == null ? null : cardOne.getId(), cardTwo == null ? null : cardTwo.getId());
 
             assertThat(sha256(json)).as("duel %d changed: %s", i, json).isEqualTo(expected.get(i));
         }
     }
 
-    /** Phase 3 steps have no persisted format until the storage decision (D10); they are never dropped silently. */
+    /** A prototype-1 duel that records Phase 3 steps cannot be expressed in version 1: it is written as version 2. */
     @Test
-    void phaseThreeStepsAreRefusedUntilTheirStorageFormatIsDecided() {
+    void aResolutionWithPhaseThreeStepsIsWrittenAsVersionTwo() {
         CharacterDefinition fighter = new CharacterDefinition("f", "F", new CharacterStats(5, 9, 4), Set.of("Knight"));
         DuelResolution withSwap = new DuelEngine().resolve(new DuelSide(fighter, Stance.ATTACK),
                 new DuelSide(fighter, Stance.ATTACK), List.of(new StatSwap(
                         EffectSource.magic("mirror-curse", "Mirror Curse", PlayerSide.PLAYER_TWO), PlayerSide.PLAYER_ONE,
                         Stat.ATTACK, Stat.DEFENSE)), PlayerSide.PLAYER_ONE);
 
-        assertThatThrownBy(() -> codec.writeResolution("prototype-1", "blood-moon", withSwap, null, "mirror-curse"))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("D10");
+        String json = codec.writeResolution(Ruleset.PROTOTYPE_1, "blood-moon", withSwap, null, "mirror-curse");
+
+        assertThat(codec.readTree(json).get("formatVersion").asInt()).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_2);
+        assertThat(codec.readResolution(json).playerOne().counterBonusCancelled()).isFalse();
     }
 
     private static List<String> goldenHashes() throws IOException {

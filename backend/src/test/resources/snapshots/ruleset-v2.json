@@ -1,0 +1,220 @@
+{
+  "formatVersion" : 2,
+  "version" : "prototype-2",
+  "counterBonus" : 4,
+  "events" : [ {
+    "id" : "blood-moon",
+    "name" : "Blood Moon",
+    "description" : "All fighters gain +2 ATK.",
+    "effects" : [ {
+      "kind" : "ALL_FIGHTERS",
+      "target" : null,
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : 2
+    } ]
+  }, {
+    "id" : "heavy-fog",
+    "name" : "Heavy Fog",
+    "description" : "All fighters lose 2 SPD.",
+    "effects" : [ {
+      "kind" : "ALL_FIGHTERS",
+      "target" : null,
+      "faction" : null,
+      "stat" : "SPEED",
+      "amount" : -2
+    } ]
+  }, {
+    "id" : "knights-kingdom",
+    "name" : "Knight's Kingdom",
+    "description" : "Knight fighters gain +3 DEF; Pirate fighters lose 1 ATK.",
+    "effects" : [ {
+      "kind" : "FACTION",
+      "target" : null,
+      "faction" : "Knight",
+      "stat" : "DEFENSE",
+      "amount" : 3
+    }, {
+      "kind" : "FACTION",
+      "target" : null,
+      "faction" : "Pirate",
+      "stat" : "ATTACK",
+      "amount" : -1
+    } ]
+  }, {
+    "id" : "wind-festival",
+    "name" : "Wind Festival",
+    "description" : "Ninja fighters gain +1 SPD.",
+    "effects" : [ {
+      "kind" : "FACTION",
+      "target" : null,
+      "faction" : "Ninja",
+      "stat" : "SPEED",
+      "amount" : 1
+    } ]
+  }, {
+    "id" : "chaotic-battlefield",
+    "name" : "Chaotic Battlefield",
+    "description" : "Every fighter's current ATK and DEF are swapped.",
+    "effects" : [ {
+      "kind" : "SWAP_ALL",
+      "target" : null,
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : 0,
+      "secondStat" : "DEFENSE"
+    } ]
+  } ],
+  "rosterSynergies" : [ {
+    "id" : "ninja-pack",
+    "faction" : "Ninja",
+    "tiers" : [ {
+      "minimumCount" : 2,
+      "name" : "Ninja Pack I",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "SPEED",
+        "amount" : 1
+      } ]
+    }, {
+      "minimumCount" : 3,
+      "name" : "Ninja Pack II",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "SPEED",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "knight-guard",
+    "faction" : "Knight",
+    "tiers" : [ {
+      "minimumCount" : 2,
+      "name" : "Knight Guard I",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "DEFENSE",
+        "amount" : 1
+      } ]
+    }, {
+      "minimumCount" : 3,
+      "name" : "Knight Guard II",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "DEFENSE",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "pirate-crew",
+    "faction" : "Pirate",
+    "tiers" : [ {
+      "minimumCount" : 2,
+      "name" : "Pirate Crew I",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "ATTACK",
+        "amount" : 1
+      } ]
+    }, {
+      "minimumCount" : 3,
+      "name" : "Pirate Crew II",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "mage-circle",
+    "faction" : "Mage",
+    "tiers" : [ {
+      "minimumCount" : 2,
+      "name" : "Mage Circle I",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "ATTACK",
+        "amount" : 1
+      } ]
+    }, {
+      "minimumCount" : 3,
+      "name" : "Mage Circle II",
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "ATTACK",
+        "amount" : 1
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "faction" : null,
+        "stat" : "DEFENSE",
+        "amount" : 1
+      } ]
+    } ]
+  } ],
+  "battleOrderSynergies" : [ {
+    "id" : "surprise-raid",
+    "name" : "Surprise Raid",
+    "fromFaction" : "Ninja",
+    "toFaction" : "Pirate",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : 2
+    } ]
+  }, {
+    "id" : "tide-ambush",
+    "name" : "Tide Ambush",
+    "fromFaction" : "Pirate",
+    "toFaction" : "Ninja",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "SPEED",
+      "amount" : 2
+    } ]
+  }, {
+    "id" : "warded-charge",
+    "name" : "Warded Charge",
+    "fromFaction" : "Mage",
+    "toFaction" : "Knight",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "DEFENSE",
+      "amount" : 2
+    } ]
+  }, {
+    "id" : "shielded-casting",
+    "name" : "Shielded Casting",
+    "fromFaction" : "Knight",
+    "toFaction" : "Mage",
+    "effects" : [ {
+      "kind" : "STAT_CHANGE",
+      "target" : "SELF",
+      "faction" : null,
+      "stat" : "ATTACK",
+      "amount" : 2
+    } ]
+  } ]
+}
