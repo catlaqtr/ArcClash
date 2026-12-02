@@ -12,8 +12,8 @@ import com.arcclash.backend.game.effect.EffectSource;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.event.EventEffect;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
-import com.arcclash.backend.game.magic.MagicEffect;
-import com.arcclash.backend.game.magic.MagicTarget;
+import com.arcclash.backend.game.effect.PrintedEffect;
+import com.arcclash.backend.game.effect.EffectTarget;
 import com.arcclash.backend.game.ruleset.Ruleset;
 import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.CharacterDocument;
@@ -171,20 +171,20 @@ public class GameSnapshotCodec {
         }
     }
 
-    private static EffectDocument magicEffectDocument(MagicEffect effect) {
+    private static EffectDocument magicEffectDocument(PrintedEffect effect) {
         return switch (effect) {
-            case MagicEffect.StatChange change ->
+            case PrintedEffect.StatChange change ->
                     new EffectDocument("STAT_CHANGE", change.target().name(), null, change.stat().name(), change.amount());
-            case MagicEffect.PowerChange change ->
+            case PrintedEffect.PowerChange change ->
                     new EffectDocument("POWER_CHANGE", change.target().name(), null, null, change.amount());
         };
     }
 
-    private static MagicEffect magicEffect(EffectDocument document) {
+    private static PrintedEffect magicEffect(EffectDocument document) {
         return switch (document.kind()) {
-            case "STAT_CHANGE" -> new MagicEffect.StatChange(MagicTarget.valueOf(document.target()),
+            case "STAT_CHANGE" -> new PrintedEffect.StatChange(EffectTarget.valueOf(document.target()),
                     Stat.valueOf(document.stat()), document.amount());
-            case "POWER_CHANGE" -> new MagicEffect.PowerChange(MagicTarget.valueOf(document.target()), document.amount());
+            case "POWER_CHANGE" -> new PrintedEffect.PowerChange(EffectTarget.valueOf(document.target()), document.amount());
             default -> throw new IllegalArgumentException("unknown magic effect kind " + document.kind());
         };
     }

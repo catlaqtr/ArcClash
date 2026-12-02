@@ -1,12 +1,13 @@
 package com.arcclash.backend.game.magic;
 
 import com.arcclash.backend.game.duel.Stat;
-import com.arcclash.backend.game.magic.MagicEffect.StatChange;
+import com.arcclash.backend.game.effect.PrintedEffect;
+import com.arcclash.backend.game.effect.PrintedEffect.StatChange;
 
 import java.util.List;
 
-import static com.arcclash.backend.game.magic.MagicTarget.OPPONENT;
-import static com.arcclash.backend.game.magic.MagicTarget.SELF;
+import static com.arcclash.backend.game.effect.EffectTarget.OPPONENT;
+import static com.arcclash.backend.game.effect.EffectTarget.SELF;
 
 /**
  * Fixed 8-card starter magic deck used until saved decks exist. Names and values are
@@ -37,7 +38,7 @@ public final class MagicCardCatalog {
         return STARTER_DECK;
     }
 
-    private static MagicCardDefinition card(String id, String name, String description, MagicEffect... effects) {
+    private static MagicCardDefinition card(String id, String name, String description, PrintedEffect... effects) {
         return new MagicCardDefinition(id, name, description, List.of(effects));
     }
 }

@@ -13,8 +13,8 @@ import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.event.EventEffect;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
-import com.arcclash.backend.game.magic.MagicEffect;
-import com.arcclash.backend.game.magic.MagicTarget;
+import com.arcclash.backend.game.effect.PrintedEffect;
+import com.arcclash.backend.game.effect.EffectTarget;
 import com.arcclash.backend.game.ruleset.Ruleset;
 import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.ResolutionDocument;
@@ -111,7 +111,7 @@ class GameSnapshotCodecTest {
         assertThat(first.getFactions()).containsExactly("Ninja");
         assertThat(deck.magic()).hasSize(8);
         assertThat(deck.magicCard("flame-blade").getEffects())
-                .containsExactly(new MagicEffect.StatChange(MagicTarget.SELF, Stat.ATTACK, 3));
+                .containsExactly(new PrintedEffect.StatChange(EffectTarget.SELF, Stat.ATTACK, 3));
 
         Ruleset ruleset = codec.readRuleset(fixture("ruleset-v1.json"));
         assertThat(ruleset.version()).isEqualTo("prototype-1");

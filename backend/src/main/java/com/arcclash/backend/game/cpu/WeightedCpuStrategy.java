@@ -12,8 +12,8 @@ import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.effect.StatModifier;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
-import com.arcclash.backend.game.magic.MagicEffect;
-import com.arcclash.backend.game.magic.MagicTarget;
+import com.arcclash.backend.game.effect.PrintedEffect;
+import com.arcclash.backend.game.effect.EffectTarget;
 import com.arcclash.backend.game.random.RandomSource;
 
 import java.util.ArrayList;
@@ -155,13 +155,13 @@ public final class WeightedCpuStrategy implements CpuStrategy {
     private static double magicValue(MagicCardDefinition card, List<CharacterDefinition> roster) {
         double total = 0;
         for (CharacterDefinition fighter : roster) {
-            for (MagicEffect effect : card.getEffects()) {
+            for (PrintedEffect effect : card.getEffects()) {
                 total += switch (effect) {
-                    case MagicEffect.StatChange change when change.target() == MagicTarget.SELF ->
+                    case PrintedEffect.StatChange change when change.target() == EffectTarget.SELF ->
                             change.amount() * (bestStat(fighter.getStats()) == change.stat() ? 2.0 : 1.0);
-                    case MagicEffect.StatChange change -> -change.amount() * (1.0 + 1.0 / 3.0);
-                    case MagicEffect.PowerChange change when change.target() == MagicTarget.SELF -> change.amount();
-                    case MagicEffect.PowerChange change -> -change.amount();
+                    case PrintedEffect.StatChange change -> -change.amount() * (1.0 + 1.0 / 3.0);
+                    case PrintedEffect.PowerChange change when change.target() == EffectTarget.SELF -> change.amount();
+                    case PrintedEffect.PowerChange change -> -change.amount();
                 };
             }
         }
