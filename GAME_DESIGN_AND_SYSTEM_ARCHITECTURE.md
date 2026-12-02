@@ -1,6 +1,6 @@
 # Card-Drafting Duel Game — Game Design & System Architecture
 
-**Version:** 1.4 — design baseline (Phase 3 effect-system decisions)  
+**Version:** 1.5 — design baseline (Phase 3 complete: ruleset prototype-2)  
 **Last updated:** 2026-12-02  
 **Project name:** ArcClash (adopted 2026-11-28)  
 **Status:** Product concept and agreed combat rules; implementation in progress — see `docs/STATUS.md` for what is built and verified  
@@ -132,7 +132,7 @@ Example event ideas (not final cards):
 | Heavy Fog | All fighters lose 2 SPD, floor at zero |
 | Knight's Kingdom | Knight fighters +3 DEF; Pirate fighters −1 ATK |
 | Wind Festival | Ninja fighters +1 SPD |
-| Chaotic Battlefield | Swap both fighters' current ATK and DEF — **approved provisionally 2026-12-02 (D9)**: applies at the transformation stage (section 5.5); defined, not yet in an event pool |
+| Chaotic Battlefield | Swap both fighters' current ATK and DEF — **approved provisionally 2026-12-02 (D9)**: applies at the transformation stage (section 5.5); in the event pool of ruleset prototype-2 |
 | Magic Seal | Suppress specified types of magic effect for this duel — **deferred** until its interaction with protection, magic cancellation and consumption is designed |
 
 ### 3.6 Secret duel selection — LOCKED
@@ -235,6 +235,7 @@ No negative stat values in the MVP: stat debuffs floor individual stats at 0. **
 - A high-specialization character usually wants to double its largest stat; the stance-counter bonus must be strong enough to make predicting the opponent meaningful, but not so strong it erases card identity.
 - Stat buffs aligned with the selected stance are especially valuable due to double-counting.
 - Faction and magic combinations can stack. Test stacking ceilings and avoid accidental near-guaranteed wins.
+- **Recorded stacking risk (acknowledged by the owner 2026-12-02, for the future balance-testing milestone):** in ruleset prototype-2, a tier-II faction synergy (+2), a matching battle-order synergy (+2) and a +3 magic card can all land on the stat the final stance doubles: 7 stat points, or +14 Duel Power, against the +4 counter bonus. The Duel Power formula and counter bonus are **not** changed for this; measure it with gameplay simulation first.
 - Avoid consistently stronger rare cards. Competitive balance should reward decisions, not collection spending.
 - **+4 is a playtest starting number**, not proof of balance.
 
@@ -262,7 +263,16 @@ Represent each effect conceptually as: **source + trigger/timing + optional cond
 
 Activate according to the **five drafted fighters**, not only those that remain unused. Bonuses persist for the whole set, including after fighters are consumed, unless a future effect explicitly overrides that behavior.
 
-Illustrative examples: 2 Ninjas → +1 SPD for Ninja fighters; 3 Ninjas → total +2 SPD for Ninja fighters; 2 Knights → +1 DEF for Knights. **Adopted 2026-12-02 (D3):** the highest achieved tier replaces lower tiers; lower-tier bonuses never stack unless the owner approves an exception. The count uses the complete five-character drafted roster, including fighters already consumed. A tier applies to a committed fighter of that faction; a fighter with several factions counts for (and receives) each. **Approved provisionally (D2):** two-tier faction synergies, starting from the Ninja example (2 → +1 SPD, 3 → +2 SPD); the values for the other factions await owner review, and all values remain provisional until gameplay simulation and balance testing.
+Illustrative examples: 2 Ninjas → +1 SPD for Ninja fighters; 3 Ninjas → total +2 SPD for Ninja fighters; 2 Knights → +1 DEF for Knights. **Adopted 2026-12-02 (D3):** the highest achieved tier replaces lower tiers; lower-tier bonuses never stack unless the owner approves an exception. The count uses the complete five-character drafted roster, including fighters already consumed. A tier applies to a committed fighter of that faction; a fighter with several factions counts for (and receives) each.
+
+**Approved 2026-12-02 (D2, ruleset prototype-2; all values PROVISIONAL until gameplay simulation and balance testing):**
+
+| Faction | 2 drafted | 3 or more drafted |
+|---|---|---|
+| Ninja | +1 SPD | +2 SPD |
+| Knight | +1 DEF | +2 DEF |
+| Pirate | +1 ATK | +2 ATK |
+| Mage | +1 ATK | +1 ATK and +1 DEF |
 
 The actual composition is hidden from the opponent, even if the opponent can infer something from effects they see after reveals.
 
@@ -277,6 +287,8 @@ Effects can trigger from the **faction/trait of the fighter played in the previo
 
 Synergies apply only if conditions are actually met and are logged in duel results. First duel has no previous played fighter. Exact values are provisional. **Adopted 2026-12-02 (D4):** a battle-order synergy uses the player's **own** previously played fighter in the same set, whether it won or lost; there is none in the first duel of a set, and the information resets between sets. The log names the synergy (and roster tier) that applied, never the roster behind it.
 
+**Approved 2026-12-02 (ruleset prototype-2; values PROVISIONAL):** Ninja → Pirate +2 ATK (Surprise Raid); Pirate → Ninja +2 SPD (Tide Ambush); Mage → Knight +2 DEF (Warded Charge); Knight → Mage +2 ATK (Shielded Casting). No other transition gives a bonus.
+
 ### 5.4 Illustrative magic (not finalized content)
 
 - **Berserker's Rage:** Your fighter +3 ATK.
@@ -286,7 +298,7 @@ Synergies apply only if conditions are actually met and are logged in duel resul
 - **Stance Breaker:** Prevent opponent from receiving the stance-counter bonus.
 - **Spell Shield:** Negate one eligible incoming harmful effect. **Approved provisionally 2026-12-02 (D1, D6)**, see the protection rules in section 5.5.
 
-**Approved provisionally 2026-12-02 (D1):** Mirror Curse and Spell Shield replace Dual Momentum and Winter's Grasp in the starter magic deck. The LOCKED rule limits a player's deck to exactly 8 magic cards, not the game's catalog, which can grow for custom decks later. Running matches keep their pinned magic definitions. The revised deck is defined but not yet used for new matches (rollout pending).
+**Approved provisionally 2026-12-02 (D1):** Mirror Curse and Spell Shield replace Dual Momentum and Winter's Grasp in the starter magic deck. The LOCKED rule limits a player's deck to exactly 8 magic cards, not the game's catalog, which can grow for custom decks later. Running matches keep their pinned magic definitions. The revised deck is the starter deck of ruleset prototype-2, which new matches pin since 2026-12-02 (D11).
 
 Balance caution: changing a stance can simultaneously change the doubled stat **and** the stance-counter result. Therefore it may be more impactful than a small stat buff; rarity alone is not a balancing mechanism.
 
@@ -319,13 +331,13 @@ The original gameplay requires consistent order, but precise conflicts need play
 
 **Order inside a phase**, never dependent on input, collection or database order: source type (roster synergy → battle-order synergy → battlefield event → character ability → magic), then controller (neutral, player one, player two), then source id. The effects of one source keep their printed order.
 
-**Protection (D6):** a protection negates the **first eligible harmful source** in resolution order (phase first, then the order above).
-- **Eligible** means controlled by the protected player's opponent, with at least one harmful effect on the protected fighter.
-- **Harmful** is judged by an effect's kind and sign, never by its outcome: negative stat changes, negative direct Duel Power, stat swaps, stance changes and counter cancellation.
-- **Unit:** one source (a magic card, ability or synergy). All of that source's harmful effects on the protected fighter are negated; its other effects still apply.
-- Public battlefield events and the player's own effects are never eligible.
-- One protection negates at most one source; several protections take sources in order.
-- The log shows the protection and every negated effect, with its source and the reason.
+**Protection (D6, clarified by the owner 2026-12-02):** a protection negates the **first eligible harmful effect** in resolution order (phase first, then the order above). It blocks one **individual** effect, never every effect of a source: if an opposing card applies −3 ATK and −2 DEF, only the first is negated and the other applies normally.
+- **Atomic effects:** each printed effect is one effect. A stat swap is one effect, not two stat changes; two equal effects of one card are two effects.
+- **Eligible** means harmful and controlled by the protected player's opponent.
+- **Harmful** is judged by an effect's kind and sign, never by its situational outcome, so eligibility is always predictable: negative stat changes and negative direct Duel Power are harmful; stat swaps, forced or random stance changes and counter-bonus cancellation are always harmful, even when they happen to help; positive changes and protections are never harmful.
+- Public battlefield events (no controller), friendly effects and self-inflicted effects are never eligible.
+- One protection negates exactly one effect; several protections on one fighter negate the next eligible effects in order.
+- The log shows the protection and the negated effect, with its source and the reason.
 - A legally committed magic card is consumed even when it is negated or cancelled.
 
 For same-phase effects with multiple sources, define a stable tie-break such as explicit priority followed by source/type/ID; **never depend on unordered database retrieval or hash-map iteration**. Avoid secret choices being exposed to clients before both have committed. If later abilities need earlier/later timing, add clear trigger phases rather than rewriting the existing formula.
@@ -816,7 +828,7 @@ These are NOT locked; they should be decided when implementation reaches the rel
 | Event option restrictions | Two distinct events, stored once per duel, never the event just active — **adopted 2026-11-28** | Prevent reroll abuse; earlier events may return |
 | Timeouts/forfeits | Define during PvP milestone | Must not allow infinite waiting |
 | Disconnections | Reconnect to persisted match; temporary grace period | Avoid accidental instant forfeits |
-| Ruleset updates | Pin match to a snapshot/version | Prevent balance updates altering live matches |
+| Ruleset updates | Pin match to a snapshot/version — **implemented**: rulesets prototype-1 and prototype-2; new matches pin prototype-2 (2026-12-02); stored documents are versioned (format 1 and 2) | Prevent balance updates altering live matches |
 | Character ability count/complexity | Start with zero or a few easy, typed effects — **mechanism adopted 2026-12-02 (D5)**: typed conditions and printed effects, no scripting; no character has an ability until abilities are designed and balanced | Avoid prematurely complex effect engine |
 | Card collection economy | Begin with all cards available for PvE | Prioritize gameplay and learning |
 | Matchmaking/social | Friends/invites first, chat later | Smaller moderation burden |
@@ -864,7 +876,14 @@ Start with the **Duel Engine and a complete 3×3 stance test matrix**. This is t
 - **2026-11-28 — Phase 2 scope:** only Quick Duel can be created over the API; the persisted model and orchestration support multiple sets for Championship later. Matches created before migration V6 are classified LEGACY, kept, and cannot be resumed.
 - **2026-11-28 — Roadmap correction:** accounts, authentication and match ownership (Milestone 7) are completed before any public deployment (Milestone 8).
 - **2026-12-02 — Creation idempotency keys:** credentials until the participant token is first used; clients must generate them with a cryptographically secure random generator and at least 128 bits of entropy (one version-4 UUID is not enough); character diversity does not establish entropy; never logged or put in URLs (ADR-0002).
-- **2026-12-02 — Phase 3 effect decisions (owner):** D1 Mirror Curse and Spell Shield replace Dual Momentum and Winter's Grasp in the starter deck (provisional; the catalog may exceed 8 cards); D2 two-tier faction synergies (Ninja 2 → +1 SPD, 3 → +2 SPD as the provisional start; other values pending review); D3 highest tier replaces lower; D4 battle order uses the player's own previous fighter, none in duel 1, reset per set; D5 ability mechanism without character abilities; D6 Spell Shield negates one eligible harmful opposing source, never events or own effects, magic consumed even when negated; D7 random stance change picks one of the two stances other than the current one, with injected, recorded randomness; D8 swaps act on current values after additive modifiers and the floor; D9 Chaotic Battlefield approved provisionally, Magic Seal deferred. Storage format (D10) and rollout (D11) are **not yet decided**: new content is defined but not used by new matches. Timing contract v2: section 5.5.
+- **2026-12-02 — Phase 3 effect decisions (owner):** D1 Mirror Curse and Spell Shield replace Dual Momentum and Winter's Grasp in the starter deck (provisional; the catalog may exceed 8 cards); D2 two-tier faction synergies (Ninja 2 → +1 SPD, 3 → +2 SPD as the provisional start; other values pending review); D3 highest tier replaces lower; D4 battle order uses the player's own previous fighter, none in duel 1, reset per set; D5 ability mechanism without character abilities; D6 Spell Shield negates one eligible harmful opposing source, never events or own effects, magic consumed even when negated; D7 random stance change picks one of the two stances other than the current one, with injected, recorded randomness; D8 swaps act on current values after additive modifiers and the floor; D9 Chaotic Battlefield approved provisionally, Magic Seal deferred. Timing contract v2: section 5.5.
+- **2026-12-02 — Phase 3 completion (owner):**
+  - D2 faction synergy values (section 5.2) and battle-order synergies (section 5.3) approved, all PROVISIONAL.
+  - D6 clarified: Spell Shield blocks one individual eligible harmful effect, not every effect of a source (section 5.5); this supersedes the source-level unit recorded above.
+  - D10: stored format version 2 for decks, rulesets and duel results with Phase 3 content. Version-1 documents stay readable, prototype-1 matches keep writing version 1, unknown versions are rejected, and random stance outcomes are persisted in the resolution log (`docs/decisions/ADR-0004-versioned-rulesets-and-snapshot-format.md`).
+  - D11: ruleset **prototype-2** (faction and battle-order synergies, Chaotic Battlefield, the revised starter deck with Mirror Curse and Spell Shield, the Phase 3 resolution semantics) is pinned by newly created matches. Prototype-1 matches keep their cards, events, CPU behaviour and rules. There is no runtime feature flag.
+  - Character abilities remain infrastructure only.
+  - The stacking risk is recorded for the balance-testing milestone (section 4.5).
 
 ---
 

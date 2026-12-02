@@ -20,7 +20,8 @@
    carries a `formatVersion`. The codec reads every supported version: additive fields are
    tolerated, semantic changes need a new version, and unknown newer versions are rejected. It uses
    its own JSON mapper, independent of the HTTP configuration. Committed fixtures of format 1 must
-   keep decoding (`GameSnapshotCodecTest`).
+   keep decoding (`GameSnapshotCodecTest`). Phase 3 added format version 2 and versioned rulesets
+   (ADR-0004).
 3. **Each command:**
    1. Authorizes the participant in its own short transaction (which records the token's first
       use, ADR-0002).

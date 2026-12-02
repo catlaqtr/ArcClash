@@ -1,6 +1,6 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-02 with `./mvnw clean verify`: 281 tests, all passing. This includes
+**Last verified:** 2026-12-02 with `./mvnw clean verify`: 296 tests, all passing. This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
 Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
@@ -16,6 +16,9 @@ Legend: **Done** = implemented and covered by tests · **Partial** = exists with
 
 A complete **PvE Quick Duel** over the REST API, from match creation to the final winner,
 against a rule-based CPU (see `docs/api.md`).
+- New matches play ruleset **prototype-2**: faction and battle-order synergies, Chaotic
+  Battlefield, and the revised starter deck with Mirror Curse and Spell Shield.
+- Older matches keep ruleset **prototype-1** unchanged.
 
 ## Rules engine (`backend/.../game`, framework-free; enforced by `DomainPurityTest`)
 
@@ -23,16 +26,17 @@ against a rule-based CPU (see `docs/api.md`).
 |---|---|---|
 | Stats, stances, counter cycle, Duel Power formula | Done | Section 4.4 examples A–C, full stance/power matrix |
 | Counter bonus, stat floor, tie-break | Done | +4 (PROVISIONAL); summed-then-floored (D3); final SPD, then alternating marker (D4) |
-| Duel explanation log | Done | Ordered steps in every resolution, stored as JSONB (Phase 3 step types: engine only, storage pending D10) |
-| Effect types | Done in the engine | Additive stat, direct power, stat swaps, forced/random stance changes, counter cancellation, protection; timing contract v2 (design 5.5); example D verified natively. Not yet in play: storage (D10) and rollout (D11) pending |
+| Duel explanation log | Done | Ordered steps in every resolution, including protection, negation and reason, swaps, stance changes with the persisted random outcome, cancelled or withheld counters; stored as versioned JSONB |
+| Effect types | Done | Additive stat, direct power, stat swaps, forced/random stance changes, counter cancellation, protection (one atomic effect, D6); timing contract v2 (design 5.5); reference examples A–D verified (D with a real swap) |
 | Historical behaviour | Done | Golden tests: 500 seeded prototype-1 resolutions and 300 weighted-v1 decision sets from before Phase 3 are reproduced exactly |
 | Draft | Done | 3 never-before-offered cards per pick; 15/5/10/6 per set; fresh draft each set |
 | Magic | Done | Free choice of 2 of 8; once per set; ≤ 1 per duel; consumed on resolution even if blocked; rejected submissions consume nothing |
 | Battlefield events | Done | 4 PROVISIONAL events (all-fighter and faction effects); random first event; loser chooses 1 of 2, never the previous event |
 | Set and match scoring | Done | First to 3; Quick Duel 1 set; Championship 2 of 3 in the domain and orchestration |
 | CPU opponent | Done | Rule-based weighted strategy (weighted-v1); only its own and public information (ADR-0003) |
-| Roster / battle-order synergies, character abilities | Mechanism done | Highest tier only, full drafted roster (D2/D3); own previous fighter, reset per set (D4); typed abilities (D5). No content: synergy values await owner review; no character has an ability |
-| Phase 3 content | Defined, not in play | Mirror Curse, Spell Shield, revised starter deck (D1), Chaotic Battlefield (D9) |
+| Roster / battle-order synergies | Done | Approved values in ruleset prototype-2 (D2); highest tier only, full drafted roster (D3); own previous fighter, reset per set (D4) |
+| Character abilities | Infrastructure only | Typed conditions and effects, fully tested; no character has an ability (D5) |
+| Rulesets | Done | prototype-2 for new matches (D11); prototype-1 kept for existing matches |
 
 ## Backend service, API, persistence
 
@@ -40,7 +44,8 @@ against a rule-based CPU (see `docs/api.md`).
 |---|---|---|
 | Server-authoritative lifecycle | Done | DRAFTING → MAGIC_SELECTION → (EVENT_SELECTION) → AWAITING_DUEL_SUBMISSION → MATCH_COMPLETE; CPU turns run in the same transaction |
 | Authoritative persistence | Done | V6 normalized tables + JSONB snapshots and resolution logs (ADR-0001); state survives restarts |
-| Pinned rules and cards | Done | Ruleset and deck snapshots per match; duels resolve with the pinned counter bonus, so running matches ignore later catalog and balance changes; versioned snapshot format with committed v1 fixtures |
+| Pinned rules and cards | Done | Ruleset and deck snapshots per match; duels and CPU evaluation use the pinned rules, so running matches ignore later catalog and balance changes |
+| Snapshot format | Done | Version 1 (prototype-1, byte-identical to Phase 2) and version 2 (Phase 3 content, D10); unknown versions rejected; committed fixtures of both (ADR-0004) |
 | Idempotent retries | Done | Position-based replays (token checked first); creation retries via `Idempotency-Key` only until the token's first use |
 | Concurrency protection | Done | Per-match row lock, `@Version` (increases on every change), database constraints; one resolution and one consumption under parallel requests; token replacement and first use cannot both win |
 | Viewer-specific views | Done | Structural privacy; one consistent snapshot per view; verified exactly against the database in acceptance tests |
@@ -72,6 +77,14 @@ against a rule-based CPU (see `docs/api.md`).
    decision).
 6. **Provisional balance.** The CPU heuristics, event, magic and synergy values are untuned; the
    catalog is Ninja-heavy (D8). Nothing has been balance-simulated yet.
+   - **Recorded stacking risk:** a tier-II synergy, a battle-order synergy and a +3 magic card on
+     the doubled stat can add +14 Duel Power against a +4 counter. This is for the balance-testing
+     milestone (design 4.5).
+7. **Rollback.** Code from before Phase 3 cannot read version-2 documents. Rolled back, it serves
+   prototype-1 matches normally but answers 500 for prototype-2 matches until the new version
+   returns. Nothing is lost (ADR-0004). Upgrade all instances together.
+8. **Not yet in content.** Character abilities, random or forced stance changes and counter
+   cancellation exist in the engine but no card uses them yet; Magic Seal is deferred.
 
 ## Progress against the design roadmap (section 16)
 
@@ -81,7 +94,7 @@ against a rule-based CPU (see `docs/api.md`).
 | M1 Pure Duel Engine | Done |
 | M2 Set and draft mechanics | Done |
 | M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
-| M4 Effect system | Engine done (all effect types, synergies, abilities); storage and rollout pending D10/D11 |
+| M4 Effect system | Done (prototype-2; abilities infrastructure only) |
 | M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
 | M6 React UI | Not started |
 | M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
@@ -92,8 +105,7 @@ against a rule-based CPU (see `docs/api.md`).
 
 1. ~~Rules-correct core~~ (done 2026-11-28).
 2. ~~Playable PvE Quick Duel via REST~~ (done 2026-11-28).
-3. Effect system expansion: engine, synergies, abilities and content definitions done (2026-12-02);
-   storage format (D10), rollout (D11) and synergy values awaiting owner decisions.
+3. ~~Effect system expansion~~ (done 2026-12-02: ruleset prototype-2).
 4. React + TypeScript frontend with log-driven animations.
 5. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
    any public deployment.**

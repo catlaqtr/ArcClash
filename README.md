@@ -85,8 +85,9 @@ The same command runs in GitHub Actions for every push to `main` and every pull 
 
 ## Playing a match over the API
 
-Phase 2 provides a complete, playable **PvE Quick Duel** over REST. The full contract is in
-[docs/api.md](docs/api.md).
+A complete, playable **PvE Quick Duel** is available over REST. New matches use ruleset
+`prototype-2`: faction and battle-order synergies, Chaotic Battlefield, and Mirror Curse and Spell
+Shield in the starter deck. The full contract is in [docs/api.md](docs/api.md).
 
 ```bash
 curl -s -X POST localhost:8081/api/matches -H 'Content-Type: application/json' -d '{"mode":"QUICK_DUEL"}'

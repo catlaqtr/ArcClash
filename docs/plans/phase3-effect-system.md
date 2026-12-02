@@ -1,9 +1,13 @@
 # ArcClash Phase 3 Plan: Effect System, Synergies and Abilities
 
-**Status (2026-12-02):** D1–D9 approved by the owner. The engine, synergy and ability mechanisms
-and the approved content definitions are implemented on `feature/phase3-effect-system` (not
-pushed). **D10 (storage format) and D11 (rollout) are proposals awaiting a decision**, as are the
-exact synergy values (section 5). Nothing that depends on them is implemented.
+**Status (2026-12-02): complete.**
+- All decisions D1–D11 are approved and implemented on `feature/phase3-effect-system` (not pushed).
+- New matches pin ruleset `prototype-2`. Prototype-1 matches are unchanged.
+- **Final decisions differ from the earlier proposals in two places:**
+  - D6 protection blocks one *individual* effect, not a whole source (owner clarification).
+  - D10 version-2 storage and D11 `prototype-2` rollout were approved as proposed (sections 6 and 7).
+- The authoritative documentation is the design document v1.5, ADR-0004, `docs/card-catalog.md`,
+  `docs/api.md` and `docs/STATUS.md`. This plan is kept as the record of how Phase 3 was planned.
 
 **Basis:** design document v1.4, sections 3.5, 4.2–4.4, 5.1–5.6, 8, 15.1–15.2, 16 (Milestone 4),
 18 and 20.
@@ -14,17 +18,17 @@ exact synergy values (section 5). Nothing that depends on them is implemented.
 
 | # | Decision | State |
 |---|---|---|
-| D1 | Mirror Curse and Spell Shield replace Dual Momentum and Winter's Grasp in the starter deck (provisional). The catalog may grow beyond 8; existing matches keep their pinned definitions | Approved. Cards and revised deck defined, **not in play** (needs D10/D11) |
-| D2 | Two-tier faction synergies; Ninja 2 → +1 SPD, 3 → +2 SPD as the provisional start | Approved concept. **Values for all factions and the battle-order table: section 5, awaiting review** |
+| D1 | Mirror Curse and Spell Shield replace Dual Momentum and Winter's Grasp in the starter deck (provisional). The catalog may grow beyond 8; existing matches keep their pinned definitions | Approved, in play in prototype-2 |
+| D2 | Two-tier faction synergies and battle-order synergies | Approved with the values in section 5; implemented in prototype-2 |
 | D3 | Highest tier replaces lower tiers; no stacking without explicit approval | Approved, implemented |
 | D4 | Battle order uses the player's own previous fighter, won or lost; none in duel 1; reset per set | Approved, implemented |
 | D5 | Ability mechanism with comprehensive tests; no character abilities; no scripting language | Approved, implemented |
-| D6 | Spell Shield blocks one eligible harmful opposing effect; never events or own effects; committed magic is consumed even when blocked; the log explains it | Approved, implemented (exact rules: section 2.2) |
-| D7 | Random stance change picks one of the two stances other than the current one; injected randomness; outcome persisted; counters on the final stance | Approved, implemented in the engine. **Persisting the outcome needs D10** |
+| D6 | Spell Shield blocks one **individual** eligible harmful opposing effect; never events, friendly or self-inflicted effects; committed magic is consumed even when blocked; the log explains it | Approved and clarified (per effect, not per source), implemented |
+| D7 | Random stance change picks one of the two stances other than the current one; injected randomness; outcome persisted; counters on the final stance | Approved, implemented; the outcome is persisted in version-2 resolutions |
 | D8 | Swaps after additive modifiers and the floor; on current values; deterministic ordering | Approved, implemented |
-| D9 | Chaotic Battlefield approved provisionally (swaps both fighters' current ATK/DEF at the transformation stage); Magic Seal deferred | Approved. Defined, **not in an event pool** (needs D11) |
-| D10 | Storage format for Phase 3 content | **Proposal: section 6** |
-| D11 | Rollout to new matches | **Proposal: section 7** |
+| D9 | Chaotic Battlefield approved provisionally (swaps both fighters' current ATK/DEF at the transformation stage); Magic Seal deferred | Approved, in the prototype-2 pool |
+| D10 | Storage format version 2 (section 6) | Approved, implemented |
+| D11 | Ruleset prototype-2 for new matches (section 7) | Approved, implemented |
 
 ---
 
@@ -60,6 +64,10 @@ Consequences for several transformations or stance changes on one fighter:
   stance current at that moment.
 
 ### 2.2 Spell Shield and protection (D6), exact rules
+
+> **Superseded:** the owner chose per-effect blocking. A protection negates the first eligible
+> harmful *effect*, and a swap is one effect. The authoritative rules are in design section 5.5;
+> the per-source text below is the original proposal.
 
 - **Activation:** protections are raised at the start of resolution. Each one then intercepts the
   first eligible harmful source at the moment its first effect would apply.
