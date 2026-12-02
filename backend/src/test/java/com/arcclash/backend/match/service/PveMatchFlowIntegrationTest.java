@@ -157,7 +157,10 @@ class PveMatchFlowIntegrationTest {
             Session session = seeded.create(MatchMode.QUICK_DUEL);
             MatchView last = driver.view(session);
             while (last.awaiting() != AwaitingAction.NOTHING) {
-                last = seeded.step(session);
+                MatchView next = seeded.step(session);
+                assertThat(next.version()).as("every change increases the version, even with a fixed clock")
+                        .isGreaterThan(last.version());
+                last = next;
                 invariants.assertConsistent(session.matchId());
             }
             assertThat(last.status()).isEqualTo(MatchStatus.MATCH_COMPLETE);

@@ -85,6 +85,23 @@ class MatchPersistenceIntegrationTest {
     }
 
     @Test
+    void versionIncreasesOnEveryChangeEvenWhenTheClockStandsStill() {
+        UUID id = UUID.randomUUID();
+        transactions.executeWithoutResult(status -> matches.save(MatchEntity.create(id, MatchMode.QUICK_DUEL,
+                "prototype-1", codec.writeRuleset(Ruleset.PROTOTYPE_1), null, NOW)));
+        long version = matches.findById(id).orElseThrow().getVersion();
+
+        for (int i = 0; i < 3; i++) {
+            transactions.executeWithoutResult(status -> matches.findByIdForUpdate(id).orElseThrow().touch(NOW));
+            long next = matches.findById(id).orElseThrow().getVersion();
+            assertThat(next).isGreaterThan(version);
+            version = next;
+        }
+        transactions.executeWithoutResult(status -> matches.findByIdForUpdate(id).orElseThrow());
+        assertThat(matches.findById(id).orElseThrow().getVersion()).as("reading changes nothing").isEqualTo(version);
+    }
+
+    @Test
     void tokenIsReplaceableOnlyUntilItsFirstUse() {
         UUID id = UUID.randomUUID();
         String original = randomHash();

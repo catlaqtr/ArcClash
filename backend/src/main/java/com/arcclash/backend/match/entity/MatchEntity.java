@@ -14,10 +14,18 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Match aggregate root. Every gameplay command locks this row first (see MatchRepository). */
+/**
+ * Match aggregate root. Every gameplay command locks this row first (see MatchRepository).
+ *
+ * <p>Every state change goes through one of the mutators below, and each of them changes
+ * {@code updatedAt} to a strictly later value. That keeps the entity dirty, so the optimistic
+ * {@code version} (shown to clients as the view version) increases on every change, even when
+ * the clock has not advanced since the previous change.
+ */
 @Entity
 @Table(name = "matches")
 public class MatchEntity {
@@ -89,7 +97,7 @@ public class MatchEntity {
             throw new IllegalArgumentException("use complete() to finish a match");
         }
         status = next;
-        updatedAt = now;
+        changed(now);
     }
 
     public void startSet(int setNumber, OffsetDateTime now) {
@@ -104,12 +112,17 @@ public class MatchEntity {
         status = MatchStatus.MATCH_COMPLETE;
         winnerSide = Objects.requireNonNull(winner, "winner");
         completedAt = now;
-        updatedAt = now;
+        changed(now);
     }
 
     /** Records a change that does not move the phase, so the optimistic version still increases. */
     public void touch(OffsetDateTime now) {
-        updatedAt = now;
+        changed(now);
+    }
+
+    /** Moves {@code updatedAt} strictly forward (by at least the column's 1 microsecond precision). */
+    private void changed(OffsetDateTime now) {
+        updatedAt = now.isAfter(updatedAt) ? now : updatedAt.plus(1, ChronoUnit.MICROS);
     }
 
     public UUID getId() {
