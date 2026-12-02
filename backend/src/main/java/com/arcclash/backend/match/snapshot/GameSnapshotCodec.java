@@ -81,6 +81,9 @@ public class GameSnapshotCodec {
     /** The newest format version this code reads and writes. */
     public static final int LATEST_FORMAT_VERSION = FORMAT_VERSION_2;
 
+    private static final Set<String> VERSION_1_STEP_TYPES = Set.of("FIGHTER_REVEALED", "STAT_MODIFIED",
+            "STAT_FLOORED", "BASE_POWER_CALCULATED", "COUNTER_BONUS_APPLIED", "POWER_MODIFIED", "FINAL_POWER",
+            "TIE_BROKEN", "WINNER_DECLARED");
     private static final Set<String> VERSION_2_EFFECT_KINDS =
             Set.of("SWAP", "SHIELD", "FORCE_STANCE", "RANDOMIZE_STANCE", "CANCEL_COUNTER_BONUS", "SWAP_ALL");
 
@@ -271,7 +274,8 @@ public class GameSnapshotCodec {
         ResolutionDocument document = read(json, ResolutionDocument.class);
         int version = requireSupported(document.formatVersion(), "resolution");
         if (version == FORMAT_VERSION_1 && (document.playerOne().counterBonusCancelled() != null
-                || document.playerTwo().counterBonusCancelled() != null)) {
+                || document.playerTwo().counterBonusCancelled() != null
+                || document.steps().stream().anyMatch(step -> !VERSION_1_STEP_TYPES.contains(step.get("type"))))) {
             throw new MatchDataCorruptionException("stored resolution has version-2 content in a version-1 document");
         }
         return document;

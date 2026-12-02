@@ -239,6 +239,9 @@ class GameSnapshotCodecTest {
         assertThatThrownBy(() -> codec.readRuleset(synergiesInV1)).isInstanceOf(MatchDataCorruptionException.class);
         String cancelledInV1 = fixture("resolution-v2.json").replace("\"formatVersion\" : 2", "\"formatVersion\" : 1");
         assertThatThrownBy(() -> codec.readResolution(cancelledInV1)).isInstanceOf(MatchDataCorruptionException.class);
+        String stepInV1 = fixture("resolution-v1.json").replace("\"WINNER_DECLARED\"", "\"STANCE_CHANGED\"");
+        assertThatThrownBy(() -> codec.readResolution(stepInV1)).isInstanceOf(MatchDataCorruptionException.class);
+        assertThat(codec.readResolution(fixture("resolution-v1.json")).steps()).hasSize(11);
     }
 
     private int version(String json) {
