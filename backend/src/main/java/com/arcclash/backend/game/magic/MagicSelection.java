@@ -1,5 +1,8 @@
 package com.arcclash.backend.game.magic;
 
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.game.rules.RuleViolation;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -37,14 +40,14 @@ public final class MagicSelection {
     public MagicHand select(List<String> magicIds) {
         Objects.requireNonNull(magicIds, "magicIds");
         if (magicIds.size() != CARDS_PER_SET || new HashSet<>(magicIds).size() != CARDS_PER_SET) {
-            throw new IllegalArgumentException("exactly " + CARDS_PER_SET + " different magic cards must be selected");
+            throw new GameRuleException(RuleViolation.INVALID_MAGIC_SELECTION);
         }
         MagicHand hand = new MagicHand();
         for (String id : magicIds) {
             hand.addMagic(magicDeck.stream()
                     .filter(card -> card.getId().equals(id))
                     .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("magic card is not in the deck")));
+                    .orElseThrow(() -> new GameRuleException(RuleViolation.INVALID_MAGIC_SELECTION)));
         }
         return hand;
     }

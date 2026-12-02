@@ -1,11 +1,30 @@
 package com.arcclash.backend.game.character;
 
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.game.rules.RuleViolation;
+
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** A player's private five-character roster for one set, and which fighters have been played. */
 public class CharacterRoster {
     public static final int ROSTER_SIZE = 5;
+
+    /**
+     * Rebuilds a roster from persisted state.
+     *
+     * @param characters      the drafted characters in pick order
+     * @param playedCharacterIds characters already played this set, in play order
+     */
+    public static CharacterRoster restore(List<CharacterDefinition> characters, Collection<String> playedCharacterIds) {
+        CharacterRoster roster = new CharacterRoster();
+        characters.forEach(roster::addCharacter);
+        for (String played : playedCharacterIds) {
+            roster.playCharacter(played);
+        }
+        return roster;
+    }
 
     private final List<CharacterDefinition> characters = new ArrayList<>();
     private final List<String> playedCharacterIds = new ArrayList<>();
@@ -47,10 +66,10 @@ public class CharacterRoster {
             }
         }
             if(found == false){
-                throw new IllegalArgumentException("character is not in the roster");
+                throw new GameRuleException(RuleViolation.CHARACTER_NOT_IN_ROSTER);
             }
             if(playedCharacterIds.contains(characterId)){
-                throw new IllegalStateException("character has already been played this set");
+                throw new GameRuleException(RuleViolation.CHARACTER_ALREADY_PLAYED);
             }
             playedCharacterIds.add(characterId);
 
@@ -66,14 +85,14 @@ public class CharacterRoster {
             throw new IllegalStateException("roster is not complete");
         }
         if(playedCharacterIds.contains(characterId)){
-            throw new IllegalStateException("character has already been played this set");
+            throw new GameRuleException(RuleViolation.CHARACTER_ALREADY_PLAYED);
         }
         for (CharacterDefinition character : characters) {
             if (character.getId().equals(characterId)) {
                 return character;
             }
         }
-        throw new IllegalArgumentException("character is not in the roster");
+        throw new GameRuleException(RuleViolation.CHARACTER_NOT_IN_ROSTER);
     }
 
 

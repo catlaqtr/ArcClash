@@ -85,4 +85,24 @@ class GameMatchTest {
         assertThat(MatchMode.CHAMPIONSHIP.setsToWin()).isEqualTo(2);
         assertThat(MatchMode.CHAMPIONSHIP.maxSets()).isEqualTo(3);
     }
+
+    @Test
+    void restoreRebuildsScoreAndSetNumber() {
+        GameMatch inProgress = GameMatch.restore(MatchMode.CHAMPIONSHIP, bound -> 0, 1, 0, DuelSet.restore(PLAYER_TWO, 1, 2));
+        assertThat(inProgress.isFinished()).isFalse();
+        assertThat(inProgress.getSetNumber()).isEqualTo(2);
+        assertThat(inProgress.getCurrentSet().getPlayerTwoWins()).isEqualTo(2);
+
+        GameMatch quickInProgress = GameMatch.restore(MatchMode.QUICK_DUEL, bound -> 0, 0, 0, DuelSet.restore(PLAYER_ONE, 2, 2));
+        winSet(quickInProgress.getCurrentSet(), PLAYER_TWO);
+        quickInProgress.completeSet();
+        assertThat(quickInProgress.getWinner()).isEqualTo(PLAYER_TWO);
+
+        GameMatch finished = GameMatch.restore(MatchMode.QUICK_DUEL, bound -> 0, 1, 0, DuelSet.restore(PLAYER_ONE, 3, 0));
+        assertThat(finished.isFinished()).isTrue();
+        assertThat(finished.getSetNumber()).isEqualTo(1);
+        assertThat(finished.getWinner()).isEqualTo(PLAYER_ONE);
+        assertThatThrownBy(() -> GameMatch.restore(MatchMode.QUICK_DUEL, bound -> 0, 2, 0, DuelSet.restore(PLAYER_ONE, 0, 0)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

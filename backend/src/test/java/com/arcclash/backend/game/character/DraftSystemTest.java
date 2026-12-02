@@ -2,6 +2,7 @@ package com.arcclash.backend.game.character;
 
 import com.arcclash.backend.game.duel.CharacterStats;
 import com.arcclash.backend.game.random.SeededRandomSource;
+import com.arcclash.backend.game.rules.RuleViolation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -9,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.arcclash.backend.game.rules.RuleAssertions.assertViolation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -102,7 +104,7 @@ class DraftSystemTest {
         String notOffered = deck().stream().map(CharacterDefinition::getId)
                 .filter(id -> offer.stream().noneMatch(c -> c.getId().equals(id))).findFirst().orElseThrow();
 
-        assertThatThrownBy(() -> draft.choice(notOffered)).isInstanceOf(IllegalArgumentException.class);
+        assertViolation(() -> draft.choice(notOffered), RuleViolation.CHARACTER_NOT_OFFERED);
         assertThat(draft.getCurrentOffer()).isEqualTo(offer);
     }
 
@@ -177,5 +179,29 @@ class DraftSystemTest {
         CharacterRoster copy = new CharacterRoster();
         source.getCharacters().forEach(copy::addCharacter);
         return copy;
+    }
+
+    @Test
+    void resumeWithPendingOfferValidatesTheChoiceAgainstTheStoredOffer() {
+        List<CharacterDefinition> deck = deck();
+        CharacterRoster roster = new CharacterRoster();
+        roster.addCharacter(deck.get(0));
+        DraftSystem draft = DraftSystem.resumeWithPendingOffer(deck, roster, List.of("char1", "char2", "char3"),
+                List.of("char4", "char5", "char6"), bound -> 0);
+
+        assertViolation(() -> draft.choice("char2"), RuleViolation.CHARACTER_NOT_OFFERED);
+        draft.choice("char5");
+        assertThat(roster.getCharacters()).extracting(CharacterDefinition::getId).containsExactly("char1", "char5");
+        assertThat(draft.draft()).extracting(CharacterDefinition::getId)
+                .doesNotContainAnyElementsOf(List.of("char1", "char2", "char3", "char4", "char5", "char6"));
+    }
+
+    @Test
+    void resumeWithPendingOfferRejectsInconsistentState() {
+        List<CharacterDefinition> deck = deck();
+        assertThatThrownBy(() -> DraftSystem.resumeWithPendingOffer(deck, new CharacterRoster(), List.of(),
+                List.of("char1", "char2"), bound -> 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> DraftSystem.resumeWithPendingOffer(deck, new CharacterRoster(), List.of(),
+                List.of("char1", "char1", "char2"), bound -> 0)).isInstanceOf(IllegalArgumentException.class);
     }
 }

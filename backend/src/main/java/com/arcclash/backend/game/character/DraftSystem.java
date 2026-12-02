@@ -1,6 +1,8 @@
 package com.arcclash.backend.game.character;
 
 import com.arcclash.backend.game.random.RandomSource;
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.game.rules.RuleViolation;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -80,6 +82,34 @@ public class DraftSystem {
         return draft;
     }
 
+    /**
+     * Rebuilds a set's draft from persisted state while an offer is pending (the next pick has
+     * been offered but not yet made).
+     *
+     * @param offeredBeforePending every character offered for the completed picks of this set
+     * @param pendingOfferIds      the stored, not yet answered offer
+     */
+    public static DraftSystem resumeWithPendingOffer(List<CharacterDefinition> deck, CharacterRoster roster,
+                                                     Collection<String> offeredBeforePending,
+                                                     List<String> pendingOfferIds, RandomSource random) {
+        DraftSystem draft = resume(deck, roster, offeredBeforePending, random);
+        if (pendingOfferIds == null || pendingOfferIds.size() != OFFER_SIZE) {
+            throw new IllegalArgumentException("a pending offer must contain " + OFFER_SIZE + " characters");
+        }
+        if (roster.isComplete()) {
+            throw new IllegalArgumentException("no offer can be pending for a complete roster");
+        }
+        for (String id : pendingOfferIds) {
+            CharacterDefinition offered = draft.deck.stream().filter(c -> c.getId().equals(id)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("offered character is not in the deck"));
+            if (!draft.offeredThisSet.add(id)) {
+                throw new IllegalArgumentException("a character was offered twice in one set");
+            }
+            draft.currentOffer.add(offered);
+        }
+        return draft;
+    }
+
     /** Creates the next offer of three cards never offered before in this set. */
     public List<CharacterDefinition> draft() {
         if (!currentOffer.isEmpty()) {
@@ -114,7 +144,7 @@ public class DraftSystem {
                 return;
             }
         }
-        throw new IllegalArgumentException("character was not in the current offer");
+        throw new GameRuleException(RuleViolation.CHARACTER_NOT_OFFERED);
     }
 
     /** Starts a fresh draft for the next set from the full deck. */

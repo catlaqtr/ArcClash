@@ -64,7 +64,7 @@ For exact edge cases, example numbers, and rule statuses, use the master documen
 
 ## Current status
 
-Implementation status lives in `docs/STATUS.md` (verified feature matrix, known limitations, planned sequence) and current card content in `docs/card-catalog.md`. Always verify against the code and tests; update `docs/STATUS.md` when a feature's status changes. The owner may ask you to work on any task in any order.
+Implementation status lives in `docs/STATUS.md` (verified feature matrix, known limitations, planned sequence), the API contract in `docs/api.md`, architecture decisions in `docs/decisions/`, and current card content in `docs/card-catalog.md`. The current access control is **prototype-only** (ADR-0002): accounts, authentication and match ownership must be completed before any public deployment. Always verify against the code and tests; update `docs/STATUS.md` when a feature's status changes. The owner may ask you to work on any task in any order.
 
 ## Commands
 
@@ -78,7 +78,12 @@ Implementation status lives in `docs/STATUS.md` (verified feature matrix, known 
 - `com.arcclash.backend.game.*` is the pure rules domain: no Spring, JPA or web types. Spring wiring goes in `config/`, HTTP in `match/controller` and `web/`.
 - All randomness goes through an injected `RandomSource`; never call `new Random()` in rules code. Tests use `SeededRandomSource` or a lambda.
 - Duel outcomes come from `DuelEngine` and must stay deterministic for the same inputs; every applied effect appears in the `DuelResolution` step log.
-- Rule violations throw `IllegalArgumentException` (invalid input → 400) or `IllegalStateException` (wrong phase/state → 409) with **client-safe messages**: never include hidden opponent data, ids of unrevealed cards, or internals. Corrupt stored data throws `MatchDataCorruptionException` (500).
+- Player-reachable rule violations throw `GameRuleException` with a `RuleViolation` code (→ 422); application problems throw `MatchProblemException` with a `MatchProblem` (→ 401/404/409/422). Both carry fixed, **client-safe** texts — never hidden opponent data, unrevealed card ids, tokens or internals. `IllegalArgumentException`/`IllegalStateException` are for programming errors only and become a generic 500. Corrupt stored data throws `MatchDataCorruptionException` (500).
+- Every match command authorizes the participant token first (`MatchAccessService`, its own transaction, recording the token's first use), then locks the match row (`MatchRepository.findByIdForUpdate`), then checks idempotent replay, phase and position. PostgreSQL is the only authoritative match state; never cache match state in memory.
+- Views are read in one read-only REPEATABLE READ transaction (`MatchViewService`). Match state changes only through `MatchEntity` mutators, which keep the version increasing.
+- Persisted JSON snapshots follow the compatibility rules in `SnapshotDocuments` (`formatVersion`; never edit the committed fixtures in `src/test/resources/snapshots`).
+- CPU decision contexts are built only in `CpuTurns`, only from the CPU's own rows and public/revealed data (ADR-0003). Views are built only by `MatchViewAssembler`; the opponent section uses resolved duels only.
+- Participant tokens and creation idempotency keys are secrets: hash before storing, never log, never put in URLs or error texts.
 - Never edit an applied Flyway migration; add a new `V<n>__description.sql`.
 - Tests mirror production packages. Integration tests that boot Spring use `@Import(TestcontainersConfiguration.class)`.
 

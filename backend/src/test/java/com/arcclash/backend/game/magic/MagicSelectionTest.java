@@ -1,10 +1,12 @@
 package com.arcclash.backend.game.magic;
 
+import com.arcclash.backend.game.rules.RuleViolation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.arcclash.backend.game.rules.RuleAssertions.assertViolation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -30,14 +32,10 @@ class MagicSelectionTest {
 
     @Test
     void mustSelectExactlyTwoDistinctCardsFromTheDeck() {
-        assertThatThrownBy(() -> selection.select(List.of("flame-blade")))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> selection.select(List.of("flame-blade", "iron-fortress", "time-snare")))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> selection.select(List.of("flame-blade", "flame-blade")))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> selection.select(List.of("flame-blade", "spirit-burst")))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertViolation(() -> selection.select(List.of("flame-blade")), RuleViolation.INVALID_MAGIC_SELECTION);
+        assertViolation(() -> selection.select(List.of("flame-blade", "iron-fortress", "time-snare")), RuleViolation.INVALID_MAGIC_SELECTION);
+        assertViolation(() -> selection.select(List.of("flame-blade", "flame-blade")), RuleViolation.INVALID_MAGIC_SELECTION);
+        assertViolation(() -> selection.select(List.of("flame-blade", "spirit-burst")), RuleViolation.INVALID_MAGIC_SELECTION);
     }
 
     /** LOCKED: selections and usage reset every set, so the same cards can be chosen again. */

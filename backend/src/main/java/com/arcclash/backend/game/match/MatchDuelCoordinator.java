@@ -1,68 +1,67 @@
 package com.arcclash.backend.game.match;
 
-import com.arcclash.backend.game.character.CharacterRoster;
-import com.arcclash.backend.game.duel.DuelChoice;
+import com.arcclash.backend.game.character.CharacterDefinition;
+import com.arcclash.backend.game.duel.DuelEngine;
 import com.arcclash.backend.game.duel.DuelResolution;
+import com.arcclash.backend.game.duel.DuelRules;
 import com.arcclash.backend.game.duel.DuelSetEngine;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.effect.DuelEffect;
+import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
-import com.arcclash.backend.game.magic.MagicHand;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Plays one duel of a match: validates optional magic, resolves the duel, consumes committed
- * magic and fighters, and completes the set when a player reaches three wins.
+ * Plays one duel of a match: validates both commitments, applies the public battlefield event
+ * and committed magic, resolves the duel, consumes both fighters and any committed magic
+ * (consumed on resolution, decision 2026-11-28), and completes the set at three wins.
+ * Nothing changes if validation fails.
+ *
+ * <p>The duel rules (such as the counter bonus) are passed in on every call: they are the values
+ * pinned by the match's ruleset, never a global default, so balance changes never alter a match
+ * that is already running.
  */
 public class MatchDuelCoordinator {
-    private final DuelSetEngine duelSetEngine;
 
-    public MatchDuelCoordinator(DuelSetEngine duelSetEngine) {
-        this.duelSetEngine = Objects.requireNonNull(duelSetEngine, "duelSetEngine");
-    }
-
-    /**
-     * @param firstMagicCardId  magic committed by player one, or {@code null} for none
-     * @param secondMagicCardId magic committed by player two, or {@code null} for none
-     */
-    public DuelResolution playDuel(GameMatch match,
-                                   CharacterRoster roster1, CharacterRoster roster2,
-                                   DuelChoice choice1, DuelChoice choice2,
-                                   MagicHand hand1, MagicHand hand2,
-                                   String firstMagicCardId, String secondMagicCardId) {
+    public DuelResolution playDuel(GameMatch match, DuelRules rules, DuelCommitment playerOne,
+                                   DuelCommitment playerTwo, BattlefieldEventDefinition activeEvent) {
         Objects.requireNonNull(match, "match");
-        Objects.requireNonNull(hand1, "hand1");
-        Objects.requireNonNull(hand2, "hand2");
-        if (hand1 == hand2) {
+        Objects.requireNonNull(rules, "rules");
+        Objects.requireNonNull(playerOne, "playerOne");
+        Objects.requireNonNull(playerTwo, "playerTwo");
+        Objects.requireNonNull(activeEvent, "activeEvent");
+        if (playerOne.hand() == playerTwo.hand()) {
             throw new IllegalArgumentException("each player must use their own magic hand");
         }
         if (match.isFinished()) {
             throw new IllegalStateException("match is already finished");
         }
 
-        // Validate committed magic before any state changes.
-        MagicCardDefinition firstMagic = firstMagicCardId == null ? null : hand1.getAvailableMagic(firstMagicCardId);
-        MagicCardDefinition secondMagic = secondMagicCardId == null ? null : hand2.getAvailableMagic(secondMagicCardId);
+        // Validate both commitments before any state changes.
+        CharacterDefinition fighterOne = playerOne.roster().getAvailableCharacter(playerOne.choice().getCharacterId());
+        CharacterDefinition fighterTwo = playerTwo.roster().getAvailableCharacter(playerTwo.choice().getCharacterId());
+        MagicCardDefinition magicOne = playerOne.magicId() == null ? null : playerOne.hand().getAvailableMagic(playerOne.magicId());
+        MagicCardDefinition magicTwo = playerTwo.magicId() == null ? null : playerTwo.hand().getAvailableMagic(playerTwo.magicId());
 
-        List<DuelEffect> effects = new ArrayList<>();
-        if (firstMagic != null) {
-            effects.addAll(firstMagic.effectsFor(PlayerSide.PLAYER_ONE));
+        List<DuelEffect> effects = new ArrayList<>(activeEvent.effectsFor(fighterOne, fighterTwo));
+        if (magicOne != null) {
+            effects.addAll(magicOne.effectsFor(PlayerSide.PLAYER_ONE));
         }
-        if (secondMagic != null) {
-            effects.addAll(secondMagic.effectsFor(PlayerSide.PLAYER_TWO));
+        if (magicTwo != null) {
+            effects.addAll(magicTwo.effectsFor(PlayerSide.PLAYER_TWO));
         }
 
-        DuelResolution resolution =
-                duelSetEngine.playDuel(match.getCurrentSet(), roster1, choice1, roster2, choice2, effects);
+        DuelResolution resolution = new DuelSetEngine(new DuelEngine(rules)).playDuel(match.getCurrentSet(),
+                playerOne.roster(), playerOne.choice(), playerTwo.roster(), playerTwo.choice(), effects);
 
-        if (firstMagic != null) {
-            hand1.playMagic(firstMagic.getId());
+        if (magicOne != null) {
+            playerOne.hand().playMagic(magicOne.getId());
         }
-        if (secondMagic != null) {
-            hand2.playMagic(secondMagic.getId());
+        if (magicTwo != null) {
+            playerTwo.hand().playMagic(magicTwo.getId());
         }
         if (match.getCurrentSet().isFinished()) {
             match.completeSet();

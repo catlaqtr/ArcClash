@@ -1,0 +1,37 @@
+package com.arcclash.backend.game.ruleset;
+
+import com.arcclash.backend.game.duel.DuelRules;
+import com.arcclash.backend.game.event.BattlefieldEventCatalog;
+import com.arcclash.backend.game.event.BattlefieldEventDefinition;
+import com.arcclash.backend.game.event.EventRules;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * The rules values and public event pool a match is played with. Every match pins a snapshot
+ * of its ruleset at creation, so later balance changes never alter a match in progress.
+ *
+ * @param version    identifier recorded on the match
+ * @param duelRules  numeric duel rules (counter bonus)
+ * @param events     battlefield event pool
+ */
+public record Ruleset(String version, DuelRules duelRules, List<BattlefieldEventDefinition> events) {
+
+    /** First PvE prototype ruleset: +4 counter bonus and the four initial events. */
+    public static final Ruleset PROTOTYPE_1 =
+            new Ruleset("prototype-1", DuelRules.PROTOTYPE, new BattlefieldEventCatalog().getEvents());
+
+    public Ruleset {
+        if (version == null || version.isBlank()) {
+            throw new IllegalArgumentException("ruleset version must not be blank");
+        }
+        Objects.requireNonNull(duelRules, "duelRules");
+        events = List.copyOf(events);
+        new EventRules(events); // validates the pool
+    }
+
+    public EventRules eventRules() {
+        return new EventRules(events);
+    }
+}

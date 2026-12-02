@@ -1,120 +1,169 @@
 package com.arcclash.backend.web;
 
-import com.arcclash.backend.match.exception.MatchDataCorruptionException;
-import com.arcclash.backend.match.exception.MatchNotFoundException;
-import com.arcclash.backend.match.exception.MatchStateConflictException;
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.match.error.MatchDataCorruptionException;
+import com.arcclash.backend.match.error.MatchProblem;
+import com.arcclash.backend.match.error.MatchProblemException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import java.util.Map;
+import java.net.URI;
 import java.util.stream.Collectors;
 
 /**
- * Maps exceptions to JSON error responses of the form {@code {"error": "..."}}.
+ * RFC 9457 problem responses ({@code application/problem+json}) with an ArcClash {@code code}:
+ * {@code type} is {@code urn:arcclash:problem:<code>}, {@code instance} is the request path.
  *
- * <p>Error messages must never leak hidden game state or internals. Messages written by
- * ArcClash code are client-safe by convention and are returned as-is; messages from the JDK or
- * libraries are replaced with a generic text. Exceptions not handled here fall through to
- * Spring Boot's default error response, which does not include exception messages.
- *
- * <p>The origin check on {@link IllegalArgumentException}/{@link IllegalStateException} is a
- * defensive stop-gap. The PvE API redesign should replace it with typed, client-safe API
- * exceptions (e.g. RFC 9457 problem details).
+ * <p>Details are always fixed, client-safe texts that never echo request input: typed {@link MatchProblem}s and
+ * {@link GameRuleException} violations carry their own; Spring MVC errors get generic texts that
+ * never echo input; anything unexpected is a generic 500 whose cause is only logged. Exception
+ * messages from other code are never returned.
  */
 @RestControllerAdvice
-public class ApiExceptionHandler {
-
+public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
-    private static final String APPLICATION_PACKAGE = "com.arcclash.";
+    private static final String TYPE_PREFIX = "urn:arcclash:problem:";
 
-    @ExceptionHandler(MatchNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public Map<String, String> handleNotFound(MatchNotFoundException exception) {
-        return error(exception.getMessage());
-    }
-
-    @ExceptionHandler(MatchStateConflictException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, String> handleConflict(MatchStateConflictException exception) {
-        return error(exception.getMessage());
-    }
-
-    /** Game-rule state violations (wrong phase, already used, already finished). */
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalState(
-            IllegalStateException exception) {
-        if (isApplicationException(exception)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(error(exception.getMessage()));
+    @ExceptionHandler(MatchProblemException.class)
+    public ResponseEntity<ProblemDetail> handleMatchProblem(MatchProblemException exception, HttpServletRequest request) {
+        MatchProblem problem = exception.problem();
+        HttpStatus status = statusOf(problem);
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(status);
+        if (status == HttpStatus.UNAUTHORIZED) {
+            response.header(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
         }
-        log.error("Unexpected illegal state", exception);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(error("internal server error"));
+        return response.body(problem(status, problem.code(), problem.title(), problem.detail(), request));
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleIllegalArgument(IllegalArgumentException exception) {
-        if (isApplicationException(exception)) {
-            return error(exception.getMessage());
-        }
-        log.debug("Rejected request with a library-level invalid argument", exception);
-        return error("invalid request");
+    @ExceptionHandler(GameRuleException.class)
+    public ResponseEntity<ProblemDetail> handleRuleViolation(GameRuleException exception, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problem(HttpStatus.UNPROCESSABLE_CONTENT,
+                exception.violation().code(), "Rule violation", exception.violation().message(), request));
     }
 
-    /** A concurrent request already made the same change; the unique constraint rejected this one. */
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, String> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
-        log.warn("Rejected conflicting write: {}", exception.getMostSpecificCause().getMessage());
-        return error("the request conflicts with the current match state; reload and try again");
+    /** A concurrent request changed the same match; database constraints or locks rejected this one. */
+    @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
+    public ResponseEntity<ProblemDetail> handleConcurrentUpdate(RuntimeException exception, HttpServletRequest request) {
+        log.warn("Rejected a conflicting concurrent write: {}", exception.getClass().getSimpleName());
+        MatchProblem problem = MatchProblem.CONCURRENT_UPDATE;
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(problem(HttpStatus.CONFLICT, problem.code(), problem.title(), problem.detail(), request));
     }
 
     @ExceptionHandler(MatchDataCorruptionException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public Map<String, String> handleCorruption(MatchDataCorruptionException exception) {
+    public ResponseEntity<ProblemDetail> handleCorruption(MatchDataCorruptionException exception, HttpServletRequest request) {
         log.error("Corrupt match data", exception);
-        return error("internal server error");
+        return internalError(request);
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleUnreadableBody(HttpMessageNotReadableException exception) {
-        return error("malformed request body");
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleUnexpected(Exception exception, HttpServletRequest request) {
+        log.error("Unexpected error", exception);
+        return internalError(request);
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleInvalidBody(MethodArgumentNotValidException exception) {
-        String details = exception.getBindingResult().getFieldErrors().stream()
-                .map(fieldError -> fieldError.getField() + " " + fieldError.getDefaultMessage())
-                .sorted()
-                .collect(Collectors.joining("; "));
-        return error(details.isEmpty() ? "invalid request body" : details);
+    // --- Spring MVC errors: generic, input-free details ---------------------------------------------
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
+                                                                  HttpHeaders headers, HttpStatusCode status,
+                                                                  WebRequest request) {
+        String fields = exception.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField()).distinct().sorted().collect(Collectors.joining(", "));
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "invalid-request", "Invalid request",
+                "Invalid or missing request fields: " + fields + ".", (String) null);
+        return handleExceptionInternal(exception, body, headers, HttpStatus.BAD_REQUEST, request);
     }
 
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
-        return error("invalid value for '" + exception.getName() + "'");
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
+                                                                  HttpHeaders headers, HttpStatusCode status,
+                                                                  WebRequest request) {
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "malformed-request", "Malformed request",
+                "The request body is not valid JSON for this endpoint.", (String) null);
+        return handleExceptionInternal(exception, body, headers, HttpStatus.BAD_REQUEST, request);
     }
 
-    private static Map<String, String> error(String message) {
-        return Map.of("error", message);
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException exception, HttpHeaders headers,
+                                                        HttpStatusCode status, WebRequest request) {
+        String name = exception.getPropertyName() == null ? "parameter" : "'" + exception.getPropertyName() + "'";
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "invalid-request", "Invalid request",
+                "The value of " + name + " has the wrong format.", (String) null);
+        return handleExceptionInternal(exception, body, headers, HttpStatus.BAD_REQUEST, request);
     }
 
-    /** True if the exception was thrown by ArcClash code rather than the JDK or a library. */
-    private static boolean isApplicationException(Throwable exception) {
-        StackTraceElement[] trace = exception.getStackTrace();
-        return trace.length > 0 && trace[0].getClassName().startsWith(APPLICATION_PACKAGE);
+    /**
+     * Final step for every framework-generated problem: adds the ArcClash type and code. Spring sets
+     * {@code instance} to the (URL-encoded) request path, as RFC 9457 intends; details never echo input.
+     */
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers, HttpStatusCode statusCode,
+                                                          WebRequest request) {
+        ResponseEntity<Object> response = super.createResponseEntity(body, headers, statusCode, request);
+        if (response.getBody() instanceof ProblemDetail detail) {
+            if (detail.getProperties() == null || !detail.getProperties().containsKey("code")) {
+                String code = switch (statusCode.value()) {
+                    case 400 -> "invalid-request";
+                    case 404 -> "not-found";
+                    case 405 -> "method-not-allowed";
+                    case 406 -> "not-acceptable";
+                    case 415 -> "unsupported-media-type";
+                    default -> "http-" + statusCode.value();
+                };
+                detail.setType(URI.create(TYPE_PREFIX + code));
+                detail.setProperty("code", code);
+            }
+        }
+        return response;
+    }
+
+    // --- helpers ------------------------------------------------------------------------------
+
+    static HttpStatus statusOf(MatchProblem problem) {
+        return switch (problem) {
+            case MATCH_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case PARTICIPANT_TOKEN_REQUIRED, PARTICIPANT_TOKEN_MALFORMED -> HttpStatus.UNAUTHORIZED;
+            case IDEMPOTENCY_KEY_MALFORMED -> HttpStatus.BAD_REQUEST;
+            case UNSUPPORTED_MATCH_MODE, IDEMPOTENCY_KEY_REUSED -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case LEGACY_MATCH, MATCH_FINISHED, WRONG_PHASE, STALE_POSITION, ALREADY_SUBMITTED,
+                 CREATION_REPLAY_EXPIRED, CONCURRENT_UPDATE -> HttpStatus.CONFLICT;
+        };
+    }
+
+    private ResponseEntity<ProblemDetail> internalError(HttpServletRequest request) {
+        return ResponseEntity.internalServerError().body(problem(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error",
+                "Internal error", "The request could not be completed because of a server error.", request));
+    }
+
+    private static ProblemDetail problem(HttpStatus status, String code, String title, String detail,
+                                         HttpServletRequest request) {
+        return problem(status, code, title, detail, request.getRequestURI());
+    }
+
+    private static ProblemDetail problem(HttpStatus status, String code, String title, String detail, String path) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setType(URI.create(TYPE_PREFIX + code));
+        problem.setTitle(title);
+        problem.setProperty("code", code);
+        if (path != null) {
+            problem.setInstance(URI.create(path));
+        }
+        return problem;
     }
 }

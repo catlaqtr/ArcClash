@@ -16,15 +16,16 @@ transparent Duel Power calculation decides every duel — no HP bars, no combat 
 backend/   Java 21 + Spring Boot 4 modular monolith (Maven)
   src/main/java/com/arcclash/backend/
     game/      pure, framework-free rules: duel engine, draft, magic, events, match scoring
-    match/     Spring layer: REST controllers, services, JPA entities, repositories
+    match/     Spring layer: REST API, orchestration (state machine, CPU turns), access, JPA persistence
     config/    Spring wiring for the game domain
     web/       API error handling
   src/main/resources/db/migration/   Flyway migrations (never edit an applied migration)
 compose.yaml  local PostgreSQL 17
-docs/         status and catalog documentation
+docs/         status, API contract, card catalog, decisions (ADRs), upgrade guides
 ```
 
-A React + TypeScript frontend is planned but not started.
+A React + TypeScript frontend is planned but not started; a complete match can already be played
+over the REST API.
 
 ## Prerequisites
 
@@ -58,11 +59,13 @@ Maven is provided by the wrapper (`backend/mvnw`, or `backend\mvnw.cmd` on Windo
 
 Flyway applies the database migrations on startup.
 
-> **Upgrading an existing local database:** migration V5 fixes the draft uniqueness rules. Draft
-> data created by earlier builds can contain repeated offers and make V5 fail. The failure leaves
-> the database unchanged, and nothing is ever deleted automatically. To find the affected drafts and
-> choose a manual fix (targeted reset, full reset, or keeping the old data), follow
-> [docs/upgrades/V5-draft-uniqueness.md](docs/upgrades/V5-draft-uniqueness.md).
+> **Upgrading an existing local database:** nothing is ever deleted automatically.
+> - **V5** fixes the draft uniqueness rules. Draft data from earlier builds can contain repeated
+>   offers and make V5 fail. The failure leaves the database unchanged; see
+>   [docs/upgrades/V5-draft-uniqueness.md](docs/upgrades/V5-draft-uniqueness.md) for the manual
+>   fixes.
+> - **V6** classifies all earlier matches as `LEGACY`. They are kept but cannot be resumed; optional
+>   cleanup is in [docs/upgrades/V6-legacy-matches.md](docs/upgrades/V6-legacy-matches.md).
 
 ## Tests
 
@@ -71,26 +74,46 @@ cd backend
 ./mvnw verify
 ```
 
-This runs the unit tests and the PostgreSQL integration tests (Testcontainers starts a
-`postgres:17` container automatically, so Docker must be running) and writes a coverage report to
-`backend/target/site/jacoco/index.html`.
+This runs the unit tests and the PostgreSQL integration, migration, real-HTTP acceptance,
+concurrency and restart-recovery tests (Testcontainers starts `postgres:17` containers
+automatically, so Docker must be running; about a minute in total). It also writes a coverage
+report to `backend/target/site/jacoco/index.html`.
 
 The same command runs in GitHub Actions for every push to `main` and every pull request
 (`.github/workflows/backend-ci.yml`).
 
-## Current API (development only)
+## Playing a match over the API
 
-The API is an early, unauthenticated development surface and is **not safe to expose
-publicly** — see the known limitations in [docs/STATUS.md](docs/STATUS.md).
+Phase 2 provides a complete, playable **PvE Quick Duel** over REST. The full contract is in
+[docs/api.md](docs/api.md).
+
+```bash
+curl -s -X POST localhost:8081/api/matches -H 'Content-Type: application/json' -d '{"mode":"QUICK_DUEL"}'
+```
+
+The response contains `matchId` and a `participantToken`. Send the token on every later request
+as `Authorization: Bearer <token>`. Then follow the view's `awaiting` field: draft picks → magic
+selection → duel submissions (and event choices after a lost duel) until `MATCH_COMPLETE`.
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/matches` | Create a match (`{"mode": "QUICK_DUEL" \| "CHAMPIONSHIP"}`) |
-| GET | `/api/matches/{id}` | Match summary |
-| POST | `/api/matches/{id}/start-drafting` | Move a new match into drafting |
-| POST | `/api/matches/{id}/draft/offers` | Get (or create once) the current three-card offer |
-| POST | `/api/matches/{id}/draft/picks` | Pick one character from the current offer |
-| POST | `/api/matches/{id}/start-playing` | Placeholder transition to IN_PROGRESS (client-driven; to be replaced) |
-| POST | `/api/matches/{id}/finish` | Placeholder transition to FINISHED (client-driven; to be replaced) |
+| POST | `/api/matches` | Create a Quick Duel; returns the participant token once |
+| GET | `/api/matches/{id}` | Your viewer-specific match view |
+| POST | `/api/matches/{id}/draft-picks` | Pick one character from your current offer |
+| POST | `/api/matches/{id}/magic-selection` | Select 2 of your 8 magic cards |
+| POST | `/api/matches/{id}/event-choice` | Choose the next event after losing a duel |
+| POST | `/api/matches/{id}/duel-submissions` | Commit fighter, stance and optional magic; the duel resolves |
 
-Errors are returned as `{"error": "<message>"}` with 400, 404, 409 or 500.
+Errors are RFC 9457 problems (`application/problem+json`) with a stable `code`.
+
+> **Prototype authorization only.** Participant tokens are a temporary mechanism
+> ([ADR-0002](docs/decisions/ADR-0002-prototype-participant-tokens.md)). Accounts, authentication
+> and match ownership must be completed before any public deployment.
+
+## Documentation map
+
+- [docs/STATUS.md](docs/STATUS.md): what is implemented and verified, known limitations, roadmap
+- [docs/api.md](docs/api.md): API contract, views, error codes, retries
+- [docs/card-catalog.md](docs/card-catalog.md): characters, magic and events (provisional values)
+- [docs/decisions/](docs/decisions/): architecture decision records
+- [docs/upgrades/](docs/upgrades/): manual steps for existing local databases (V5, V6)

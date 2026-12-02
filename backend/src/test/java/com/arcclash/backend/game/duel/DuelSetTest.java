@@ -75,4 +75,30 @@ class DuelSetTest {
         }
         assertThat(holders).containsExactlyInAnyOrder(PLAYER_ONE, PLAYER_TWO);
     }
+
+    @Test
+    void restoreDerivesTheCurrentPriorityHolderFromDuelsPlayed() {
+        assertThat(DuelSet.restore(PLAYER_ONE, 0, 0).getPriorityHolder()).isEqualTo(PLAYER_ONE);
+        assertThat(DuelSet.restore(PLAYER_ONE, 1, 0).getPriorityHolder()).isEqualTo(PLAYER_TWO);
+        assertThat(DuelSet.restore(PLAYER_ONE, 1, 1).getPriorityHolder()).isEqualTo(PLAYER_ONE);
+        assertThat(DuelSet.restore(PLAYER_TWO, 2, 1).getPriorityHolder()).isEqualTo(PLAYER_ONE);
+
+        DuelSet restored = DuelSet.restore(PLAYER_TWO, 2, 2);
+        DuelSet played = new DuelSet(PLAYER_TWO);
+        played.recordWin(PLAYER_ONE);
+        played.recordWin(PLAYER_TWO);
+        played.recordWin(PLAYER_ONE);
+        played.recordWin(PLAYER_TWO);
+        assertThat(restored.getPriorityHolder()).isEqualTo(played.getPriorityHolder());
+        assertThat(restored.getPlayerOneWins()).isEqualTo(2);
+        assertThat(restored.isFinished()).isFalse();
+        assertThat(DuelSet.restore(PLAYER_ONE, 3, 1).getWinner()).isEqualTo(PLAYER_ONE);
+    }
+
+    @Test
+    void restoreRejectsImpossibleScores() {
+        assertThatThrownBy(() -> DuelSet.restore(PLAYER_ONE, 4, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> DuelSet.restore(PLAYER_ONE, 3, 3)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> DuelSet.restore(PLAYER_ONE, -1, 0)).isInstanceOf(IllegalArgumentException.class);
+    }
 }
