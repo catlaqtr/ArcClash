@@ -215,7 +215,9 @@ Background:
    - **The actual random outcome is persisted** in `STANCE_CHANGED` (`to`, `random: true`). The
      resolution document is written once and never changes, so replays and explanations always
      show the outcome that happened. No new table or column is needed.
-4. **Writer policy: the lowest version that can express the document.**
+4. **Writer policy** *(superseded in the Phase 3 review: the match's ruleset decides the version
+   of every document, prototype-1 → 1 and prototype-2 → 2; see ADR-0004)*. The original proposal
+   was the lowest version that can express each document:
    - `prototype-1` matches keep writing **v1**. Their documents stay byte-identical, which the
      golden test proves.
    - Only documents with new content are v2.

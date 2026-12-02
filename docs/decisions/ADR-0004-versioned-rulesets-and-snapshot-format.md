@@ -29,9 +29,17 @@
    - **Contents:** decks with abilities or new effect kinds, rulesets with synergies or swap
      events, and resolutions with the Phase 3 steps and `counterBonusCancelled`
      (`SnapshotDocuments`).
-   - **Lowest version that can express the document.** Prototype-1 decks, rulesets and
-     resolutions are written as **version 1, byte-identical** to Phase 2 output. A resolution uses
-     its match ruleset's version, so prototype-2 matches write version 2 throughout.
+   - **The match's pinned ruleset decides the version of all its documents** (its ruleset
+     snapshot, both deck snapshots, every resolution), as approved in D10.
+     - **prototype-1 → version 1**, byte-identical to Phase 2 output.
+     - **prototype-2 → version 2**, even for a document whose content version 1 could express.
+     - The mapping lives in `GameSnapshotCodec.formatVersionFor`. A new ruleset must be assigned a
+       version there before matches can pin it.
+     - Content a match's version cannot store (Phase 3 effects in a prototype-1 match) is refused
+       as a programming error, never silently written in another version.
+     - (An earlier draft chose the version per document by its content. The Phase 3 review
+       replaced that with this ruleset-keyed policy, so the stored format can never depend on which
+       effects a duel happened to use.)
    - **Random outcomes** (random stance changes) are persisted in the resolution's
      `STANCE_CHANGED` step (`to`, `random: true`).
    - **No migration:** everything lives in the existing JSONB columns.

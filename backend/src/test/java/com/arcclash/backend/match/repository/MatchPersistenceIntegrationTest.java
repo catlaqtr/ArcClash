@@ -48,7 +48,7 @@ class MatchPersistenceIntegrationTest {
     void snapshotsAndResolutionRoundTripThroughJsonb() {
         UUID id = UUID.randomUUID();
         String ruleset = codec.writeRuleset(Ruleset.PROTOTYPE_1);
-        String deck = codec.writeDeck(Deck.starter());
+        String deck = codec.writeDeck(Deck.starter(), Ruleset.PROTOTYPE_1);
         transactions.executeWithoutResult(status -> {
             matches.save(MatchEntity.create(id, MatchMode.QUICK_DUEL, "prototype-1", ruleset, null, NOW));
             participants.save(MatchParticipantEntity.human(id, PlayerSide.PLAYER_ONE, "a".repeat(64), deck));
@@ -106,7 +106,7 @@ class MatchPersistenceIntegrationTest {
         UUID id = UUID.randomUUID();
         String original = randomHash();
         String replacement = randomHash();
-        String deck = codec.writeDeck(Deck.starter());
+        String deck = codec.writeDeck(Deck.starter(), Ruleset.PROTOTYPE_1);
         MatchParticipantEntity human = MatchParticipantEntity.human(id, PlayerSide.PLAYER_ONE, original, deck);
         transactions.executeWithoutResult(status -> {
             matches.save(MatchEntity.create(id, MatchMode.QUICK_DUEL, "prototype-1",

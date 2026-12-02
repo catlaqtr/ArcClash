@@ -123,7 +123,7 @@ public class MatchCreationService {
         OffsetDateTime now = OffsetDateTime.now(clock);
         // Pinned for the match's whole life: later content changes never alter it (D11).
         Ruleset ruleset = content.ruleset();
-        String deckSnapshot = codec.writeDeck(content.deck());
+        String deckSnapshot = codec.writeDeck(content.deck(), ruleset);
         IssuedToken token = tokens.issue();
         UUID id = UUID.randomUUID();
         MatchEntity match = MatchEntity.create(id, mode, ruleset.version(), codec.writeRuleset(ruleset), keyHash, now);

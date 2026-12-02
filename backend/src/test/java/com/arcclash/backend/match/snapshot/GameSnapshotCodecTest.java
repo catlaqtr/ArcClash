@@ -41,7 +41,7 @@ class GameSnapshotCodecTest {
     void deckRoundTripsWithAllCardValues() {
         Deck original = Deck.starter();
 
-        Deck restored = codec.readDeck(codec.writeDeck(original));
+        Deck restored = codec.readDeck(codec.writeDeck(original, Ruleset.PROTOTYPE_1));
 
         assertThat(restored.characters()).hasSize(21);
         for (int i = 0; i < 21; i++) {
@@ -139,18 +139,18 @@ class GameSnapshotCodecTest {
         String newer = fixture("ruleset-v2.json").replace("\"formatVersion\" : 2", "\"formatVersion\" : 3");
         assertThatThrownBy(() -> codec.readRuleset(newer)).isInstanceOf(MatchDataCorruptionException.class)
                 .hasMessageContaining("format version 3");
-        String unversioned = codec.writeDeck(Deck.starter()).replace("\"formatVersion\":1,", "");
+        String unversioned = codec.writeDeck(Deck.starter(), Ruleset.PROTOTYPE_1).replace("\"formatVersion\":1,", "");
         assertThatThrownBy(() -> codec.readDeck(unversioned)).isInstanceOf(MatchDataCorruptionException.class);
         String newerResolution = fixture("resolution-v2.json").replace("\"formatVersion\" : 2", "\"formatVersion\" : 9");
         assertThatThrownBy(() -> codec.readResolution(newerResolution)).isInstanceOf(MatchDataCorruptionException.class);
     }
 
-    /** Each document is written in the lowest version that can express it (D10). */
+    /** D10: the match's pinned ruleset decides the format version of all its documents. */
     @Test
     void prototypeOneContentIsWrittenAsVersionOneAndPrototypeTwoContentAsVersionTwo() {
-        assertThat(version(codec.writeDeck(Deck.starter()))).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_1);
+        assertThat(version(codec.writeDeck(Deck.starter(), Ruleset.PROTOTYPE_1))).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_1);
         assertThat(version(codec.writeRuleset(Ruleset.PROTOTYPE_1))).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_1);
-        assertThat(version(codec.writeDeck(Deck.revisedStarter()))).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_2);
+        assertThat(version(codec.writeDeck(Deck.revisedStarter(), Ruleset.PROTOTYPE_2))).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_2);
         assertThat(version(codec.writeRuleset(Ruleset.PROTOTYPE_2))).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_2);
 
         DuelResolution plain = new DuelEngine().resolve(new DuelSide(Deck.starter().characters().get(0), Stance.ATTACK),
@@ -160,10 +160,34 @@ class GameSnapshotCodecTest {
                 .as("prototype-2 matches write version 2 throughout").isEqualTo(2);
     }
 
+    /**
+     * Regression (Phase 3 review): the version follows the match's ruleset, not the content. A
+     * prototype-2 match stores version 2 even for content version 1 could express, and a prototype-1
+     * match never silently switches to version 2: content it cannot store is refused.
+     */
+    @Test
+    void theFormatVersionFollowsTheMatchesRulesetNotTheContent() {
+        assertThat(GameSnapshotCodec.formatVersionFor(Ruleset.PROTOTYPE_1)).isEqualTo(1);
+        assertThat(GameSnapshotCodec.formatVersionFor(Ruleset.PROTOTYPE_2)).isEqualTo(2);
+
+        String plainDeckInPrototype2 = codec.writeDeck(Deck.starter(), Ruleset.PROTOTYPE_2);
+        assertThat(version(plainDeckInPrototype2)).isEqualTo(2);
+        assertThat(codec.readTree(plainDeckInPrototype2).get("characters").get(0).get("abilities")).isEmpty();
+        assertThat(codec.readDeck(plainDeckInPrototype2).magic()).extracting(m -> m.getEffects())
+                .isEqualTo(Deck.starter().magic().stream().map(m -> m.getEffects()).toList());
+
+        assertThatThrownBy(() -> codec.writeDeck(Deck.revisedStarter(), Ruleset.PROTOTYPE_1))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("prototype-1");
+        Ruleset unassigned = new Ruleset("prototype-x", Ruleset.PROTOTYPE_1.duelRules(), Ruleset.PROTOTYPE_1.events());
+        assertThatThrownBy(() -> codec.writeRuleset(unassigned)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("prototype-x");
+        assertThatThrownBy(() -> codec.writeDeck(Deck.starter(), unassigned)).isInstanceOf(IllegalStateException.class);
+    }
+
     /** Prototype-1 documents are written exactly as before Phase 3: same JSON as the committed version-1 fixtures. */
     @Test
     void prototypeOneDocumentsAreUnchangedByPhaseThree() throws IOException {
-        assertThat(codec.readTree(codec.writeDeck(Deck.starter()))).isEqualTo(codec.readTree(fixture("deck-v1.json")));
+        assertThat(codec.readTree(codec.writeDeck(Deck.starter(), Ruleset.PROTOTYPE_1))).isEqualTo(codec.readTree(fixture("deck-v1.json")));
         assertThat(codec.readTree(codec.writeRuleset(Ruleset.PROTOTYPE_1)))
                 .isEqualTo(codec.readTree(fixture("ruleset-v1.json")));
     }
@@ -220,9 +244,9 @@ class GameSnapshotCodecTest {
     @Test
     void versionTwoRoundTripsEveryPhaseThreeElement() throws IOException {
         Deck abilities = codec.readDeck(fixture("deck-v2-abilities.json"));
-        assertThat(codec.readDeck(codec.writeDeck(abilities)).characters().getFirst().getAbilities())
+        assertThat(codec.readDeck(codec.writeDeck(abilities, Ruleset.PROTOTYPE_2)).characters().getFirst().getAbilities())
                 .isEqualTo(abilities.characters().getFirst().getAbilities());
-        assertThat(codec.readDeck(codec.writeDeck(Deck.revisedStarter())).magic()).extracting(m -> m.getEffects())
+        assertThat(codec.readDeck(codec.writeDeck(Deck.revisedStarter(), Ruleset.PROTOTYPE_2)).magic()).extracting(m -> m.getEffects())
                 .isEqualTo(Deck.revisedStarter().magic().stream().map(m -> m.getEffects()).toList());
         Ruleset restored = codec.readRuleset(codec.writeRuleset(Ruleset.PROTOTYPE_2));
         assertThat(restored.synergies()).isEqualTo(Ruleset.PROTOTYPE_2.synergies());

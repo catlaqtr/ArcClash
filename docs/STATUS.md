@@ -45,7 +45,7 @@ against a rule-based CPU (see `docs/api.md`).
 | Server-authoritative lifecycle | Done | DRAFTING → MAGIC_SELECTION → (EVENT_SELECTION) → AWAITING_DUEL_SUBMISSION → MATCH_COMPLETE; CPU turns run in the same transaction |
 | Authoritative persistence | Done | V6 normalized tables + JSONB snapshots and resolution logs (ADR-0001); state survives restarts |
 | Pinned rules and cards | Done | Ruleset and deck snapshots per match; duels and CPU evaluation use the pinned rules, so running matches ignore later catalog and balance changes |
-| Snapshot format | Done | Version 1 (prototype-1, byte-identical to Phase 2) and version 2 (Phase 3 content, D10); unknown versions rejected; committed fixtures of both (ADR-0004) |
+| Snapshot format | Done | By the match's ruleset (D10): prototype-1 writes version 1 (byte-identical to Phase 2), prototype-2 writes version 2; both read forever; unknown versions rejected; committed fixtures of both (ADR-0004) |
 | Idempotent retries | Done | Position-based replays (token checked first); creation retries via `Idempotency-Key` only until the token's first use |
 | Concurrency protection | Done | Per-match row lock, `@Version` (increases on every change), database constraints; one resolution and one consumption under parallel requests; token replacement and first use cannot both win |
 | Viewer-specific views | Done | Structural privacy; one consistent snapshot per view; verified exactly against the database in acceptance tests |

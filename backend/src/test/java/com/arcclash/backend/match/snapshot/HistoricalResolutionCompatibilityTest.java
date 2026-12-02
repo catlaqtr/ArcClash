@@ -29,6 +29,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Phase 2 matches must keep their exact historical behaviour. The committed hashes are the
@@ -77,19 +78,23 @@ class HistoricalResolutionCompatibilityTest {
         }
     }
 
-    /** A prototype-1 duel that records Phase 3 steps cannot be expressed in version 1: it is written as version 2. */
+    /**
+     * Regression (Phase 3 review): a prototype-1 match always stores version 1. A resolution with
+     * Phase 3 steps (impossible with prototype-1 content) is refused instead of being silently
+     * written as version 2.
+     */
     @Test
-    void aResolutionWithPhaseThreeStepsIsWrittenAsVersionTwo() {
+    void aPrototypeOneMatchNeverWritesVersionTwo() {
         CharacterDefinition fighter = new CharacterDefinition("f", "F", new CharacterStats(5, 9, 4), Set.of("Knight"));
         DuelResolution withSwap = new DuelEngine().resolve(new DuelSide(fighter, Stance.ATTACK),
                 new DuelSide(fighter, Stance.ATTACK), List.of(new StatSwap(
                         EffectSource.magic("mirror-curse", "Mirror Curse", PlayerSide.PLAYER_TWO), PlayerSide.PLAYER_ONE,
                         Stat.ATTACK, Stat.DEFENSE)), PlayerSide.PLAYER_ONE);
 
-        String json = codec.writeResolution(Ruleset.PROTOTYPE_1, "blood-moon", withSwap, null, "mirror-curse");
-
+        assertThatThrownBy(() -> codec.writeResolution(Ruleset.PROTOTYPE_1, "blood-moon", withSwap, null, "mirror-curse"))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("prototype-1");
+        String json = codec.writeResolution(Ruleset.PROTOTYPE_2, "blood-moon", withSwap, null, "mirror-curse");
         assertThat(codec.readTree(json).get("formatVersion").asInt()).isEqualTo(GameSnapshotCodec.FORMAT_VERSION_2);
-        assertThat(codec.readResolution(json).playerOne().counterBonusCancelled()).isFalse();
     }
 
     private static List<String> goldenHashes() throws IOException {

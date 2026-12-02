@@ -62,13 +62,15 @@ import java.util.Set;
  * duel resolution document. Snapshots are written once at match creation and are the only source
  * of card and rule values for that match afterwards.
  *
- * <p><b>Format versions</b> (owner decision D10, see {@link SnapshotDocuments}). Every document is
- * written in the <em>lowest</em> version that can express it: content of ruleset prototype-1 is
- * always written as version 1, byte-identical to the documents written before Phase 3, and only
- * Phase 3 content (abilities, synergies, the new effect kinds) is written as version 2. A duel
- * resolution uses the version of its match's ruleset (or version 2 if it records Phase 3 steps),
- * so prototype-2 matches write version 2 throughout. Readers accept versions 1 and 2, reject
- * version-2 content inside a version-1 document, and reject unknown versions as unreadable.
+ * <p><b>Format versions</b> (owner decision D10, see {@link SnapshotDocuments}). The format version
+ * of every document of a match (its ruleset snapshot, both deck snapshots and every duel
+ * resolution) is decided by the match's pinned ruleset alone, see {@link #formatVersionFor}:
+ * prototype-1 matches write version 1, byte-identical to the documents written before Phase 3;
+ * prototype-2 matches write version 2. A ruleset without an assigned version cannot be stored, and
+ * content a version cannot express (for example Phase 3 effects in a prototype-1 match) is refused
+ * as a programming error rather than silently written in another version. Readers accept versions
+ * 1 and 2, reject version-2 content inside a version-1 document, and reject unknown versions as
+ * unreadable.
  *
  * <p>The codec owns its JSON mapper. Persisted formats must not change when the HTTP API's JSON
  * configuration changes. Unknown fields are ignored and missing numbers read as 0.
@@ -92,20 +94,50 @@ public class GameSnapshotCodec {
             .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
             .build();
 
-    // --- format version selection ------------------------------------------------------------
+    // --- format version policy ------------------------------------------------------------------
 
-    /** The lowest format version that can express the deck. */
-    public static int formatVersionOf(Deck deck) {
-        boolean phase3 = deck.characters().stream().anyMatch(c -> !c.getAbilities().isEmpty())
-                || deck.magic().stream().flatMap(m -> m.getEffects().stream()).anyMatch(GameSnapshotCodec::isVersion2);
-        return phase3 ? FORMAT_VERSION_2 : FORMAT_VERSION_1;
+    /**
+     * The stored format version of every document of a match, by its pinned ruleset (D10). Every
+     * new ruleset must be assigned a version here before matches can pin it.
+     */
+    private static final Map<String, Integer> FORMAT_VERSION_BY_RULESET =
+            Map.of("prototype-1", FORMAT_VERSION_1, "prototype-2", FORMAT_VERSION_2);
+
+    /** The format version all documents of a match pinned to {@code ruleset} are written in. */
+    public static int formatVersionFor(Ruleset ruleset) {
+        Integer version = FORMAT_VERSION_BY_RULESET.get(ruleset.version());
+        if (version == null) {
+            throw new IllegalStateException("no stored format version is assigned to ruleset " + ruleset.version());
+        }
+        return version;
     }
 
-    /** The lowest format version that can express the ruleset; its matches' resolutions use it too. */
-    public static int formatVersionOf(Ruleset ruleset) {
-        boolean phase3 = !ruleset.synergies().isEmpty() || ruleset.events().stream()
+    /** Whether the deck needs version-2 content (abilities or Phase 3 effect kinds). */
+    private static boolean needsVersion2(Deck deck) {
+        return deck.characters().stream().anyMatch(c -> !c.getAbilities().isEmpty())
+                || deck.magic().stream().flatMap(m -> m.getEffects().stream()).anyMatch(GameSnapshotCodec::isVersion2);
+    }
+
+    /** Whether the ruleset needs version-2 content (synergies or swap events). */
+    private static boolean needsVersion2(Ruleset ruleset) {
+        return !ruleset.synergies().isEmpty() || ruleset.events().stream()
                 .flatMap(e -> e.getEffects().stream()).anyMatch(effect -> effect instanceof EventEffect.SwapAllFighters);
-        return phase3 ? FORMAT_VERSION_2 : FORMAT_VERSION_1;
+    }
+
+    /** Whether the resolution records Phase 3 steps or a cancelled counter bonus. */
+    private static boolean needsVersion2(DuelResolution resolution) {
+        return resolution.steps().stream().anyMatch(GameSnapshotCodec::isVersion2)
+                || resolution.playerOne().counterBonusCancelled() || resolution.playerTwo().counterBonusCancelled();
+    }
+
+    /** The match's format version, after checking that it can express the content. */
+    private static int versionFor(Ruleset ruleset, boolean needsVersion2, String document) {
+        int version = formatVersionFor(ruleset);
+        if (needsVersion2 && version < FORMAT_VERSION_2) {
+            throw new IllegalStateException(document + " of a " + ruleset.version()
+                    + " match contains content that format version " + version + " cannot store");
+        }
+        return version;
     }
 
     private static boolean isVersion2(PrintedEffect effect) {
@@ -126,8 +158,9 @@ public class GameSnapshotCodec {
 
     // --- deck -----------------------------------------------------------------------------------
 
-    public String writeDeck(Deck deck) {
-        int version = formatVersionOf(deck);
+    /** The deck snapshot of a participant of a match pinned to {@code ruleset}. */
+    public String writeDeck(Deck deck, Ruleset ruleset) {
+        int version = versionFor(ruleset, needsVersion2(deck), "deck");
         List<CharacterDocument> characters = deck.characters().stream()
                 .map(c -> new CharacterDocument(c.getId(), c.getName(), c.getStats().getAttack(),
                         c.getStats().getDefense(), c.getStats().getSpeed(), c.getFactions().stream().sorted().toList(),
@@ -198,7 +231,7 @@ public class GameSnapshotCodec {
     // --- ruleset --------------------------------------------------------------------------------
 
     public String writeRuleset(Ruleset ruleset) {
-        int version = formatVersionOf(ruleset);
+        int version = versionFor(ruleset, needsVersion2(ruleset), "ruleset");
         List<EventDocument> events = ruleset.events().stream()
                 .map(e -> new EventDocument(e.getId(), e.getName(), e.getDescription(),
                         e.getEffects().stream().map(GameSnapshotCodec::eventEffectDocument).toList()))
@@ -255,15 +288,10 @@ public class GameSnapshotCodec {
 
     // --- duel resolution --------------------------------------------------------------------------
 
-    /**
-     * The immutable resolution document of a duel of a match pinned to {@code ruleset}. Its format
-     * version is the ruleset's, or version 2 if the resolution records Phase 3 steps.
-     */
+    /** The immutable resolution document of a duel of a match pinned to {@code ruleset}. */
     public String writeResolution(Ruleset ruleset, String eventId, DuelResolution resolution,
                                   String playerOneMagicId, String playerTwoMagicId) {
-        boolean phase3Result = resolution.steps().stream().anyMatch(GameSnapshotCodec::isVersion2)
-                || resolution.playerOne().counterBonusCancelled() || resolution.playerTwo().counterBonusCancelled();
-        int version = phase3Result ? FORMAT_VERSION_2 : formatVersionOf(ruleset);
+        int version = versionFor(ruleset, needsVersion2(resolution), "resolution");
         List<Map<String, Object>> steps = resolution.steps().stream().map(GameSnapshotCodec::stepDocument).toList();
         return write(new ResolutionDocument(version, ruleset.version(), eventId, resolution.winner().name(),
                 resolution.tieBreak().name(), fighterDocument(resolution.playerOne(), playerOneMagicId, version),
