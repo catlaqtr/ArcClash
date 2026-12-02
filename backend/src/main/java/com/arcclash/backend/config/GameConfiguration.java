@@ -3,7 +3,6 @@ package com.arcclash.backend.config;
 import com.arcclash.backend.game.character.CharacterCatalog;
 import com.arcclash.backend.game.cpu.CpuStrategy;
 import com.arcclash.backend.game.cpu.WeightedCpuStrategy;
-import com.arcclash.backend.game.duel.DuelSetEngine;
 import com.arcclash.backend.game.match.MatchDuelCoordinator;
 import com.arcclash.backend.game.random.RandomSource;
 import com.arcclash.backend.game.random.SecureRandomSource;
@@ -33,7 +32,7 @@ public class GameConfiguration {
 
     @Bean
     MatchDuelCoordinator matchDuelCoordinator() {
-        return new MatchDuelCoordinator(new DuelSetEngine());
+        return new MatchDuelCoordinator();
     }
 
     @Bean

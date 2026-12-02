@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.convention.TestBean;
 
 import java.time.Clock;
@@ -95,6 +96,8 @@ class PveMatchFlowIntegrationTest {
     private MatchRepository matchRepository;
     @Autowired
     private MatchParticipantRepository participantRepository;
+    @Autowired
+    private JdbcTemplate jdbc;
     @Autowired
     private MatchSetRepository setRepository;
     @Autowired
@@ -371,6 +374,27 @@ class PveMatchFlowIntegrationTest {
         driver.step(new Session(picked.matchId(), "Bearer " + picked.participantToken())); // first draft pick
         assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, pickedKey), MatchProblem.CREATION_REPLAY_EXPIRED);
         assertThat(matchRepository.findById(picked.matchId()).orElseThrow().getStatus()).isEqualTo(MatchStatus.DRAFTING);
+    }
+
+    /** Duels resolve with the counter bonus pinned in the match's ruleset snapshot, not a global default. */
+    @Test
+    void duelsResolveWithTheMatchesPinnedCounterBonus() {
+        boolean counterSeen = false;
+        for (long seed = 300; seed < 310 && !counterSeen; seed++) {
+            PveMatchDriver seeded = new PveMatchDriver(creation, commands, views, seed);
+            Session session = seeded.create(MatchMode.QUICK_DUEL);
+            jdbc.update("UPDATE matches SET ruleset_snapshot = jsonb_set(ruleset_snapshot, '{counterBonus}', '9')"
+                    + " WHERE id = ?", session.matchId());
+
+            MatchView last = seeded.playToCompletion(session);
+
+            for (MatchView.DuelResultView duel : last.duels()) {
+                assertThat(List.of(duel.playerOne().counterBonus(), duel.playerTwo().counterBonus()))
+                        .allSatisfy(bonus -> assertThat(bonus).isIn(0, 9));
+                counterSeen |= duel.playerOne().counterBonus() == 9 || duel.playerTwo().counterBonus() == 9;
+            }
+        }
+        assertThat(counterSeen).as("some duel was won or lost with a stance counter").isTrue();
     }
 
     /** A leaked or colliding idempotency key cannot take over a match whose token is already in use. */

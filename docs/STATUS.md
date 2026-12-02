@@ -1,6 +1,6 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-02 with `./mvnw clean verify`: 219 tests, all passing. This includes
+**Last verified:** 2026-12-02 with `./mvnw clean verify`: 221 tests, all passing. This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
 Testcontainers. Coverage: 95% of instructions, 83% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
@@ -38,7 +38,7 @@ against a rule-based CPU (see `docs/api.md`).
 |---|---|---|
 | Server-authoritative lifecycle | Done | DRAFTING → MAGIC_SELECTION → (EVENT_SELECTION) → AWAITING_DUEL_SUBMISSION → MATCH_COMPLETE; CPU turns run in the same transaction |
 | Authoritative persistence | Done | V6 normalized tables + JSONB snapshots and resolution logs (ADR-0001); state survives restarts |
-| Pinned rules and cards | Done | Ruleset and deck snapshots per match; running matches ignore later catalog changes; versioned snapshot format with committed v1 fixtures |
+| Pinned rules and cards | Done | Ruleset and deck snapshots per match; duels resolve with the pinned counter bonus, so running matches ignore later catalog and balance changes; versioned snapshot format with committed v1 fixtures |
 | Idempotent retries | Done | Position-based replays (token checked first); creation retries via `Idempotency-Key` only until the token's first use |
 | Concurrency protection | Done | Per-match row lock, `@Version` (increases on every change), database constraints; one resolution and one consumption under parallel requests; token replacement and first use cannot both win |
 | Viewer-specific views | Done | Structural privacy; one consistent snapshot per view; verified exactly against the database in acceptance tests |
