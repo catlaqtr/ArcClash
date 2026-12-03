@@ -1,6 +1,7 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-02 with `./mvnw clean verify`: 297 tests, all passing. This includes
+**Last verified:** 2026-12-03 with `./mvnw clean verify`: 323 tests, all passing (including the
+balance-simulation smoke and unit tests; the large baseline run is opt-in). This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
 Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
@@ -55,6 +56,7 @@ against a rule-based CPU (see `docs/api.md`).
 | Accounts / authentication / match ownership | Not started | Required before any public deployment |
 | Frontend | Not started | |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
+| Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
 | Deployment | Not started | |
 
 ## Known limitations and security notes
@@ -76,10 +78,14 @@ against a rule-based CPU (see `docs/api.md`).
 5. **No timeouts or forfeits.** Abandoned matches stay open indefinitely (timeouts are a PvP-phase
    decision).
 6. **Provisional balance.** The CPU heuristics, event, magic and synergy values are untuned; the
-   catalog is Ninja-heavy (D8). Nothing has been balance-simulated yet.
+   catalog is Ninja-heavy (D8).
+   - **Measured, not changed:** the prototype-2 baseline (`docs/balance/prototype-2-baseline.md`,
+     180,000 simulated matches) records potential problems P1–P9 for later investigation. Examples:
+     the Mage faction is weak under every strategy, Speed-centred stacking, low Spell Shield and
+     Mirror Curse value, and `weighted-v1` loses 77% of its matches to a simple greedy policy.
    - **Recorded stacking risk:** a tier-II synergy, a battle-order synergy and a +3 magic card on
-     the doubled stat can add +14 Duel Power against a +4 counter. This is for the balance-testing
-     milestone (design 4.5).
+     the doubled stat can add +14 Duel Power against a +4 counter. The baseline sees +14 under
+     every strategy, and own boosts of 10+ in 6.4% of `weighted-v1` fighter-duels (design 4.5).
 7. **Rollback.** Code from before Phase 3 cannot read version-2 documents. Rolled back, it serves
    prototype-1 matches normally but answers 500 for prototype-2 matches until the new version
    returns. Nothing is lost (ADR-0004). Upgrade all instances together.
@@ -106,9 +112,10 @@ against a rule-based CPU (see `docs/api.md`).
 1. ~~Rules-correct core~~ (done 2026-11-28).
 2. ~~Playable PvE Quick Duel via REST~~ (done 2026-11-28).
 3. ~~Effect system expansion~~ (done 2026-12-02: ruleset prototype-2).
-4. React + TypeScript frontend with log-driven animations.
-5. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
+4. ~~Balance simulation baseline~~ (done 2026-12-03: measurement only, no content changes).
+5. React + TypeScript frontend with log-driven animations (plan: `docs/plans/frontend-milestone.md`).
+6. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
    any public deployment.**
-6. Championship API, saved decks, first public PvE deployment.
-7. PvP.
-8. Matchmaking, ranking, social features, scale testing.
+7. Championship API, saved decks, first public PvE deployment.
+8. PvP.
+9. Matchmaking, ranking, social features, scale testing.
