@@ -1,0 +1,175 @@
+import type { z } from 'zod';
+
+import { ApiError } from './errors';
+import {
+  ContentSchema,
+  CreateMatchResponseSchema,
+  MatchViewSchema,
+  ProblemSchema,
+  type Content,
+  type CreateMatchResponse,
+  type MatchMode,
+  type MatchView,
+  type Stance,
+} from './schemas';
+
+export type MatchCommand =
+  | {
+      readonly action: 'draft-picks';
+      readonly body: { setNumber: number; pickNumber: number; characterId: string };
+    }
+  | {
+      readonly action: 'magic-selection';
+      readonly body: { setNumber: number; magicIds: readonly [string, string] };
+    }
+  | {
+      readonly action: 'event-choice';
+      readonly body: { setNumber: number; duelNumber: number; eventId: string };
+    }
+  | {
+      readonly action: 'duel-submissions';
+      readonly body: {
+        setNumber: number;
+        duelNumber: number;
+        characterId: string;
+        stance: Stance;
+        magicId?: string;
+      };
+    };
+
+export interface CreatedMatch {
+  readonly status: 200 | 201;
+  readonly response: CreateMatchResponse;
+}
+
+export interface ApiClient {
+  getContent(): Promise<Content>;
+  createMatch(body: { mode: MatchMode }, idempotencyKey: string): Promise<CreatedMatch>;
+  getView(matchId: string, token: string): Promise<MatchView>;
+  sendCommand(matchId: string, token: string, command: MatchCommand): Promise<MatchView>;
+}
+
+export interface ApiClientOptions {
+  /** Defaults to the page origin: the Vite proxy forwards /api to the backend. */
+  readonly baseUrl?: string;
+  readonly fetch?: typeof fetch;
+  readonly timeoutMs?: number;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Match ids come from storage and routes; only a well-formed UUID is ever placed in a path. */
+export function isMatchId(value: string): boolean {
+  return UUID.test(value);
+}
+
+function matchPath(matchId: string): string {
+  if (!isMatchId(matchId)) {
+    throw new ApiError({
+      kind: 'problem',
+      status: 404,
+      code: 'match-not-found',
+      detail: 'Match not found.',
+    });
+  }
+  return `/api/matches/${matchId}`;
+}
+
+interface RequestOptions {
+  readonly token?: string;
+  readonly body?: unknown;
+  readonly idempotencyKey?: string;
+}
+
+/**
+ * The only module that talks to the backend. Tokens travel only in the Authorization header and
+ * idempotency keys only in their header; neither is ever put in a URL, an error or a log.
+ */
+export function createApiClient(options: ApiClientOptions = {}): ApiClient {
+  const baseUrl = options.baseUrl ?? '';
+  const fetchImpl = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const timeoutMs = options.timeoutMs ?? 15_000;
+
+  async function request<S extends z.ZodType>(
+    method: 'GET' | 'POST',
+    path: string,
+    schema: S,
+    requestOptions: RequestOptions = {},
+  ): Promise<{ status: number; data: z.infer<S> }> {
+    const headers = new Headers({ Accept: 'application/json, application/problem+json' });
+    if (requestOptions.token !== undefined) {
+      headers.set('Authorization', `Bearer ${requestOptions.token}`);
+    }
+    if (requestOptions.idempotencyKey !== undefined) {
+      headers.set('Idempotency-Key', requestOptions.idempotencyKey);
+    }
+    if (requestOptions.body !== undefined) {
+      headers.set('Content-Type', 'application/json');
+    }
+
+    let response: Response;
+    try {
+      response = await fetchImpl(baseUrl + path, {
+        method,
+        headers,
+        body: requestOptions.body === undefined ? null : JSON.stringify(requestOptions.body),
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      throw new ApiError({ kind: 'network' });
+    }
+
+    let json: unknown;
+    try {
+      json = await response.json();
+    } catch {
+      json = undefined;
+    }
+
+    if (!response.ok) {
+      const problem = ProblemSchema.safeParse(json);
+      if (problem.success) {
+        throw new ApiError({
+          kind: 'problem',
+          status: response.status,
+          code: problem.data.code,
+          detail: problem.data.detail ?? problem.data.title ?? 'The request was rejected.',
+        });
+      }
+      throw new ApiError({ kind: 'http', status: response.status });
+    }
+
+    const parsed = schema.safeParse(json);
+    if (!parsed.success) {
+      throw new ApiError({
+        kind: 'invalid-response',
+        status: response.status,
+        paths: parsed.error.issues.map((issue) => issue.path.join('.')),
+      });
+    }
+    return { status: response.status, data: parsed.data };
+  }
+
+  return {
+    async getContent() {
+      return (await request('GET', '/api/content/current', ContentSchema)).data;
+    },
+    async createMatch(body, idempotencyKey) {
+      const { status, data } = await request('POST', '/api/matches', CreateMatchResponseSchema, {
+        body,
+        idempotencyKey,
+      });
+      return { status: status === 201 ? 201 : 200, response: data };
+    },
+    async getView(matchId, token) {
+      return (await request('GET', matchPath(matchId), MatchViewSchema, { token })).data;
+    },
+    async sendCommand(matchId, token, command) {
+      const path = `${matchPath(matchId)}/${command.action}`;
+      return (await request('POST', path, MatchViewSchema, { token, body: command.body })).data;
+    },
+  };
+}

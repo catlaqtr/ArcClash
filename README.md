@@ -21,12 +21,13 @@ backend/   Java 21 + Spring Boot 4 modular monolith (Maven)
     config/    Spring wiring for the game domain
     web/       API error handling
   src/main/resources/db/migration/   Flyway migrations (never edit an applied migration)
+frontend/  React + TypeScript + Vite client (local development only), see frontend/README.md
 compose.yaml  local PostgreSQL 17
 docs/         status, API contract, card catalog, decisions (ADRs), upgrade guides
 ```
 
-A React + TypeScript frontend is planned but not started; a complete match can already be played
-over the REST API.
+The React frontend is in progress (`docs/plans/frontend-milestone.md`); a complete match can
+already be played over the REST API. Frontend setup and commands: [frontend/README.md](frontend/README.md).
 
 ## Prerequisites
 
