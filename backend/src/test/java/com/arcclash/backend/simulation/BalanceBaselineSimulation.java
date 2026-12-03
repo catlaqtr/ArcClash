@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * set, so the normal build stays fast:
  *
  * <pre>
- * ./mvnw test -Dtest=BalanceBaselineSimulation -Dsimulation.seeds=10000 [-Dsimulation.masterSeed=20261203]
+ * ./mvnw test -Dtest=BalanceBaselineSimulation -Dsimulation.seeds=10000 -Djacoco.skip=true [-Dsimulation.masterSeed=20261203]
  * </pre>
  *
  * <p>Output: {@code target/simulation/baseline/report.md} and {@code metrics.json}. The same seeds

@@ -1,6 +1,6 @@
 # ArcClash Plan: Lightweight Balance Simulation Harness
 
-**Status (2026-12-03): approved by the owner; in implementation on `feature/balance-simulation`.**
+**Status (2026-12-03): approved by the owner; implemented on `feature/balance-simulation`** (baseline run committed as `docs/balance/prototype-2-baseline.md`).
 
 This plan is the record of what was approved and how it is built. The final documentation is
 `docs/simulation.md` (how to run and read it) and the committed baseline report
@@ -82,9 +82,11 @@ are never used as seeds.
 
 **Paired statistics:**
 - One seed is one cluster. The games of a seed share their worlds, so they are not independent.
-- Proportions are ratio estimates over clusters. Their 95% confidence intervals use the
-  cluster-robust (linearised) standard error, so correlated games and repeated plays inside one
-  match are counted correctly.
+- Proportions are ratio estimates over clusters. The cluster-robust (linearised) variance gives a
+  design effect, and the 95% interval is a Wilson score interval on the effective sample size
+  (trials ÷ design effect). So correlated games and repeated plays inside one match are counted
+  correctly, and small or extreme rates do not collapse to zero-width intervals.
+  *(Implementation refinement: the plan first named a normal-approximation interval.)*
 - Every accumulator holds only integer sums, so results do not depend on thread scheduling, and the
   runner can use all CPU cores.
 
@@ -97,6 +99,9 @@ are never used as seeds.
 - A result is flagged as a *potential balance problem* only when its interval excludes the neutral
   value **and** the effect exceeds a stated practical threshold. The thresholds are reporting
   heuristics, not balance targets.
+- Magic cards, events and synergies are compared with the median of their peers (synergies within
+  roster tier I, tier II and battle order), not with an absolute threshold. Findings that hold in
+  every self-play strategy are listed first. Each flag needs at least 100 trials.
 
 ## 5. Strategies
 
@@ -109,8 +114,8 @@ are never used as seeds.
 ## 6. Metrics
 
 All metrics come from the engine's `DuelResolution` and its step log, plus *counterfactual*
-re-resolutions of the same duel with one source removed: the event, a side's magic, or a side's
-synergies.
+re-resolutions of the same duel with one source removed: the event, a side's magic, a side's
+synergies (together and each one alone), or every effect a side controls.
 
 | Area | Measured |
 |---|---|

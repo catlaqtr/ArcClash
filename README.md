@@ -83,6 +83,15 @@ report to `backend/target/site/jacoco/index.html`.
 The same command runs in GitHub Actions for every push to `main` and every pull request
 (`.github/workflows/backend-ci.yml`).
 
+**Balance simulation (opt-in, no Docker needed):** plays CPU-versus-CPU Quick Duels through the real
+rules engine and writes a measurement report to `backend/target/simulation/baseline/`. See
+[docs/simulation.md](docs/simulation.md).
+
+```bash
+cd backend
+./mvnw test -Dtest=BalanceBaselineSimulation -Dsimulation.seeds=10000 -Djacoco.skip=true
+```
+
 ## Playing a match over the API
 
 A complete, playable **PvE Quick Duel** is available over REST. New matches use ruleset
@@ -117,5 +126,7 @@ Errors are RFC 9457 problems (`application/problem+json`) with a stable `code`.
 - [docs/STATUS.md](docs/STATUS.md): what is implemented and verified, known limitations, roadmap
 - [docs/api.md](docs/api.md): API contract, views, error codes, retries
 - [docs/card-catalog.md](docs/card-catalog.md): characters, magic and events (provisional values)
+- [docs/simulation.md](docs/simulation.md) and [docs/balance/](docs/balance/): balance simulation and the measured baseline
+- [docs/plans/](docs/plans/): approved implementation plans
 - [docs/decisions/](docs/decisions/): architecture decision records
 - [docs/upgrades/](docs/upgrades/): manual steps for existing local databases (V5, V6)
