@@ -3,6 +3,7 @@ package com.arcclash.backend.game.magic;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.effect.EffectSource;
+import com.arcclash.backend.game.effect.PrintedEffect;
 
 import java.util.List;
 import java.util.Objects;
@@ -13,9 +14,9 @@ public final class MagicCardDefinition {
     private final String id;
     private final String name;
     private final String description;
-    private final List<MagicEffect> effects;
+    private final List<PrintedEffect> effects;
 
-    public MagicCardDefinition(String id, String name, String description, List<MagicEffect> effects) {
+    public MagicCardDefinition(String id, String name, String description, List<PrintedEffect> effects) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("magic id must not be blank");
         }
@@ -47,7 +48,7 @@ public final class MagicCardDefinition {
         return description;
     }
 
-    public List<MagicEffect> getEffects() {
+    public List<PrintedEffect> getEffects() {
         return effects;
     }
 

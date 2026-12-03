@@ -51,9 +51,21 @@ be acted for.
 { "mode": "QUICK_DUEL" }
 ```
 
-Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`. Generate it with a
-cryptographically secure random generator (a random UUID is fine) and treat it as a secret. Keys
-with fewer than 8 distinct characters are rejected as obviously non-random.
+Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`.
+
+- **It is a credential.** Until your participant token is first used, anyone who presents the
+  same key and body can obtain a new token for the match. Treat it like a password.
+  - Send it only in this header, never in a URL.
+  - Never log it.
+  - Discard it once your first request with the token has succeeded.
+- **Generate it from a cryptographically secure random generator with at least 128 bits of
+  entropy.** For example, use 24 random bytes encoded as base64url without padding (32
+  characters, 192 bits), or 16 random bytes as 32 hex characters (128 bits).
+  - A single random UUID is **not enough**: a version-4 UUID carries only 122 random bits.
+  - Timestamps, counters, hashes of user data and other derived values are not acceptable.
+- **The server cannot measure entropy.** It rejects only keys that are obviously not random:
+  fewer than 8 distinct characters, such as `0000…` or the nil UUID. Passing that check (or the
+  length check) does **not** show that a key is random enough.
 
 - **201 Created** with `Location: /api/matches/{id}`. The body is the only place the token is
   ever shown:
@@ -100,7 +112,8 @@ Rules enforced:
 - Magic: exactly 2 different cards from your 8.
 - An event must be one of the two you were offered.
 - A fighter fights once per set; each selected magic card is used once per set, at most one per
-  duel.
+  duel. A committed card is consumed when the duel resolves, even if Spell Shield negates it; using
+  it again gives 422 `magic-already-used`.
 - `stance` is `ATTACK`, `DEFENSE` or `SPEED`.
 
 ## Retries and concurrency
@@ -123,7 +136,7 @@ All fields are always present (`null` or empty when not applicable).
 
 | Field | Meaning |
 |---|---|
-| `matchId`, `mode`, `status`, `rulesetVersion` | Identity, format, phase, pinned ruleset (`prototype-1`) |
+| `matchId`, `mode`, `status`, `rulesetVersion` | Identity, format, phase, pinned ruleset: `prototype-2` for matches created since 2026-12-02, `prototype-1` for older ones. A match keeps its ruleset, cards and rules for its whole life |
 | `you` | Your seat (`PLAYER_ONE`) |
 | `setNumber`, `duelNumber` | Current set; current or latest duel of that set (`null` before duel 1) |
 | `awaiting` | What the server waits for from you |
@@ -135,7 +148,7 @@ All fields are always present (`null` or empty when not applicable).
 | `magic` | `deck` (your 8 cards, only during magic selection) and `selected` (your 2, each with `used`) |
 | `eventChoice` | Only when you must choose: your 2 options |
 | `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic` |
-| `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, both sides' fighter, stance, magic, final stats, power and counter bonus, and the ordered `steps` explanation log |
+| `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, and for both sides `fighter`, `stance` (submitted), `finalStance` (after stance-changing effects), `magic`, `finalStats`, `finalPower`, `counterBonus` and `directPowerModifier`; plus the ordered `steps` explanation log. Results are shown exactly as stored when the duel resolved, never recalculated |
 | `winner` | Match winner once complete |
 | `version` | Strictly increases with every change to the match; replays and rejected commands leave it unchanged. Responses can arrive out of order, so keep the view with the highest version |
 
@@ -146,12 +159,37 @@ Cards appear as `{id, name, factions, attack, defense, speed}`; magic and events
 picks, unplayed roster, magic selection or unrevealed commitment. Everything about the opponent
 comes from resolved duels. Acceptance tests compare every response exactly against the stored rows.
 
-Each `steps` entry has a `type`:
-- `FIGHTER_REVEALED`, `STAT_MODIFIED` (with its `source`: event or magic), `STAT_FLOORED`;
-- `BASE_POWER_CALCULATED`, `COUNTER_BONUS_APPLIED`, `POWER_MODIFIED`;
-- `FINAL_POWER`, `TIE_BROKEN`, `WINNER_DECLARED`.
+Each `steps` entry has a `type`. Steps appear in the order the engine applied them (design section
+5.5), so the frontend can animate them in order.
 
-The frontend can animate the steps in order.
+| Type | Fields (besides `type`) | Meaning |
+|---|---|---|
+| `FIGHTER_REVEALED` | `side`, `characterId`, `baseStats`, `stance` | A fighter and its submitted stance |
+| `PROTECTION_GRANTED` | `side`, `source` | A protection (e.g. Spell Shield) guards the side's fighter |
+| `STAT_MODIFIED` | `side`, `source`, `stat`, `amount`, `before`, `after` | An additive stat change (running total, not yet floored) |
+| `EFFECT_NEGATED` | `side`, `protection`, `negated` (`kind`, `target`, `source`, plus `stat`/`amount`, `first`/`second` or `stance`), `reason` | A protection blocked this one effect; `reason` is `HARMFUL_EFFECT_FROM_OPPONENT` |
+| `STAT_FLOORED` | `side`, `stat`, `summedValue`, `after` | A negative sum raised to 0 |
+| `STATS_SWAPPED` | `side`, `source`, `first`, `second`, `before`, `after` | Two current stats swapped (e.g. Mirror Curse, Chaotic Battlefield) |
+| `STANCE_CHANGED` | `side`, `source`, `from`, `to`, `random` | A stance change; `random: true` records a server-chosen outcome |
+| `COUNTER_BONUS_CANCELLED` | `side`, `source` | The side will get no counter bonus this duel |
+| `BASE_POWER_CALCULATED` | `side`, `finalStats`, `finalStance`, `baseTotal`, `stanceStatValue`, `power` | ATK + DEF + SPD plus the final-stance stat again |
+| `COUNTER_BONUS_APPLIED` | `side`, `stance`, `opponentStance`, `bonus`, `before`, `after` | The final stance countered the opponent's |
+| `COUNTER_BONUS_WITHHELD` | `side`, `stance`, `opponentStance`, `bonus` | It countered, but the bonus was cancelled |
+| `POWER_MODIFIED` | `side`, `source`, `amount`, `before`, `after` | A direct Duel Power change |
+| `FINAL_POWER` | `side`, `power` | Final Duel Power |
+| `TIE_BROKEN` | `rule`, `winner`, `playerOneFinalSpeed`, `playerTwoFinalSpeed`, `priorityHolder` | Equal power: final SPD, then the priority marker |
+| `WINNER_DECLARED` | `winner`, `winnerPower`, `loserPower` | The single winner |
+
+A `source` is `{type, id, name, controller}`.
+- `type` is `ROSTER_SYNERGY`, `BATTLE_ORDER_SYNERGY`, `BATTLEFIELD_EVENT`, `CHARACTER_ABILITY` or
+  `MAGIC`.
+- `controller` is `null` for events.
+- **Synergy privacy:** for a synergy, `name` is the tier that applied (e.g. `Ninja Pack II`). It
+  explains the bonus on the revealed fighter but never lists the roster behind it.
+
+Prototype-1 matches only ever produce the Phase 2 step types (`FIGHTER_REVEALED`, `STAT_MODIFIED`,
+`STAT_FLOORED`, `BASE_POWER_CALCULATED`, `COUNTER_BONUS_APPLIED`, `POWER_MODIFIED`, `FINAL_POWER`,
+`TIE_BROKEN`, `WINNER_DECLARED`).
 
 ## Errors
 

@@ -6,6 +6,7 @@ import com.arcclash.backend.game.effect.DuelEffect;
 import com.arcclash.backend.game.effect.EffectSource;
 import com.arcclash.backend.game.effect.SourceType;
 import com.arcclash.backend.game.effect.StatModifier;
+import com.arcclash.backend.game.effect.StatSwap;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -81,27 +82,42 @@ class DuelEngineTest {
         }
 
         /**
-         * Example D, additive part: event +1 SPD then roster synergy +2 SPD on an Attack-stance
-         * Ninja raise power 26 -> 27 -> 29. The Knight's ATK/DEF swap needs the stat-transformation
-         * effect planned for the effect-system milestone, so the Knight stays at 31 here.
+         * Example D, natively: the event gives the Attack-stance Ninja +1 SPD and a roster synergy
+         * +2 SPD (26 -> 29); the Ninja's magic swaps the Knight's current ATK and DEF, so the Knight's
+         * Defense stance now doubles DEF 5: 9 + 5 + 4 + 5 + 4 counter = 27. Ninja wins 29-27. The
+         * effects are passed in a scrambled order: resolution order never depends on input order.
          */
         @Test
-        void exampleD_additivePart_eventAndRosterSynergySpeedBuffsRaiseAttackStanceNinjaTo29() {
-            List<DuelEffect> eventOnly = List.of(
-                    new StatModifier(EffectSource.battlefieldEvent("wind_festival", "Wind Festival"),
-                            PLAYER_ONE, Stat.SPEED, 1));
-            assertThat(duel(SHADOW_NINJA, Stance.ATTACK, IRON_KNIGHT, Stance.DEFENSE, eventOnly, PLAYER_ONE)
-                    .playerOne().finalPower()).isEqualTo(27);
+        void exampleD_eventSynergyAndStatSwap_ninjaWins29to27() {
+            EffectSource windFestival = EffectSource.battlefieldEvent("wind-festival", "Wind Festival");
+            EffectSource ninjaPack = EffectSource.rosterSynergy("ninja-pack", "Ninja Pack", PLAYER_ONE);
+            EffectSource mirrorCurse = EffectSource.magic("mirror-curse", "Mirror Curse", PLAYER_ONE);
+            List<DuelEffect> effects = List.of(
+                    new StatSwap(mirrorCurse, PLAYER_TWO, Stat.ATTACK, Stat.DEFENSE),
+                    new StatModifier(windFestival, PLAYER_ONE, Stat.SPEED, 1),
+                    new StatModifier(ninjaPack, PLAYER_ONE, Stat.SPEED, 2));
 
-            List<DuelEffect> eventAndSynergy = List.of(
-                    eventOnly.getFirst(),
-                    new StatModifier(source(SourceType.ROSTER_SYNERGY, "ninja_pair"), PLAYER_ONE, Stat.SPEED, 2));
-            DuelResolution result =
-                    duel(SHADOW_NINJA, Stance.ATTACK, IRON_KNIGHT, Stance.DEFENSE, eventAndSynergy, PLAYER_ONE);
+            DuelResolution result = duel(SHADOW_NINJA, Stance.ATTACK, IRON_KNIGHT, Stance.DEFENSE, effects, PLAYER_ONE);
 
             assertThat(result.playerOne().finalPower()).isEqualTo(29);
-            assertThat(result.playerOne().finalStats()).isEqualTo(new CharacterStats(8, 3, 10));
-            assertThat(result.playerTwo().finalPower()).isEqualTo(31);
+            assertThat(result.playerTwo().finalPower()).isEqualTo(27);
+            assertThat(result.playerTwo().finalStats()).isEqualTo(new CharacterStats(9, 5, 4));
+            assertThat(result.playerTwo().counterBonus()).isEqualTo(4);
+            assertThat(result.winner()).isEqualTo(PLAYER_ONE);
+            assertThat(result.steps()).containsExactly(
+                    new DuelStep.FighterRevealed(PLAYER_ONE, "shadow_ninja", new CharacterStats(8, 3, 7), Stance.ATTACK),
+                    new DuelStep.FighterRevealed(PLAYER_TWO, "iron_knight", new CharacterStats(5, 9, 4), Stance.DEFENSE),
+                    new DuelStep.StatModified(PLAYER_ONE, ninjaPack, Stat.SPEED, 2, 7, 9),
+                    new DuelStep.StatModified(PLAYER_ONE, windFestival, Stat.SPEED, 1, 9, 10),
+                    new DuelStep.StatsSwapped(PLAYER_TWO, mirrorCurse, Stat.ATTACK, Stat.DEFENSE,
+                            new CharacterStats(5, 9, 4), new CharacterStats(9, 5, 4)),
+                    new DuelStep.BasePowerCalculated(PLAYER_ONE, new CharacterStats(8, 3, 10), Stance.ATTACK, 21, 8, 29),
+                    new DuelStep.BasePowerCalculated(PLAYER_TWO, new CharacterStats(9, 5, 4), Stance.DEFENSE, 18, 5, 23),
+                    new DuelStep.CounterBonusApplied(PLAYER_TWO, Stance.DEFENSE, Stance.ATTACK, 4, 23, 27),
+                    new DuelStep.FinalPower(PLAYER_ONE, 29),
+                    new DuelStep.FinalPower(PLAYER_TWO, 27),
+                    new DuelStep.WinnerDeclared(PLAYER_ONE, 29, 27));
+            assertThat(IRON_KNIGHT.getStats()).as("the card definition is unchanged").isEqualTo(new CharacterStats(5, 9, 4));
         }
     }
 

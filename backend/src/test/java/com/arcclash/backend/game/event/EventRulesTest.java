@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class EventRulesTest {
 
-    private final EventRules rules = new EventRules(new BattlefieldEventCatalog().getEvents());
+    private final EventRules rules = new EventRules(new BattlefieldEventCatalog().getPrototype1Events());
 
     @Test
     void firstEventIsDrawnFromTheWholePool() {

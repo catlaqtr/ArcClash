@@ -79,6 +79,18 @@ public class CharacterRoster {
             return List.copyOf(playedCharacterIds);
         }
 
+    /**
+     * The fighter this player played in the previous duel of this set, whether it won or lost, or
+     * empty before the first duel. Rosters are per set, so this resets with every set (decision D4).
+     */
+    public java.util.Optional<CharacterDefinition> lastPlayed() {
+        if (playedCharacterIds.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        String last = playedCharacterIds.getLast();
+        return characters.stream().filter(c -> c.getId().equals(last)).findFirst();
+    }
+
 
     public CharacterDefinition getAvailableCharacter(String characterId){
         if(!isComplete()){

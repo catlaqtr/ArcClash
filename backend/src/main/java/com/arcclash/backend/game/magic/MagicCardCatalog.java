@@ -1,20 +1,22 @@
 package com.arcclash.backend.game.magic;
 
 import com.arcclash.backend.game.duel.Stat;
-import com.arcclash.backend.game.magic.MagicEffect.StatChange;
+import com.arcclash.backend.game.effect.PrintedEffect;
+import com.arcclash.backend.game.effect.PrintedEffect.StatChange;
 
 import java.util.List;
 
-import static com.arcclash.backend.game.magic.MagicTarget.OPPONENT;
-import static com.arcclash.backend.game.magic.MagicTarget.SELF;
+import static com.arcclash.backend.game.effect.EffectTarget.OPPONENT;
+import static com.arcclash.backend.game.effect.EffectTarget.SELF;
 
 /**
- * Fixed 8-card starter magic deck used until saved decks exist. Names and values are
- * PROVISIONAL content; see docs/card-catalog.md.
+ * Every magic card definition (names and values PROVISIONAL; see docs/card-catalog.md). The
+ * catalog may hold more than 8 cards: only a player's deck is limited to exactly 8 (LOCKED). Each
+ * named starter deck lists its cards explicitly, so adding a card never changes an existing deck.
  */
 public final class MagicCardCatalog {
 
-    private static final List<MagicCardDefinition> STARTER_DECK = List.of(
+    private static final List<MagicCardDefinition> ALL_CARDS = List.of(
             card("flame-blade", "Flame Blade", "Your fighter gains +3 ATK.",
                     new StatChange(SELF, Stat.ATTACK, 3)),
             card("iron-fortress", "Iron Fortress", "Your fighter gains +3 DEF.",
@@ -30,14 +32,48 @@ public final class MagicCardCatalog {
             card("time-snare", "Time Snare", "The opposing fighter loses 3 SPD.",
                     new StatChange(OPPONENT, Stat.SPEED, -3)),
             card("winters-grasp", "Winter's Grasp", "The opposing fighter loses 2 DEF and 2 SPD.",
-                    new StatChange(OPPONENT, Stat.DEFENSE, -2), new StatChange(OPPONENT, Stat.SPEED, -2))
+                    new StatChange(OPPONENT, Stat.DEFENSE, -2), new StatChange(OPPONENT, Stat.SPEED, -2)),
+            // Approved provisionally 2026-12-02 (D1); in the revised starter deck of prototype-2.
+            card("mirror-curse", "Mirror Curse", "Swap the opposing fighter's current ATK and DEF.",
+                    new PrintedEffect.Swap(OPPONENT, Stat.ATTACK, Stat.DEFENSE)),
+            card("spell-shield", "Spell Shield",
+                    "Negate the first harmful effect the opponent aims at your fighter this duel."
+                            + " Battlefield events and your own effects cannot be negated.",
+                    new PrintedEffect.Shield())
     );
 
-    public List<MagicCardDefinition> getStarterDeck() {
-        return STARTER_DECK;
+    /** The starter deck of ruleset prototype-1, fixed forever. */
+    private static final List<String> STARTER_DECK = List.of("flame-blade", "iron-fortress", "lightning-dash",
+            "dual-momentum", "weakening-curse", "armor-shatter", "time-snare", "winters-grasp");
+
+    /**
+     * The revised starter deck approved provisionally on 2026-12-02 (D1): Mirror Curse and Spell
+     * Shield replace Dual Momentum and Winter's Grasp. Used by ruleset prototype-2 (D11).
+     */
+    private static final List<String> REVISED_STARTER_DECK = List.of("flame-blade", "iron-fortress", "lightning-dash",
+            "mirror-curse", "weakening-curse", "armor-shatter", "time-snare", "spell-shield");
+
+    /** Every defined magic card, including ones in no deck yet. */
+    public List<MagicCardDefinition> getAllCards() {
+        return ALL_CARDS;
     }
 
-    private static MagicCardDefinition card(String id, String name, String description, MagicEffect... effects) {
+    /** The starter deck of ruleset prototype-1, fixed forever. */
+    public List<MagicCardDefinition> getStarterDeck() {
+        return STARTER_DECK.stream().map(this::card).toList();
+    }
+
+    /** The revised starter deck (D1) of ruleset prototype-2. */
+    public List<MagicCardDefinition> getRevisedStarterDeck() {
+        return REVISED_STARTER_DECK.stream().map(this::card).toList();
+    }
+
+    public MagicCardDefinition card(String id) {
+        return ALL_CARDS.stream().filter(c -> c.getId().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("unknown magic card " + id));
+    }
+
+    private static MagicCardDefinition card(String id, String name, String description, PrintedEffect... effects) {
         return new MagicCardDefinition(id, name, description, List.of(effects));
     }
 }

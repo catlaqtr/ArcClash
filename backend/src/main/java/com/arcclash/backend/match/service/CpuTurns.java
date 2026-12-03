@@ -24,9 +24,10 @@ import java.util.Set;
  * Builds the CPU's decision contexts and asks its strategy.
  *
  * <p><b>Information hiding.</b> This is the only place CPU contexts are built. It reads only:
- * the CPU's own picks, offers, magic selection and remaining fighters; the public event offer
- * and active event; the score; the opponent's <em>revealed</em> actions (submissions of
- * resolved duels); and the opponent's publicly known deck list. It never reads the opponent's
+ * the CPU's own picks, offers, magic selection, remaining fighters and previously played fighter;
+ * the match's pinned rules and synergies; the public event offer and active event; the score;
+ * the opponent's <em>revealed</em> actions (submissions of resolved duels); and the opponent's
+ * publicly known deck list. It never reads the opponent's
  * draft offers or picks, magic selection or a pending submission. In PvE the CPU commits before
  * the human can submit, so the human's choice for that duel does not exist yet.
  */
@@ -55,8 +56,8 @@ public class CpuTurns {
 
     public BattlefieldEventDefinition chooseEvent(MatchState state, List<BattlefieldEventDefinition> publicOptions) {
         PlayerSide cpu = state.cpuSeat();
-        return strategy(state).chooseEvent(new CpuEventContext(cpu, publicOptions, availableFighters(state, cpu),
-                opponentCandidateFighters(state, cpu.opponent())));
+        return strategy(state).chooseEvent(new CpuEventContext(cpu, state.ruleset().duelRules(), publicOptions,
+                availableFighters(state, cpu), opponentCandidateFighters(state, cpu.opponent())));
     }
 
     public CpuDuelDecision chooseDuel(MatchState state, BattlefieldEventDefinition activeEvent) {
@@ -68,8 +69,10 @@ public class CpuTurns {
                 .filter(card -> !hand.getPlayedMagicIds().contains(card.getId()))
                 .toList();
         List<RevealedAction> revealed = state.revealedActions(opponent, state.currentSetNumber());
-        return strategy(state).chooseDuel(new CpuDuelContext(cpu, state.ruleset().duelRules(), activeEvent,
-                availableFighters(state, cpu), availableMagic, revealed, set.wins(cpu), set.wins(opponent)));
+        CharacterRoster ownRoster = state.roster(cpu);
+        return strategy(state).chooseDuel(new CpuDuelContext(cpu, state.ruleset().duelRules(),
+                state.ruleset().synergies(), activeEvent, ownRoster.getCharacters(), availableFighters(state, cpu),
+                ownRoster.lastPlayed().orElse(null), availableMagic, revealed, set.wins(cpu), set.wins(opponent)));
     }
 
     private static List<CharacterDefinition> availableFighters(MatchState state, PlayerSide side) {

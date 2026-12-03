@@ -61,4 +61,36 @@ class MagicCardCatalogTest {
         assertThat(curse.effectsFor(PLAYER_TWO)).singleElement()
                 .satisfies(effect -> assertThat(effect.target()).isEqualTo(PLAYER_ONE));
     }
+
+    @Test
+    void prototypeOneStarterDeckNeverChangesWhenTheCatalogGrows() {
+        assertThat(new MagicCardCatalog().getStarterDeck()).extracting(MagicCardDefinition::getId).containsExactly(
+                "flame-blade", "iron-fortress", "lightning-dash", "dual-momentum", "weakening-curse", "armor-shatter",
+                "time-snare", "winters-grasp");
+        assertThat(com.arcclash.backend.game.deck.Deck.starter().magic()).isEqualTo(new MagicCardCatalog().getStarterDeck());
+    }
+
+    /** D1: Mirror Curse and Spell Shield replace Dual Momentum and Winter's Grasp (not yet used for play, D11). */
+    @Test
+    void revisedStarterDeckIsAValidEightCardDeck() {
+        MagicCardCatalog catalog = new MagicCardCatalog();
+        List<MagicCardDefinition> revised = catalog.getRevisedStarterDeck();
+
+        assertThat(revised).extracting(MagicCardDefinition::getId).containsExactly("flame-blade", "iron-fortress",
+                "lightning-dash", "mirror-curse", "weakening-curse", "armor-shatter", "time-snare", "spell-shield");
+        assertThat(new MagicSelection(revised).getMagicDeck()).hasSize(MagicSelection.MAGIC_DECK_SIZE);
+        assertThat(catalog.getAllCards()).hasSize(10).extracting(MagicCardDefinition::getId).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void mirrorCurseSwapsTheOpponentsCurrentAttackAndDefenseAndSpellShieldProtectsTheCaster() {
+        MagicCardCatalog catalog = new MagicCardCatalog();
+        EffectSource curse = EffectSource.magic("mirror-curse", "Mirror Curse", PlayerSide.PLAYER_ONE);
+        EffectSource shield = EffectSource.magic("spell-shield", "Spell Shield", PlayerSide.PLAYER_TWO);
+
+        assertThat(catalog.card("mirror-curse").effectsFor(PlayerSide.PLAYER_ONE)).containsExactly(
+                new com.arcclash.backend.game.effect.StatSwap(curse, PlayerSide.PLAYER_TWO, Stat.ATTACK, Stat.DEFENSE));
+        assertThat(catalog.card("spell-shield").effectsFor(PlayerSide.PLAYER_TWO)).containsExactly(
+                new com.arcclash.backend.game.effect.Protection(shield, PlayerSide.PLAYER_TWO));
+    }
 }

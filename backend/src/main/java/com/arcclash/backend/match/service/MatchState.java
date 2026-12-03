@@ -181,10 +181,16 @@ public final class MatchState {
                 .findFirst();
     }
 
-    /** Submissions of resolved duels in a set for one side, in duel order (public once resolved). */
+    /**
+     * Submissions of resolved duels in a set for one side, in duel order (public once resolved).
+     * Sorted explicitly: the play order decides battle-order synergies and must never depend on
+     * the order rows were retrieved in.
+     */
     public List<MatchDuelSubmissionEntity> resolvedSubmissions(PlayerSide side, int setNumber) {
         List<MatchDuelSubmissionEntity> result = new ArrayList<>();
-        for (MatchDuelEntity duel : duels(setNumber)) {
+        List<MatchDuelEntity> inPlayOrder = new ArrayList<>(duels(setNumber));
+        inPlayOrder.sort(java.util.Comparator.comparingInt(MatchDuelEntity::getDuelNumber));
+        for (MatchDuelEntity duel : inPlayOrder) {
             if (duel.isResolved()) {
                 submission(duel, side).ifPresent(result::add);
             }

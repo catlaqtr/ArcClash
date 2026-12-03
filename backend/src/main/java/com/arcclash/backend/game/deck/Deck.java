@@ -42,9 +42,14 @@ public record Deck(List<CharacterDefinition> characters, List<MagicCardDefinitio
         magic = List.copyOf(magic);
     }
 
-    /** The fixed starter deck both players use until saved decks exist. */
+    /** The starter deck of ruleset prototype-1 (fixed forever; matches pin their deck at creation). */
     public static Deck starter() {
         return new Deck(new CharacterCatalog().getStarterDeck(), new MagicCardCatalog().getStarterDeck());
+    }
+
+    /** The revised starter deck of ruleset prototype-2: same characters, revised magic (D1). */
+    public static Deck revisedStarter() {
+        return new Deck(new CharacterCatalog().getStarterDeck(), new MagicCardCatalog().getRevisedStarterDeck());
     }
 
     public CharacterDefinition character(String id) {

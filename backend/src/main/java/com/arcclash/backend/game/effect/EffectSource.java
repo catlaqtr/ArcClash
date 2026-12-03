@@ -30,6 +30,18 @@ public record EffectSource(SourceType type, String id, String name, PlayerSide c
         return new EffectSource(SourceType.MAGIC, id, name, Objects.requireNonNull(caster, "caster"));
     }
 
+    public static EffectSource rosterSynergy(String id, String name, PlayerSide owner) {
+        return new EffectSource(SourceType.ROSTER_SYNERGY, id, name, Objects.requireNonNull(owner, "owner"));
+    }
+
+    public static EffectSource battleOrderSynergy(String id, String name, PlayerSide owner) {
+        return new EffectSource(SourceType.BATTLE_ORDER_SYNERGY, id, name, Objects.requireNonNull(owner, "owner"));
+    }
+
+    public static EffectSource characterAbility(String id, String name, PlayerSide owner) {
+        return new EffectSource(SourceType.CHARACTER_ABILITY, id, name, Objects.requireNonNull(owner, "owner"));
+    }
+
     public static EffectSource battlefieldEvent(String id, String name) {
         return new EffectSource(SourceType.BATTLEFIELD_EVENT, id, name, null);
     }

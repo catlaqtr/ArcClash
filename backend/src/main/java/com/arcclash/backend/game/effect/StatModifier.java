@@ -16,4 +16,9 @@ public record StatModifier(EffectSource source, PlayerSide target, Stat stat, in
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(stat, "stat");
     }
+
+    @Override
+    public boolean isHarmful() {
+        return amount < 0;
+    }
 }

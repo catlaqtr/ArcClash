@@ -15,7 +15,8 @@ transparent Duel Power calculation decides every duel — no HP bars, no combat 
 ```
 backend/   Java 21 + Spring Boot 4 modular monolith (Maven)
   src/main/java/com/arcclash/backend/
-    game/      pure, framework-free rules: duel engine, draft, magic, events, match scoring
+    game/      pure, framework-free rules: duel engine and effects, draft, magic, events,
+               synergies, abilities, match scoring
     match/     Spring layer: REST API, orchestration (state machine, CPU turns), access, JPA persistence
     config/    Spring wiring for the game domain
     web/       API error handling
@@ -84,8 +85,9 @@ The same command runs in GitHub Actions for every push to `main` and every pull 
 
 ## Playing a match over the API
 
-Phase 2 provides a complete, playable **PvE Quick Duel** over REST. The full contract is in
-[docs/api.md](docs/api.md).
+A complete, playable **PvE Quick Duel** is available over REST. New matches use ruleset
+`prototype-2`: faction and battle-order synergies, Chaotic Battlefield, and Mirror Curse and Spell
+Shield in the starter deck. The full contract is in [docs/api.md](docs/api.md).
 
 ```bash
 curl -s -X POST localhost:8081/api/matches -H 'Content-Type: application/json' -d '{"mode":"QUICK_DUEL"}'
