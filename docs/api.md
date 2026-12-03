@@ -1,7 +1,8 @@
 # ArcClash PvE API (Phase 2)
 
-Base path: `/api/matches`. JSON over HTTP. All responses about a match carry
-`Cache-Control: no-store`, because they contain private player data.
+Base paths: `/api/matches` (matches) and `/api/content` (public reference content). JSON over HTTP.
+All responses about a match carry `Cache-Control: no-store`, because they contain private player
+data.
 
 > **Prototype authorization.** Access uses per-match participant tokens
 > ([ADR-0002](decisions/ADR-0002-prototype-participant-tokens.md)). They are **not** production
@@ -44,6 +45,57 @@ No request names a player side; the token decides who acts. The CPU has no token
 be acted for.
 
 ## Endpoints
+
+### Current content — `GET /api/content/current`
+
+Public and read-only: no token, no player data. `Cache-Control: no-cache`.
+
+It describes the content **new** matches pin (`StarterContent.FOR_NEW_MATCHES`): the starter deck,
+the event pool, the synergy tables and the counter rules, for the starter deck overview and rules
+reference. It is separate from match snapshots. **An existing match always renders its own pinned
+content from its match view, never from this resource**; after a content change this resource shows
+the new content while older matches keep theirs.
+
+```json
+{
+  "rulesetVersion": "prototype-2",
+  "factions": ["Knight", "Mage", "Ninja", "Pirate"],
+  "characters": [ { "id": "ninja_moon_veil", "name": "Moon Veil", "factions": ["Ninja"], "attack": 5, "defense": 7, "speed": 9 }, … ],
+  "magic": [ { "id": "flame-blade", "name": "Flame Blade", "description": "Your fighter gains +3 ATK.",
+               "effects": [ { "kind": "STAT_CHANGE", "target": "SELF", "stat": "ATTACK", "amount": 3 } ] }, … ],
+  "events": [ { "id": "knights-kingdom", "name": "Knight's Kingdom", "description": "…",
+                "effects": [ { "kind": "STAT_CHANGE", "target": "FACTION_FIGHTERS", "faction": "Knight", "stat": "DEFENSE", "amount": 3 },
+                             { "kind": "STAT_CHANGE", "target": "FACTION_FIGHTERS", "faction": "Pirate", "stat": "ATTACK", "amount": -1 } ] }, … ],
+  "rosterSynergies": [ { "id": "ninja-pack", "faction": "Ninja",
+                         "tiers": [ { "minimumCount": 2, "name": "Ninja Pack I", "effects": [ … ] },
+                                    { "minimumCount": 3, "name": "Ninja Pack II", "effects": [ … ] } ] }, … ],
+  "battleOrderSynergies": [ { "id": "surprise-raid", "name": "Surprise Raid", "fromFaction": "Ninja", "toFaction": "Pirate",
+                              "effects": [ … ] }, … ],
+  "counterCycle": [ { "stance": "ATTACK", "beats": "SPEED" }, { "stance": "DEFENSE", "beats": "ATTACK" },
+                    { "stance": "SPEED", "beats": "DEFENSE" } ],
+  "counterBonus": 4
+}
+```
+
+- `characters` (21) and `magic` (8) are in deck order, `events` in pool order. Characters have the
+  same shape as cards in the match view.
+- Only the highest roster tier reached applies; a battle-order synergy applies to your fighter of
+  `toFaction` when your previous fighter in the set was `fromFaction`.
+
+**Effects** use one vocabulary for magic, events and synergies. Fields that do not apply are
+omitted.
+
+| `kind` | Other fields |
+|---|---|
+| `STAT_CHANGE` | `target`, `stat`, `amount` (and `faction` for `FACTION_FIGHTERS`) |
+| `POWER_CHANGE` | `target`, `amount` (direct Duel Power) |
+| `SWAP` | `target`, `first`, `second` |
+| `SHIELD` | `target` (`SELF`) |
+| `FORCE_STANCE` | `target`, `stance` |
+| `RANDOMIZE_STANCE`, `CANCEL_COUNTER_BONUS` | `target` |
+
+`target` is `SELF` or `OPPONENT` relative to the card's owner, or `ALL_FIGHTERS` /
+`FACTION_FIGHTERS` for events. A `POST` returns 405 `method-not-allowed`.
 
 ### Create a match — `POST /api/matches`
 
@@ -146,6 +198,7 @@ All fields are always present (`null` or empty when not applicable).
 | `draft` | Only while drafting: `pickNumber` and your `currentOffer` (3 cards) |
 | `roster` | Your own drafted fighters this set, each with `played` |
 | `magic` | `deck` (your 8 cards, only during magic selection) and `selected` (your 2, each with `used`) |
+| `yourSynergies` | Your own synergies, computed by the server (see below). Never opponent data |
 | `eventChoice` | Only when you must choose: your 2 options |
 | `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic` |
 | `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, and for both sides `fighter`, `stance` (submitted), `finalStance` (after stance-changing effects), `magic`, `finalStats`, `finalPower`, `counterBonus` and `directPowerModifier`; plus the ordered `steps` explanation log. Results are shown exactly as stored when the duel resolved, never recalculated |
@@ -154,6 +207,36 @@ All fields are always present (`null` or empty when not applicable).
 
 Cards appear as `{id, name, factions, attack, defense, speed}`; magic and events as
 `{id, name, description}`.
+
+### `yourSynergies`
+
+Computed by the server with the match's **pinned** synergy rules, from **your own** drafted roster
+and **your own** previous fighter only. Which synergies apply to a fighter is decided by the same
+rules the Duel Engine uses, so clients never re-implement synergy rules. Added after Phase 3; a
+client must accept views without it.
+
+```json
+"yourSynergies": {
+  "roster": [ { "id": "ninja-pack", "faction": "Ninja", "count": 2,
+                "activeTier": { "minimumCount": 2, "name": "Ninja Pack I", "effects": [ … ] },
+                "nextTier":   { "minimumCount": 3, "name": "Ninja Pack II", "effects": [ … ] } }, … ],
+  "previousFighterId": "pirate_tide_raider",
+  "battleOrder": [ { "id": "tide-ambush", "name": "Tide Ambush", "fromFaction": "Pirate", "toFaction": "Ninja", "effects": [ … ] } ],
+  "fighters": [ { "characterId": "ninja_moon_veil",
+                  "synergies": [ { "type": "ROSTER_SYNERGY", "id": "ninja-pack", "name": "Ninja Pack I", "effects": [ … ] },
+                                 { "type": "BATTLE_ORDER_SYNERGY", "id": "tide-ambush", "name": "Tide Ambush", "effects": [ … ] } ] }, … ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `roster` | Every roster synergy of the pinned ruleset: `count` of your drafted fighters of the faction this set (consumed ones included; also during drafting), the `activeTier` reached (the only one that applies, or `null`) and the `nextTier` (or `null`) |
+| `previousFighterId` | Your fighter from the latest resolved duel of this set; `null` before your first duel of the set |
+| `battleOrder` | Battle-order synergies your previous fighter triggers: each applies if your next fighter belongs to `toFaction` |
+| `fighters` | Once your roster is complete and the match is not over: each of your unplayed fighters with the synergies (`type`, `id`, `name`, `effects`) that would apply if you committed it in the next duel. `name` is what the duel log would show |
+
+Prototype-1 matches have no synergies: `roster` and `battleOrder` are empty and every fighter's
+`synergies` list is empty.
 
 **Privacy guarantee:** the view types have no field that could carry the opponent's draft offers or
 picks, unplayed roster, magic selection or unrevealed commitment. Everything about the opponent

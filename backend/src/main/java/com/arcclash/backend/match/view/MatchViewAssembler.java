@@ -1,10 +1,16 @@
 package com.arcclash.backend.match.view;
 
+import com.arcclash.backend.content.ContentView.BattleOrderSynergyView;
+import com.arcclash.backend.content.ContentView.EffectView;
+import com.arcclash.backend.content.ContentViews;
 import com.arcclash.backend.game.character.CharacterDefinition;
 import com.arcclash.backend.game.character.CharacterRoster;
 import com.arcclash.backend.game.deck.Deck;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
+import com.arcclash.backend.game.effect.DuelEffect;
+import com.arcclash.backend.game.effect.EffectSource;
+import com.arcclash.backend.game.synergy.SynergyRules;
 import com.arcclash.backend.game.event.BattlefieldEventDefinition;
 import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.match.entity.MatchDuelEntity;
@@ -16,19 +22,23 @@ import com.arcclash.backend.match.service.MatchState;
 import com.arcclash.backend.match.snapshot.GameSnapshotCodec;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.FighterDocument;
 import com.arcclash.backend.match.snapshot.SnapshotDocuments.ResolutionDocument;
+import com.arcclash.backend.match.view.MatchView.AppliedSynergyView;
 import com.arcclash.backend.match.view.MatchView.AwaitingAction;
 import com.arcclash.backend.match.view.MatchView.CardView;
 import com.arcclash.backend.match.view.MatchView.DraftView;
 import com.arcclash.backend.match.view.MatchView.DuelResultView;
 import com.arcclash.backend.match.view.MatchView.DuelSideView;
 import com.arcclash.backend.match.view.MatchView.EventView;
+import com.arcclash.backend.match.view.MatchView.FighterSynergiesView;
 import com.arcclash.backend.match.view.MatchView.MagicCardView;
 import com.arcclash.backend.match.view.MatchView.MagicEntryView;
 import com.arcclash.backend.match.view.MatchView.MagicView;
 import com.arcclash.backend.match.view.MatchView.OpponentView;
 import com.arcclash.backend.match.view.MatchView.RosterEntryView;
+import com.arcclash.backend.match.view.MatchView.RosterSynergyProgressView;
 import com.arcclash.backend.match.view.MatchView.ScoreView;
 import com.arcclash.backend.match.view.MatchView.StatsView;
+import com.arcclash.backend.match.view.MatchView.YourSynergiesView;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -75,6 +85,7 @@ public class MatchViewAssembler {
                 draft,
                 roster(state, viewer, set),
                 magic(state, viewer, set, ownDeck, status),
+                yourSynergies(state, viewer, set, status),
                 eventChoice,
                 opponent(state, opponent, set, status),
                 duelResults(state),
@@ -118,6 +129,62 @@ public class MatchViewAssembler {
         List<MagicEntryView> selected = state.magicSelection(viewer, set).stream()
                 .map(id -> new MagicEntryView(magicCard(ownDeck.magicCard(id)), used.contains(id))).toList();
         return new MagicView(deck, selected);
+    }
+
+    /**
+     * The viewer's own synergies (owner decision B4), from the viewer's own drafted roster and own
+     * previous fighter only, with the match's pinned synergy rules. Which synergies apply to a
+     * fighter is decided by the same {@link SynergyRules#effectsFor} call the Duel Engine's
+     * coordinator uses; the view only describes the result.
+     */
+    private static YourSynergiesView yourSynergies(MatchState state, PlayerSide viewer, int set, MatchStatus status) {
+        SynergyRules rules = state.ruleset().synergies();
+        List<CharacterDefinition> drafted = state.draftedCharacters(viewer, set);
+        List<RosterSynergyProgressView> progress = rules.rosterSynergies().stream()
+                .map(synergy -> new RosterSynergyProgressView(synergy.id(), synergy.faction(), synergy.count(drafted),
+                        synergy.highestTier(drafted).map(ContentViews::tier).orElse(null),
+                        synergy.nextTier(drafted).map(ContentViews::tier).orElse(null)))
+                .toList();
+        if (drafted.size() < CharacterRoster.ROSTER_SIZE) {
+            return new YourSynergiesView(progress, null, List.of(), List.of());
+        }
+        CharacterRoster roster = state.roster(viewer);
+        CharacterDefinition previous = roster.lastPlayed().orElse(null);
+        List<BattleOrderSynergyView> battleOrder = rules.battleOrderSynergies().stream()
+                .filter(synergy -> synergy.isTriggeredBy(previous)).map(ContentViews::battleOrder).toList();
+        List<FighterSynergiesView> fighters = status == MatchStatus.MATCH_COMPLETE ? List.of()
+                : roster.getCharacters().stream()
+                .filter(fighter -> !roster.getPlayedCharacterIds().contains(fighter.getId()))
+                .map(fighter -> new FighterSynergiesView(fighter.getId(),
+                        appliedSynergies(rules, viewer, roster.getCharacters(), fighter, previous)))
+                .toList();
+        return new YourSynergiesView(progress, previous == null ? null : previous.getId(), battleOrder, fighters);
+    }
+
+    private static List<AppliedSynergyView> appliedSynergies(SynergyRules rules, PlayerSide viewer,
+                                                             List<CharacterDefinition> drafted,
+                                                             CharacterDefinition fighter, CharacterDefinition previous) {
+        return rules.effectsFor(viewer, drafted, fighter, previous).stream()
+                .map(DuelEffect::source).distinct()
+                .map(source -> new AppliedSynergyView(source.type(), source.id(), source.name(),
+                        printedEffects(rules, source, drafted)))
+                .toList();
+    }
+
+    /** The printed effects behind a synergy source that {@link SynergyRules#effectsFor} reported. */
+    private static List<EffectView> printedEffects(SynergyRules rules, EffectSource source,
+                                                   List<CharacterDefinition> drafted) {
+        return switch (source.type()) {
+            case ROSTER_SYNERGY -> rules.rosterSynergies().stream().filter(s -> s.id().equals(source.id()))
+                    .findFirst().flatMap(s -> s.highestTier(drafted)).map(tier -> ContentViews.effects(tier.effects()))
+                    .orElseThrow(() -> new IllegalStateException("reported roster synergy has no reached tier"));
+            case BATTLE_ORDER_SYNERGY -> rules.battleOrderSynergies().stream()
+                    .filter(s -> s.id().equals(source.id())).findFirst()
+                    .map(s -> ContentViews.effects(s.effects()))
+                    .orElseThrow(() -> new IllegalStateException("reported battle-order synergy is unknown"));
+            case BATTLEFIELD_EVENT, CHARACTER_ABILITY, MAGIC ->
+                    throw new IllegalStateException("synergy rules reported a non-synergy source");
+        };
     }
 
     private static List<EventView> eventChoice(MatchState state, PlayerSide viewer, int set) {

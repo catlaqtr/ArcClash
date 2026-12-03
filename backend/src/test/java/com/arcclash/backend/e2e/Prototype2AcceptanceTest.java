@@ -125,6 +125,117 @@ class Prototype2AcceptanceTest {
     }
 
     /**
+     * B4: {@code yourSynergies} is computed from the caller's own roster and previous fighter only, and
+     * names exactly the synergy effects the Duel Engine then applies to the committed fighter.
+     */
+    @Test
+    void yourSynergiesPredictsExactlyWhatTheEngineAppliesAndShowsOnlyOwnData() {
+        int predictedEffects = 0;
+        int battleOrderPredictions = 0;
+        for (long seed = 11; seed <= 18; seed++) {
+            Random random = new Random(seed);
+            Player player = api.createQuickDuel();
+            JsonNode view = api.view(player).body();
+            while (!view.get("awaiting").asString().equals("NOTHING")) {
+                assertOwnSynergiesOnly(view);
+                Command command = HttpApiClient.nextCommand(view, random);
+                Response response = api.command(player, command.action(), command.body());
+                assertThat(response.status()).as(response.raw()).isEqualTo(200);
+                if (command.action().equals("duel-submissions")) {
+                    String fighter = (String) command.body().get("characterId");
+                    int duelNumber = (Integer) command.body().get("duelNumber");
+                    List<String> predicted = predictedSynergyEffects(view, fighter);
+                    List<String> applied = appliedSynergyEffects(response.body(), duelNumber);
+                    assertThat(applied).as("seed %d duel %d", seed, duelNumber).containsExactlyElementsOf(predicted);
+                    predictedEffects += predicted.size();
+                    battleOrderPredictions += (int) predicted.stream()
+                            .filter(p -> p.startsWith("BATTLE_ORDER_SYNERGY")).count();
+                }
+                view = response.body();
+            }
+            assertThat(view.get("yourSynergies").get("fighters")).as("nothing left to commit").isEmpty();
+        }
+        assertThat(predictedEffects).isPositive();
+        assertThat(battleOrderPredictions).isPositive();
+    }
+
+    private void assertOwnSynergiesOnly(JsonNode view) {
+        JsonNode synergies = view.get("yourSynergies");
+        assertThat(fieldNames(synergies)).containsExactly("roster", "previousFighterId", "battleOrder", "fighters");
+        List<String> drafted = new ArrayList<>();
+        List<String> unplayed = new ArrayList<>();
+        Map<String, Integer> factionCounts = new LinkedHashMap<>();
+        for (JsonNode entry : view.get("roster")) {
+            String id = entry.get("character").get("id").asString();
+            drafted.add(id);
+            if (!entry.get("played").asBoolean()) {
+                unplayed.add(id);
+            }
+            entry.get("character").get("factions").forEach(f -> factionCounts.merge(f.asString(), 1, Integer::sum));
+        }
+        for (JsonNode progress : synergies.get("roster")) {
+            assertThat(progress.get("count").asInt()).as(progress.get("id").asString())
+                    .isEqualTo(factionCounts.getOrDefault(progress.get("faction").asString(), 0));
+        }
+        List<String> fighterIds = new ArrayList<>();
+        synergies.get("fighters").forEach(f -> fighterIds.add(f.get("characterId").asString()));
+        if (drafted.size() == 5) {
+            assertThat(fighterIds).as("every unplayed own fighter, nothing else").containsExactlyElementsOf(unplayed);
+        } else {
+            assertThat(fighterIds).isEmpty();
+            assertThat(synergies.get("battleOrder")).isEmpty();
+        }
+        JsonNode previous = synergies.get("previousFighterId");
+        String ownLastPlayed = null;
+        for (JsonNode duel : view.get("duels")) {
+            if (duel.get("setNumber").asInt() == view.get("setNumber").asInt()) {
+                ownLastPlayed = duel.get("playerOne").get("fighter").get("id").asString();
+            }
+        }
+        assertThat(previous.isNull() ? null : previous.asString()).isEqualTo(ownLastPlayed);
+    }
+
+    /** "type id name stat amount" for every synergy effect the view predicts for the fighter. */
+    private static List<String> predictedSynergyEffects(JsonNode view, String fighter) {
+        List<String> effects = new ArrayList<>();
+        for (JsonNode entry : view.get("yourSynergies").get("fighters")) {
+            if (entry.get("characterId").asString().equals(fighter)) {
+                for (JsonNode synergy : entry.get("synergies")) {
+                    for (JsonNode effect : synergy.get("effects")) {
+                        assertThat(effect.get("kind").asString()).isEqualTo("STAT_CHANGE");
+                        assertThat(effect.get("target").asString()).isEqualTo("SELF");
+                        effects.add(synergy.get("type").asString() + " " + synergy.get("id").asString() + " "
+                                + synergy.get("name").asString() + " " + effect.get("stat").asString() + " "
+                                + effect.get("amount").asInt());
+                    }
+                }
+                return effects;
+            }
+        }
+        throw new AssertionError("no synergy entry for the committed fighter " + fighter);
+    }
+
+    /** The same description for every synergy step of the human's fighter in the resolved duel's log. */
+    private static List<String> appliedSynergyEffects(JsonNode view, int duelNumber) {
+        List<String> effects = new ArrayList<>();
+        for (JsonNode duel : view.get("duels")) {
+            if (duel.get("setNumber").asInt() != 1 || duel.get("duelNumber").asInt() != duelNumber) {
+                continue;
+            }
+            for (JsonNode step : duel.get("steps")) {
+                if (step.has("source") && SYNERGY_TYPES.contains(step.get("source").get("type").asString())
+                        && step.get("side").asString().equals(HUMAN.name())) {
+                    JsonNode source = step.get("source");
+                    effects.add(source.get("type").asString() + " " + source.get("id").asString() + " "
+                            + source.get("name").asString() + " " + step.get("stat").asString() + " "
+                            + step.get("amount").asInt());
+                }
+            }
+        }
+        return effects;
+    }
+
+    /**
      * D6 over HTTP: when Spell Shield negates a harmful card, the log names the blocked effect and
      * the reason, both committed cards are consumed, and the blocked card cannot be used again.
      */

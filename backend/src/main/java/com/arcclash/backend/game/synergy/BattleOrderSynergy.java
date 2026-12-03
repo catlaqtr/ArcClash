@@ -31,7 +31,11 @@ public record BattleOrderSynergy(String id, String name, String fromFaction, Str
     }
 
     public boolean appliesTo(CharacterDefinition previousOwnFighter, CharacterDefinition fighter) {
-        return previousOwnFighter != null && previousOwnFighter.getFactions().contains(fromFaction)
-                && fighter.getFactions().contains(toFaction);
+        return isTriggeredBy(previousOwnFighter) && fighter.getFactions().contains(toFaction);
+    }
+
+    /** Whether the owner's previous fighter makes this synergy available to a next fighter of {@code toFaction}. */
+    public boolean isTriggeredBy(CharacterDefinition previousOwnFighter) {
+        return previousOwnFighter != null && previousOwnFighter.getFactions().contains(fromFaction);
     }
 }

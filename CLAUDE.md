@@ -76,7 +76,7 @@ Implementation status lives in `docs/STATUS.md` (verified feature matrix, known 
 
 ## Code conventions
 
-- `com.arcclash.backend.game.*` is the pure rules domain: no Spring, JPA or web types. Spring wiring goes in `config/`, HTTP in `match/controller` and `web/`.
+- `com.arcclash.backend.game.*` is the pure rules domain: no Spring, JPA or web types. Spring wiring goes in `config/`, HTTP in `match/controller`, `content/` (public read-only reference content) and `web/`.
 - All randomness goes through an injected `RandomSource`; never call `new Random()` in rules code. Tests use `SeededRandomSource` or a lambda.
 - Duel outcomes come from `DuelEngine` and must stay deterministic for the same inputs (including the injected `RandomSource`); every applied or negated effect appears in the `DuelResolution` step log. Effects resolve in the fixed phases of design section 5.5, ordered by source type, controller and source id; never rely on input, collection or database order (a source's own effects keep their printed order).
 - Content is added to the catalogs, but decks and event pools list their ids explicitly: never change the composition of a ruleset or deck that matches already use. The golden files in `src/test/resources/golden` pin historical behaviour (prototype-1 resolutions, weighted-v1 decisions) and must never be regenerated.

@@ -1,9 +1,9 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-03 with `./mvnw clean verify`: 323 tests, all passing (including the
+**Last verified:** 2026-12-03 with `./mvnw clean verify`: 335 tests, all passing (including the
 balance-simulation smoke and unit tests; the large baseline run is opt-in). This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
-Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
+Testcontainers. Coverage: 95% of instructions, 86% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
 This page records what the code actually does, verified by tests. Game rules live in
@@ -50,6 +50,8 @@ against a rule-based CPU (see `docs/api.md`).
 | Idempotent retries | Done | Position-based replays (token checked first); creation retries via `Idempotency-Key` only until the token's first use |
 | Concurrency protection | Done | Per-match row lock, `@Version` (increases on every change), database constraints; one resolution and one consumption under parallel requests; token replacement and first use cannot both win |
 | Viewer-specific views | Done | Structural privacy; one consistent snapshot per view; verified exactly against the database in acceptance tests |
+| Own synergy information (`yourSynergies`, B4) | Done | Server-computed from the viewer's own roster and previous fighter with the pinned rules; acceptance tests check it predicts exactly the synergy steps the engine then logs |
+| Public content (`GET /api/content/current`, B1) | Done | Read-only reference content new matches pin; separate from match snapshots (an existing match keeps its pinned content) |
 | Errors | Done | RFC 9457 problems with typed codes; no leaked internals |
 | Access control | Partial — **prototype only** | Per-match participant tokens (ADR-0002). Not production authentication |
 | Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
