@@ -1,0 +1,140 @@
+import { useSvgId } from './useSvgId';
+
+import { factionStyle } from './factions';
+
+interface EmblemProps {
+  readonly faction: string;
+  readonly size?: number | string;
+  /** Accessible name; omit when a visible label is next to the emblem. */
+  readonly title?: string;
+  readonly className?: string;
+}
+
+/**
+ * Original faction emblems (placeholder art, no third-party marks or religious symbols):
+ * Ninja crescent and shuriken, Pirate compass wheel, Knight shield and sword, Mage rune circle and
+ * crystal.
+ */
+export function FactionEmblem({ faction, size = 48, title, className }: EmblemProps) {
+  const id = useSvgId('em');
+  const style = factionStyle(faction);
+  const { primary, secondary, glow, deep } = style.colors;
+  const metal = `${id}-metal`;
+  const glowId = `${id}-glow`;
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={className}
+      role={title === undefined ? undefined : 'img'}
+      aria-hidden={title === undefined ? true : undefined}
+      focusable="false"
+    >
+      {title !== undefined && <title>{title}</title>}
+      <defs>
+        <linearGradient id={metal} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={glow} />
+          <stop offset="0.55" stopColor={primary} />
+          <stop offset="1" stopColor={secondary} />
+        </linearGradient>
+        <radialGradient id={glowId} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor={primary} stopOpacity="0.55" />
+          <stop offset="1" stopColor={primary} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="31" fill={`url(#${glowId})`} />
+      <Glyph faction={style.key} fill={`url(#${metal})`} deep={deep} glow={glow} />
+    </svg>
+  );
+}
+
+function Glyph({
+  faction,
+  fill,
+  deep,
+  glow,
+}: {
+  faction: string;
+  fill: string;
+  deep: string;
+  glow: string;
+}) {
+  const stroke = { stroke: deep, strokeWidth: 1.4, strokeLinejoin: 'round' as const };
+  switch (faction) {
+    case 'Ninja':
+      return (
+        <g>
+          <path d="M34 7a24 24 0 1 0 22 33A19 19 0 1 1 34 7Z" fill={fill} {...stroke} />
+          <path
+            d="M43 27l3.2 10.6L57 41l-10.8 3.4L43 55l-3.2-10.6L29 41l10.8-3.4Z"
+            fill={glow}
+            {...stroke}
+          />
+          <circle cx="43" cy="41" r="2.6" fill={deep} />
+        </g>
+      );
+    case 'Pirate':
+      return (
+        <g>
+          {Array.from({ length: 8 }, (_, i) => (
+            <g key={i} transform={`rotate(${i * 45} 32 32)`}>
+              <rect x="30.4" y="4" width="3.2" height="14" rx="1.2" fill={fill} {...stroke} />
+              <circle cx="32" cy="5.5" r="3.4" fill={fill} {...stroke} />
+            </g>
+          ))}
+          <circle cx="32" cy="32" r="15" fill="none" stroke={fill} strokeWidth="5" />
+          <circle cx="32" cy="32" r="15" fill="none" stroke={deep} strokeWidth="1" />
+          <path
+            d="M32 19l3.4 9.6L45 32l-9.6 3.4L32 45l-3.4-9.6L19 32l9.6-3.4Z"
+            fill={glow}
+            {...stroke}
+          />
+        </g>
+      );
+    case 'Knight':
+      return (
+        <g>
+          <path
+            d="M32 5 54 11v18c0 15-9.5 25-22 30C19.5 54 10 44 10 29V11Z"
+            fill={fill}
+            {...stroke}
+          />
+          <path d="M32 9.5 50 14.4V29c0 12.4-7.6 20.7-18 25.2Z" fill={deep} opacity="0.28" />
+          <path d="M30.2 15h3.6v26h-3.6z" fill={glow} {...stroke} />
+          <path d="M23 39h18v3.6H23z" fill={glow} {...stroke} />
+          <path d="M30.6 42.6h2.8V49h-2.8z" fill={deep} />
+          <circle cx="32" cy="50.6" r="2.4" fill={glow} {...stroke} />
+        </g>
+      );
+    case 'Mage':
+      return (
+        <g>
+          <circle cx="32" cy="32" r="25" fill="none" stroke={fill} strokeWidth="2.6" />
+          <circle
+            cx="32"
+            cy="32"
+            r="19.5"
+            fill="none"
+            stroke={fill}
+            strokeWidth="1.2"
+            strokeDasharray="3 2.4"
+          />
+          {Array.from({ length: 6 }, (_, i) => (
+            <path
+              key={i}
+              transform={`rotate(${i * 60} 32 32)`}
+              d="M32 4.5l2.2 3.6-2.2 3.6-2.2-3.6Z"
+              fill={glow}
+            />
+          ))}
+          <path d="M32 11 41 27 32 53 23 27Z" fill={fill} {...stroke} />
+          <path d="M32 11v42M23 27h18" stroke={deep} strokeWidth="1" opacity="0.6" />
+          <path d="M32 11 41 27H32Z" fill={glow} opacity="0.55" />
+        </g>
+      );
+    default:
+      return <circle cx="32" cy="32" r="16" fill={fill} {...stroke} />;
+  }
+}

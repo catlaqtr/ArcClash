@@ -1,0 +1,81 @@
+.figure {
+  margin: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.arrow {
+  fill: none;
+  stroke: var(--mist-400);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.75;
+  transition:
+    stroke var(--t-med),
+    opacity var(--t-med);
+}
+
+.arrow[data-state='beats'] {
+  stroke: var(--counter);
+  stroke-width: 3.4;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgb(255 215 106 / 0.8));
+}
+
+.arrow[data-state='beaten'] {
+  stroke: var(--negative);
+  stroke-dasharray: 5 5;
+  opacity: 0.9;
+}
+
+.arrow[data-state='dim'] {
+  opacity: 0.25;
+}
+
+.disc {
+  fill: var(--s-deep);
+  stroke: var(--s-color);
+  stroke-width: 2;
+  transition: fill var(--t-med);
+}
+
+.node[data-state='active'] .disc {
+  fill: var(--s-color);
+  filter: drop-shadow(0 0 10px var(--s-color));
+}
+
+.node[data-state='dim'] {
+  opacity: 0.5;
+}
+
+.icon {
+  color: #fff;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  fill: var(--text-strong);
+}
+
+.bonus {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  fill: var(--counter);
+}
+
+.bonusLabel {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  fill: var(--text-muted);
+}

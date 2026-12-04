@@ -1,0 +1,95 @@
+.plaque {
+  --notch: 14px;
+  --edge: var(--gold-gradient);
+  --fill: linear-gradient(180deg, var(--night-600) 0%, var(--night-800) 100%);
+  --ink: var(--text-strong);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  min-width: 10rem;
+  padding: 0 calc(var(--notch) + var(--space-4));
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    filter var(--t-fast) var(--ease-out);
+}
+
+.plaque::before,
+.plaque::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(
+    var(--notch) 0,
+    calc(100% - var(--notch)) 0,
+    100% 50%,
+    calc(100% - var(--notch)) 100%,
+    var(--notch) 100%,
+    0 50%
+  );
+}
+
+/* Gilded edge, then the fill inset by the edge width. */
+.plaque::before {
+  inset: 0;
+  background: var(--edge);
+}
+.plaque::after {
+  inset: 2px;
+  --notch: 13px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, transparent 45%), var(--fill);
+}
+
+.label {
+  position: relative;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
+}
+
+.lg {
+  --notch: 18px;
+  min-height: 56px;
+  min-width: 16rem;
+  font-size: var(--text-md);
+}
+.lg::after {
+  --notch: 17px;
+}
+
+.primary {
+  --fill: linear-gradient(180deg, #ffe7ad 0%, #e9b75d 48%, #b9832c 100%);
+  --edge: linear-gradient(180deg, #fff6dc 0%, #c8902f 60%, #6d4c15 100%);
+  --ink: var(--text-on-gold);
+  filter: drop-shadow(0 6px 18px rgb(232 194 122 / 0.35));
+}
+.primary .label {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+.plaque:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1) drop-shadow(0 8px 22px rgb(232 194 122 / 0.4));
+}
+.plaque:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.plaque:disabled {
+  cursor: not-allowed;
+  --edge: linear-gradient(180deg, var(--mist-400), var(--night-500));
+  --fill: linear-gradient(180deg, var(--night-700), var(--night-800));
+  --ink: var(--text-faint);
+  filter: none;
+}
