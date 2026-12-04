@@ -48,3 +48,32 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  preview-e2e:
+    name: Preview end-to-end (no backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # Only Chromium, at the version pinned by the lockfile's @playwright/test.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # The /preview checkpoint against the Vite dev server: scenes, keyboard, reduced motion,
+      # phone width, and no API calls or stored secrets. The full-stack project needs the backend
+      # and is run locally.
+      - name: Preview end-to-end tests
+        run: npx playwright test --project=preview --trace off
