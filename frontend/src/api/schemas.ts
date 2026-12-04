@@ -224,7 +224,7 @@ export const WinnerDeclaredStep = z.object({
   loserPower: z.number().int(),
 });
 
-const KNOWN_STEP_TYPES = [
+export const KNOWN_STEP_TYPES = [
   'FIGHTER_REVEALED',
   'PROTECTION_GRANTED',
   'STAT_MODIFIED',
@@ -410,3 +410,8 @@ export type Content = z.infer<typeof ContentSchema>;
 export type Problem = z.infer<typeof ProblemSchema>;
 export type Awaiting = z.infer<typeof AwaitingSchema>;
 export type MatchMode = z.infer<typeof MatchModeSchema>;
+
+/** True for the step types this client knows how to present. */
+export function isKnownStep(step: Step): step is KnownStep {
+  return (KNOWN_STEP_TYPES as readonly string[]).includes(step.type);
+}
