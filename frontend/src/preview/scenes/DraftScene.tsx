@@ -1,11 +1,13 @@
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { EyeOffIcon } from '../../art/Icons';
+import { ChevronIcon, EyeOffIcon, StanceIcon } from '../../art/Icons';
 import { FactionEmblem } from '../../art/FactionEmblem';
 import { CharacterCard } from '../../components/CharacterCard';
 import { effectsText } from '../../components/effectText';
 import { PlaqueButton } from '../../components/Plaque';
+import { STAT_LABEL, STAT_ORDER, STAT_SHORT, statValue } from '../../components/stats';
+import { usePresentation } from '../../settings/presentationSettings';
 import { character, DRAFT_DEMO, DRAFT_SYNERGIES } from '../demoData';
 import scene from './scene.module.css';
 import styles from './DraftScene.module.css';
@@ -15,6 +17,11 @@ const ROSTER_SIZE = 5;
 export function DraftScene() {
   const [selected, setSelected] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<string | null>(null);
+  const { reducedMotion } = usePresentation();
+  const offerRef = useRef<HTMLUListElement>(null);
+  // On phones the three offered cards form a swipe row; this is the one in view.
+  const [inView, setInView] = useState(0);
+  const offerCount = DRAFT_DEMO.offer.length;
   const roster = confirmed === null ? DRAFT_DEMO.roster : [...DRAFT_DEMO.roster, confirmed];
   const pickNumber = DRAFT_DEMO.roster.length + 1;
   const selectedCard = selected === null ? null : character(selected);
@@ -22,7 +29,71 @@ export function DraftScene() {
   const reset = () => {
     setSelected(null);
     setConfirmed(null);
+    setInView(0);
   };
+
+  // Follow the swipe row: the card nearest the centre is in view; the row's two ends count as
+  // the first and last card, which can never be centred.
+  useEffect(() => {
+    const row = offerRef.current;
+    if (row === null) {
+      return;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const end = row.scrollWidth - row.clientWidth;
+      if (end <= 1 || row.scrollLeft <= 1) {
+        setInView(0);
+        return;
+      }
+      if (row.scrollLeft >= end - 1) {
+        setInView(row.children.length - 1);
+        return;
+      }
+      const box = row.getBoundingClientRect();
+      const centre = box.left + box.width / 2;
+      let nearest = 0;
+      let distance = Number.POSITIVE_INFINITY;
+      Array.from(row.children).forEach((child, index) => {
+        const rect = child.getBoundingClientRect();
+        const d = Math.abs(rect.left + rect.width / 2 - centre);
+        if (d < distance) {
+          nearest = index;
+          distance = d;
+        }
+      });
+      setInView(nearest);
+    };
+    const onScroll = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(update);
+      }
+    };
+    row.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      row.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [confirmed]);
+
+  /** Brings an offered card into the middle of the swipe row (moves only the row). */
+  const showCard = useCallback(
+    (index: number) => {
+      const row = offerRef.current;
+      const card = row?.children[index];
+      if (row === null || card === undefined) {
+        return;
+      }
+      const box = row.getBoundingClientRect();
+      const rect = card.getBoundingClientRect();
+      row.scrollTo({
+        left: row.scrollLeft + rect.left + rect.width / 2 - (box.left + box.width / 2),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    },
+    [reducedMotion],
+  );
 
   return (
     <div className={`${scene.scene} ${styles.draft}`}>
@@ -61,6 +132,7 @@ export function DraftScene() {
             {confirmed === null ? (
               <motion.ul
                 key="offer"
+                ref={offerRef}
                 className={styles.offer}
                 exit={{ opacity: 0, transition: { duration: 0.25 } }}
               >
@@ -105,9 +177,103 @@ export function DraftScene() {
             )}
           </AnimatePresence>
 
-          <p className={styles.swipe} aria-hidden="true">
-            Swipe to compare all three
-          </p>
+          {confirmed === null && (
+            <>
+              {/* Phones only (CSS): where the swipe row cannot show all three cards at once. */}
+              <nav className={styles.offerNav} aria-label="Offered cards">
+                <button
+                  type="button"
+                  className={styles.navArrow}
+                  aria-label="Previous offered card"
+                  disabled={inView === 0}
+                  onClick={() => {
+                    showCard(inView - 1);
+                  }}
+                >
+                  <ChevronIcon direction="previous" />
+                </button>
+                <ol className={styles.dots}>
+                  {DRAFT_DEMO.offer.map((id, index) => (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        className={styles.dot}
+                        aria-label={`${character(id).name}, card ${index + 1} of ${offerCount}`}
+                        aria-current={inView === index ? 'true' : undefined}
+                        data-selected={selected === id ? 'true' : undefined}
+                        onClick={() => {
+                          showCard(index);
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ol>
+                <span className={styles.position} aria-hidden="true">
+                  {inView + 1} / {offerCount}
+                </span>
+                <button
+                  type="button"
+                  className={styles.navArrow}
+                  aria-label="Next offered card"
+                  disabled={inView === offerCount - 1}
+                  onClick={() => {
+                    showCard(inView + 1);
+                  }}
+                >
+                  <ChevronIcon />
+                </button>
+              </nav>
+
+              <table className={styles.compare}>
+                <caption className={styles.compareCaption}>Compare all three</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <span className="visually-hidden">Card</span>
+                    </th>
+                    {STAT_ORDER.map((stat) => (
+                      <th key={stat} scope="col" data-stance={stat}>
+                        <StanceIcon stance={stat} />
+                        <abbr title={STAT_LABEL[stat]}>{STAT_SHORT[stat]}</abbr>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {DRAFT_DEMO.offer.map((id, index) => {
+                    const card = character(id);
+                    return (
+                      <tr
+                        key={id}
+                        data-in-view={inView === index ? 'true' : undefined}
+                        data-selected={selected === id ? 'true' : undefined}
+                      >
+                        <th scope="row">
+                          <button
+                            type="button"
+                            className={styles.compareName}
+                            aria-pressed={selected === id}
+                            onClick={() => {
+                              setSelected(selected === id ? null : id);
+                              showCard(index);
+                            }}
+                          >
+                            <FactionEmblem faction={card.factions[0] ?? ''} size="1.2em" />
+                            <span>{card.name}</span>
+                          </button>
+                        </th>
+                        {STAT_ORDER.map((stat) => (
+                          <td key={stat} data-stance={stat}>
+                            {statValue(card, stat)}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </>
+          )}
           <div className={styles.confirmBar}>
             <p className={styles.selection} aria-live="polite">
               {confirmed !== null

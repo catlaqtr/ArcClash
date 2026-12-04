@@ -89,13 +89,6 @@
   color: var(--gold-300);
 }
 
-.swipe {
-  display: none;
-  margin-top: calc(var(--space-3) * -1);
-  font-size: var(--text-xs);
-  color: var(--text-faint);
-}
-
 .confirmBar {
   display: flex;
   flex-wrap: wrap;
@@ -109,6 +102,12 @@
   font-family: var(--font-display);
   letter-spacing: 0.06em;
   color: var(--text-muted);
+}
+
+/* --- phone navigation through the offer (hidden where all three cards fit) ---------------- */
+.offerNav,
+.compare {
+  display: none;
 }
 
 /* --- team tray and synergies ---------------------------------------------------------------- */
@@ -254,19 +253,167 @@
   .table {
     padding: var(--space-2) var(--space-2) var(--space-4);
   }
-  .swipe {
-    display: block;
-  }
   .slots {
     --card-sm: 60px;
     gap: 6px;
     overflow-x: auto;
   }
-  .swipe {
-    display: none;
+
+  .offerNav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
     margin-top: calc(var(--space-3) * -1);
+  }
+  .navArrow {
+    display: grid;
+    place-items: center;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--night-800);
+    color: var(--gold-300);
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+  .navArrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .dots {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: var(--touch-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .dot::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    transform: rotate(45deg);
+    border: 1.5px solid var(--gold-500);
+    background: rgb(0 0 0 / 0.4);
+    transition:
+      background var(--t-fast),
+      box-shadow var(--t-fast);
+  }
+  .dot[aria-current='true']::before {
+    background: var(--gold-gradient);
+    box-shadow: 0 0 10px rgb(232 194 122 / 0.75);
+  }
+  .dot[data-selected='true']::before {
+    outline: 1.5px solid var(--gold-300);
+    outline-offset: 3px;
+  }
+  .position {
+    min-width: 3.2em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-align: center;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .navArrow:focus-visible,
+  .dot:focus-visible,
+  .compareName:focus-visible {
+    outline: 3px solid var(--gold-300);
+    outline-offset: 2px;
+  }
+
+  .compare {
+    display: table;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    font-size: var(--text-sm);
+  }
+  .compareCaption {
+    padding: 0 var(--space-2) var(--space-1);
+    caption-side: top;
+    text-align: left;
     font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--text-faint);
+  }
+  .compare thead th {
+    padding: 0 var(--space-1) 2px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--s-color, var(--text-muted));
+  }
+  .compare thead th svg {
+    margin-right: 0.25em;
+    vertical-align: -0.15em;
+  }
+  .compare abbr {
+    text-decoration: none;
+  }
+  .compare tbody tr > * {
+    background: rgb(255 255 255 / 0.035);
+    transition: background var(--t-fast);
+  }
+  .compare tbody th {
+    padding: 0;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    text-align: left;
+  }
+  .compare tbody td {
+    padding: 0 var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 800;
+    text-align: center;
+    color: var(--s-color);
+    font-variant-numeric: tabular-nums;
+  }
+  .compare tbody td:last-child {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .compare tbody tr[data-in-view='true'] > * {
+    background: rgb(87 63 160 / 0.3);
+  }
+  .compare tbody tr[data-selected='true'] > * {
+    background: rgb(232 194 122 / 0.16);
+    box-shadow:
+      inset 0 1px 0 rgb(232 194 122 / 0.55),
+      inset 0 -1px 0 rgb(232 194 122 / 0.55);
+  }
+  .compareName {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--touch-min);
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--text-strong);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .compareName[aria-pressed='true'] {
+    color: var(--gold-300);
   }
 
   .confirmBar {

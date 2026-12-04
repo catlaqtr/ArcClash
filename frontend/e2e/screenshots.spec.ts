@@ -144,12 +144,16 @@ test.describe('phone 390x844', () => {
 
     await ready(page, '/preview/draft');
     await page.waitForTimeout(1200);
-    await page.getByRole('button', { name: /Sun Lancer/ }).click();
-    await page.getByRole('heading', { level: 1 }).scrollIntoViewIfNeeded();
-    await page.evaluate(() => {
-      window.scrollTo(0, 170);
+    // Select through the comparison table; shows the offer, its navigation, the table and Confirm.
+    await page
+      .getByRole('table', { name: 'Compare all three' })
+      .getByRole('button', { name: 'Sun Lancer' })
+      .click();
+    await page.getByRole('button', { name: 'Confirm pick' }).evaluate((el) => {
+      el.scrollIntoView({ block: 'end' });
+      window.scrollBy(0, 24);
     });
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(700);
     await shot(page, '22-draft-mobile');
 
     await ready(page, '/preview/battlefield');

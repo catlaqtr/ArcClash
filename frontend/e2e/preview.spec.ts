@@ -203,4 +203,45 @@ test.describe('phone width', () => {
     await page.getByRole('button', { name: 'Dismiss the event announcement' }).tap();
     await expect(banner).toHaveCount(0, { timeout: 1_500 });
   });
+
+  test('draft: indicators move through the offer and a comparison lists all three', async ({
+    page,
+  }) => {
+    await page.goto('/preview/draft');
+    const nav = page.getByRole('navigation', { name: 'Offered cards' });
+    const previous = nav.getByRole('button', { name: 'Previous offered card' });
+    const next = nav.getByRole('button', { name: 'Next offered card' });
+    const dot = (n: number) => nav.getByRole('button', { name: new RegExp(`card ${n} of 3$`) });
+
+    await expect(dot(1)).toHaveAttribute('aria-current', 'true');
+    await expect(previous).toBeDisabled();
+    await next.tap();
+    await expect(dot(2)).toHaveAttribute('aria-current', 'true');
+    await dot(3).tap();
+    await expect(dot(3)).toHaveAttribute('aria-current', 'true');
+    await expect(next).toBeDisabled();
+
+    const compare = page.getByRole('table', { name: 'Compare all three' });
+    await expect(compare.getByRole('row')).toHaveCount(4);
+    await expect(compare.getByRole('row', { name: /Mist Runner/ })).toContainText('6510');
+
+    const confirm = page.getByRole('button', { name: 'Confirm pick' });
+    await expect(confirm).toBeDisabled();
+    await compare.getByRole('button', { name: 'Sun Lancer' }).tap();
+    await expect(compare.getByRole('button', { name: 'Sun Lancer' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(dot(1)).toHaveAttribute('aria-current', 'true');
+    await expect(confirm).toBeEnabled();
+  });
+});
+
+test('draft: on a wide screen all three cards show without phone navigation', async ({ page }) => {
+  await page.goto('/preview/draft');
+  await expect(page.getByRole('navigation', { name: 'Offered cards' })).toBeHidden();
+  await expect(page.getByRole('table', { name: 'Compare all three' })).toBeHidden();
+  for (const name of ['Sun Lancer', 'Mist Runner', 'Star Sage']) {
+    await expect(page.getByRole('button', { name: new RegExp(name) }).first()).toBeInViewport();
+  }
 });

@@ -153,3 +153,22 @@ export function EyeOffIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** A chevron pointing right; mirrored with `direction="previous"`. */
+export function ChevronIcon({
+  direction = 'next',
+  ...props
+}: IconProps & { readonly direction?: 'previous' | 'next' }) {
+  return (
+    <Svg
+      {...props}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={direction === 'next' ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7'} />
+    </Svg>
+  );
+}
