@@ -1,7 +1,8 @@
 # ArcClash Plan: First Playable React Frontend
 
-**Status (2026-12-03): approved by the owner. Not started.**
-- It begins after the balance simulation milestone is merged.
+**Status (2026-12-04): F0, F1 and F2 implemented** on `feature/frontend` (local commits, not
+pushed). **F2 awaits the owner's visual approval; F3–F8 are not started.**
+- Approved by the owner on 2026-12-03, after the balance simulation milestone was merged.
 - Work proceeds through **F2, the visual checkpoint**. The remaining screens wait for the owner's
   review of F2.
 - **Scope:** local development only. No public deployment until accounts, authentication and match
@@ -228,6 +229,11 @@ frontend/
   src/art/        procedural portraits and faction emblems
   src/styles/     tokens.css, faction themes
 ```
+
+Implementation note (F2): the preview is `src/preview/` (shell, scenes and their demonstration
+data) rather than a screen in `src/screens/`, so none of it ships into the real screens by
+accident. Presentation settings (motion preference, replay speed) are in `src/settings/`. The beat
+model is `src/duel/stepTimeline.ts`; the presentation queue arrives with F6.
 
 ## 8. Testing
 

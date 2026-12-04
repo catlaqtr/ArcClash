@@ -1,10 +1,14 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-03 with `./mvnw clean verify`: 335 tests, all passing (including the
+**Last verified:** 2026-12-04 with `./mvnw clean verify`: 335 tests, all passing (including the
 balance-simulation smoke and unit tests; the large baseline run is opt-in). This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
 Testcontainers. Coverage: 95% of instructions, 86% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
+
+**Frontend last verified:** 2026-12-04 on `feature/frontend` (local commits, not pushed): format,
+lint, typecheck, 127 unit and component tests, production build, 8 preview and 6 full-stack
+Playwright tests (the latter against the real backend and PostgreSQL), all passing.
 
 This page records what the code actually does, verified by tests. Game rules live in
 `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` and the API contract in `docs/api.md`. Update this page
@@ -20,6 +24,10 @@ against a rule-based CPU (see `docs/api.md`).
 - New matches play ruleset **prototype-2**: faction and battle-order synergies, Chaotic
   Battlefield, and the revised starter deck with Mirror Curse and Spell Shield.
 - Older matches keep ruleset **prototype-1** unchanged.
+
+There is no playable UI yet. The frontend has its foundation (F1) and a visual preview at
+`/preview` on demonstration data (F2), awaiting the owner's visual approval; the real screens
+(F3–F8) come after it.
 
 ## Rules engine (`backend/.../game`, framework-free; enforced by `DomainPurityTest`)
 
@@ -56,7 +64,10 @@ against a rule-based CPU (see `docs/api.md`).
 | Access control | Partial — **prototype only** | Per-match participant tokens (ADR-0002). Not production authentication |
 | Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
 | Accounts / authentication / match ownership | Not started | Required before any public deployment |
-| Frontend | Not started | |
+| Frontend foundation (F1) | Done (local development only) | React + TypeScript + Vite in `frontend/`: Zod-validated API client, credential store, crash- and race-safe match creation across tabs (Web Locks, best-effort lease fallback), version ordering, single-flight commands. See `frontend/README.md` |
+| Frontend visual preview (F2) | Done, **awaiting owner approval** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed |
+| Frontend game screens (F3–F8) | Not started | Wait for the owner's approval of F2 (`docs/plans/frontend-milestone.md`) |
+| Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
 | Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
 | Deployment | Not started | |
@@ -93,6 +104,10 @@ against a rule-based CPU (see `docs/api.md`).
    returns. Nothing is lost (ADR-0004). Upgrade all instances together.
 8. **Not yet in content.** Character abilities, random or forced stance changes and counter
    cancellation exist in the engine but no card uses them yet; Magic Seal is deferred.
+9. **Frontend credentials live in `localStorage`** (local development only). Any script running on
+   the page could read them; the mitigations are no HTML injection, a strict Content Security
+   Policy and no third-party scripts. Accounts with httpOnly cookies replace this before any public
+   deployment (`frontend/README.md`).
 
 ## Progress against the design roadmap (section 16)
 
@@ -104,7 +119,7 @@ against a rule-based CPU (see `docs/api.md`).
 | M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
 | M4 Effect system | Done (prototype-2; abilities infrastructure only) |
 | M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
-| M6 React UI | Not started |
+| M6 React UI | In progress: foundation (F1) and visual preview (F2) done, awaiting owner approval; game screens F3–F8 not started |
 | M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
 | M8 Decks, Championship, public PvE deployment | Not started |
 | M9–M10 PvP, social and competitive | Not started |
@@ -116,6 +131,7 @@ against a rule-based CPU (see `docs/api.md`).
 3. ~~Effect system expansion~~ (done 2026-12-02: ruleset prototype-2).
 4. ~~Balance simulation baseline~~ (done 2026-12-03: measurement only, no content changes).
 5. React + TypeScript frontend with log-driven animations (plan: `docs/plans/frontend-milestone.md`).
+   In progress: F0–F2 done 2026-12-04; F3–F8 wait for the owner's visual approval of F2.
 6. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
    any public deployment.**
 7. Championship API, saved decks, first public PvE deployment.

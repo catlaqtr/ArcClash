@@ -72,6 +72,8 @@ Implementation status lives in `docs/STATUS.md` (verified feature matrix, known 
 - Coverage report: `backend/target/site/jacoco/index.html` after `verify`
 - Run locally: `docker compose up -d` (PostgreSQL on port 5434, password from `.env`), then `POSTGRES_PASSWORD=... ./mvnw spring-boot:run` in `backend/` (API on port 8081)
 - CI: `.github/workflows/backend-ci.yml` runs `./mvnw verify` on pushes to `main` and on pull requests
+- Frontend (`frontend/`, Node 26; see `frontend/README.md`): `npm ci`, then `npm run dev` (http://localhost:5173, proxies `/api` to :8081). Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Browser tests: `npx playwright test --project=preview` (no backend), `--project=fullstack` (backend running). `npm run screenshots` writes preview screenshots to `frontend/screenshots/`. `.github/workflows/frontend-ci.yml` runs the checks and the preview tests
+- Visual preview (demonstration data, no backend): http://localhost:5173/preview
 - Balance simulation (opt-in, measurement only, no Docker): `cd backend && ./mvnw test -Dtest=BalanceBaselineSimulation -Dsimulation.seeds=10000 -Djacoco.skip=true` → `backend/target/simulation/baseline/` (`docs/simulation.md`; baseline in `docs/balance/`). Never change content because of a simulation result without the owner's decision.
 
 ## Code conventions
@@ -94,6 +96,6 @@ Implementation status lives in `docs/STATUS.md` (verified feature matrix, known 
 ## Workflow
 
 - Work on the session/feature branch with small, logical commits; never push, merge, deploy or run destructive operations without the owner's approval.
-- Run `./mvnw verify` before reporting work as done, and report the actual result.
+- Run `./mvnw verify` before reporting work as done (and, for frontend changes, the frontend checks and the relevant Playwright projects), and report the actual result.
 
 **Bottom line:** Know the whole game, implement the owner's requested task faithfully, and do not invent or silently change the game.

@@ -44,6 +44,34 @@ dependencies to exact versions and refuses an unsupported Node version.
 
 3. Open <http://localhost:5173/>.
 
+## Visual preview (F2 checkpoint)
+
+The preview at **<http://localhost:5173/preview>** needs only the dev server (`npm run dev`), with
+no backend, Docker or database. It shows the visual direction on **demonstration data only**: a
+snapshot of the server's public prototype-2 content
+(`src/preview/fixtures/content-prototype-2.json`) and the backend's two stored duel resolutions
+(`resolution-v1.json`, `resolution-v2.json`, byte copies of `backend/src/test/resources/snapshots/`,
+checked by a test). A real match always renders the server's match view; the preview decides
+nothing and makes no API calls.
+
+| Scene       | URL                    | Shows                                                                                                                                                                                                                       |
+| ----------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu        | `/preview`             | Branding, menu, card fan, the four factions                                                                                                                                                                                 |
+| Cards       | `/preview/cards`       | Faction identities and synergies, all 21 characters, 8 magic cards, card states, card backs, 5 events                                                                                                                       |
+| Draft       | `/preview/draft`       | Pick 3 of 5: three offered cards, confirm, the private roster tray, roster synergies                                                                                                                                        |
+| Battlefield | `/preview/battlefield` | Opponent row (hidden hand, fought, magic), score and priority marker, event announcement, stance picker with the counter cycle, optional magic, lock-in                                                                     |
+| Duel        | `/preview/duel`        | Replay of a stored resolution: reveal, synergies, magic, a Spell Shield block, a stat swap, original and final stance, the counter bonus, Duel Power build-up and the winner, with play, step, skip, speed and the text log |
+
+The v2 fixture contains two test-only character-ability sources ("Fixture Ability", "Fixture
+Cancel"). The replay labels them as test fixtures: character abilities are not in the game.
+
+Motion follows the operating system's reduced-motion setting unless the Motion control (System,
+Reduced, Full) overrides it; the choice and the replay speed are the only things the preview
+stores (`arcclash.v1.settings`).
+
+`npm run screenshots` captures the scenes at 1440×900 and on an iPhone 13 profile into
+`screenshots/` (ignored by git).
+
 The dev server listens on `localhost:5173` only and forwards `/api` to the backend on
 `localhost:8081`, so the backend needs no CORS setup. Set `ARCCLASH_API_TARGET` to point the proxy
 somewhere else. On macOS and Linux the commands are the same, with
@@ -51,16 +79,19 @@ somewhere else. On macOS and Linux the commands are the same, with
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Dev server with hot reload on <http://localhost:5173> |
-| `npm run build` | Typecheck and production build into `dist/` |
-| `npm run preview` | Serves `dist/` on <http://localhost:4173> with the production security headers |
-| `npm run typecheck` | `tsc -b` over the app, tests and config files |
-| `npm run lint` | ESLint (type-checked rules); warnings fail |
-| `npm run format` / `format:check` | Prettier |
-| `npm test` | Unit and component tests (Vitest, Testing Library, MSW); no backend needed |
-| `npm run test:e2e` | Playwright browser tests; the `fullstack` project needs the backend running |
+| Command                                   | What it does                                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Dev server with hot reload on <http://localhost:5173>                                                      |
+| `npm run build`                           | Typecheck and production build into `dist/`                                                                |
+| `npm run preview`                         | Serves `dist/` on <http://localhost:4173> with the production security headers; `/preview` works there too |
+| `npm run typecheck`                       | `tsc -b` over the app, tests and config files                                                              |
+| `npm run lint`                            | ESLint (type-checked rules); warnings fail                                                                 |
+| `npm run format` / `format:check`         | Prettier                                                                                                   |
+| `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                 |
+| `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                             |
+| `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                    |
+| `npx playwright test --project=fullstack` | Match creation across tabs against the real backend                                                        |
+| `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                           |
 
 Playwright uses Chromium. Run `npx playwright install chromium` once on a new machine.
 
@@ -71,6 +102,12 @@ src/api/        client.ts (the only module that calls the backend), schemas.ts (
 src/session/    idempotency keys, credential store, local match index, pending creation, cross-tab lock, createMatch
 src/match/      useMatchView (version ordering), single-flight command runner
 src/app/        services and providers, router
+src/styles/     design tokens (colours, type, spacing, card sizes, motion) and global styles
+src/art/        original procedural art: portraits, faction emblems, magic sigils, event scenes, icons
+src/components/ cards, card back, event card and banner, stance picker, counter diagram, scoreboard, power meter, buttons
+src/duel/       stepTimeline.ts (pure: server steps to presentation beats), DuelStage, replay controls
+src/settings/   presentation settings: motion preference and replay speed
+src/preview/    the /preview checkpoint: scenes and their demonstration data
 src/screens/    screens (currently a development landing page)
 e2e/            Playwright tests; e2e/harness is a test-only page served by the dev server
 ```
@@ -79,15 +116,17 @@ e2e/            Playwright tests; e2e/harness is a test-only page served by the 
 
 What this browser stores, all under `localStorage` keys starting with `arcclash.v1.`:
 
-| Key | Content |
-|---|---|
-| `token.<matchId>` | The confirmed participant token of a match |
-| `candidate.<matchId>.<attempt>` | A token received but not yet confirmed (only during creation) |
-| `pending-creation` | The idempotency key and body of an unfinished creation (until confirmed) |
-| `match.<matchId>` | Index entry: ids, dates and the last server-reported status. Never a token or a view |
-| `lease.<name>` | The cross-tab lock fallback (only without Web Locks) |
+| Key                             | Content                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `token.<matchId>`               | The confirmed participant token of a match                                           |
+| `candidate.<matchId>.<attempt>` | A token received but not yet confirmed (only during creation)                        |
+| `pending-creation`              | The idempotency key and body of an unfinished creation (until confirmed)             |
+| `match.<matchId>`               | Index entry: ids, dates and the last server-reported status. Never a token or a view |
+| `lease.<name>`                  | The cross-tab lock fallback (only without Web Locks)                                 |
+| `settings`                      | Motion preference and replay speed. No match data                                    |
 
 Rules the code follows:
+
 - Tokens travel only in the `Authorization: Bearer` header and idempotency keys only in the
   `Idempotency-Key` header. Neither ever appears in a URL, a log, an error message or a screenshot.
   ESLint forbids `console`.
@@ -129,6 +168,7 @@ creating surprise duplicates. The steps (`src/session/createMatch.ts`):
    Never a lost or leaked credential for the match the player continues.
 
 The behaviour is tested in two places:
+
 - `src/session/*.test.ts`, with an in-memory backend emulating the server's rules;
 - `e2e/creation.spec.ts`, with real Chromium tabs against the real backend:
   - a lost response;
