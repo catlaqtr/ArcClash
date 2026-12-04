@@ -6,9 +6,11 @@ PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart
 Testcontainers. Coverage: 95% of instructions, 86% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-04 on `feature/frontend` (local commits, not pushed): format,
-lint, typecheck, 127 unit and component tests, production build, 8 preview and 6 full-stack
-Playwright tests (the latter against the real backend and PostgreSQL), all passing.
+**Frontend last verified:** 2026-12-04 on `feature/frontend` (pushed for the owner's review, no
+pull request): format, lint, typecheck, 132 unit and component tests, production build, 12 preview
+and 6 full-stack Playwright tests (the latter against the real backend and PostgreSQL), all
+passing. The format check and fixture test also pass on a simulated Git for Windows checkout
+(`core.autocrlf=true`).
 
 This page records what the code actually does, verified by tests. Game rules live in
 `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` and the API contract in `docs/api.md`. Update this page
@@ -65,9 +67,9 @@ There is no playable UI yet. The frontend has its foundation (F1) and a visual p
 | Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
 | Accounts / authentication / match ownership | Not started | Required before any public deployment |
 | Frontend foundation (F1) | Done (local development only) | React + TypeScript + Vite in `frontend/`: Zod-validated API client, credential store, crash- and race-safe match creation across tabs (Web Locks, best-effort lease fallback), version ordering, single-flight commands. See `frontend/README.md` |
-| Frontend visual preview (F2) | Done, **awaiting owner approval** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed |
+| Frontend visual preview (F2) | Done, **awaiting owner approval** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed. The owner's preliminary visual decisions (2026-12-04) are recorded in the plan, section 3.1: a dismissible, replayable event announcement (provisional 3.2 s) and phone draft navigation with a comparison of all three offered cards are implemented |
 | Frontend game screens (F3–F8) | Not started | Wait for the owner's approval of F2 (`docs/plans/frontend-milestone.md`) |
-| Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests |
+| Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
 | Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
 | Deployment | Not started | |

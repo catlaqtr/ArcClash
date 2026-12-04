@@ -1,7 +1,7 @@
 # ArcClash Plan: First Playable React Frontend
 
-**Status (2026-12-04): F0, F1 and F2 implemented** on `feature/frontend` (local commits, not
-pushed). **F2 awaits the owner's visual approval; F3–F8 are not started.**
+**Status (2026-12-04): F0, F1 and F2 implemented** on `feature/frontend`, pushed for the owner's
+review (no pull request). **F2 awaits the owner's visual approval; F3–F8 are not started.**
 - Approved by the owner on 2026-12-03, after the balance simulation milestone was merged.
 - Work proceeds through **F2, the visual checkpoint**. The remaining screens wait for the owner's
   review of F2.
@@ -98,6 +98,19 @@ An implemented, running preview, reachable in development at `/preview`, contain
 
 Desktop and mobile widths and reduced motion are shown. Nothing beyond F2 is finalised before the
 owner approves.
+
+### 3.1 Owner's preliminary visual decisions (2026-12-04)
+
+Made before the owner reviews the running preview; card proportions, text density, typography and
+overall visual quality are decided after that review.
+
+| # | Decision | Implementation (F2) |
+|---|---|---|
+| V1 | Keep the dark fantasy arena, gold-on-night theme and distinct faction colours for now | Unchanged |
+| V2 | Card proportions, text density, typography and visual quality: decided after the review | Open |
+| V3 | Keep the 3.2-second event announcement as a **provisional** default; players can dismiss it at once or replay it; the active event and its effect stay accessible throughout the duel | `EVENT_ANNOUNCEMENT_MS`. `EventBanner` closes on its Dismiss button, Escape or a click on it. "Announce the event again" replays it. The event card stays in the battlefield's field panel and in the duel stage for every replay beat. A polite live region announces it to screen readers |
+| V4 | Keep the swipeable mobile draft cards at a readable size; add clear navigation indicators; make all three options easy to compare | On phones: previous/next arrows, one marker per offered card (current card highlighted, selected card outlined), an "n / 3" position, and a table of all three cards with their ATK, DEF and SPD. Choosing a row selects that card. Wide screens show all three cards and no extra controls |
+| V5 | Motion follows the system's accessibility setting by default; players can override it in settings | Already so: the Motion control (System, Reduced, Full) defaults to System |
 
 ## 4. Screens (after F2 approval)
 
