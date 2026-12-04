@@ -11,13 +11,17 @@ import { KnownStepSchema, MatchViewSchema, StepSchema } from './schemas';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+/**
+ * Reads a text file with line endings normalized: the frontend is checked out with LF everywhere
+ * (frontend/.gitattributes), while Git for Windows may check the backend fixtures out with CRLF.
+ */
 function read(...segments: string[]): string {
-  return readFileSync(resolve(here, ...segments), 'utf8');
+  return readFileSync(resolve(here, ...segments), 'utf8').replaceAll('\r\n', '\n');
 }
 
 describe('resolution fixtures', () => {
   it.each(['resolution-v1.json', 'resolution-v2.json'])(
-    '%s is a byte-identical copy of the backend fixture',
+    '%s is an exact copy of the backend fixture, apart from line endings',
     (name) => {
       const copy = read('../preview/fixtures', name);
       expect(copy).toBe(read('../../../backend/src/test/resources/snapshots', name));

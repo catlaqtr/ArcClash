@@ -10,8 +10,9 @@ counter, synergy, effect or winner.
 
 ## Prerequisites
 
-- **Node.js 26 LTS** (`.nvmrc`; `package.json` enforces `>=26.13.0 <27`). On Windows install it
-  from nodejs.org or with `nvm-windows` (`nvm install 26.14.0`, then `nvm use 26.14.0`).
+- **Node.js 26 LTS**, version **26.14.0** (`.nvmrc`; `package.json` enforces `>=26.13.0 <27` and
+  `.npmrc` refuses other versions; CI reads `.nvmrc`). On Windows, see
+  [Windows: run the visual preview](#windows-run-the-visual-preview).
 - For anything that talks to the server: Docker Desktop and JDK 21, as described in the
   [root README](../README.md).
 
@@ -50,16 +51,16 @@ The preview at **<http://localhost:5173/preview>** needs only the dev server (`n
 no backend, Docker or database. It shows the visual direction on **demonstration data only**: a
 snapshot of the server's public prototype-2 content
 (`src/preview/fixtures/content-prototype-2.json`) and the backend's two stored duel resolutions
-(`resolution-v1.json`, `resolution-v2.json`, byte copies of `backend/src/test/resources/snapshots/`,
-checked by a test). A real match always renders the server's match view; the preview decides
-nothing and makes no API calls.
+(`resolution-v1.json`, `resolution-v2.json`, exact copies of
+`backend/src/test/resources/snapshots/` apart from line endings, checked by a test). A real match
+always renders the server's match view; the preview decides nothing and makes no API calls.
 
 | Scene       | URL                    | Shows                                                                                                                                                                                                                       |
 | ----------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Menu        | `/preview`             | Branding, menu, card fan, the four factions                                                                                                                                                                                 |
 | Cards       | `/preview/cards`       | Faction identities and synergies, all 21 characters, 8 magic cards, card states, card backs, 5 events                                                                                                                       |
-| Draft       | `/preview/draft`       | Pick 3 of 5: three offered cards, confirm, the private roster tray, roster synergies                                                                                                                                        |
-| Battlefield | `/preview/battlefield` | Opponent row (hidden hand, fought, magic), score and priority marker, event announcement, stance picker with the counter cycle, optional magic, lock-in                                                                     |
+| Draft       | `/preview/draft`       | Pick 3 of 5: three offered cards, confirm, the private roster tray, roster synergies. On a phone the cards swipe, with arrows, position markers and a table comparing all three                                             |
+| Battlefield | `/preview/battlefield` | Opponent row (hidden hand, fought, magic), score and priority marker, event announcement (dismiss or replay it; the event stays on the board), stance picker with the counter cycle, optional magic, lock-in                |
 | Duel        | `/preview/duel`        | Replay of a stored resolution: reveal, synergies, magic, a Spell Shield block, a stat swap, original and final stance, the counter bonus, Duel Power build-up and the winner, with play, step, skip, speed and the text log |
 
 The v2 fixture contains two test-only character-ability sources ("Fixture Ability", "Fixture
@@ -76,6 +77,76 @@ The dev server listens on `localhost:5173` only and forwards `/api` to the backe
 `localhost:8081`, so the backend needs no CORS setup. Set `ARCCLASH_API_TARGET` to point the proxy
 somewhere else. On macOS and Linux the commands are the same, with
 `POSTGRES_PASSWORD=<your password> ./mvnw spring-boot:run` for the backend.
+
+## Windows: run the visual preview
+
+These steps need only Git and Node.js: no Docker, JDK or backend. Use PowerShell.
+
+1. **Get the branch.** In an existing clone (commit or stash local changes first):
+
+   ```powershell
+   cd <path to your ArcClash clone>
+   git fetch origin feature/frontend
+   git switch feature/frontend
+   git pull
+   ```
+
+   Without a clone, run `git clone https://github.com/catlaqtr/ArcClash.git`, then
+   `cd ArcClash` and `git switch feature/frontend`.
+
+   `frontend/.gitattributes` checks the frontend out with LF line endings, which the formatting
+   check expects, even with Git for Windows' default `core.autocrlf=true`.
+
+2. **Install Node.js 26.14.0** (the version in `frontend/.nvmrc`). Either:
+   - the Windows installer for exactly this version:
+     <https://nodejs.org/dist/v26.14.0/node-v26.14.0-x64.msi> (`node-v26.14.0-arm64.msi` on ARM
+     machines), or
+   - **nvm-windows**. It does not read `.nvmrc`, so name the version. `nvm use` may need an
+     Administrator terminal.
+
+     ```powershell
+     nvm install 26.14.0
+     nvm use 26.14.0
+     ```
+
+   Open a new PowerShell window and check:
+
+   ```powershell
+   node --version   # v26.14.0
+   npm --version    # 11.21.3 (bundled with Node 26.14.0)
+   ```
+
+   If PowerShell reports that running scripts is disabled (`npm.ps1`), allow local scripts once
+   with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or call `npm.cmd` and `npx.cmd`
+   instead.
+
+3. **Install the dependencies** (exact versions from `package-lock.json`):
+
+   ```powershell
+   cd frontend
+   npm ci
+   ```
+
+4. **Run the preview:**
+
+   ```powershell
+   npm run dev
+   ```
+
+   Open <http://localhost:5173/preview>. Stop the server with `Ctrl+C`.
+
+5. **Generate the screenshots.** Install Playwright's Chromium once (the build that matches the
+   pinned `@playwright/test`), then capture. A dev server that is already running is reused,
+   otherwise one is started and stopped automatically.
+
+   ```powershell
+   npx playwright install chromium
+   npm run screenshots
+   ```
+
+   The 23 PNGs land in `frontend\screenshots\`: 16 desktop at 1440×900 (2× pixel density) and 7
+   phone at 390×844 (iPhone 13 profile, 3×). `npx playwright test --project=preview` runs the preview's browser
+   tests the same way.
 
 ## Scripts
 
