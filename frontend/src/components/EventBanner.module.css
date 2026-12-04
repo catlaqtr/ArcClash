@@ -1,17 +1,74 @@
+/* Over the viewport, so the announcement is seen however far the page is scrolled. */
 .region {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 30;
   display: grid;
-  place-items: center;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
   pointer-events: none;
-  z-index: 5;
 }
 
 .veil {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-lg);
   background: radial-gradient(70% 60% at 50% 50%, rgb(7 6 13 / 0.7), rgb(7 6 13 / 0.35));
+}
+
+.veil[data-dismissible],
+.banner[data-dismissible] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.dismiss {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--touch-min);
+  padding: 0 1.1rem;
+  border: 1px solid rgb(232 194 122 / 0.55);
+  border-radius: 999px;
+  background: rgb(12 9 26 / 0.9);
+  color: var(--gold-300);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.dismiss:hover {
+  border-color: var(--gold-300);
+  background: rgb(40 30 70 / 0.95);
+}
+
+.dismiss:focus-visible {
+  outline: 3px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+.key {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+/* No Escape key on touch screens. */
+@media (pointer: coarse) {
+  .key {
+    display: none;
+  }
 }
 
 .banner {

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { Stance } from '../../api/schemas';
 import { ArcSigil } from '../../art/ArcSigil';
@@ -29,6 +29,9 @@ import styles from './BattlefieldScene.module.css';
 
 const OPPONENT_HIDDEN_FIGHTERS = 3;
 
+/** How long the event announcement stays up unless dismissed. Provisional default (owner, F2). */
+const EVENT_ANNOUNCEMENT_MS = 3200;
+
 export function BattlefieldScene() {
   const activeEvent = event(DEMO.event);
   const [fighter, setFighter] = useState<string | null>('ninja_mist_runner');
@@ -44,7 +47,7 @@ export function BattlefieldScene() {
     }
     const timer = setTimeout(() => {
       setBanner(false);
-    }, 3200);
+    }, EVENT_ANNOUNCEMENT_MS);
     return () => {
       clearTimeout(timer);
     };
@@ -66,6 +69,9 @@ export function BattlefieldScene() {
     setLocked(false);
     setOpponentReady(false);
   };
+  const dismissBanner = useCallback(() => {
+    setBanner(false);
+  }, []);
 
   const chosen = fighter === null ? null : character(fighter);
   const synergiesOf = (id: string) =>
@@ -76,7 +82,12 @@ export function BattlefieldScene() {
   return (
     <div className={styles.board}>
       <h1 className="visually-hidden">Battlefield: set 1, duel 3</h1>
-      <EventBanner event={activeEvent} visible={banner} label="Duel 3 battlefield event" />
+      <EventBanner
+        event={activeEvent}
+        visible={banner}
+        label="Duel 3 battlefield event"
+        onDismiss={dismissBanner}
+      />
 
       {/* --- opponent ------------------------------------------------------------------------ */}
       <section className={styles.opponent} aria-labelledby="opp-title">

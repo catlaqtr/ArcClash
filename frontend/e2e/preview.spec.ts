@@ -79,8 +79,32 @@ test('draft: choose an offered card with the keyboard and confirm it', async ({ 
   await expect(page.getByText('Mist Runner joins your team.')).toBeVisible();
 });
 
+test('battlefield: the event announcement can be dismissed at once and replayed', async ({
+  page,
+}) => {
+  await page.goto('/preview/battlefield');
+  const dismiss = page.getByRole('button', { name: 'Dismiss the event announcement' });
+  await expect(dismiss).toBeVisible();
+
+  // Escape closes it well before the provisional 3.2 s default.
+  await page.keyboard.press('Escape');
+  await expect(dismiss).toHaveCount(0, { timeout: 1_500 });
+
+  // The active event and its effect stay on the board while the announcement is closed.
+  const board = page.getByRole('region', { name: 'Battlefield' });
+  await expect(board.getByText('Wind Festival')).toBeVisible();
+  await expect(board.getByText('Ninja fighters gain +1 SPD.')).toBeVisible();
+
+  // Replay it, then close it with the button.
+  await page.getByRole('button', { name: 'Announce the event again' }).click();
+  await expect(dismiss).toBeVisible();
+  await dismiss.click();
+  await expect(dismiss).toHaveCount(0, { timeout: 1_500 });
+});
+
 test('battlefield: stance by arrow keys, lock in, then the opponent locks in', async ({ page }) => {
   await page.goto('/preview/battlefield');
+  await page.getByRole('button', { name: 'Dismiss the event announcement' }).click();
   const speed = page.getByRole('radio', { name: /^Speed/ });
   await expect(speed).toHaveAttribute('aria-checked', 'true');
   await speed.focus();
@@ -170,5 +194,13 @@ test.describe('phone width', () => {
       );
       expect(overflow, scene.path).toBeLessThanOrEqual(0);
     }
+  });
+
+  test('the event announcement appears on screen, not further down the board', async ({ page }) => {
+    await page.goto('/preview/battlefield');
+    const banner = page.locator('[aria-hidden="true"]', { hasText: 'Ninja fighters gain +1 SPD.' });
+    await expect(banner.first()).toBeInViewport();
+    await page.getByRole('button', { name: 'Dismiss the event announcement' }).tap();
+    await expect(banner).toHaveCount(0, { timeout: 1_500 });
   });
 });

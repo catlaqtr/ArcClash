@@ -1,37 +1,71 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { useEffect } from 'react';
 
 import type { BattlefieldEvent } from './types';
 import styles from './EventBanner.module.css';
 
 /**
- * The announcement shown when a duel's event is revealed: a ribbon sweeps across the arena.
- * Rendered in a polite live region so the event is also read out.
+ * The announcement shown when a duel's event is revealed: a ribbon sweeps across the screen.
+ *
+ * - It sits over the viewport, so it is seen wherever the page is scrolled.
+ * - With `onDismiss`, players can close it at once: the Dismiss button, Escape, or a click
+ *   anywhere on it. When it hides is the caller's decision (a timer, a replay button).
+ * - Screen readers hear the event through a persistent polite live region; the visual ribbon is
+ *   hidden from them so it is not read twice.
  */
 export function EventBanner({
   event,
   visible,
   label = 'Battlefield event',
+  onDismiss,
 }: {
   event: BattlefieldEvent | null;
   visible: boolean;
   label?: string;
+  onDismiss?: () => void;
 }) {
+  const shown = visible && event !== null;
+
+  useEffect(() => {
+    if (!shown || onDismiss === undefined) {
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onDismiss();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [shown, onDismiss]);
+
   return (
-    <div className={styles.region} aria-live="polite">
+    <div className={styles.region}>
+      <p className="visually-hidden" aria-live="polite">
+        {shown ? `${label}: ${event.name}. ${event.description}` : ''}
+      </p>
       <AnimatePresence>
-        {visible && event !== null && (
+        {shown && (
           <motion.span
             key="veil"
             className={styles.veil}
+            data-dismissible={onDismiss === undefined ? undefined : 'true'}
+            aria-hidden="true"
+            onClick={onDismiss}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.4 } }}
           />
         )}
-        {visible && event !== null && (
+        {shown && (
           <motion.div
             key={event.id}
             className={styles.banner}
+            data-dismissible={onDismiss === undefined ? undefined : 'true'}
+            aria-hidden="true"
+            onClick={onDismiss}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.4 } }}
@@ -67,6 +101,23 @@ export function EventBanner({
               {event.description}
             </motion.span>
           </motion.div>
+        )}
+        {shown && onDismiss !== undefined && (
+          <motion.button
+            key="dismiss"
+            type="button"
+            className={styles.dismiss}
+            aria-label="Dismiss the event announcement"
+            onClick={onDismiss}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.6, duration: 0.3 } }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          >
+            Dismiss
+            <kbd className={styles.key} aria-hidden="true">
+              Esc
+            </kbd>
+          </motion.button>
         )}
       </AnimatePresence>
     </div>
