@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { createApiClient, type ApiClient } from '../api/client';
 import { failureAction } from '../api/problems';
 import type { MatchView } from '../api/schemas';
+import { PresentationStore } from '../duel/presentationQueue';
 import { createCommandRunner, type CommandRunner } from '../match/commands';
 import { acceptView, matchQueryKey } from '../match/viewOrdering';
 import { CredentialStore } from '../session/credentialStore';
@@ -19,13 +20,15 @@ export interface Services {
   readonly credentials: CredentialStore;
   readonly index: MatchIndex;
   readonly pending: PendingCreationStore;
+  /** Which resolved duels this browser has already presented (presentation state only). */
+  readonly presentation: PresentationStore;
   readonly locks: LockRunner;
   readonly queryClient: QueryClient;
   readonly commands: CommandRunner;
   /** Stores a server view unless a newer one is cached, and updates the local match index. */
   readonly acceptView: (view: MatchView) => MatchView;
   readonly creation: CreationDeps;
-  /** Removes one match's token, candidates, index entry and cached view from this browser. */
+  /** Removes one match's token, candidates, index entry, replay marker and cached view. */
   readonly forgetMatch: (matchId: string) => void;
   /** Removes every stored ArcClash match, credential and unfinished creation from this browser. */
   readonly forgetAll: () => void;
@@ -61,6 +64,7 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
   const credentials = new CredentialStore(store);
   const index = new MatchIndex(store);
   const pending = new PendingCreationStore(store);
+  const presentation = new PresentationStore(store);
   const locks = overrides.locks ?? defaultLocks(store);
   const queryClient = overrides.queryClient ?? createQueryClient();
 
@@ -76,6 +80,7 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
     credentials,
     index,
     pending,
+    presentation,
     locks,
     queryClient,
     commands: createCommandRunner({ api, token: (id) => credentials.token(id), onView: accept }),
@@ -84,6 +89,7 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
     forgetMatch(matchId) {
       credentials.forget(matchId);
       index.remove(matchId);
+      presentation.forget(matchId);
       queryClient.removeQueries({ queryKey: matchQueryKey(matchId) });
     },
     forgetAll() {

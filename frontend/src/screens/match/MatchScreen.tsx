@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { isMatchId } from '../../api/client';
@@ -9,12 +10,14 @@ import { useOnline } from '../../app/useOnline';
 import { Notice } from '../../components/Notice';
 import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
 import { StatusPanel } from '../../components/StatusPanel';
+import { initialQueue, nextPending, type QueueState } from '../../duel/presentationQueue';
 import { nextDuelNumber, screenFor } from '../../match/phase';
 import { useMatchView } from '../../match/useMatchView';
 import { DraftScreen } from './DraftScreen';
 import { DuelScreen } from './DuelScreen';
 import { EventChoiceScreen } from './EventChoiceScreen';
 import { MagicSelectionScreen } from './MagicSelectionScreen';
+import { RevealScreen, type RevealMode } from './RevealScreen';
 import styles from './Match.module.css';
 
 /** `/match/:matchId`: loads this browser's token for the match and shows what the server awaits. */
@@ -95,9 +98,60 @@ function MatchLoader({ matchId }: { matchId: string }) {
 }
 
 function MatchPhase({ view }: { view: MatchView }) {
-  const screen = screenFor(view, null);
+  const services = useServices();
+  const matchId = view.matchId;
+  const [queue, setQueue] = useState<QueueState>(() =>
+    initialQueue(services.presentation.get(matchId), view),
+  );
+  // The answer to "watch or show the result" for duels resolved before the page opened.
+  const [resumeMode, setResumeMode] = useState<RevealMode | null>(null);
+  useEffect(() => {
+    // Remember where a match this browser had never presented starts (the store never decreases).
+    services.presentation.set(matchId, queue.presented);
+  }, [services, matchId, queue.presented]);
+
+  // Another tab of this browser may have presented duels meanwhile: never show them again here.
+  const presented = Math.max(queue.presented, services.presentation.get(matchId) ?? 0);
+  const pending = nextPending(view, { ...queue, presented });
+  const screen = screenFor(view, pending?.duel ?? null);
+
+  // A new screen starts at the top with focus at the start of the content (as a navigation does).
+  const screenKey = [
+    screen,
+    view.setNumber,
+    view.duelNumber,
+    view.draft?.pickNumber,
+    pending?.duel.duelNumber,
+  ].join(':');
+  const shownKey = useRef(screenKey);
+  useEffect(() => {
+    if (shownKey.current === screenKey) {
+      return;
+    }
+    shownKey.current = screenKey;
+    window.scrollTo({ top: 0 });
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, [screenKey]);
+
   // Each set, pick and duel gets fresh local selections (the keys below).
   switch (screen) {
+    case 'reveal':
+      return pending === null ? null : (
+        <RevealScreen
+          key={`${pending.duel.setNumber.toString()}:${pending.duel.duelNumber.toString()}`}
+          view={view}
+          pending={pending}
+          resumeMode={resumeMode}
+          onDone={(mode) => {
+            if (pending.resumed) {
+              setResumeMode(mode);
+            }
+            const next = presented + 1;
+            services.presentation.set(matchId, next);
+            setQueue((current) => ({ ...current, presented: next }));
+          }}
+        />
+      );
     case 'draft':
       return <DraftScreen view={view} />;
     case 'magic':

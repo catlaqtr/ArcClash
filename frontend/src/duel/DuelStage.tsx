@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useRef, useEffect } from 'react';
+import { useMemo, useRef, useEffect, type ReactNode } from 'react';
 
 import type { DuelResult, DuelSide, PlayerSide, Stance } from '../api/schemas';
 import { ArcSigil } from '../art/ArcSigil';
@@ -35,6 +35,10 @@ export interface DuelStageProps {
   readonly magicLook?: (magicId: string) => MagicLook;
   /** An optional note for a chip's source, e.g. to label test-fixture sources in the preview. */
   readonly annotate?: (chip: Chip) => string | null;
+  /** Open on the final state instead of playing from the start. */
+  readonly startAtEnd?: boolean;
+  /** Shown under the winner once the replay has reached the end (e.g. a Continue button). */
+  readonly whenFinished?: ReactNode;
 }
 
 const other = (side: PlayerSide): PlayerSide =>
@@ -50,6 +54,8 @@ export function DuelStage({
   opponentLabel = 'Opponent',
   magicLook,
   annotate,
+  startAtEnd = false,
+  whenFinished,
 }: DuelStageProps) {
   const settings = usePresentation();
   const opponent = other(you);
@@ -66,7 +72,7 @@ export function DuelStage({
       }),
     [duel, you, opponentLabel],
   );
-  const replay = useReplay(beats, settings.speed);
+  const replay = useReplay(beats, settings.speed, { atEnd: startAtEnd });
   const stage = useMemo(() => stageAt(beats, replay.cursor), [beats, replay.cursor]);
   const current: Beat | null = stage.beat;
 
@@ -90,6 +96,9 @@ export function DuelStage({
           <p className={styles.caption} aria-hidden="true">
             {current?.narration ?? 'Both fighters were committed in secret. Revealing…'}
           </p>
+          {replay.finished && whenFinished !== undefined && (
+            <div className={styles.finished}>{whenFinished}</div>
+          )}
         </div>
         <Fighter
           seat="opponent"

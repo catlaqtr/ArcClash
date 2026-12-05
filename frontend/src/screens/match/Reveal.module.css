@@ -1,0 +1,10 @@
+.reveal {
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-xl);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
