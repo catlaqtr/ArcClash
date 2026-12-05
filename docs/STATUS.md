@@ -28,8 +28,8 @@ against a rule-based CPU (see `docs/api.md`).
 - Older matches keep ruleset **prototype-1** unchanged.
 
 There is no playable UI yet. The frontend has its foundation (F1) and a visual preview at
-`/preview` on demonstration data (F2), awaiting the owner's visual approval; the real screens
-(F3–F8) come after it.
+`/preview` on demonstration data (F2), **approved by the owner on 2026-12-05**; the real screens
+(F3–F8) are in progress.
 
 ## Rules engine (`backend/.../game`, framework-free; enforced by `DomainPurityTest`)
 
@@ -67,8 +67,8 @@ There is no playable UI yet. The frontend has its foundation (F1) and a visual p
 | Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
 | Accounts / authentication / match ownership | Not started | Required before any public deployment |
 | Frontend foundation (F1) | Done (local development only) | React + TypeScript + Vite in `frontend/`: Zod-validated API client, credential store, crash- and race-safe match creation across tabs (Web Locks, best-effort lease fallback), version ordering, single-flight commands. See `frontend/README.md` |
-| Frontend visual preview (F2) | Done, **awaiting owner approval** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed. The owner's preliminary visual decisions (2026-12-04) are recorded in the plan, section 3.1: a dismissible, replayable event announcement (provisional 3.2 s) and phone draft navigation with a comparison of all three offered cards are implemented |
-| Frontend game screens (F3–F8) | Not started | Wait for the owner's approval of F2 (`docs/plans/frontend-milestone.md`) |
+| Frontend visual preview (F2) | Done, **approved by the owner 2026-12-05** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed. The owner's preliminary visual decisions (2026-12-04) are recorded in the plan, section 3.1: a dismissible, replayable event announcement (provisional 3.2 s) and phone draft navigation with a comparison of all three offered cards are implemented. The owner approved the visual direction on 2026-12-05 (plan, section 3.2) |
+| Frontend game screens (F3–F8) | In progress | Approved by the owner on 2026-12-05 (`docs/plans/frontend-milestone.md`) |
 | Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
 | Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
@@ -122,7 +122,7 @@ There is no playable UI yet. The frontend has its foundation (F1) and a visual p
 | M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
 | M4 Effect system | Done (prototype-2; abilities infrastructure only) |
 | M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
-| M6 React UI | In progress: foundation (F1) and visual preview (F2) done, awaiting owner approval; game screens F3–F8 not started |
+| M6 React UI | In progress: foundation (F1) and visual preview (F2) done, F2 approved 2026-12-05; game screens F3–F8 in progress |
 | M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
 | M8 Decks, Championship, public PvE deployment | Not started |
 | M9–M10 PvP, social and competitive | Not started |
@@ -134,7 +134,7 @@ There is no playable UI yet. The frontend has its foundation (F1) and a visual p
 3. ~~Effect system expansion~~ (done 2026-12-02: ruleset prototype-2).
 4. ~~Balance simulation baseline~~ (done 2026-12-03: measurement only, no content changes).
 5. React + TypeScript frontend with log-driven animations (plan: `docs/plans/frontend-milestone.md`).
-   In progress: F0–F2 done 2026-12-04; F3–F8 wait for the owner's visual approval of F2.
+   In progress: F0–F2 done 2026-12-04; the owner approved F2 and F3–F8 on 2026-12-05.
 6. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
    any public deployment.**
 7. Championship API, saved decks, first public PvE deployment.

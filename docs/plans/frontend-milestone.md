@@ -1,10 +1,11 @@
 # ArcClash Plan: First Playable React Frontend
 
-**Status (2026-12-04): F0, F1 and F2 implemented** on `feature/frontend`, pushed for the owner's
-review (no pull request). **F2 awaits the owner's visual approval; F3–F8 are not started.**
+**Status (2026-12-05): F2 approved by the owner; F3–F8 approved and in progress** on
+`feature/frontend` (no pull request).
 - Approved by the owner on 2026-12-03, after the balance simulation milestone was merged.
-- Work proceeds through **F2, the visual checkpoint**. The remaining screens wait for the owner's
-  review of F2.
+- F0, F1 and F2 implemented 2026-12-04. The owner reviewed the running preview locally and
+  **approved F2 on 2026-12-05** (section 3.2), together with F3–F8, to be implemented without a
+  further approval between steps.
 - **Scope:** local development only. No public deployment until accounts, authentication and match
   ownership exist (Milestone 7, ADR-0002).
 
@@ -107,10 +108,23 @@ overall visual quality are decided after that review.
 | # | Decision | Implementation (F2) |
 |---|---|---|
 | V1 | Keep the dark fantasy arena, gold-on-night theme and distinct faction colours for now | Unchanged |
-| V2 | Card proportions, text density, typography and visual quality: decided after the review | Open |
+| V2 | Card proportions, text density, typography and visual quality: decided after the review | Settled 2026-12-05: kept as implemented (section 3.2) |
 | V3 | Keep the 3.2-second event announcement as a **provisional** default; players can dismiss it at once or replay it; the active event and its effect stay accessible throughout the duel | `EVENT_ANNOUNCEMENT_MS`. `EventBanner` closes on its Dismiss button, Escape or a click on it. "Announce the event again" replays it. The event card stays in the battlefield's field panel and in the duel stage for every replay beat. A polite live region announces it to screen readers |
 | V4 | Keep the swipeable mobile draft cards at a readable size; add clear navigation indicators; make all three options easy to compare | On phones: previous/next arrows, one marker per offered card (current card highlighted, selected card outlined), an "n / 3" position, and a table of all three cards with their ATK, DEF and SPD. Choosing a row selects that card. Wide screens show all three cards and no extra controls |
 | V5 | Motion follows the system's accessibility setting by default; players can override it in settings | Already so: the Motion control (System, Reduced, Full) defaults to System |
+
+### 3.2 Owner approval of F2 (2026-12-05)
+
+The owner reviewed the running preview locally and **approved the current visual direction**.
+F2 is complete. This settles V2:
+
+| # | Decision |
+|---|---|
+| A1 | Keep the current visual identity: the dark fantasy arena and gold-on-night theme |
+| A2 | Keep the current card proportions and text density, the typography (Cinzel display, Inter body) and the faction colours |
+| A3 | Keep the battlefield layout (opponent above, field in the centre, own team and commands below) and the animation direction of the duel replay |
+| A4 | Implement F3–F8 (section 9) without a further approval between the steps. Scope stays a locally playable PvE Quick Duel: no Championship, deck building, character abilities, accounts, multiplayer, ranking, social features, monetization or deployment |
+| A5 | Keep the `/preview` demonstration for development and visual testing |
 
 ## 4. Screens (after F2 approval)
 
