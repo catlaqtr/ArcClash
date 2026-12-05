@@ -67,7 +67,7 @@ describe('duel board', () => {
     await userEvent.click(within(team).getByRole('button', { name: /Mist Runner/ }));
     await userEvent.click(screen.getByRole('radio', { name: /^Speed/ }));
     await userEvent.click(screen.getByRole('button', { name: /Flame Blade/ }));
-    expect(screen.getByText('Mist Runner Â· Speed Â· Flame Blade')).toBeInTheDocument();
+    expect(screen.getByText('Mist Runner · Speed · Flame Blade')).toBeInTheDocument();
 
     await userEvent.click(lockIn);
     await waitFor(() => {
