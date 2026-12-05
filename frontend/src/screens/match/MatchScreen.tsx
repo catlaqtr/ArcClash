@@ -11,6 +11,8 @@ import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
 import { StatusPanel } from '../../components/StatusPanel';
 import { screenFor } from '../../match/phase';
 import { useMatchView } from '../../match/useMatchView';
+import { DraftScreen } from './DraftScreen';
+import { MagicSelectionScreen } from './MagicSelectionScreen';
 import styles from './Match.module.css';
 
 /** `/match/:matchId`: loads this browser's token for the match and shows what the server awaits. */
@@ -93,6 +95,10 @@ function MatchLoader({ matchId }: { matchId: string }) {
 function MatchPhase({ view }: { view: MatchView }) {
   const screen = screenFor(view, null);
   switch (screen) {
+    case 'draft':
+      return <DraftScreen view={view} />;
+    case 'magic':
+      return <MagicSelectionScreen view={view} />;
     case 'legacy':
       return (
         <StatusPanel
