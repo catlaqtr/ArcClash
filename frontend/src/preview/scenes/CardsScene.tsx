@@ -8,7 +8,7 @@ import { effectsText } from '../../components/effectText';
 import { EventCard } from '../../components/EventCard';
 import { MagicCard, type MagicCardState } from '../../components/MagicCard';
 import { CONTENT, character, charactersOf, FACTIONS, lookOf, magic } from '../demoData';
-import scene from './scene.module.css';
+import scene from '../../screens/page.module.css';
 import styles from './CardsScene.module.css';
 
 const SWATCHES = [

@@ -4,7 +4,7 @@ import type { PlayerSide } from '../../api/schemas';
 import { Segmented } from '../../components/Segmented';
 import { DuelStage } from '../../duel/DuelStage';
 import { DEMO_DUELS, magicLook } from '../demoData';
-import scene from './scene.module.css';
+import scene from '../../screens/page.module.css';
 import styles from './DuelScene.module.css';
 
 const SEATS = [

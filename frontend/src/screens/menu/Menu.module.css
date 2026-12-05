@@ -135,8 +135,52 @@
 }
 
 .note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   font-size: var(--text-xs);
   color: var(--text-faint);
+}
+
+/* Main menu only: the server line, the continue hint and errors under the menu. */
+.serverLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.serverDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--positive);
+  box-shadow: 0 0 8px var(--positive);
+}
+.serverLine[data-state='connecting'] .serverDot {
+  background: var(--stance-speed);
+  box-shadow: 0 0 8px var(--stance-speed);
+}
+.serverLine[data-state='down'] .serverDot {
+  background: var(--negative);
+  box-shadow: 0 0 8px var(--negative);
+}
+.alert {
+  max-width: 28rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgb(255 122 122 / 0.45);
+  border-radius: var(--radius-sm);
+  background: rgb(122 23 23 / 0.35);
+  color: var(--mist-100);
+  font-size: var(--text-sm);
+}
+.continueMeta {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.8;
 }
 
 /* --- card fan ------------------------------------------------------------------------------ */
@@ -252,4 +296,18 @@
   .factions {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.inlineButton {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--gold-300);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-transform: uppercase;
+  cursor: pointer;
 }

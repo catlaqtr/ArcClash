@@ -410,6 +410,7 @@ export type Content = z.infer<typeof ContentSchema>;
 export type Problem = z.infer<typeof ProblemSchema>;
 export type Awaiting = z.infer<typeof AwaitingSchema>;
 export type MatchMode = z.infer<typeof MatchModeSchema>;
+export type MatchStatus = z.infer<typeof MatchStatusSchema>;
 
 /** True for the step types this client knows how to present. */
 export function isKnownStep(step: Step): step is KnownStep {

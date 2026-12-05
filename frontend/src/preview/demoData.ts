@@ -10,11 +10,11 @@ import {
   PlayerSideSchema,
   type Card,
   type DuelResult,
-  type Effect,
   type MagicCard,
   type YourSynergies,
 } from '../api/schemas';
-import type { MagicLook, MagicTone } from '../art/magicTone';
+import { FACTION_ORDER } from '../art/factions';
+import { lookOf, type MagicLook } from '../art/magicTone';
 import type { BattlefieldEvent } from '../components/types';
 import contentJson from './fixtures/content-prototype-2.json';
 import resolutionV1 from './fixtures/resolution-v1.json';
@@ -27,7 +27,8 @@ import resolutionV2 from './fixtures/resolution-v2.json';
  */
 
 export const CONTENT = ContentSchema.parse(contentJson);
-export const FACTIONS = ['Ninja', 'Pirate', 'Knight', 'Mage'] as const;
+export const FACTIONS = FACTION_ORDER;
+export { lookOf, toneOf } from '../art/magicTone';
 
 function find<T extends { id: string }>(items: readonly T[], id: string, what: string): T {
   const item = items.find((candidate) => candidate.id === id);
@@ -42,26 +43,6 @@ export const magic = (id: string): MagicCard => find(CONTENT.magic, id, 'magic')
 export const event = (id: string): BattlefieldEvent => find(CONTENT.events, id, 'event');
 export const charactersOf = (faction: string): Card[] =>
   CONTENT.characters.filter((c) => c.factions.includes(faction));
-
-/** How a magic card reads at a glance, from its printed effects. */
-export function toneOf(effects: readonly Effect[]): MagicTone {
-  if (effects.some((e) => e.kind === 'SHIELD')) {
-    return 'ward';
-  }
-  if (effects.some((e) => e.kind === 'SWAP')) {
-    return 'warp';
-  }
-  return effects.some((e) => e.target === 'OPPONENT' || (e.amount ?? 0) < 0) ? 'hex' : 'boon';
-}
-
-/** Tone and, for a single-stat card, the stat it changes. */
-export function lookOf(effects: readonly Effect[]): MagicLook {
-  const stats = new Set(
-    effects.flatMap((e) => (e.kind === 'STAT_CHANGE' && e.stat !== undefined ? [e.stat] : [])),
-  );
-  const [only] = stats;
-  return { tone: toneOf(effects), stat: stats.size === 1 && only !== undefined ? only : null };
-}
 
 export const magicLook = (id: string): MagicLook =>
   lookOf(find(CONTENT.magic, id, 'magic').effects);

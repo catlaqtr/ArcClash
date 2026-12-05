@@ -9,7 +9,7 @@ import { PlaqueButton } from '../../components/Plaque';
 import { STAT_LABEL, STAT_ORDER, STAT_SHORT, statValue } from '../../components/stats';
 import { usePresentation } from '../../settings/presentationSettings';
 import { character, DRAFT_DEMO, DRAFT_SYNERGIES } from '../demoData';
-import scene from './scene.module.css';
+import scene from '../../screens/page.module.css';
 import styles from './DraftScene.module.css';
 
 const ROSTER_SIZE = 5;

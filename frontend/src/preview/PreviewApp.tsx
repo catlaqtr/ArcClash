@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router';
 
 import { ArcSigil } from '../art/ArcSigil';
 import { Segmented } from '../components/Segmented';
+import shell from '../app/Shell.module.css';
 import { usePresentation, type MotionPreference } from '../settings/presentationSettings';
 import styles from './PreviewApp.module.css';
 
@@ -56,24 +57,24 @@ export function PreviewApp() {
   }, [pathname]);
 
   return (
-    <div className={styles.shell}>
-      <a className={styles.skip} href="#preview-main">
+    <div className={shell.shell}>
+      <a className={shell.skip} href="#preview-main">
         Skip to content
       </a>
-      <header className={styles.topbar}>
-        <Link to="/preview" className={styles.brand}>
+      <header className={shell.topbar}>
+        <Link to="/preview" className={shell.brand}>
           <ArcSigil size={34} />
-          <span className={styles.wordmark}>ArcClash</span>
+          <span className={shell.wordmark}>ArcClash</span>
           <span className="visually-hidden">: visual preview</span>
         </Link>
-        <nav ref={navRef} className={styles.nav} aria-label="Preview scenes">
+        <nav ref={navRef} className={shell.nav} aria-label="Preview scenes">
           {SCENES.map((scene) => (
-            <NavLink key={scene.to} to={scene.to} end={scene.end} className={styles.tab}>
+            <NavLink key={scene.to} to={scene.to} end={scene.end} className={shell.tab}>
               {scene.label}
             </NavLink>
           ))}
         </nav>
-        <div className={styles.tools}>
+        <div className={shell.tools}>
           <span
             className={styles.demo}
             title="Every scene uses demonstration data. Real matches show the server's results."
@@ -90,8 +91,8 @@ export function PreviewApp() {
           />
         </div>
       </header>
-      <main id="preview-main" className={styles.main} tabIndex={-1}>
-        <Suspense fallback={<p className={styles.loading}>Shuffling the deck…</p>}>
+      <main id="preview-main" className={shell.main} tabIndex={-1}>
+        <Suspense fallback={<p className={shell.loading}>Shuffling the deck…</p>}>
           <Routes>
             <Route index element={<MenuScene />} />
             <Route path="cards" element={<CardsScene />} />
@@ -102,7 +103,7 @@ export function PreviewApp() {
           </Routes>
         </Suspense>
       </main>
-      <footer className={styles.footer}>
+      <footer className={shell.footer}>
         Visual preview of ArcClash. Demonstration states only: a match always shows the
         server&apos;s authoritative results. All art is original procedural placeholder art.
       </footer>

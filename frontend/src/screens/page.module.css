@@ -1,4 +1,4 @@
-/* Shared layout for the preview scenes. */
+/* Shared page layout for the game screens and the /preview scenes. */
 .scene {
   display: flex;
   flex-direction: column;

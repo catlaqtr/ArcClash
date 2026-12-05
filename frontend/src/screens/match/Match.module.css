@@ -1,0 +1,19 @@
+.match {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.connection {
+  position: sticky;
+  top: 72px;
+  z-index: 15;
+  width: min(100% - 2 * var(--space-4), 60rem);
+  margin: var(--space-3) auto 0;
+}
+
+@media (max-width: 640px) {
+  .connection {
+    position: static;
+  }
+}

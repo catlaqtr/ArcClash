@@ -24,7 +24,7 @@ import {
   magic,
   magicLook,
 } from '../demoData';
-import scene from './scene.module.css';
+import scene from '../../screens/page.module.css';
 import styles from './BattlefieldScene.module.css';
 
 const OPPONENT_HIDDEN_FIGHTERS = 3;

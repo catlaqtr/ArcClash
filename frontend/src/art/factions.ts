@@ -1,6 +1,9 @@
 /** Presentation metadata for the factions the content defines. Unknown factions fall back. */
 export type FactionKey = 'Ninja' | 'Pirate' | 'Knight' | 'Mage';
 
+/** The order in which the four factions are presented everywhere. */
+export const FACTION_ORDER: readonly FactionKey[] = ['Ninja', 'Pirate', 'Knight', 'Mage'];
+
 export interface FactionStyle {
   readonly key: FactionKey | 'Neutral';
   readonly label: string;

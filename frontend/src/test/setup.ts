@@ -24,6 +24,9 @@ if (typeof window.matchMedia !== 'function') {
   });
 }
 
+// jsdom does not implement scrolling; screens scroll to the top when they change.
+Object.defineProperty(window, 'scrollTo', { configurable: true, value: () => undefined });
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });
