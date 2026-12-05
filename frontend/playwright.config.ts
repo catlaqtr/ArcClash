@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * - `fullstack`: real Chromium tabs against the Vite dev server and the real backend on :8081
- *   (start PostgreSQL and the backend first, see README).
+ *   (start PostgreSQL and the backend first, see README): cross-tab creation and complete games.
  * - `preview`: the /preview checkpoint; needs no backend.
  * - `screenshots`: captures the preview at desktop and mobile sizes into screenshots/.
  */
@@ -20,7 +20,11 @@ export default defineConfig({
     timeout: 60_000,
   },
   projects: [
-    { name: 'fullstack', testMatch: /creation\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'fullstack',
+      testMatch: /(creation|game)\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
     { name: 'preview', testMatch: /preview\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'screenshots', testMatch: /screenshots\.spec\.ts/ },
   ],

@@ -73,6 +73,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-muted);
 }
 .status[data-ready] {
@@ -517,6 +518,9 @@
   }
   .eventBox {
     order: 2;
+  }
+  .eventNote {
+    order: 3;
   }
   .versus {
     font-size: var(--text-md);
