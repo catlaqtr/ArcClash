@@ -15,6 +15,8 @@ const EntrySchema = z.object({
   status: MatchStatusSchema,
   awaiting: AwaitingSchema,
   result: z.enum(['WON', 'LOST']).nullable(),
+  /** Duel wins in the current set; absent from entries written before it was recorded. */
+  score: z.object({ you: z.number(), opponent: z.number() }).optional(),
 });
 
 export type MatchIndexEntry = z.infer<typeof EntrySchema>;
@@ -50,6 +52,7 @@ export class MatchIndex {
       status: view.status,
       awaiting: view.awaiting,
       result,
+      score: { you: view.score.yourDuelWins, opponent: view.score.opponentDuelWins },
     };
     this.store.setItem(ENTRY + view.matchId, JSON.stringify(entry));
   }

@@ -106,7 +106,6 @@ export function RevealScreen({
         whenFinished={
           <PlaqueButton
             variant="primary"
-            size="lg"
             onClick={() => {
               onDone(mode);
             }}

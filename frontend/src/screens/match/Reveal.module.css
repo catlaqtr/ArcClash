@@ -8,3 +8,11 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}

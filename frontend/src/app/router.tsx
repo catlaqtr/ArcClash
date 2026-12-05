@@ -1,8 +1,11 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 
+import { DeckScreen } from '../screens/deck/DeckScreen';
+import { HistoryScreen } from '../screens/history/HistoryScreen';
 import { MainMenu } from '../screens/menu/MainMenu';
 import { MatchScreen } from '../screens/match/MatchScreen';
 import { NotFound, RouteError } from '../screens/RouteError';
+import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { AppShell } from './AppShell';
 import { LazyPreview } from './LazyPreview';
 
@@ -15,6 +18,10 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <MainMenu /> },
       { path: 'match/:matchId', element: <MatchScreen /> },
+      { path: 'match/:matchId/duels/:setNumber/:duelNumber', element: <MatchScreen /> },
+      { path: 'deck', element: <DeckScreen /> },
+      { path: 'history', element: <HistoryScreen /> },
+      { path: 'settings', element: <SettingsScreen /> },
       { path: '*', element: <NotFound /> },
     ],
   },

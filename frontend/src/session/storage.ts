@@ -95,10 +95,13 @@ export function readJson(store: KeyValueStore, key: string): unknown {
   }
 }
 
-/** Removes every ArcClash key: tokens, pending creations, history and locks. */
-export function forgetEverything(store: KeyValueStore): void {
+/**
+ * Removes every ArcClash key (tokens, pending creations, history, replay markers and locks)
+ * except the ones in `keep`, such as presentation preferences.
+ */
+export function forgetEverything(store: KeyValueStore, keep: readonly string[] = []): void {
   for (const key of store.keys()) {
-    if (key.startsWith(PREFIX)) {
+    if (key.startsWith(PREFIX) && !keep.includes(key)) {
       store.removeItem(key);
     }
   }

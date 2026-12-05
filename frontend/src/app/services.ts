@@ -11,6 +11,7 @@ import { MatchIndex } from '../session/matchIndex';
 import { PendingCreationStore } from '../session/pendingCreation';
 import { defaultStore, forgetEverything, type KeyValueStore } from '../session/storage';
 import { defaultLocks, type LockRunner } from '../session/tabLock';
+import { SETTINGS_KEY } from '../settings/presentationSettings';
 import type { CreationDeps } from '../session/createMatch';
 
 /** Everything the screens need to talk to the backend and the browser's storage. */
@@ -30,7 +31,10 @@ export interface Services {
   readonly creation: CreationDeps;
   /** Removes one match's token, candidates, index entry, replay marker and cached view. */
   readonly forgetMatch: (matchId: string) => void;
-  /** Removes every stored ArcClash match, credential and unfinished creation from this browser. */
+  /**
+   * Removes every stored ArcClash match, credential and unfinished creation from this browser.
+   * Presentation preferences (motion, replay speed) are kept.
+   */
   readonly forgetAll: () => void;
 }
 
@@ -93,7 +97,7 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
       queryClient.removeQueries({ queryKey: matchQueryKey(matchId) });
     },
     forgetAll() {
-      forgetEverything(store);
+      forgetEverything(store, [SETTINGS_KEY]);
       queryClient.clear();
     },
   };

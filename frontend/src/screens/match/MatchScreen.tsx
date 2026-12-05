@@ -17,12 +17,22 @@ import { DraftScreen } from './DraftScreen';
 import { DuelScreen } from './DuelScreen';
 import { EventChoiceScreen } from './EventChoiceScreen';
 import { MagicSelectionScreen } from './MagicSelectionScreen';
+import { ReplayScreen } from './ReplayScreen';
+import { ResultScreen } from './ResultScreen';
 import { RevealScreen, type RevealMode } from './RevealScreen';
 import styles from './Match.module.css';
 
-/** `/match/:matchId`: loads this browser's token for the match and shows what the server awaits. */
+/** A positive whole number from the address, or null. */
+function positive(raw: string | undefined): number | null {
+  return raw !== undefined && /^[1-9]\d{0,3}$/.test(raw) ? Number(raw) : null;
+}
+
+/**
+ * `/match/:matchId`: loads this browser's token for the match and shows what the server awaits.
+ * `/match/:matchId/duels/:setNumber/:duelNumber` replays one resolved duel of it.
+ */
 export function MatchScreen() {
-  const { matchId = '' } = useParams();
+  const { matchId = '', setNumber, duelNumber } = useParams();
   if (!isMatchId(matchId)) {
     return (
       <StatusPanel
@@ -38,10 +48,20 @@ export function MatchScreen() {
       </StatusPanel>
     );
   }
-  return <MatchLoader key={matchId} matchId={matchId} />;
+  const replay =
+    setNumber === undefined && duelNumber === undefined
+      ? null
+      : { setNumber: positive(setNumber) ?? 0, duelNumber: positive(duelNumber) ?? 0 };
+  return <MatchLoader key={matchId} matchId={matchId} replay={replay} />;
 }
 
-function MatchLoader({ matchId }: { matchId: string }) {
+function MatchLoader({
+  matchId,
+  replay,
+}: {
+  matchId: string;
+  replay: { setNumber: number; duelNumber: number } | null;
+}) {
   const query = useMatchView(matchId);
   const online = useOnline();
 
@@ -92,7 +112,16 @@ function MatchLoader({ matchId }: { matchId: string }) {
             : 'You are offline. The board shows the last state the server confirmed.'}
         </Notice>
       )}
-      <MatchPhase view={query.data} />
+      {replay === null ? (
+        <MatchPhase view={query.data} />
+      ) : (
+        <ReplayScreen
+          key={`${replay.setNumber.toString()}:${replay.duelNumber.toString()}`}
+          view={query.data}
+          setNumber={replay.setNumber}
+          duelNumber={replay.duelNumber}
+        />
+      )}
     </div>
   );
 }
@@ -160,6 +189,8 @@ function MatchPhase({ view }: { view: MatchView }) {
       return <EventChoiceScreen key={`${view.setNumber}:${nextDuelNumber(view)}`} view={view} />;
     case 'duel':
       return <DuelScreen key={`${view.setNumber}:${String(view.duelNumber)}`} view={view} />;
+    case 'result':
+      return <ResultScreen view={view} />;
     case 'legacy':
       return (
         <StatusPanel
@@ -178,12 +209,6 @@ function MatchPhase({ view }: { view: MatchView }) {
       return (
         <StatusPanel tone="loading" title="Waiting for the opponent…">
           <p>The server has not asked you for anything yet.</p>
-        </StatusPanel>
-      );
-    default:
-      return (
-        <StatusPanel tone="info" title={`Phase: ${screen}`}>
-          <p>This screen arrives in a later step.</p>
         </StatusPanel>
       );
   }

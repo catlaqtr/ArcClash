@@ -10,6 +10,11 @@
   gap: var(--space-4);
 }
 
+.scoreBox {
+  flex: 0 1 24rem;
+  min-width: min(100%, 20rem);
+}
+
 .options {
   display: flex;
   flex-direction: column;

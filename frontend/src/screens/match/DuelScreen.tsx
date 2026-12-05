@@ -9,6 +9,7 @@ import { PlaqueButton } from '../../components/Plaque';
 import { MAGIC_PICKS } from '../../draft/constants';
 import { duelsOfCurrentSet } from '../../match/phase';
 import { useMatchCommand } from '../../match/useMatchCommand';
+import { DuelList } from './DuelList';
 
 const NO_CHOICE: DuelChoice = { fighter: null, stance: null, magic: null };
 
@@ -100,6 +101,17 @@ export function DuelScreen({ view }: { view: MatchView }) {
             {command.busy ? 'Revealing…' : 'Lock in'}
           </PlaqueButton>
         </>
+      }
+      footer={
+        setDuels.length === 0 ? undefined : (
+          <DuelList
+            matchId={view.matchId}
+            duels={setDuels}
+            you={view.you}
+            opponentName={opponentName}
+            title={`Set ${view.setNumber.toString()} so far`}
+          />
+        )
       }
     />
   );

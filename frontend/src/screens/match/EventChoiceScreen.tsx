@@ -47,20 +47,22 @@ export function EventChoiceScreen({ view }: { view: MatchView }) {
             drawn at random. It is announced to both sides before fighters are chosen.
           </p>
         </div>
-        <ScoreBoard
-          setNumber={view.setNumber}
-          duelNumber={duelNumber}
-          yourWins={view.score.yourDuelWins}
-          opponentWins={view.score.opponentDuelWins}
-          priority={
-            view.priorityHolder === null
-              ? null
-              : view.priorityHolder === view.you
-                ? 'you'
-                : 'opponent'
-          }
-          opponentName={opponentName}
-        />
+        <div className={styles.scoreBox}>
+          <ScoreBoard
+            setNumber={view.setNumber}
+            duelNumber={duelNumber}
+            yourWins={view.score.yourDuelWins}
+            opponentWins={view.score.opponentDuelWins}
+            priority={
+              view.priorityHolder === null
+                ? null
+                : view.priorityHolder === view.you
+                  ? 'you'
+                  : 'opponent'
+            }
+            opponentName={opponentName}
+          />
+        </div>
       </header>
 
       {command.message !== null && (

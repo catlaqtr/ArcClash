@@ -118,7 +118,7 @@ describe('MatchIndex', () => {
     expect(index.list()).toHaveLength(1);
   });
 
-  it('stores ids, dates and statuses only, never a token or a view', () => {
+  it('stores ids, dates, statuses and the duel score only, never a token or a view', () => {
     const store = memoryStore();
     new MatchIndex(store).record(view());
     const stored = store.getItem(`arcclash.v1.match.${view().matchId}`) ?? '';
@@ -130,6 +130,7 @@ describe('MatchIndex', () => {
       'mode',
       'result',
       'rulesetVersion',
+      'score',
       'status',
       'version',
     ]);

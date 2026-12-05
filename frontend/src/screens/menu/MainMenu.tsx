@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
 
 import type { Card } from '../../api/schemas';
 import { useServices } from '../../app/servicesContext';
 import { useContent } from '../../app/useContent';
 import { FACTION_ORDER } from '../../art/factions';
 import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
-import { createMatch, CreationError, resumePendingCreation } from '../../session/createMatch';
+import { useNewQuickDuel } from '../../match/useNewQuickDuel';
+import { CreationError, resumePendingCreation } from '../../session/createMatch';
 import { isOngoing, phaseLabel } from '../../session/matchLabels';
 import { MenuLayout } from './MenuLayout';
 import styles from './Menu.module.css';
@@ -34,10 +34,9 @@ function showcase(characters: readonly Card[]): Card[] {
  */
 export function MainMenu() {
   const services = useServices();
-  const navigate = useNavigate();
   const content = useContent();
-  const [creating, setCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const creation = useNewQuickDuel();
+  const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [recovering, setRecovering] = useState(() => services.pending.read() !== null);
 
@@ -56,7 +55,7 @@ export function MainMenu() {
       .catch((failure: unknown) => {
         // 'unavailable' keeps the pending creation for the next attempt.
         if (active && failure instanceof CreationError && failure.reason !== 'unavailable') {
-          setError(failure.message);
+          setRecoveryError(failure.message);
         }
       })
       .finally(() => {
@@ -80,20 +79,7 @@ export function MainMenu() {
     [services, revision],
   );
 
-  const start = async () => {
-    setCreating(true);
-    setError(null);
-    try {
-      const result = await createMatch(services.creation);
-      services.acceptView(result.view);
-      await navigate(`/match/${result.matchId}`);
-    } catch (failure) {
-      setError(
-        failure instanceof CreationError ? failure.message : 'The match could not be created.',
-      );
-      setCreating(false);
-    }
-  };
+  const error = creation.error ?? recoveryError;
 
   const server = content.isSuccess
     ? { state: 'up', text: `Server online · ruleset ${content.data.rulesetVersion}` }
@@ -133,13 +119,13 @@ export function MainMenu() {
       <PlaqueButton
         variant="primary"
         size="lg"
-        disabled={creating || recovering}
-        aria-busy={creating || undefined}
+        disabled={creation.creating || recovering}
+        aria-busy={creation.creating || undefined}
         onClick={() => {
-          void start();
+          void creation.start();
         }}
       >
-        {creating ? 'Creating the match…' : 'New Quick Duel'}
+        {creation.creating ? 'Creating the match…' : 'New Quick Duel'}
       </PlaqueButton>
       {resumable !== null && (
         <PlaqueLink to={`/match/${resumable.matchId}`} size="lg">
