@@ -34,6 +34,8 @@ function arrowPath(from: Stance, to: Stance): string {
 /**
  * The locked counter cycle: Attack beats Speed, Speed beats Defense, Defense beats Attack.
  * `highlight` emphasises one stance: what it beats (gold) and what beats it (red).
+ * `counterBonus` is the ruleset's value; null when the client does not know it for this match
+ * (the bonus is then named without a number).
  */
 export function CounterDiagram({
   highlight = null,
@@ -41,20 +43,24 @@ export function CounterDiagram({
   className,
 }: {
   highlight?: Stance | null;
-  counterBonus: number;
+  counterBonus: number | null;
   className?: string;
 }) {
   const id = useSvgId('cd');
   const sentence = STANCES.map((s) => `${STANCE_LABEL[s]} beats ${STANCE_LABEL[BEATS[s]]}`).join(
     '. ',
   );
+  const bonusText =
+    counterBonus === null
+      ? 'A successful counter adds bonus Duel Power.'
+      : `A successful counter adds ${counterBonus.toString()} Duel Power.`;
   return (
     <figure className={`${styles.figure} ${className ?? ''}`}>
       <svg
         viewBox="0 0 220 222"
         className={styles.svg}
         role="img"
-        aria-label={`Counter cycle. ${sentence}. A successful counter adds ${counterBonus} Duel Power.`}
+        aria-label={`Counter cycle. ${sentence}. ${bonusText}`}
       >
         <defs>
           <marker
@@ -89,9 +95,11 @@ export function CounterDiagram({
             />
           );
         })}
-        <text x={CENTRE.x} y={CENTRE.y + 6} textAnchor="middle" className={styles.bonus}>
-          +{counterBonus}
-        </text>
+        {counterBonus !== null && (
+          <text x={CENTRE.x} y={CENTRE.y + 6} textAnchor="middle" className={styles.bonus}>
+            +{counterBonus}
+          </text>
+        )}
         <text x={CENTRE.x} y={CENTRE.y + 22} textAnchor="middle" className={styles.bonusLabel}>
           counter
         </text>

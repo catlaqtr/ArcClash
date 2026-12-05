@@ -114,3 +114,39 @@ export function magicSelectionView(overrides: Partial<MatchView> = {}): MatchVie
 }
 
 export { MATCH_ID };
+
+const DUEL_ROSTER = [
+  'ninja_moon_veil',
+  'pirate_tide_raider',
+  'knight_sun_lancer',
+  'mage_star_sage',
+  'ninja_mist_runner',
+];
+
+/** A view awaiting the duel submission for `duelNumber`, the CPU already committed. */
+export function duelView(overrides: Partial<MatchView> = {}): MatchView {
+  return view({
+    status: 'AWAITING_DUEL_SUBMISSION',
+    awaiting: 'YOUR_DUEL_SUBMISSION',
+    draft: null,
+    duelNumber: 1,
+    activeEvent: realEvent('heavy-fog'),
+    roster: DUEL_ROSTER.map((id) => ({ character: realCard(id), played: false })),
+    magic: {
+      deck: [],
+      selected: [
+        { card: realMagic('spell-shield'), used: false },
+        { card: realMagic('flame-blade'), used: false },
+      ],
+    },
+    opponent: {
+      seat: 'PLAYER_TWO',
+      kind: 'CPU',
+      ready: true,
+      fightersRemaining: 5,
+      revealedFighters: [],
+      revealedMagic: [],
+    },
+    ...overrides,
+  });
+}

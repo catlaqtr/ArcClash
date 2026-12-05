@@ -9,9 +9,11 @@ import { useOnline } from '../../app/useOnline';
 import { Notice } from '../../components/Notice';
 import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
 import { StatusPanel } from '../../components/StatusPanel';
-import { screenFor } from '../../match/phase';
+import { nextDuelNumber, screenFor } from '../../match/phase';
 import { useMatchView } from '../../match/useMatchView';
 import { DraftScreen } from './DraftScreen';
+import { DuelScreen } from './DuelScreen';
+import { EventChoiceScreen } from './EventChoiceScreen';
 import { MagicSelectionScreen } from './MagicSelectionScreen';
 import styles from './Match.module.css';
 
@@ -94,11 +96,16 @@ function MatchLoader({ matchId }: { matchId: string }) {
 
 function MatchPhase({ view }: { view: MatchView }) {
   const screen = screenFor(view, null);
+  // Each set, pick and duel gets fresh local selections (the keys below).
   switch (screen) {
     case 'draft':
       return <DraftScreen view={view} />;
     case 'magic':
-      return <MagicSelectionScreen view={view} />;
+      return <MagicSelectionScreen key={view.setNumber} view={view} />;
+    case 'event-choice':
+      return <EventChoiceScreen key={`${view.setNumber}:${nextDuelNumber(view)}`} view={view} />;
+    case 'duel':
+      return <DuelScreen key={`${view.setNumber}:${String(view.duelNumber)}`} view={view} />;
     case 'legacy':
       return (
         <StatusPanel

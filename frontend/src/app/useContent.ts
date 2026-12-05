@@ -18,3 +18,13 @@ export function useContent() {
     staleTime: 5 * 60_000,
   });
 }
+
+/**
+ * The counter bonus of a match's pinned ruleset. Rulesets never change once published, so the
+ * public content's value applies when it describes the same ruleset; otherwise it is unknown here
+ * (null) and screens name the bonus without a number.
+ */
+export function useCounterBonus(rulesetVersion: string): number | null {
+  const content = useContent();
+  return content.data?.rulesetVersion === rulesetVersion ? content.data.counterBonus : null;
+}
