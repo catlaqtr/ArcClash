@@ -43,7 +43,45 @@ dependencies to exact versions and refuses an unsupported Node version.
    npm run dev
    ```
 
-3. Open <http://localhost:5173/>.
+3. Open <http://localhost:5173/> and choose **New Quick Duel**.
+
+Without Node.js or a JDK, Docker runs the whole game, frontend included:
+[Running everything in Docker](../README.md#running-everything-in-docker).
+
+## Playing a Quick Duel
+
+The game screens play a complete PvE Quick Duel against the server's CPU. Every screen renders this
+player's match view from the server. The server decides the offers, the events, the CPU's choices,
+every duel and the winner; the client only shows legal choices and sends them.
+
+| Screen          | URL                              | What it does                                                                                                                                                  |
+| --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main menu       | `/`                              | New Quick Duel, Continue (the latest unfinished match), Starter deck, Match history, Settings, and the server connection state                                |
+| Draft           | `/match/<id>`                    | Five picks of one from three offered cards, the private roster tray and its synergies as the server reports them                                              |
+| Magic selection | `/match/<id>`                    | Choose 2 of the 8 magic cards for the set                                                                                                                     |
+| Event choice    | `/match/<id>`                    | After losing a duel, choose the next duel's event from the two the server offered                                                                             |
+| Battlefield     | `/match/<id>`                    | Event announcement, score and priority marker, the opponent's hidden hand, fought fighters and used magic, your team, stance and optional magic, then lock in |
+| Reveal          | `/match/<id>`                    | The server's resolution of the duel, step by step (play, step, skip, speed, text log), or the result at once                                                  |
+| Result          | `/match/<id>`                    | Victory or defeat, the duel score, every duel of the match with a replay link                                                                                 |
+| Duel replay     | `/match/<id>/duels/<set>/<duel>` | A resolved duel replayed from the stored steps                                                                                                                |
+| Starter deck    | `/deck`                          | The current content (`GET /api/content/current`): how a duel is decided, factions and synergies, characters, magic, events                                    |
+| History         | `/history`                       | The matches this browser holds keys for: continue, view the result, forget one                                                                                |
+| Settings        | `/settings`                      | Motion (follow the system, reduced, full), duel replay speed (1×, 2×, instant), forget all matches                                                            |
+
+- **Routing follows the server.** `/match/<id>` shows the screen for the view's `awaiting`. A
+  reload, a browser restart or a second tab continues where the match stands. The address carries
+  the match id only, never a token.
+- **Presentation queue** (`src/duel/presentationQueue.ts`): a newly resolved duel is presented
+  before the next screen appears, so a reveal is never cut short by the next event or duel. This
+  browser remembers how many resolved duels it has presented. A finished presentation never plays
+  again by itself: replays are on request. After a reload during a reveal, the screen asks whether
+  to watch the duel or show the result.
+- **Hidden information:** the opponent's side shows only what the server's view contains: whether
+  the CPU is ready, how many fighters it has left, and the fighters and magic already revealed in
+  resolved duels.
+- **Network failures:** a command that fails is retried safely (it names its position); if it
+  still fails, a notice explains it and the controls stay usable. An offline banner shows while the
+  browser is offline, and the view reloads on focus and when the connection returns.
 
 ## Visual preview (F2 checkpoint)
 
@@ -165,40 +203,59 @@ a JDK: get the branch (step 1), then follow
 | `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                 |
 | `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                             |
 | `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                    |
-| `npx playwright test --project=fullstack` | Match creation across tabs against the real backend                                                        |
+| `npx playwright test --project=fullstack` | Match creation and complete Quick Duels against the real backend (see below)                               |
 | `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                           |
 
 Playwright uses Chromium. Run `npx playwright install chromium` once on a new machine.
+
+The `fullstack` project needs the backend on port 8081 (from source or the Docker backend
+container) and the dev server, which Playwright starts or reuses (the creation tests' harness page
+is not in the production build). `e2e/game.spec.ts` plays complete Quick Duels through the real
+screens (`e2e/play.ts`) against the real backend and PostgreSQL:
+
+- desktop, with one reveal watched to the end and the result checked against the server's own view;
+- a phone viewport without sideways scrolling, and reduced motion;
+- keyboard only, without a pointer;
+- reloads in the draft and during a reveal, a browser restart with the stored keys, and a match
+  this browser holds no key for;
+- a lost response replayed safely, an offline command that works once back online, and a stale
+  second tab whose command is refused;
+- no token in any address.
+
+Each run creates new matches in the local database; nothing is deleted.
 
 ## Project layout
 
 ```
 src/api/        client.ts (the only module that calls the backend), schemas.ts (Zod), errors and problem mapping
 src/session/    idempotency keys, credential store, local match index, pending creation, cross-tab lock, createMatch
-src/match/      useMatchView (version ordering), single-flight command runner
-src/app/        services and providers, router
+src/match/      useMatchView (version ordering), single-flight command runner, routing by `awaiting`, Quick Duel creation
+src/app/        services and providers, router, the app shell, content and connection hooks
 src/styles/     design tokens (colours, type, spacing, card sizes, motion) and global styles
 src/art/        original procedural art: portraits, faction emblems, magic sigils, event scenes, icons
 src/components/ cards, card back, event card and banner, stance picker, counter diagram, scoreboard, power meter, buttons
-src/duel/       stepTimeline.ts (pure: server steps to presentation beats), DuelStage, replay controls
+src/duel/       stepTimeline.ts (pure: server steps to presentation beats), presentationQueue.ts, DuelStage, replay controls
+src/board/      the battlefield shared by the duel screen and the preview
+src/draft/      the draft offer, roster tray and synergies shared by the draft screen and the preview
 src/settings/   presentation settings: motion preference and replay speed
 src/preview/    the /preview checkpoint: scenes and their demonstration data
-src/screens/    screens (currently a development landing page)
-e2e/            Playwright tests; e2e/harness is a test-only page served by the dev server
+src/screens/    menu, match (draft, magic, event choice, duel, reveal, result, replay), deck, history, settings
+e2e/            Playwright tests and play.ts (plays a match through the screens); e2e/harness is a test-only page served by the dev server
 ```
 
 ## Credentials and local data
 
 What this browser stores, all under `localStorage` keys starting with `arcclash.v1.`:
 
-| Key                             | Content                                                                              |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| `token.<matchId>`               | The confirmed participant token of a match                                           |
-| `candidate.<matchId>.<attempt>` | A token received but not yet confirmed (only during creation)                        |
-| `pending-creation`              | The idempotency key and body of an unfinished creation (until confirmed)             |
-| `match.<matchId>`               | Index entry: ids, dates and the last server-reported status. Never a token or a view |
-| `lease.<name>`                  | The cross-tab lock fallback (only without Web Locks)                                 |
-| `settings`                      | Motion preference and replay speed. No match data                                    |
+| Key                             | Content                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `token.<matchId>`               | The confirmed participant token of a match                                                       |
+| `candidate.<matchId>.<attempt>` | A token received but not yet confirmed (only during creation)                                    |
+| `pending-creation`              | The idempotency key and body of an unfinished creation (until confirmed)                         |
+| `match.<matchId>`               | Index entry: ids, dates, the last server-reported status and duel score. Never a token or a view |
+| `presented.<matchId>`           | How many of the match's resolved duels this browser has presented (the presentation queue)       |
+| `lease.<name>`                  | The cross-tab lock fallback (only without Web Locks)                                             |
+| `settings`                      | Motion preference and replay speed. No match data                                                |
 
 Rules the code follows:
 
@@ -211,9 +268,10 @@ Rules the code follows:
   `outerHTML` are banned by lint. The production build sets a strict Content Security Policy:
   same-origin scripts, styles, fonts and API calls only, with no inline scripts and no third-party
   hosts.
-- **Forgetting:** the development landing page has "Forget stored matches and credentials". It
-  removes every `arcclash.v1.` key from this browser. Clearing the site data in the browser does
-  the same. The matches stay on the server; without the token this browser can no longer open them.
+- **Forgetting:** Match history forgets one match (its token, index entry and presentation
+  record) after a confirmation. Settings → "Forget all matches" removes every `arcclash.v1.` key
+  except the presentation settings. Clearing the site data in the browser removes everything. The
+  matches stay on the server; without the token this browser can no longer open them.
 
 **Known risk (accepted for local development, revisit with accounts):** anything stored in
 `localStorage` is readable by any script running on the page. A single cross-site-scripting bug

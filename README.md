@@ -26,8 +26,8 @@ compose.yaml  local PostgreSQL 17; with the `app` profile also the backend and f
 docs/         status, API contract, card catalog, decisions (ADRs), upgrade guides
 ```
 
-The React frontend is in progress (`docs/plans/frontend-milestone.md`); a complete match can
-already be played over the REST API. Frontend setup and commands: [frontend/README.md](frontend/README.md).
+A complete PvE Quick Duel can be played in the browser (the React frontend, local development
+only) or over the REST API. Frontend setup and commands: [frontend/README.md](frontend/README.md).
 
 ## Prerequisites
 
@@ -58,11 +58,17 @@ these containers publicly.
    ```
 
 3. When the log shows the frontend listening, open:
+   - http://localhost:5173: the game. Choose **New Quick Duel** to play a match against the CPU:
+     draft, magic selection, duels with their reveal, and the result. Starter deck, Match history
+     and Settings are in the menu;
    - http://localhost:5173/preview: the visual preview of cards, draft, battlefield and duel replay
      (demonstration data);
-   - http://localhost:5173: the server connection check and this browser's stored matches;
-   - http://localhost:8081: the REST API, for playing a full match
+   - http://localhost:8081: the REST API
      ([Playing a match over the API](#playing-a-match-over-the-api)).
+
+   Matches are stored in PostgreSQL, and this browser keeps the key to each of its matches: after
+   a restart of the containers or the browser, Continue (or Match history) resumes a match where
+   it stands.
 
 Stop with `Ctrl+C`, or with `docker compose --profile app down` (the database volume is kept).
 After pulling new code, run the `up --build` command again to rebuild the images.
