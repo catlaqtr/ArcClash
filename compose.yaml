@@ -1,4 +1,8 @@
-
+# Local development only (ADR-0002). Reads POSTGRES_PASSWORD from .env (copy .env.example).
+#
+#   docker compose up -d                       PostgreSQL alone, for running the apps from source
+#   docker compose --profile app up --build    PostgreSQL, backend (:8081) and frontend (:5173)
+#   docker compose --profile app down          stop everything (the database volume is kept)
 services:
   postgres:
     image: postgres:17
@@ -11,6 +15,40 @@ services:
       - "5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcclash -d arcclash"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    profiles: [app]
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/arcclash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8081/api/content/current"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  frontend:
+    profiles: [app]
+    build: ./frontend
+    environment:
+      ARCCLASH_API_TARGET: http://backend:8081
+    ports:
+      - "127.0.0.1:5173:4173"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:

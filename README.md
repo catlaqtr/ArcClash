@@ -22,7 +22,7 @@ backend/   Java 21 + Spring Boot 4 modular monolith (Maven)
     web/       API error handling
   src/main/resources/db/migration/   Flyway migrations (never edit an applied migration)
 frontend/  React + TypeScript + Vite client (local development only), see frontend/README.md
-compose.yaml  local PostgreSQL 17
+compose.yaml  local PostgreSQL 17; with the `app` profile also the backend and frontend containers
 docs/         status, API contract, card catalog, decisions (ADRs), upgrade guides
 ```
 
@@ -36,7 +36,47 @@ already be played over the REST API. Frontend setup and commands: [frontend/READ
 
 Maven is provided by the wrapper (`backend/mvnw`, or `backend\mvnw.cmd` on Windows).
 
-## Running locally
+To only run the game locally, Docker alone is enough: see the next section.
+
+## Running everything in Docker
+
+Docker builds and starts PostgreSQL, the backend and the frontend. You need only Docker (Docker
+Desktop on Windows and macOS): no JDK or Node.js. Local development only (ADR-0002): never expose
+these containers publicly.
+
+1. Create your local environment file and choose a password (PowerShell:
+   `Copy-Item .env.example .env`, then edit `.env`):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Build and start everything. The first build downloads dependencies and takes a few minutes:
+
+   ```bash
+   docker compose --profile app up --build
+   ```
+
+3. When the log shows the frontend listening, open:
+   - http://localhost:5173/preview: the visual preview of cards, draft, battlefield and duel replay
+     (demonstration data);
+   - http://localhost:5173: the server connection check and this browser's stored matches;
+   - http://localhost:8081: the REST API, for playing a full match
+     ([Playing a match over the API](#playing-a-match-over-the-api)).
+
+Stop with `Ctrl+C`, or with `docker compose --profile app down` (the database volume is kept).
+After pulling new code, run the `up --build` command again to rebuild the images.
+
+- The frontend container serves the production build (`vite preview` with the strict Content
+  Security Policy) and forwards `/api` to the backend container.
+- The backend and frontend ports listen on this computer only (`127.0.0.1`).
+- The image builds skip the tests; run them as described in [Tests](#tests) and
+  [frontend/README.md](frontend/README.md).
+- If the backend log shows `password authentication failed for user "arcclash"`, the database
+  volume was created earlier with another password. Put that password in `.env`, or start over with
+  an empty database: `docker compose --profile app down -v` (this **deletes all local matches**).
+
+## Running the backend from source
 
 1. Create your local environment file and choose a password:
 
@@ -44,7 +84,7 @@ Maven is provided by the wrapper (`backend/mvnw`, or `backend\mvnw.cmd` on Windo
    cp .env.example .env
    ```
 
-2. Start PostgreSQL (listens on host port **5434**):
+2. Start PostgreSQL alone (listens on host port **5434**):
 
    ```bash
    docker compose up -d
@@ -81,8 +121,8 @@ concurrency and restart-recovery tests (Testcontainers starts `postgres:17` cont
 automatically, so Docker must be running; about a minute in total). It also writes a coverage
 report to `backend/target/site/jacoco/index.html`.
 
-The same command runs in GitHub Actions for every push to `main` and every pull request
-(`.github/workflows/backend-ci.yml`).
+The same command runs in GitHub Actions for every push to `main` or a `feature/**` branch and
+every pull request (`.github/workflows/backend-ci.yml`).
 
 **Balance simulation (opt-in, no Docker needed):** plays CPU-versus-CPU Quick Duels through the real
 rules engine and writes a measurement report to `backend/target/simulation/baseline/`. See

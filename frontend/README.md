@@ -82,6 +82,10 @@ somewhere else. On macOS and Linux the commands are the same, with
 
 These steps need only Git and Node.js: no Docker, JDK or backend. Use PowerShell.
 
+To run everything instead, backend included, with Docker Desktop and without installing Node.js or
+a JDK: get the branch (step 1), then follow
+[Running everything in Docker](../README.md#running-everything-in-docker).
+
 1. **Get the branch.** In an existing clone (commit or stash local changes first):
 
    ```powershell

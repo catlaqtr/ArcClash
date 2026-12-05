@@ -72,6 +72,7 @@ There is no playable UI yet. The frontend has its foundation (F1) and a visual p
 | Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
 | Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
+| Local Docker stack | Done (local development only) | `docker compose --profile app up --build`: PostgreSQL, the backend image and the frontend production build (`vite preview`, strict CSP, `/api` proxied), app ports on `127.0.0.1` only, non-root containers. Verified 2026-12-05: images build (also from a simulated Git for Windows checkout), Flyway migrates, 12 preview Playwright tests pass against the frontend container, and 6 full-stack tests pass against the backend container (through the dev server, whose harness page the production build omits) |
 | Deployment | Not started | |
 
 ## Known limitations and security notes
