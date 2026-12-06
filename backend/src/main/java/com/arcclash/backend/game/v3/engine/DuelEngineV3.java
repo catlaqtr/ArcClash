@@ -354,19 +354,24 @@ public final class DuelEngineV3 {
 
         // ------------------------------------------------------------------ R4, CP1, CP2: clauses
 
+        /**
+         * Evaluates the clauses of one checkpoint: sources in triggering order, each subject in turn
+         * (the event: player one's fighter, then player two's), clauses in printed order.
+         */
         private void triggerClauses(Checkpoint checkpoint, StepV3.RandomStage stage) {
             for (Candidate candidate : candidates) {
                 if (candidate.suppressed) {
                     continue;
                 }
                 List<Clause> clauses = candidate.definition.clauses();
-                for (int ci = 0; ci < clauses.size(); ci++) {
-                    Clause clause = clauses.get(ci);
-                    if (clause.checkpoint() != checkpoint || clause.effects().stream().allMatch(Resolution::isControl)) {
+                for (PlayerSide subject : subjects(candidate)) {
+                    if (candidate.controller == null && sides.get(subject).eventRemoved) {
                         continue;
                     }
-                    for (PlayerSide subject : subjects(candidate)) {
-                        if (candidate.controller == null && sides.get(subject).eventRemoved) {
+                    for (int ci = 0; ci < clauses.size(); ci++) {
+                        Clause clause = clauses.get(ci);
+                        if (clause.checkpoint() != checkpoint
+                                || clause.effects().stream().allMatch(Resolution::isControl)) {
                             continue;
                         }
                         if (!holds(candidate, ci, subject)) {
@@ -589,6 +594,7 @@ public final class DuelEngineV3 {
                     .thenComparing(p -> p.candidate.definition.id())
                     .thenComparingInt(p -> p.clauseIndex)
                     .thenComparingInt(p -> p.printedIndex)
+                    .thenComparing(p -> p.redirectedFrom != null)
                     .thenComparingInt(p -> p.id)).toList();
         }
 
@@ -733,7 +739,7 @@ public final class DuelEngineV3 {
                         .comparing((Pending p) -> p.candidate.definition.kind())
                         .thenComparing(p -> p.candidate.definition.id())
                         .thenComparingInt(p -> p.clauseIndex).thenComparingInt(p -> p.printedIndex)
-                        .thenComparingInt(p -> p.id)).toList();
+                        .thenComparing(p -> p.redirectedFrom != null).thenComparingInt(p -> p.id)).toList();
                 for (Pending p : own) {
                     p.outcome = EffectOutcome.APPLIED;
                     PlayerSide other = controller.opponent();
