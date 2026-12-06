@@ -1,0 +1,20 @@
+/* A block, not a flex column: screens centre themselves with auto margins, and in a flex column
+   those would size them to their content (a wide draft row would then widen the page). */
+.match {
+  display: block;
+  min-width: 0;
+}
+
+.connection {
+  position: sticky;
+  top: 72px;
+  z-index: 15;
+  width: min(100% - 2 * var(--space-4), 60rem);
+  margin: var(--space-3) auto 0;
+}
+
+@media (max-width: 640px) {
+  .connection {
+    position: static;
+  }
+}

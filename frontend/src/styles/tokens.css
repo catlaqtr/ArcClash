@@ -1,0 +1,173 @@
+/*
+ * ArcClash design tokens. Every colour, size, font and timing used by the components comes from
+ * here; components never hard-code a palette. Faction palettes are B5 starting suggestions.
+ */
+:root {
+  /* --- surfaces: dark fantasy arena ------------------------------------------------------- */
+  --night-950: #07060d;
+  --night-900: #0b0a14;
+  --night-850: #100e1d;
+  --night-800: #161329;
+  --night-700: #211c3a;
+  --night-600: #2e2850;
+  --night-500: #423a6b;
+  --mist-400: #8f88b5;
+  --mist-300: #b5afd4;
+  --mist-200: #d9d5ee;
+  --mist-100: #f3f1fb;
+
+  --gold-700: #8a6420;
+  --gold-500: #d9a441;
+  --gold-400: #e8c27a;
+  --gold-300: #f4dca7;
+  --gold-gradient: linear-gradient(180deg, #fff1cf 0%, #f0cd85 38%, #c8902f 70%, #8a6420 100%);
+
+  --surface-panel: rgb(22 19 41 / 0.78);
+  --surface-raised: rgb(33 28 58 / 0.92);
+  --surface-sunken: rgb(7 6 13 / 0.6);
+  --line-subtle: rgb(181 175 212 / 0.14);
+  --line-strong: rgb(232 194 122 / 0.45);
+
+  --text-strong: var(--mist-100);
+  --text: var(--mist-200);
+  --text-muted: var(--mist-300);
+  --text-faint: var(--mist-400);
+  --text-on-gold: #20160a;
+
+  /* --- stances and stats: never colour alone, always icon + label --------------------------- */
+  --stance-attack: #ff5a52;
+  --stance-attack-deep: #7a1717;
+  --stance-defense: #4f8dff;
+  --stance-defense-deep: #142d6b;
+  --stance-speed: #ffc23d;
+  --stance-speed-deep: #6b4a08;
+
+  --positive: #6ee7a8;
+  --negative: #ff7a7a;
+  --counter: #ffd76a;
+  --shield: #9fe6ff;
+
+  /* --- factions (B5 starting palettes) ----------------------------------------------------- */
+  --ninja-primary: #8b5cf6;
+  --ninja-secondary: #5b2a86;
+  --ninja-deep: #1d1726;
+  --ninja-glow: #c9b2ff;
+  --ninja-metal: #4a4458;
+
+  --pirate-primary: #c2283b;
+  --pirate-secondary: #a86b32;
+  --pirate-deep: #2a0d12;
+  --pirate-glow: #f2c14e;
+  --pirate-metal: #b8864b;
+
+  --knight-primary: #5b84b1;
+  --knight-secondary: #c9d3dd;
+  --knight-deep: #0f1c33;
+  --knight-glow: #dbe8f7;
+  --knight-metal: #8fa3b8;
+
+  --mage-primary: #14b8a6;
+  --mage-secondary: #10b981;
+  --mage-deep: #052421;
+  --mage-glow: #8ff5ff;
+  --mage-metal: #3fa58f;
+
+  --neutral-primary: #8f88b5;
+  --neutral-secondary: #d9a441;
+  --neutral-deep: #161329;
+  --neutral-glow: #f4dca7;
+  --neutral-metal: #b5afd4;
+
+  /* --- typography ---------------------------------------------------------------------------- */
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.6rem;
+  --text-2xl: 2.2rem;
+  --text-hero: clamp(3rem, 9vw, 6.5rem);
+
+  /* --- spacing, radii, cards ----------------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --chamfer: 9%;
+  --card-ratio: 5 / 7;
+  --card-sm: 112px;
+  --card-md: 168px;
+  --card-lg: 228px;
+  --touch-min: 44px;
+
+  /* --- depth ------------------------------------------------------------------------------- */
+  --shadow-card: 0 18px 40px -18px rgb(0 0 0 / 0.85), 0 4px 10px rgb(0 0 0 / 0.45);
+  --shadow-lift: 0 28px 60px -20px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --glow-gold: 0 0 0 2px var(--gold-400), 0 0 28px 4px rgb(232 194 122 / 0.45);
+  --focus-ring: 0 0 0 3px var(--night-900), 0 0 0 6px var(--gold-300);
+
+  /* --- motion -------------------------------------------------------------------------------- */
+  --t-fast: 140ms;
+  --t-med: 260ms;
+  --t-slow: 520ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* A faction scope: components read --f-* and never branch on the faction in CSS themselves. */
+[data-faction] {
+  --f-primary: var(--neutral-primary);
+  --f-secondary: var(--neutral-secondary);
+  --f-deep: var(--neutral-deep);
+  --f-glow: var(--neutral-glow);
+  --f-metal: var(--neutral-metal);
+}
+[data-faction='Ninja'] {
+  --f-primary: var(--ninja-primary);
+  --f-secondary: var(--ninja-secondary);
+  --f-deep: var(--ninja-deep);
+  --f-glow: var(--ninja-glow);
+  --f-metal: var(--ninja-metal);
+}
+[data-faction='Pirate'] {
+  --f-primary: var(--pirate-primary);
+  --f-secondary: var(--pirate-secondary);
+  --f-deep: var(--pirate-deep);
+  --f-glow: var(--pirate-glow);
+  --f-metal: var(--pirate-metal);
+}
+[data-faction='Knight'] {
+  --f-primary: var(--knight-primary);
+  --f-secondary: var(--knight-secondary);
+  --f-deep: var(--knight-deep);
+  --f-glow: var(--knight-glow);
+  --f-metal: var(--knight-metal);
+}
+[data-faction='Mage'] {
+  --f-primary: var(--mage-primary);
+  --f-secondary: var(--mage-secondary);
+  --f-deep: var(--mage-deep);
+  --f-glow: var(--mage-glow);
+  --f-metal: var(--mage-metal);
+}
+
+[data-stance='ATTACK'] {
+  --s-color: var(--stance-attack);
+  --s-deep: var(--stance-attack-deep);
+}
+[data-stance='DEFENSE'] {
+  --s-color: var(--stance-defense);
+  --s-deep: var(--stance-defense-deep);
+}
+[data-stance='SPEED'] {
+  --s-color: var(--stance-speed);
+  --s-deep: var(--stance-speed-deep);
+}

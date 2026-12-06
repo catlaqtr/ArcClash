@@ -6,6 +6,10 @@ Nothing in the game was changed because of these results: no rule, stat, synergy
 event effect, or counter bonus. Every finding below is a *potential* balance problem, recorded for
 later investigation. All content values remain PROVISIONAL (see `docs/card-catalog.md`).
 
+**Owner decision (2026-12-03):** P1–P9 stay recorded for later investigation. No gameplay value,
+card stat, synergy, magic or event effect, counter bonus or CPU behaviour changes because of these
+results for now. Balance is revisited after playing the game through the frontend.
+
 How to run and read the simulation: [`docs/simulation.md`](../simulation.md). The approved plan:
 [`docs/plans/balance-simulation.md`](../plans/balance-simulation.md).
 
@@ -292,7 +296,9 @@ Two observations:
 
 ## 5. Potential balance problems (for later investigation)
 
-Recorded only. Nothing was changed. Ordered by how consistently the evidence appears.
+Recorded only. Nothing was changed. Ordered by how consistently the evidence appears. The owner
+decided on 2026-12-03 to revisit them after playing through the frontend (see the top of this
+report).
 
 | # | Observation | Evidence | Possible areas to investigate later (not decided) |
 |---|---|---|---|

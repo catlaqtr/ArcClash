@@ -91,6 +91,10 @@ class Prototype1CompatibilityIntegrationTest {
             while (last.awaiting() != AwaitingAction.NOTHING) {
                 last = driver.step(session);
                 invariants.assertConsistent(session.matchId());
+                // B4 with the pinned prototype-1 rules: no synergies, ever.
+                assertThat(last.yourSynergies().roster()).isEmpty();
+                assertThat(last.yourSynergies().battleOrder()).isEmpty();
+                assertThat(last.yourSynergies().fighters()).allSatisfy(f -> assertThat(f.synergies()).isEmpty());
             }
 
             var match = matchRepository.findById(session.matchId()).orElseThrow();

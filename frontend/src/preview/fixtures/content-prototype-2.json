@@ -1,0 +1,602 @@
+{
+  "rulesetVersion": "prototype-2",
+  "factions": [
+    "Knight",
+    "Mage",
+    "Ninja",
+    "Pirate"
+  ],
+  "characters": [
+    {
+      "id": "ninja_shadow_blade",
+      "name": "Shadow Blade",
+      "factions": [
+        "Ninja"
+      ],
+      "attack": 8,
+      "defense": 4,
+      "speed": 9
+    },
+    {
+      "id": "ninja_mist_runner",
+      "name": "Mist Runner",
+      "factions": [
+        "Ninja"
+      ],
+      "attack": 6,
+      "defense": 5,
+      "speed": 10
+    },
+    {
+      "id": "ninja_silent_fang",
+      "name": "Silent Fang",
+      "factions": [
+        "Ninja"
+      ],
+      "attack": 9,
+      "defense": 3,
+      "speed": 8
+    },
+    {
+      "id": "ninja_ember_step",
+      "name": "Ember Step",
+      "factions": [
+        "Ninja"
+      ],
+      "attack": 7,
+      "defense": 5,
+      "speed": 8
+    },
+    {
+      "id": "ninja_moon_veil",
+      "name": "Moon Veil",
+      "factions": [
+        "Ninja"
+      ],
+      "attack": 5,
+      "defense": 7,
+      "speed": 9
+    },
+    {
+      "id": "ninja_steel_leaf",
+      "name": "Steel Leaf",
+      "factions": [
+        "Ninja"
+      ],
+      "attack": 7,
+      "defense": 7,
+      "speed": 7
+    },
+    {
+      "id": "pirate_storm_captain",
+      "name": "Storm Captain",
+      "factions": [
+        "Pirate"
+      ],
+      "attack": 8,
+      "defense": 6,
+      "speed": 6
+    },
+    {
+      "id": "pirate_reef_warden",
+      "name": "Reef Warden",
+      "factions": [
+        "Pirate"
+      ],
+      "attack": 5,
+      "defense": 9,
+      "speed": 5
+    },
+    {
+      "id": "pirate_tide_raider",
+      "name": "Tide Raider",
+      "factions": [
+        "Pirate"
+      ],
+      "attack": 8,
+      "defense": 5,
+      "speed": 8
+    },
+    {
+      "id": "pirate_blackwake",
+      "name": "Blackwake",
+      "factions": [
+        "Pirate"
+      ],
+      "attack": 9,
+      "defense": 5,
+      "speed": 5
+    },
+    {
+      "id": "pirate_salt_scout",
+      "name": "Salt Scout",
+      "factions": [
+        "Pirate"
+      ],
+      "attack": 6,
+      "defense": 5,
+      "speed": 9
+    },
+    {
+      "id": "mage_flame_weaver",
+      "name": "Flame Weaver",
+      "factions": [
+        "Mage"
+      ],
+      "attack": 9,
+      "defense": 3,
+      "speed": 6
+    },
+    {
+      "id": "mage_frost_seer",
+      "name": "Frost Seer",
+      "factions": [
+        "Mage"
+      ],
+      "attack": 6,
+      "defense": 7,
+      "speed": 6
+    },
+    {
+      "id": "mage_rune_keeper",
+      "name": "Rune Keeper",
+      "factions": [
+        "Mage"
+      ],
+      "attack": 7,
+      "defense": 8,
+      "speed": 4
+    },
+    {
+      "id": "mage_star_sage",
+      "name": "Star Sage",
+      "factions": [
+        "Mage"
+      ],
+      "attack": 8,
+      "defense": 5,
+      "speed": 6
+    },
+    {
+      "id": "mage_storm_caller",
+      "name": "Storm Caller",
+      "factions": [
+        "Mage"
+      ],
+      "attack": 9,
+      "defense": 4,
+      "speed": 7
+    },
+    {
+      "id": "knight_iron_guard",
+      "name": "Iron Guard",
+      "factions": [
+        "Knight"
+      ],
+      "attack": 5,
+      "defense": 10,
+      "speed": 3
+    },
+    {
+      "id": "knight_sun_lancer",
+      "name": "Sun Lancer",
+      "factions": [
+        "Knight"
+      ],
+      "attack": 8,
+      "defense": 7,
+      "speed": 5
+    },
+    {
+      "id": "knight_stone_wall",
+      "name": "Stone Wall",
+      "factions": [
+        "Knight"
+      ],
+      "attack": 4,
+      "defense": 10,
+      "speed": 4
+    },
+    {
+      "id": "knight_dawn_sentinel",
+      "name": "Dawn Sentinel",
+      "factions": [
+        "Knight"
+      ],
+      "attack": 7,
+      "defense": 8,
+      "speed": 5
+    },
+    {
+      "id": "knight_ash_paladin",
+      "name": "Ash Paladin",
+      "factions": [
+        "Knight"
+      ],
+      "attack": 7,
+      "defense": 9,
+      "speed": 4
+    }
+  ],
+  "magic": [
+    {
+      "id": "flame-blade",
+      "name": "Flame Blade",
+      "description": "Your fighter gains +3 ATK.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "SELF",
+          "stat": "ATTACK",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "iron-fortress",
+      "name": "Iron Fortress",
+      "description": "Your fighter gains +3 DEF.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "SELF",
+          "stat": "DEFENSE",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "lightning-dash",
+      "name": "Lightning Dash",
+      "description": "Your fighter gains +3 SPD.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "SELF",
+          "stat": "SPEED",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "mirror-curse",
+      "name": "Mirror Curse",
+      "description": "Swap the opposing fighter's current ATK and DEF.",
+      "effects": [
+        {
+          "kind": "SWAP",
+          "target": "OPPONENT",
+          "first": "ATTACK",
+          "second": "DEFENSE"
+        }
+      ]
+    },
+    {
+      "id": "weakening-curse",
+      "name": "Weakening Curse",
+      "description": "The opposing fighter loses 3 ATK.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "OPPONENT",
+          "stat": "ATTACK",
+          "amount": -3
+        }
+      ]
+    },
+    {
+      "id": "armor-shatter",
+      "name": "Armor Shatter",
+      "description": "The opposing fighter loses 3 DEF.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "OPPONENT",
+          "stat": "DEFENSE",
+          "amount": -3
+        }
+      ]
+    },
+    {
+      "id": "time-snare",
+      "name": "Time Snare",
+      "description": "The opposing fighter loses 3 SPD.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "OPPONENT",
+          "stat": "SPEED",
+          "amount": -3
+        }
+      ]
+    },
+    {
+      "id": "spell-shield",
+      "name": "Spell Shield",
+      "description": "Negate the first harmful effect the opponent aims at your fighter this duel. Battlefield events and your own effects cannot be negated.",
+      "effects": [
+        {
+          "kind": "SHIELD",
+          "target": "SELF"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "blood-moon",
+      "name": "Blood Moon",
+      "description": "All fighters gain +2 ATK.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "ALL_FIGHTERS",
+          "stat": "ATTACK",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "heavy-fog",
+      "name": "Heavy Fog",
+      "description": "All fighters lose 2 SPD.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "ALL_FIGHTERS",
+          "stat": "SPEED",
+          "amount": -2
+        }
+      ]
+    },
+    {
+      "id": "knights-kingdom",
+      "name": "Knight's Kingdom",
+      "description": "Knight fighters gain +3 DEF; Pirate fighters lose 1 ATK.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "FACTION_FIGHTERS",
+          "faction": "Knight",
+          "stat": "DEFENSE",
+          "amount": 3
+        },
+        {
+          "kind": "STAT_CHANGE",
+          "target": "FACTION_FIGHTERS",
+          "faction": "Pirate",
+          "stat": "ATTACK",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "wind-festival",
+      "name": "Wind Festival",
+      "description": "Ninja fighters gain +1 SPD.",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "FACTION_FIGHTERS",
+          "faction": "Ninja",
+          "stat": "SPEED",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "chaotic-battlefield",
+      "name": "Chaotic Battlefield",
+      "description": "Every fighter's current ATK and DEF are swapped.",
+      "effects": [
+        {
+          "kind": "SWAP",
+          "target": "ALL_FIGHTERS",
+          "first": "ATTACK",
+          "second": "DEFENSE"
+        }
+      ]
+    }
+  ],
+  "rosterSynergies": [
+    {
+      "id": "ninja-pack",
+      "faction": "Ninja",
+      "tiers": [
+        {
+          "minimumCount": 2,
+          "name": "Ninja Pack I",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "SPEED",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "minimumCount": 3,
+          "name": "Ninja Pack II",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "SPEED",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knight-guard",
+      "faction": "Knight",
+      "tiers": [
+        {
+          "minimumCount": 2,
+          "name": "Knight Guard I",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "DEFENSE",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "minimumCount": 3,
+          "name": "Knight Guard II",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "DEFENSE",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pirate-crew",
+      "faction": "Pirate",
+      "tiers": [
+        {
+          "minimumCount": 2,
+          "name": "Pirate Crew I",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "minimumCount": 3,
+          "name": "Pirate Crew II",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mage-circle",
+      "faction": "Mage",
+      "tiers": [
+        {
+          "minimumCount": 2,
+          "name": "Mage Circle I",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "minimumCount": 3,
+          "name": "Mage Circle II",
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 1
+            },
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "DEFENSE",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "battleOrderSynergies": [
+    {
+      "id": "surprise-raid",
+      "name": "Surprise Raid",
+      "fromFaction": "Ninja",
+      "toFaction": "Pirate",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "SELF",
+          "stat": "ATTACK",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "tide-ambush",
+      "name": "Tide Ambush",
+      "fromFaction": "Pirate",
+      "toFaction": "Ninja",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "SELF",
+          "stat": "SPEED",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "warded-charge",
+      "name": "Warded Charge",
+      "fromFaction": "Mage",
+      "toFaction": "Knight",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "SELF",
+          "stat": "DEFENSE",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "shielded-casting",
+      "name": "Shielded Casting",
+      "fromFaction": "Knight",
+      "toFaction": "Mage",
+      "effects": [
+        {
+          "kind": "STAT_CHANGE",
+          "target": "SELF",
+          "stat": "ATTACK",
+          "amount": 2
+        }
+      ]
+    }
+  ],
+  "counterCycle": [
+    {
+      "stance": "ATTACK",
+      "beats": "SPEED"
+    },
+    {
+      "stance": "DEFENSE",
+      "beats": "ATTACK"
+    },
+    {
+      "stance": "SPEED",
+      "beats": "DEFENSE"
+    }
+  ],
+  "counterBonus": 4
+}

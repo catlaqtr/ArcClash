@@ -131,4 +131,32 @@ class SynergyRulesTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(SynergyRules.NONE.isEmpty()).isTrue();
     }
+
+    /** Progress helpers for the viewer's own synergy view (B4): count, reached tier and next tier. */
+    @Test
+    void rosterProgressCountsHybridsAndNamesTheNextTier() {
+        assertThat(NINJA.count(List.of())).isZero();
+        assertThat(NINJA.nextTier(List.of())).get().extracting(RosterSynergy.Tier::name).isEqualTo("Ninja Pack I");
+
+        List<CharacterDefinition> partial = List.of(N1, HYBRID);
+        assertThat(NINJA.count(partial)).as("a hybrid counts for each of its factions").isEqualTo(2);
+        assertThat(NINJA.highestTier(partial)).get().extracting(RosterSynergy.Tier::name).isEqualTo("Ninja Pack I");
+        assertThat(NINJA.nextTier(partial)).get().extracting(RosterSynergy.Tier::name).isEqualTo("Ninja Pack II");
+
+        List<CharacterDefinition> full = List.of(N1, N2, N3, K1, P1);
+        assertThat(NINJA.count(full)).isEqualTo(3);
+        assertThat(NINJA.nextTier(full)).as("no tier above the highest").isEmpty();
+        assertThat(KNIGHT.count(full)).isEqualTo(1);
+        assertThat(KNIGHT.highestTier(full)).isEmpty();
+    }
+
+    @Test
+    void battleOrderIsTriggeredByThePreviousFighterFactionAlone() {
+        assertThat(NINJA_TO_PIRATE.isTriggeredBy(null)).isFalse();
+        assertThat(NINJA_TO_PIRATE.isTriggeredBy(K1)).isFalse();
+        assertThat(NINJA_TO_PIRATE.isTriggeredBy(N1)).isTrue();
+        assertThat(NINJA_TO_PIRATE.isTriggeredBy(HYBRID)).isTrue();
+        assertThat(NINJA_TO_PIRATE.appliesTo(N1, P1)).isTrue();
+        assertThat(NINJA_TO_PIRATE.appliesTo(N1, K1)).as("triggered, but the next fighter is not a Pirate").isFalse();
+    }
 }

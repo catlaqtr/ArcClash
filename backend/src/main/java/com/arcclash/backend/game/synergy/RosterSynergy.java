@@ -59,9 +59,14 @@ public record RosterSynergy(String id, String faction, List<Tier> tiers) {
         tiers = List.copyOf(tiers);
     }
 
+    /** How many fighters of the (possibly still incomplete) drafted roster belong to the faction. */
+    public int count(List<CharacterDefinition> draftedRoster) {
+        return (int) draftedRoster.stream().filter(c -> c.getFactions().contains(faction)).count();
+    }
+
     /** The highest tier the drafted roster reaches, if any. */
     public Optional<Tier> highestTier(List<CharacterDefinition> draftedRoster) {
-        long count = draftedRoster.stream().filter(c -> c.getFactions().contains(faction)).count();
+        int count = count(draftedRoster);
         Tier reached = null;
         for (Tier tier : tiers) {
             if (count >= tier.minimumCount()) {
@@ -69,5 +74,11 @@ public record RosterSynergy(String id, String faction, List<Tier> tiers) {
             }
         }
         return Optional.ofNullable(reached);
+    }
+
+    /** The lowest tier the drafted roster does not reach yet, if any. */
+    public Optional<Tier> nextTier(List<CharacterDefinition> draftedRoster) {
+        int count = count(draftedRoster);
+        return tiers.stream().filter(tier -> tier.minimumCount() > count).findFirst();
     }
 }

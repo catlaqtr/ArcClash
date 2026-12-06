@@ -1,9 +1,15 @@
 # ArcClash Plan: First Playable React Frontend
 
-**Status (2026-12-03): approved by the owner. Not started.**
-- It begins after the balance simulation milestone is merged.
-- Work proceeds through **F2, the visual checkpoint**. The remaining screens wait for the owner's
-  review of F2.
+**Status (2026-12-05): F0–F8 implemented and approved by the owner**, subject to the final review
+and a green GitHub CI; proposed for `main` in a pull request from `feature/frontend`. A complete
+PvE Quick Duel is playable in the browser.
+- Approved by the owner on 2026-12-03, after the balance simulation milestone was merged.
+- F0, F1 and F2 implemented 2026-12-04. The owner reviewed the running preview locally and
+  **approved F2 on 2026-12-05** (section 3.2), together with F3–F8, to be implemented without a
+  further approval between steps.
+- F3–F8 implemented 2026-12-05 (section 9.1). The owner approved them the same day, subject to a
+  final targeted review and successful CI; the review added regression tests and the full-stack
+  CI job. Merging waits for the owner's approval.
 - **Scope:** local development only. No public deployment until accounts, authentication and match
   ownership exist (Milestone 7, ADR-0002).
 
@@ -97,6 +103,32 @@ An implemented, running preview, reachable in development at `/preview`, contain
 
 Desktop and mobile widths and reduced motion are shown. Nothing beyond F2 is finalised before the
 owner approves.
+
+### 3.1 Owner's preliminary visual decisions (2026-12-04)
+
+Made before the owner reviews the running preview; card proportions, text density, typography and
+overall visual quality are decided after that review.
+
+| # | Decision | Implementation (F2) |
+|---|---|---|
+| V1 | Keep the dark fantasy arena, gold-on-night theme and distinct faction colours for now | Unchanged |
+| V2 | Card proportions, text density, typography and visual quality: decided after the review | Settled 2026-12-05: kept as implemented (section 3.2) |
+| V3 | Keep the 3.2-second event announcement as a **provisional** default; players can dismiss it at once or replay it; the active event and its effect stay accessible throughout the duel | `EVENT_ANNOUNCEMENT_MS`. `EventBanner` closes on its Dismiss button, Escape or a click on it. "Announce the event again" replays it. The event card stays in the battlefield's field panel and in the duel stage for every replay beat. A polite live region announces it to screen readers |
+| V4 | Keep the swipeable mobile draft cards at a readable size; add clear navigation indicators; make all three options easy to compare | On phones: previous/next arrows, one marker per offered card (current card highlighted, selected card outlined), an "n / 3" position, and a table of all three cards with their ATK, DEF and SPD. Choosing a row selects that card. Wide screens show all three cards and no extra controls |
+| V5 | Motion follows the system's accessibility setting by default; players can override it in settings | Already so: the Motion control (System, Reduced, Full) defaults to System |
+
+### 3.2 Owner approval of F2 (2026-12-05)
+
+The owner reviewed the running preview locally and **approved the current visual direction**.
+F2 is complete. This settles V2:
+
+| # | Decision |
+|---|---|
+| A1 | Keep the current visual identity: the dark fantasy arena and gold-on-night theme |
+| A2 | Keep the current card proportions and text density, the typography (Cinzel display, Inter body) and the faction colours |
+| A3 | Keep the battlefield layout (opponent above, field in the centre, own team and commands below) and the animation direction of the duel replay |
+| A4 | Implement F3–F8 (section 9) without a further approval between the steps. Scope stays a locally playable PvE Quick Duel: no Championship, deck building, character abilities, accounts, multiplayer, ranking, social features, monetization or deployment |
+| A5 | Keep the `/preview` demonstration for development and visual testing |
 
 ## 4. Screens (after F2 approval)
 
@@ -229,6 +261,16 @@ frontend/
   src/styles/     tokens.css, faction themes
 ```
 
+Implementation note (F2): the preview is `src/preview/` (shell, scenes and their demonstration
+data) rather than a screen in `src/screens/`, so none of it ships into the real screens by
+accident. Presentation settings (motion preference, replay speed) are in `src/settings/`. The beat
+model is `src/duel/stepTimeline.ts`.
+
+Implementation note (F3–F8): the presentation queue is `src/duel/presentationQueue.ts`. The
+battlefield (`src/board/`) and the draft components (`src/draft/`) are shared by the real screens
+and the preview, so both look the same; the preview keeps its own demonstration data. The real
+screens are in `src/screens/` (menu, match, deck, history, settings).
+
 ## 8. Testing
 
 **Unit tests:**
@@ -259,3 +301,27 @@ build. A full-stack end-to-end job is added once it is stable.
 | F6 | Full duel animation, presentation queue, skip, speed, reduced motion, text log |
 | F7 | Result, replays, history, settings, starter deck overview |
 | F8 | Responsive and accessibility pass, Playwright suite against the real backend, README |
+
+### 9.1 Implementation notes (F3–F8, 2026-12-05)
+
+Everything follows sections 4–6. Where the plan left a detail open, the implementation chose the
+following; all of it is presentation only and changes no rule, content or CPU behaviour:
+
+- **Menu:** Continue opens the most recently seen unfinished match in this browser's index. Match
+  history lists every match the browser holds a key for.
+- **Presentation queue:** instead of a cursor per duel, the browser stores how many of a match's
+  resolved duels it has presented (`arcclash.v1.presented.<matchId>`, never decreasing). A match
+  opened without that record (for example one started before F6) treats every resolved duel as
+  presented, so nothing replays by itself. After a reload during a reveal, the screen asks:
+  watch the duel, or show the result.
+- **Event announcement:** the banner opens each time the duel screen opens (also after a reload),
+  closes by itself after 3.2 s or with Escape, and can be replayed. The board names how the event
+  was decided: drawn at random for the first duel of a set, or chosen by the previous duel's loser.
+- **Mobile:** stacked layout with 44 px touch targets. Stance and magic are in the stacked choice
+  panel below the team, as in the approved F2 battlefield, rather than a bottom sheet.
+- **Opponent:** the board shows the CPU's ready state, fighters left, and the fighters and magic
+  revealed in resolved duels. Unused magic is shown face down as the selection size (2) minus the
+  revealed magic of the set: the count is public, the cards are not.
+- **End-to-end tests:** `e2e/game.spec.ts` (section 8) runs against the real backend and
+  PostgreSQL, locally and in CI (`.github/workflows/fullstack-e2e.yml`, added in the final review
+  of 2026-12-05, which completes the full-stack job section 8 planned).

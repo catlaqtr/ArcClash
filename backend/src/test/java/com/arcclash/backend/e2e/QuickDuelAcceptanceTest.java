@@ -52,7 +52,7 @@ class QuickDuelAcceptanceTest {
 
     private static final Set<String> VIEW_KEYS = Set.of("matchId", "mode", "status", "you", "rulesetVersion",
             "setNumber", "duelNumber", "awaiting", "score", "priorityHolder", "activeEvent", "draft", "roster", "magic",
-            "eventChoice", "opponent", "duels", "winner", "version");
+            "yourSynergies", "eventChoice", "opponent", "duels", "winner", "version");
     private static final Set<String> OPPONENT_KEYS = Set.of("seat", "kind", "ready", "fightersRemaining",
             "revealedFighters", "revealedMagic");
     private static final PlayerSide HUMAN = PlayerSide.PLAYER_ONE;

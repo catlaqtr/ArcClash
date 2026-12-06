@@ -1,0 +1,154 @@
+{
+  "formatVersion" : 1,
+  "rulesetVersion" : "prototype-1",
+  "eventId" : "knights-kingdom",
+  "winner" : "PLAYER_ONE",
+  "tieBreak" : "NONE",
+  "playerOne" : {
+    "characterId" : "knight_iron_guard",
+    "magicId" : null,
+    "baseStats" : {
+      "attack" : 5,
+      "defense" : 10,
+      "speed" : 3
+    },
+    "finalStats" : {
+      "attack" : 5,
+      "defense" : 13,
+      "speed" : 0
+    },
+    "submittedStance" : "DEFENSE",
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 18,
+    "stanceStatValue" : 13,
+    "counterBonus" : 4,
+    "directPowerModifier" : 0,
+    "finalPower" : 35
+  },
+  "playerTwo" : {
+    "characterId" : "pirate_blackwake",
+    "magicId" : "time-snare",
+    "baseStats" : {
+      "attack" : 9,
+      "defense" : 5,
+      "speed" : 5
+    },
+    "finalStats" : {
+      "attack" : 8,
+      "defense" : 5,
+      "speed" : 5
+    },
+    "submittedStance" : "ATTACK",
+    "finalStance" : "ATTACK",
+    "baseTotal" : 18,
+    "stanceStatValue" : 8,
+    "counterBonus" : 0,
+    "directPowerModifier" : 0,
+    "finalPower" : 26
+  },
+  "steps" : [ {
+    "type" : "FIGHTER_REVEALED",
+    "side" : "PLAYER_ONE",
+    "characterId" : "knight_iron_guard",
+    "baseStats" : {
+      "attack" : 5,
+      "defense" : 10,
+      "speed" : 3
+    },
+    "stance" : "DEFENSE"
+  }, {
+    "type" : "FIGHTER_REVEALED",
+    "side" : "PLAYER_TWO",
+    "characterId" : "pirate_blackwake",
+    "baseStats" : {
+      "attack" : 9,
+      "defense" : 5,
+      "speed" : 5
+    },
+    "stance" : "ATTACK"
+  }, {
+    "type" : "STAT_MODIFIED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "type" : "BATTLEFIELD_EVENT",
+      "id" : "knights-kingdom",
+      "name" : "Knight's Kingdom",
+      "controller" : null
+    },
+    "stat" : "DEFENSE",
+    "amount" : 3,
+    "before" : 10,
+    "after" : 13
+  }, {
+    "type" : "STAT_MODIFIED",
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "type" : "BATTLEFIELD_EVENT",
+      "id" : "knights-kingdom",
+      "name" : "Knight's Kingdom",
+      "controller" : null
+    },
+    "stat" : "ATTACK",
+    "amount" : -1,
+    "before" : 9,
+    "after" : 8
+  }, {
+    "type" : "STAT_MODIFIED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "type" : "MAGIC",
+      "id" : "time-snare",
+      "name" : "Time Snare",
+      "controller" : "PLAYER_TWO"
+    },
+    "stat" : "SPEED",
+    "amount" : -3,
+    "before" : 3,
+    "after" : 0
+  }, {
+    "type" : "BASE_POWER_CALCULATED",
+    "side" : "PLAYER_ONE",
+    "finalStats" : {
+      "attack" : 5,
+      "defense" : 13,
+      "speed" : 0
+    },
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 18,
+    "stanceStatValue" : 13,
+    "power" : 31
+  }, {
+    "type" : "BASE_POWER_CALCULATED",
+    "side" : "PLAYER_TWO",
+    "finalStats" : {
+      "attack" : 8,
+      "defense" : 5,
+      "speed" : 5
+    },
+    "finalStance" : "ATTACK",
+    "baseTotal" : 18,
+    "stanceStatValue" : 8,
+    "power" : 26
+  }, {
+    "type" : "COUNTER_BONUS_APPLIED",
+    "side" : "PLAYER_ONE",
+    "stance" : "DEFENSE",
+    "opponentStance" : "ATTACK",
+    "bonus" : 4,
+    "before" : 31,
+    "after" : 35
+  }, {
+    "type" : "FINAL_POWER",
+    "side" : "PLAYER_ONE",
+    "power" : 35
+  }, {
+    "type" : "FINAL_POWER",
+    "side" : "PLAYER_TWO",
+    "power" : 26
+  }, {
+    "type" : "WINNER_DECLARED",
+    "winner" : "PLAYER_ONE",
+    "winnerPower" : 35,
+    "loserPower" : 26
+  } ]
+}

@@ -1,10 +1,18 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-03 with `./mvnw clean verify`: 323 tests, all passing (including the
+**Last verified:** 2026-12-05 with `./mvnw clean verify`: 335 tests, all passing (including the
 balance-simulation smoke and unit tests; the large baseline run is opt-in). This includes
 PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
 Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
+
+**Frontend last verified:** 2026-12-05 on `feature/frontend` (F3–F8 and the final review, for the
+pull request into `main`): format, lint, typecheck, 173 unit and component tests, production build, 12
+preview and 19 full-stack Playwright tests, all passing. The full-stack tests run against the real
+backend and PostgreSQL, locally and in CI (`fullstack-e2e.yml`). 13 of them play complete Quick
+Duels through the real screens (they also pass against the Docker frontend and backend
+containers); the other 6 cover match creation and run through the dev server. A backend run from
+source still connects to the PostgreSQL container on `localhost:5434`, now bound to `127.0.0.1`.
 
 This page records what the code actually does, verified by tests. Game rules live in
 `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` and the API contract in `docs/api.md`. Update this page
@@ -20,6 +28,16 @@ against a rule-based CPU (see `docs/api.md`).
 - New matches play ruleset **prototype-2**: faction and battle-order synergies, Chaotic
   Battlefield, and the revised starter deck with Mirror Curse and Spell Shield.
 - Older matches keep ruleset **prototype-1** unchanged.
+
+The same Quick Duel is **playable in the browser** (React frontend, local development only; F3–F8
+done 2026-12-05):
+- main menu, draft, magic selection, event choice and the duel board;
+- the reveal with the server's step log, then the result with duel replays;
+- match history, settings and the starter deck overview.
+
+Run it with `docker compose --profile app up --build` (root README) or from source
+(`frontend/README.md`). The visual preview at `/preview` (F2, approved 2026-12-05) stays available
+on demonstration data.
 
 ## Rules engine (`backend/.../game`, framework-free; enforced by `DomainPurityTest`)
 
@@ -50,13 +68,20 @@ against a rule-based CPU (see `docs/api.md`).
 | Idempotent retries | Done | Position-based replays (token checked first); creation retries via `Idempotency-Key` only until the token's first use |
 | Concurrency protection | Done | Per-match row lock, `@Version` (increases on every change), database constraints; one resolution and one consumption under parallel requests; token replacement and first use cannot both win |
 | Viewer-specific views | Done | Structural privacy; one consistent snapshot per view; verified exactly against the database in acceptance tests |
+| Own synergy information (`yourSynergies`, B4) | Done | Server-computed from the viewer's own roster and previous fighter with the pinned rules; acceptance tests check it predicts exactly the synergy steps the engine then logs |
+| Public content (`GET /api/content/current`, B1) | Done | Read-only reference content new matches pin; separate from match snapshots (an existing match keeps its pinned content) |
 | Errors | Done | RFC 9457 problems with typed codes; no leaked internals |
 | Access control | Partial — **prototype only** | Per-match participant tokens (ADR-0002). Not production authentication |
 | Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
 | Accounts / authentication / match ownership | Not started | Required before any public deployment |
-| Frontend | Not started | |
+| Frontend foundation (F1) | Done (local development only) | React + TypeScript + Vite in `frontend/`: Zod-validated API client, credential store, crash- and race-safe match creation across tabs (Web Locks, best-effort lease fallback), version ordering, single-flight commands. See `frontend/README.md` |
+| Frontend visual preview (F2) | Done, **approved by the owner 2026-12-05** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed. The owner's preliminary visual decisions (2026-12-04) are recorded in the plan, section 3.1: a dismissible, replayable event announcement (provisional 3.2 s) and phone draft navigation with a comparison of all three offered cards are implemented. The owner approved the visual direction on 2026-12-05 (plan, section 3.2) |
+| Frontend game screens (F3–F8) | Done (local development only), 2026-12-05 | Approved by the owner on 2026-12-05 (`docs/plans/frontend-milestone.md`, section 9.1). PvE Quick Duel only. Menu with Continue; draft; magic selection; event choice after a lost duel; duel board with the event announcement, score, priority marker and only server-revealed opponent data; server-authoritative lock-in; reveal with play, step, skip, speed, reduced motion and the text log; a presentation queue that never interrupts a reveal or replays one by itself; result, duel replays, history, settings, starter deck. Recovery after reloads, browser and backend restarts; retries and stale-tab protection. Playwright plays complete matches against the real backend (desktop, phone, reduced motion, keyboard), locally and in CI |
+| Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests |
+| Full-stack end-to-end CI | Done | `.github/workflows/fullstack-e2e.yml`, same triggers: PostgreSQL from `compose.yaml` (throwaway password per run), the backend jar on :8081 as run from source, and every `fullstack` Playwright test through the dev server: match creation and complete Quick Duels, so a change to either side cannot silently break browser gameplay |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
 | Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
+| Local Docker stack | Done (local development only) | `docker compose --profile app up --build`: PostgreSQL, the backend image and the frontend production build (`vite preview`, strict CSP, `/api` proxied), every port on `127.0.0.1` only (PostgreSQL included, since 2026-12-05), non-root containers, restarted with Docker unless stopped on purpose. Verified 2026-12-05: images build (also from a simulated Git for Windows checkout), Flyway migrates, 12 preview Playwright tests pass against the frontend container, and 6 full-stack tests pass against the backend container (through the dev server, whose harness page the production build omits). Rebuilt and verified again 2026-12-05 with F3–F8: the existing database volume and its matches were kept; 11 complete-game and 12 preview Playwright tests pass against the frontend and backend containers; a complete Quick Duel was played in the browser, with a backend container restart mid-match |
 | Deployment | Not started | |
 
 ## Known limitations and security notes
@@ -91,6 +116,21 @@ against a rule-based CPU (see `docs/api.md`).
    returns. Nothing is lost (ADR-0004). Upgrade all instances together.
 8. **Not yet in content.** Character abilities, random or forced stance changes and counter
    cancellation exist in the engine but no card uses them yet; Magic Seal is deferred.
+9. **Frontend credentials live in `localStorage`** (local development only). Any script running on
+   the page could read them; the mitigations are no HTML injection, a strict Content Security
+   Policy and no third-party scripts. Accounts with httpOnly cookies replace this before any public
+   deployment (`frontend/README.md`).
+10. **Frontend scope and gaps** (local development only).
+    - The UI offers only the PvE Quick Duel: no Championship, deck building, accounts or PvP.
+    - A match can be continued only in the browser that holds its key.
+    - Which reveals have been shown is remembered in this browser. A match without that record
+      (for example one started before the frontend existed) shows its earlier duels as already
+      presented; they can still be replayed.
+    - The event announcement opens again whenever the duel screen is reopened (for example after a
+      reload).
+    - Two tabs of one match in one browser: if both lock in a duel, the server keeps the first
+      choice and refuses the second (tested). The second tab then shows that duel's reveal, but
+      does not say that its own choice was refused.
 
 ## Progress against the design roadmap (section 16)
 
@@ -102,7 +142,7 @@ against a rule-based CPU (see `docs/api.md`).
 | M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
 | M4 Effect system | Done (prototype-2; abilities infrastructure only) |
 | M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
-| M6 React UI | Not started |
+| M6 React UI | Done for the PvE Quick Duel (local development only): F0–F8 done and approved by the owner 2026-12-05; merge into `main` pending the owner's approval |
 | M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
 | M8 Decks, Championship, public PvE deployment | Not started |
 | M9–M10 PvP, social and competitive | Not started |
@@ -113,7 +153,8 @@ against a rule-based CPU (see `docs/api.md`).
 2. ~~Playable PvE Quick Duel via REST~~ (done 2026-11-28).
 3. ~~Effect system expansion~~ (done 2026-12-02: ruleset prototype-2).
 4. ~~Balance simulation baseline~~ (done 2026-12-03: measurement only, no content changes).
-5. React + TypeScript frontend with log-driven animations (plan: `docs/plans/frontend-milestone.md`).
+5. ~~React + TypeScript frontend with log-driven animations~~ (done 2026-12-05 for the PvE Quick
+   Duel: F0–F2 on 2026-12-04, F3–F8 on 2026-12-05; plan: `docs/plans/frontend-milestone.md`).
 6. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
    any public deployment.**
 7. Championship API, saved decks, first public PvE deployment.

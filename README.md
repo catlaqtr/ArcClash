@@ -21,12 +21,13 @@ backend/   Java 21 + Spring Boot 4 modular monolith (Maven)
     config/    Spring wiring for the game domain
     web/       API error handling
   src/main/resources/db/migration/   Flyway migrations (never edit an applied migration)
-compose.yaml  local PostgreSQL 17
+frontend/  React + TypeScript + Vite client (local development only), see frontend/README.md
+compose.yaml  local PostgreSQL 17; with the `app` profile also the backend and frontend containers
 docs/         status, API contract, card catalog, decisions (ADRs), upgrade guides
 ```
 
-A React + TypeScript frontend is planned but not started; a complete match can already be played
-over the REST API.
+A complete PvE Quick Duel can be played in the browser (the React frontend, local development
+only) or over the REST API. Frontend setup and commands: [frontend/README.md](frontend/README.md).
 
 ## Prerequisites
 
@@ -35,7 +36,57 @@ over the REST API.
 
 Maven is provided by the wrapper (`backend/mvnw`, or `backend\mvnw.cmd` on Windows).
 
-## Running locally
+To only run the game locally, Docker alone is enough: see the next section.
+
+## Running everything in Docker
+
+Docker builds and starts PostgreSQL, the backend and the frontend. You need only Docker (Docker
+Desktop on Windows and macOS): no JDK or Node.js. Local development only (ADR-0002): never expose
+these containers publicly.
+
+1. Create your local environment file and choose a password (PowerShell:
+   `Copy-Item .env.example .env`, then edit `.env`):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Build and start everything. The first build downloads dependencies and takes a few minutes:
+
+   ```bash
+   docker compose --profile app up --build
+   ```
+
+3. When the log shows the frontend listening, open:
+   - http://localhost:5173: the game. Choose **New Quick Duel** to play a match against the CPU:
+     draft, magic selection, duels with their reveal, and the result. Starter deck, Match history
+     and Settings are in the menu;
+   - http://localhost:5173/preview: the visual preview of cards, draft, battlefield and duel replay
+     (demonstration data);
+   - http://localhost:8081: the REST API
+     ([Playing a match over the API](#playing-a-match-over-the-api)).
+
+   Matches are stored in PostgreSQL, and this browser keeps the key to each of its matches: after
+   a restart of the containers or the browser, Continue (or Match history) resumes a match where
+   it stands.
+
+Stop with `Ctrl+C`, or with `docker compose --profile app down` (the database volume is kept).
+After pulling new code, run the `up --build` command again to rebuild the images. Started with
+`-d` (`docker compose --profile app up --build -d`), the containers keep running in the background
+and come back after Docker Desktop or the computer restarts, until you stop them with `stop` or
+`down`.
+
+- The frontend container serves the production build (`vite preview` with the strict Content
+  Security Policy) and forwards `/api` to the backend container.
+- Every port (PostgreSQL 5434, backend 8081, frontend 5173) listens on this computer only
+  (`127.0.0.1`).
+- The image builds skip the tests; run them as described in [Tests](#tests) and
+  [frontend/README.md](frontend/README.md).
+- If the backend log shows `password authentication failed for user "arcclash"`, the database
+  volume was created earlier with another password. Put that password in `.env`, or start over with
+  an empty database: `docker compose --profile app down -v` (this **deletes all local matches**).
+
+## Running the backend from source
 
 1. Create your local environment file and choose a password:
 
@@ -43,7 +94,7 @@ Maven is provided by the wrapper (`backend/mvnw`, or `backend\mvnw.cmd` on Windo
    cp .env.example .env
    ```
 
-2. Start PostgreSQL (listens on host port **5434**):
+2. Start PostgreSQL alone (listens on **127.0.0.1:5434**, this computer only):
 
    ```bash
    docker compose up -d
@@ -80,8 +131,11 @@ concurrency and restart-recovery tests (Testcontainers starts `postgres:17` cont
 automatically, so Docker must be running; about a minute in total). It also writes a coverage
 report to `backend/target/site/jacoco/index.html`.
 
-The same command runs in GitHub Actions for every push to `main` and every pull request
-(`.github/workflows/backend-ci.yml`).
+The same command runs in GitHub Actions for every push to `main` or a `feature/**` branch and
+every pull request (`.github/workflows/backend-ci.yml`). On the same triggers,
+`.github/workflows/frontend-ci.yml` checks the frontend, and `.github/workflows/fullstack-e2e.yml`
+plays complete Quick Duels in Chromium against the real backend and PostgreSQL (see
+[frontend/README.md](frontend/README.md)).
 
 **Balance simulation (opt-in, no Docker needed):** plays CPU-versus-CPU Quick Duels through the real
 rules engine and writes a measurement report to `backend/target/simulation/baseline/`. See

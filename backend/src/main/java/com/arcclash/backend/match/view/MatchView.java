@@ -1,8 +1,12 @@
 package com.arcclash.backend.match.view;
 
+import com.arcclash.backend.content.ContentView.BattleOrderSynergyView;
+import com.arcclash.backend.content.ContentView.EffectView;
+import com.arcclash.backend.content.ContentView.TierView;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.duel.TieBreak;
+import com.arcclash.backend.game.effect.SourceType;
 import com.arcclash.backend.game.match.MatchMode;
 import com.arcclash.backend.match.model.MatchStatus;
 import tools.jackson.databind.JsonNode;
@@ -21,6 +25,8 @@ import java.util.UUID;
  * @param draft       the caller's current draft offer, only while drafting
  * @param roster      the caller's own roster for the current set
  * @param magic       the caller's own magic (the deck is listed only during magic selection)
+ * @param yourSynergies synergy information computed from the caller's own roster and own previous
+ *                    fighter only (owner decision B4)
  * @param eventChoice options offered to the caller, only while the caller must choose
  * @param duels       revealed results of every resolved duel, oldest first
  * @param winner      match winner once complete
@@ -41,6 +47,7 @@ public record MatchView(
         DraftView draft,
         List<RosterEntryView> roster,
         MagicView magic,
+        YourSynergiesView yourSynergies,
         List<EventView> eventChoice,
         OpponentView opponent,
         List<DuelResultView> duels,
@@ -75,6 +82,39 @@ public record MatchView(
 
     /** @param deck the caller's 8 magic cards, listed only while selecting */
     public record MagicView(List<MagicCardView> deck, List<MagicEntryView> selected) {
+    }
+
+    /**
+     * The caller's own synergies, computed by the server with the match's pinned synergy rules
+     * from the caller's own drafted roster and own previous fighter. Never contains opponent data.
+     *
+     * @param roster            every roster synergy of the pinned ruleset with the caller's progress this set
+     * @param previousFighterId the caller's fighter from the latest resolved duel of this set, or
+     *                          {@code null} before the caller's first duel of the set
+     * @param battleOrder       battle-order synergies the previous fighter triggers: each applies when
+     *                          the next fighter belongs to its {@code toFaction}
+     * @param fighters          once the roster is complete and the match is not over: each unplayed
+     *                          fighter with the synergies that would apply if it were committed in the
+     *                          next duel (the same rules the Duel Engine uses)
+     */
+    public record YourSynergiesView(List<RosterSynergyProgressView> roster, String previousFighterId,
+                                    List<BattleOrderSynergyView> battleOrder, List<FighterSynergiesView> fighters) {
+    }
+
+    /**
+     * @param count      drafted fighters of the faction this set (consumed ones included)
+     * @param activeTier the highest tier reached (the only one that applies), or {@code null}
+     * @param nextTier   the lowest tier not yet reached, or {@code null}
+     */
+    public record RosterSynergyProgressView(String id, String faction, int count, TierView activeTier,
+                                            TierView nextTier) {
+    }
+
+    public record FighterSynergiesView(String characterId, List<AppliedSynergyView> synergies) {
+    }
+
+    /** @param name the synergy or tier name, as it would appear in the duel log */
+    public record AppliedSynergyView(SourceType type, String id, String name, List<EffectView> effects) {
     }
 
     /**

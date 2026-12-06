@@ -1,0 +1,79 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, typecheck, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Exact versions from the committed lockfile; fails if package.json and the lockfile disagree.
+      - name: Install
+        run: npm ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Unit and component tests (Vitest, Testing Library, MSW). Needs no backend.
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  preview-e2e:
+    name: Preview end-to-end (no backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # Only Chromium, at the version pinned by the lockfile's @playwright/test.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # The /preview checkpoint against the Vite dev server: scenes, keyboard, reduced motion,
+      # phone width, and no API calls or stored secrets. The full-stack project runs in
+      # fullstack-e2e.yml, with the backend and PostgreSQL.
+      - name: Preview end-to-end tests
+        run: npx playwright test --project=preview --trace off

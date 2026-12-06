@@ -1,0 +1,92 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import type { Services } from '../../app/services';
+import { createMatch } from '../../session/createMatch';
+import { FakeBackend } from '../../test/fakeBackend';
+import { contentHandler, renderApp, testServices } from '../../test/renderApp';
+import { server } from '../../test/server';
+import { view } from '../../test/views';
+
+let backend: FakeBackend;
+let services: Services;
+
+beforeEach(() => {
+  backend = new FakeBackend();
+  server.use(contentHandler, ...backend.handlers());
+  services = testServices();
+});
+
+describe('main menu', () => {
+  it('shows the server status and the showcase from the public content', async () => {
+    renderApp('/', services);
+
+    expect(await screen.findByText('Server online · ruleset prototype-2')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'ArcClash' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Continue/ })).not.toBeInTheDocument();
+  });
+
+  it('says when the server cannot be reached and offers to try again', async () => {
+    server.use(http.get('*/api/content/current', () => HttpResponse.error()));
+    renderApp('/', services);
+
+    expect(await screen.findByText('The server cannot be reached.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('creates a Quick Duel and opens it by id, never by token', async () => {
+    const { router } = renderApp('/', services);
+
+    await userEvent.click(screen.getByRole('button', { name: 'New Quick Duel' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/match\/[0-9a-f-]{36}$/);
+    });
+    const [matchId] = [...backend.matches.keys()];
+    expect(router.state.location.pathname).toBe(`/match/${matchId}`);
+    expect(router.state.location.pathname).not.toContain(backend.match(matchId!).token);
+    expect(services.credentials.token(matchId!)).toBe(backend.match(matchId!).token);
+  });
+
+  it('offers to continue the latest unfinished match this browser can open', async () => {
+    const { matchId } = await createMatch(services.creation);
+    renderApp('/', services);
+
+    const link = await screen.findByRole('link', { name: /Continue/ });
+    expect(link).toHaveAttribute('href', `/match/${matchId}`);
+    expect(link).toHaveTextContent('Drafting your team');
+  });
+
+  it('does not offer to continue a finished match', async () => {
+    const { matchId } = await createMatch(services.creation);
+    services.index.record(
+      view({
+        matchId,
+        status: 'MATCH_COMPLETE',
+        awaiting: 'NOTHING',
+        winner: 'PLAYER_ONE',
+        version: 50,
+      }),
+    );
+    renderApp('/', services);
+
+    await screen.findByText('Server online · ruleset prototype-2');
+    expect(screen.queryByRole('link', { name: /Continue/ })).not.toBeInTheDocument();
+  });
+
+  it('finishes a creation that a closed tab left behind', async () => {
+    backend.faults.create.push('lose-response', 'unavailable', 'unavailable', 'unavailable');
+    await expect(createMatch(services.creation)).rejects.toThrow();
+    expect(services.pending.read()).not.toBeNull();
+
+    renderApp('/', services);
+
+    const link = await screen.findByRole('link', { name: /Continue/ });
+    const [matchId] = [...backend.matches.keys()];
+    expect(link).toHaveAttribute('href', `/match/${matchId}`);
+    expect(services.pending.read()).toBeNull();
+    expect(backend.matches.size).toBe(1);
+  });
+});

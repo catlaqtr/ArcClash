@@ -1,0 +1,320 @@
+.card {
+  --w: var(--card-md);
+  --cut-x: 9%;
+  --cut-y: 6.43%;
+  --shape: polygon(
+    var(--cut-x) 0,
+    calc(100% - var(--cut-x)) 0,
+    100% var(--cut-y),
+    100% calc(100% - var(--cut-y)),
+    calc(100% - var(--cut-x)) 100%,
+    var(--cut-x) 100%,
+    0 calc(100% - var(--cut-y)),
+    0 var(--cut-y)
+  );
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--w);
+  aspect-ratio: var(--card-ratio);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: calc(var(--w) / 14);
+  line-height: 1.2;
+  text-align: left;
+  color: var(--text-strong);
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.55));
+  transition:
+    transform var(--t-med) var(--ease-out),
+    filter var(--t-med) var(--ease-out),
+    opacity var(--t-med);
+}
+
+.sm {
+  --w: var(--card-sm);
+}
+.md {
+  --w: var(--card-md);
+}
+.lg {
+  --w: var(--card-lg);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--shape);
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.55) 0%, transparent 22%),
+    linear-gradient(
+      150deg,
+      var(--f-glow) 0%,
+      var(--f-primary) 22%,
+      var(--f-secondary) 48%,
+      var(--f-deep) 70%,
+      var(--f-primary) 100%
+    );
+}
+
+.inner {
+  position: absolute;
+  inset: 0.32em;
+  clip-path: var(--shape);
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  background:
+    radial-gradient(
+      120% 60% at 50% 100%,
+      color-mix(in srgb, var(--f-primary) 35%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--f-deep), #07060d);
+  overflow: hidden;
+}
+
+.art {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.foil {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.06) 42%,
+    color-mix(in srgb, var(--f-glow) 40%, transparent) 48%,
+    rgb(255 255 255 / 0.08) 54%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+  transform: translateX(-60%);
+  pointer-events: none;
+}
+
+.interactive:hover .foil,
+.interactive:focus-visible .foil,
+.selected .foil {
+  animation: sheen 1.6s var(--ease-out) forwards;
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(60%);
+  }
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  gap: 0.15em;
+  padding: 0.45em 0.6em 0.4em;
+  margin-top: -1.6em;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--f-deep) 85%, black) 38%
+  );
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.12em;
+  letter-spacing: 0.03em;
+  color: var(--text-strong);
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.faction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.66em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--f-glow);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3em;
+  padding: 0.35em 0.45em 0.6em;
+}
+
+.gem {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.05em;
+  padding: 0.3em 0 0.25em;
+  clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 55%),
+    radial-gradient(
+      120% 120% at 50% 0%,
+      color-mix(in srgb, var(--s-color) 70%, black),
+      var(--s-deep)
+    );
+  color: #fff;
+}
+
+.gemIcon {
+  font-size: 0.85em;
+  color: color-mix(in srgb, var(--s-color) 55%, white);
+}
+
+.gemValue {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.55em;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.gemLabel {
+  font-size: 0.55em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  opacity: 0.85;
+}
+
+.sm .gemLabel {
+  display: none;
+}
+
+.gem[data-change='up'] .gemValue {
+  color: var(--positive);
+  animation: pulse 700ms var(--ease-spring);
+}
+.gem[data-change='down'] .gemValue {
+  color: var(--negative);
+  animation: pulse 700ms var(--ease-spring);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1.7);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.gem[data-doubled='true'] {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 55%),
+    radial-gradient(120% 120% at 50% 0%, var(--s-color), var(--s-deep));
+  outline: 2px solid var(--counter);
+}
+
+.double {
+  position: absolute;
+  top: 0.05em;
+  right: 0.9em;
+  font-size: 0.62em;
+  font-weight: 800;
+  color: var(--counter);
+}
+
+/* --- states ------------------------------------------------------------------------------ */
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:hover,
+.interactive:focus-visible {
+  transform: translateY(-0.6em);
+  filter: drop-shadow(0 var(--card-drop, 22px) var(--card-drop, 22px) rgb(0 0 0 / 0.65))
+    drop-shadow(0 0 var(--card-glow, 14px) color-mix(in srgb, var(--f-glow) 55%, transparent));
+}
+
+.interactive:focus-visible {
+  outline: 3px solid var(--gold-300);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+/* Scrollers clip vertically, so they shrink --card-drop and --card-glow to keep the glow inside. */
+.selected {
+  transform: translateY(-0.7em);
+  filter: drop-shadow(0 var(--card-drop, 22px) var(--card-drop, 22px) rgb(0 0 0 / 0.65))
+    drop-shadow(0 0 var(--card-glow, 16px) rgb(232 194 122 / 0.75));
+}
+
+.selected .frame {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.7) 0%, transparent 25%), var(--gold-gradient);
+}
+
+.check {
+  position: absolute;
+  top: -0.5em;
+  right: -0.5em;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: var(--gold-gradient);
+  color: var(--text-on-gold);
+  font-size: 1em;
+  box-shadow:
+    0 0 0 2px var(--night-900),
+    0 4px 10px rgb(0 0 0 / 0.6);
+}
+
+.consumed .inner,
+.consumed .frame {
+  filter: grayscale(0.92) brightness(0.5);
+}
+
+.stamp {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  padding: 0.2em 0.7em;
+  transform: translate(-50%, -50%) rotate(-16deg);
+  border: 0.16em solid #ff8d7a;
+  border-radius: 0.3em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffb1a3;
+  background: rgb(40 8 10 / 0.55);
+  text-shadow: 0 1px 2px #000;
+}
+
+.disabled {
+  opacity: 0.42;
+  filter: grayscale(0.7) drop-shadow(0 10px 14px rgb(0 0 0 / 0.5));
+  cursor: not-allowed;
+}
+
+button.consumed,
+button.disabled {
+  cursor: not-allowed;
+}

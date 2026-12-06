@@ -70,13 +70,16 @@ Implementation status lives in `docs/STATUS.md` (verified feature matrix, known 
 
 - Build and all tests (unit + PostgreSQL integration via Testcontainers; **Docker must be running**): `cd backend && ./mvnw verify`
 - Coverage report: `backend/target/site/jacoco/index.html` after `verify`
-- Run locally: `docker compose up -d` (PostgreSQL on port 5434, password from `.env`), then `POSTGRES_PASSWORD=... ./mvnw spring-boot:run` in `backend/` (API on port 8081)
-- CI: `.github/workflows/backend-ci.yml` runs `./mvnw verify` on pushes to `main` and on pull requests
+- Run locally: `docker compose up -d` (PostgreSQL on 127.0.0.1:5434, password from `.env`), then `POSTGRES_PASSWORD=... ./mvnw spring-boot:run` in `backend/` (API on port 8081)
+- Everything in Docker (local only): `docker compose --profile app up --build` builds and starts PostgreSQL, the backend (`backend/Dockerfile`, 127.0.0.1:8081) and the frontend production build (`frontend/Dockerfile`, `vite preview` on 127.0.0.1:5173, `/api` proxied to the backend); the image builds skip tests. The full-stack Playwright tests need the dev server (their harness page is not in the production build): stop the frontend container and run them against the backend container
+- CI: `.github/workflows/backend-ci.yml` runs `./mvnw verify` on pushes to `main` and `feature/**` branches and on pull requests
+- Frontend (`frontend/`, Node 26; see `frontend/README.md`): `npm ci`, then `npm run dev` (http://localhost:5173, proxies `/api` to :8081). Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Browser tests: `npx playwright test --project=preview` (no backend), `--project=fullstack` (backend running). `npm run screenshots` writes preview screenshots to `frontend/screenshots/`. `.github/workflows/frontend-ci.yml` runs the checks and the preview tests, and `.github/workflows/fullstack-e2e.yml` runs the `fullstack` project against the real backend and PostgreSQL (same triggers as the backend CI)
+- Visual preview (demonstration data, no backend): http://localhost:5173/preview
 - Balance simulation (opt-in, measurement only, no Docker): `cd backend && ./mvnw test -Dtest=BalanceBaselineSimulation -Dsimulation.seeds=10000 -Djacoco.skip=true` → `backend/target/simulation/baseline/` (`docs/simulation.md`; baseline in `docs/balance/`). Never change content because of a simulation result without the owner's decision.
 
 ## Code conventions
 
-- `com.arcclash.backend.game.*` is the pure rules domain: no Spring, JPA or web types. Spring wiring goes in `config/`, HTTP in `match/controller` and `web/`.
+- `com.arcclash.backend.game.*` is the pure rules domain: no Spring, JPA or web types. Spring wiring goes in `config/`, HTTP in `match/controller`, `content/` (public read-only reference content) and `web/`.
 - All randomness goes through an injected `RandomSource`; never call `new Random()` in rules code. Tests use `SeededRandomSource` or a lambda.
 - Duel outcomes come from `DuelEngine` and must stay deterministic for the same inputs (including the injected `RandomSource`); every applied or negated effect appears in the `DuelResolution` step log. Effects resolve in the fixed phases of design section 5.5, ordered by source type, controller and source id; never rely on input, collection or database order (a source's own effects keep their printed order).
 - Content is added to the catalogs, but decks and event pools list their ids explicitly: never change the composition of a ruleset or deck that matches already use. The golden files in `src/test/resources/golden` pin historical behaviour (prototype-1 resolutions, weighted-v1 decisions) and must never be regenerated.
@@ -94,6 +97,6 @@ Implementation status lives in `docs/STATUS.md` (verified feature matrix, known 
 ## Workflow
 
 - Work on the session/feature branch with small, logical commits; never push, merge, deploy or run destructive operations without the owner's approval.
-- Run `./mvnw verify` before reporting work as done, and report the actual result.
+- Run `./mvnw verify` before reporting work as done (and, for frontend changes, the frontend checks and the relevant Playwright projects), and report the actual result.
 
 **Bottom line:** Know the whole game, implement the owner's requested task faithfully, and do not invent or silently change the game.
