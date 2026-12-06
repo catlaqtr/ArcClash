@@ -1,6 +1,7 @@
 # ArcClash Plan: Gameplay Expansion Roadmap
 
-**Version:** 0.1, proposed 2026-12-05, **not approved**
+**Version:** 0.2, 2026-12-06 (v0.1: 2026-12-05), **not yet approved**; owner decisions of
+2026-12-06 incorporated (specification section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
 **Status:** Planning only. No milestone below has started. Nothing is implemented, pushed or merged
 until the owner approves the specification and this plan.
@@ -20,6 +21,10 @@ design's M0–M10 (spec C-17). Four changes of order are proposed, each justifie
   design updated for what changed; the owner's review.
 - **Balance throughout:** every milestone that adds rules or content ends with a simulation report
   against the gates the owner set (spec 17); content changes only by the owner's decision.
+- **Approval points:** the owner is asked only for significant product decisions, changes to approved
+  rules, major architectural changes, new external services or dependencies, irreversible operations
+  and the final approval of each content wave (spec 0.2). Engineering details are decided and
+  reported.
 - **Hidden information:** the checklist of spec 16.3 is part of every review.
 - **No new dependency, infrastructure or cloud product** without the owner's approval (spec TD-11).
 
@@ -42,7 +47,8 @@ frontend.
   boundary with private decks, content as data with content-addressed rulesets, and resolution
   contract v3; `CLAUDE.md` rules updated where a LOCKED summary changes (counter-cycle exception,
   no duplicates).
-- **Owner decisions:** all Q-n; all TD-n.
+- **Owner decisions:** the questions still open (spec 0.1). The technical decisions are engineering
+  except TD-9 (approved with Q-15) and new dependencies (TD-11).
 - **Done when:** the owner approves.
 
 ### E2 — Expanded effect engine (contract v3) · L
@@ -58,7 +64,7 @@ frontend.
   pairwise interaction matrix; the contradiction table of spec 7.7 as tests; invariant tests
   (termination, determinism, non-negative stats, one winner, complete log, seat symmetry); format 1,
   2 and 3 fixtures; migration tested on fixture data.
-- **Owner decisions:** Q-10, Q-11, Q-12, Q-13, Q-24, Q-25.
+- **Owner decisions:** Q-11, Q-12, Q-24, Q-25 (Q-10 and Q-13 approved).
 
 ### E3 — Expanded roster and battle-order synergy engine · M
 
@@ -69,31 +75,37 @@ frontend.
 - **Acceptance:** synergy rules tests (tiers, stacking, at most one cross-faction synergy, chain
   replacement, resets between sets); hidden-information tests on views and logs; reproducible
   harness runs.
-- **Owner decisions:** Q-4, Q-7, Q-8.
+- **Owner decisions:** none left (Q-4, Q-7 structure and Q-8 approved); Q-9 if score conditions
+  are built here.
 
 ### E4 — Practice mode: Duel Lab · M (moved up from position 6)
 
 - **Scope:** the stateless Duel Lab request and its screen; the frontend's explanation timeline for
-  every v3 step kind (reused by every later screen); development rulesets usable here and in local
-  matches only (spec TD-9).
+  every v3 step kind (reused by every later screen); the **local development content path** (spec
+  13.5): development rulesets behind a local-only setting, a "Development content" choice next to
+  "Standard" (`prototype-2`) in the menu, a badge on development matches, exact content pinned by
+  hash, development matches excluded from statistics.
 - **Acceptance:** every effect kind and condition can be set up and explained; nothing stored or
-  counted; preview and full-stack Playwright.
-- **Owner decisions:** Q-17.
+  counted; development matches pinned and marked; `prototype-2` unchanged; preview and full-stack
+  Playwright.
+- **Owner decisions:** Q-17 (Duel Lab first).
 
 ### E5 — Expanded content collection · XL, in waves
 
 | Wave | Content |
 |---|---|
-| 1 | the four existing factions completed: 39 new characters, abilities and rebalanced stats for all 60, their 12 faction magic cards, their tier effects and the pairs between them |
-| 2 | four new factions with their characters, faction magic, tiers, partner synergies and pairs |
+| 1 | the four existing factions completed: 39 new characters, abilities and rebalanced stats for all 60, their 12 faction magic cards, their tier effects, their pairs and chains among them, a ready-made deck |
+| 2 | four new factions with their characters, faction magic, tiers, partnerships, pairs, chains and a ready-made deck |
 | 3 | the last four factions, likewise |
-| 4 | the 16 new universal magic cards and the 8 retained ones rebalanced, the 31 new events and the 5 retained ones rebalanced, the 24 chains |
+| 4 | the 16 new universal magic cards and the 8 retained ones rebalanced, the 31 new events and the 5 retained ones rebalanced, the remaining chains (24 in all) |
 
-- **Each wave:** design sheets → owner review → data → validator → interaction tests → Duel Lab
-  checks → simulation report → owner approval (spec 19).
-- **Done when:** all 420 definitions are approved; the owner decides the switch of new matches to
-  `expansion-1` (Q-15).
-- **Owner decisions:** Q-2, Q-3, Q-14, Q-20, Q-21, Q-22, Q-26, and every wave's values.
+- **Each wave:** Claude drafts design sheets, data, tests and provisional values, runs the
+  simulation and refines on its own; the owner then reviews **the complete wave** once (spec 19).
+  An approved wave becomes playable locally as development content with its ready-made deck.
+- **Before wave 2:** the owner approves the 22 proposed partnerships (spec 9.3).
+- **Done when:** all 420 definitions are approved; new matches switch to `expansion-1` only then
+  (Q-15).
+- **Owner decisions:** Q-2, Q-14, Q-21, Q-22, the partnerships, and the approval of each wave.
 
 ### E6 — Deck builder and card catalog · L (starts after wave 1)
 
@@ -103,7 +115,7 @@ frontend.
   validates and pins it.
 - **Acceptance:** deck rules and warnings tested on server and client; no deck stored by the server;
   phone performance measured with 180 cards; Playwright.
-- **Owner decisions:** Q-5, Q-6, Q-18.
+- **Owner decisions:** none left (Q-5, Q-6, Q-18 approved).
 
 ### E7 — CPU difficulties, personalities and deck archetypes · L
 
@@ -111,7 +123,7 @@ frontend.
   personalities; 24 decks; choosing or randomizing them at match creation; pinned strategy ids.
 - **Acceptance:** spec 12.6 (legality, information boundary, golden decisions, the ladder in
   simulation with Normal beating `greedy-power`, personality distinctness, latency, reproducibility).
-- **Owner decisions:** Q-19; the latency targets.
+- **Owner decisions:** Q-19. Latency targets are engineering and reported.
 
 ### E8 — Championship · M (independent: can be scheduled anywhere after E0)
 
@@ -122,21 +134,26 @@ frontend.
 
 ### E9 — Draft Arena · L
 
-- **Scope:** the arena draft; run state (new tables, additive migration); CPU arena drafting;
-  screens.
-- **Owner decisions:** Q-16 (before the milestone starts).
+- **Scope (Q-16 approved, spec 13.4):** 21 character picks then 8 magic picks, one from three
+  distinct offers each; universal and compatible faction magic offers with the valid-deck guarantee;
+  Quick Duel encounters with the same temporary deck; the run ends at 7 wins or 3 losses; CPU
+  difficulty rising with wins (Easy, Normal, Hard, Expert); copying the arena deck into the deck
+  builder; run state in new tables (additive migration); screens.
+- **Owner decisions:** the CPU opponents' decks and personalities in the Arena (spec 13.4, low
+  stakes).
 
 ### E10 — Comprehensive balancing and playtesting · L
 
-- **Scope:** the counter bonus at +4, +6 and +8 in simulation-only rulesets; the tie-break measured
-  again (Q-23); P1–P9 measured again; event swing and chooser advantage; the value of losing on
+- **Scope:** the counter bonus at +4, +6 and +8 in simulation-only rulesets; the tie-break
+  re-evaluated with simulation and human playtests, the priority marker in particular (Q-23, P7); P1–P9 measured again; event swing and chooser advantage; the value of losing on
   purpose; a human playtest protocol and notes; the owner's decisions published as a new ruleset
   version.
 
 ### E11 — Artwork, sound and presentation · XL (parallel track from E1, integrated here)
 
-- **Early:** art direction, asset naming by card id, formats and sizes, original art only,
-  placeholders for every card, event and faction.
+- **Early:** art direction, asset naming by card id, formats and sizes, original art only.
+  **Procedurally generated placeholders** (faction colour, symbol and card name) for every card,
+  event and faction from E4 on, so final artwork never blocks gameplay work.
 - **Here:** integration of card art, faction and event visuals, arena backgrounds, sound, with
   reduced-motion and mute settings.
 
@@ -194,9 +211,10 @@ E11 parallel from E1, integrated after E6           E16 after E12 (profiles), be
 ## 5. Rollout of rulesets
 
 1. Until the owner approves the complete collection: new matches pin `prototype-2`.
-2. During E2–E5: development rulesets, identified by their content hash, only in the Duel Lab and in
-   local matches through a local-only setting (spec TD-9); every match stores the exact content it
-   used, so later edits never touch it.
+2. During E4–E5: development rulesets, identified by their content hash, only in the Duel Lab and in
+   local matches through a local-only setting (spec 13.5); each approved wave is playable with its
+   ready-made deck; every development match stores the exact content it used, so later edits never
+   touch it, and never counts in any statistic; `prototype-2` stays available alongside.
 3. Publication: one switch of `StarterContent.FOR_NEW_MATCHES` to `expansion-1`, frozen with its
    content hash.
 4. Balance passes after that: new versions (`expansion-1.1`, …); running and finished matches keep

@@ -3,8 +3,9 @@
 **For:** the owner's explicit review before the specification is finalized
 **Date:** 2026-12-06
 **Refers to:** `docs/expansion/specification.md` v0.1 and `docs/plans/expansion-roadmap.md` v0.1
-**Status:** review material. Nothing is implemented. Preliminary owner positions of 2026-12-06 are
-recorded; the specification becomes v1.0 only when the owner finalizes it.
+**Status:** review material. Nothing is implemented. Owner decisions of 2026-12-06 are recorded under
+each question and in specification section 0.1; a recommendation without a recorded decision is
+**not** approved. The specification becomes v1.0 only when the owner finalizes it.
 
 Every question says whether it needs a **product decision** (the owner decides) or is
 **engineering** (Claude decides, reports, and the owner can still overrule). Product questions
@@ -17,7 +18,7 @@ step.
 
 ### Q-1 · Counter-cycle reversal by battlefield events
 
-- **Decision:** may an event reverse the LOCKED counter cycle for its own duel?
+- **Decision required:** may an event reverse the LOCKED counter cycle for its own duel?
 - **Why it matters:** the cycle is the core of stance prediction; it is LOCKED in the master design
   and in `CLAUDE.md`.
 - **Alternatives:** (a) never; (b) events only, for their own duel; (c) magic and abilities as well.
@@ -33,7 +34,7 @@ step.
 
 ### Q-2 · One faction per character
 
-- **Decision:** does every character belong to exactly one faction?
+- **Decision required:** does every character belong to exactly one faction?
 - **Why it matters:** 12 × 15 = 180, faction magic, tier counts and battle-order matching all assume
   it.
 - **Alternatives:** (a) exactly one; (b) some dual-faction characters; (c) one faction plus
@@ -43,10 +44,11 @@ step.
 - **Technical:** the validator enforces it for new rulesets; the engine keeps its set type so old
   rulesets are unchanged.
 - **Type:** product. **Owner (preliminary): approved** (general direction).
+- **Owner decision:** direction stated on 2026-12-06; the formal answer is still open.
 
 ### Q-3 · Abilities act only when their fighter is committed
 
-- **Decision:** does an ability work only in the duel its own fighter plays?
+- **Decision required:** does an ability work only in the duel its own fighter plays?
 - **Why it matters:** roster-wide abilities would act from hidden, unplayed fighters (leaking them)
   and would duplicate roster synergies.
 - **Alternatives:** (a) only when committed; (b) some "aura" abilities active while drafted;
@@ -56,10 +58,13 @@ step.
   synergies.
 - **Technical:** matches how the engine collects abilities today; no hidden state to protect.
 - **Type:** product.
+- **Owner decision (2026-12-06): approved.** Abilities activate only in their fighter's duel; they may read
+  previous duel results, previously played fighters, roster composition and the current score, and
+  create no persistent effects in later duels (initially).
 
 ### Q-4 · Information revealed by applied synergies and abilities
 
-- **Decision:** is it acceptable that an applied synergy or ability reveals the condition it met
+- **Decision required:** is it acceptable that an applied synergy or ability reveals the condition it met
   (for example "Ninja tier III: five Ninjas drafted")?
 - **Why it matters:** the effect itself is visible, so its size already reveals the tier; hiding
   the name does not hide the information.
@@ -74,7 +79,7 @@ step.
 
 ### Q-5 · Private decks
 
-- **Decision:** are deck lists private?
+- **Decision required:** are deck lists private?
 - **Why it matters:** with custom decks, the deck list is strategic information; today the CPU reads
   the shared starter deck.
 - **Alternatives:** (a) private; (b) public (open decklists); (c) revealed after the match.
@@ -88,7 +93,7 @@ step.
 
 ### Q-6 · Magic selection when few cards fit the drafted roster
 
-- **Decision:** may any two of the eight be selected, even unusable ones?
+- **Decision required:** may any two of the eight be selected, even unusable ones?
 - **Why it matters:** faction magic can be dead for a roster; the game must never get stuck.
 - **Alternatives:** (a) always any two, with warnings; (b) a deck rule of at least two universal
   cards; (c) fewer than two when fewer fit (contradicts "exactly two").
@@ -101,7 +106,7 @@ step.
 
 ### Q-7 · Shared faction partnership map
 
-- **Decision:** one map of four partners per faction for both cross-faction roster synergies and
+- **Decision required:** one map of four partners per faction for both cross-faction roster synergies and
   directed battle-order pairs; which pairs?
 - **Why it matters:** it decides which faction combinations are rewarded and what players learn.
 - **Alternatives:** (a) one shared map; (b) separate maps for roster and battle order; (c) a
@@ -112,10 +117,13 @@ step.
 - **Technical:** the validator checks four partners per faction and the pair counts.
 - **Type:** product. **Owner (preliminary): direction approved** (shared map, four partners,
   Ninja–Pirate and Knight–Mage kept). **Still open:** the other 22 pairs — needed before wave 2.
+- **Owner decision (2026-12-06): approved** — four partners per faction, 24 roster partnerships, 48
+  directed pairs, Ninja–Pirate and Knight–Mage kept. The 22 new partnerships are proposed with
+  reasons in specification 9.3, for approval before wave 2.
 
 ### Q-8 · Chain structure
 
-- **Decision:** what shape do the 24 three-fighter chains take?
+- **Decision required:** what shape do the 24 three-fighter chains take?
 - **Why it matters:** chains are the strongest order reward; their shape decides deck variety.
 - **Alternatives:** (a) any triples; (b) same-faction chains allowed; (c) three different factions
   along two partner pairs, each faction the middle of exactly two chains.
@@ -124,10 +132,14 @@ step.
   equally.
 - **Technical:** unique chains, so at most one can match; the deck builder lists them per deck.
 - **Type:** product.
+- **Owner decision (2026-12-06): recommendation (c) not approved.** Exactly 24 explicitly defined chains
+  in three allowed patterns: same faction (Samurai → Samurai → Samurai), two factions
+  (Mage → Spirit → Mage), three factions (Ninja → Pirate → Samurai). A qualifying chain replaces the
+  two-fighter bonus; nothing is generated for other sequences (specification 10).
 
 ### Q-9 · Which score do score-based conditions read
 
-- **Decision:** the current set's duel score, or the Championship set score?
+- **Decision required:** the current set's duel score, or the Championship set score?
 - **Why it matters:** comeback abilities behave differently in Championship otherwise.
 - **Alternatives:** (a) current set's duel score; (b) set score; (c) both, as separate conditions.
 - **Recommendation:** (a); a set-score condition can be added later if a card needs it.
@@ -137,7 +149,7 @@ step.
 
 ### Q-10 · Simultaneous suppression and its priority rules
 
-- **Decision:** how suppressions interact.
+- **Decision required:** how suppressions interact.
 - **Why it matters:** mutual suppression (a magic suppressing an ability that negates that magic)
   must have one clear outcome.
 - **Alternatives:** (a) simultaneous; (b) a source-type priority (for example event, magic, ability,
@@ -153,10 +165,13 @@ step.
 - **Technical:** one evaluation, no fixed point, no recursion.
 - **Type:** product. **Owner (preliminary): direction approved**; this list is the explicit priority
   set for confirmation.
+- **Owner decision (2026-12-06): approved** — all six rules; unsuppressible sources declared explicitly and
+  rare; every interaction in the log; `prototype-1` and `prototype-2` unchanged. Precise definitions:
+  specification 7.4.
 
 ### Q-11 · Protection before redirection; one redirection per effect
 
-- **Decision:** order of protection and redirection, and how often an effect may be redirected.
+- **Decision required:** order of protection and redirection, and how often an effect may be redirected.
 - **Why it matters:** redirection without limits can loop.
 - **Alternatives:** (a) protection first, at most one redirection; (b) redirection first; (c)
   redirection chains.
@@ -168,7 +183,7 @@ step.
 
 ### Q-12 · Stat multiplication limits
 
-- **Decision:** which factors, which rounding, how often.
+- **Decision required:** which factors, which rounding, how often.
 - **Why it matters:** repeated multiplication explodes values.
 - **Alternatives:** (a) no multiplication; (b) factors ½, 3⁄2 and 2, rounded down, once per fighter
   stat per duel; (c) free factors and stacking.
@@ -179,7 +194,7 @@ step.
 
 ### Q-13 · When a random event outcome is rolled
 
-- **Decision:** at the event's announcement (known before commitment) or during resolution
+- **Decision required:** at the event's announcement (known before commitment) or during resolution
   (a gamble)?
 - **Why it matters:** announcement keeps the game about prediction; resolution adds risk.
 - **Alternatives:** (a) announcement only; (b) resolution only; (c) declared per event.
@@ -189,10 +204,13 @@ step.
 - **Technical:** announcement outcomes are stored with the active event and shown in both views;
   resolution outcomes are recorded in the duel log; neither is ever re-rolled.
 - **Type:** product.
+- **Owner decision (2026-12-06): recommendation (c) not approved.** The event and all its rules are public
+  before commitment; random combat outcomes are drawn only during resolution, after both players
+  have committed, and recorded permanently; reloads, reconnects, retries and replays never re-roll.
 
 ### Q-14 · One faction event per faction
 
-- **Decision:** are the 12 faction events one per faction?
+- **Decision required:** are the 12 faction events one per faction?
 - **Why it matters:** fairness of the pool; the loser's choice of events.
 - **Alternatives:** (a) one per faction; (b) uneven; (c) events naming several factions.
 - **Recommendation:** (a); an event may also hinder another faction, as Knight's Kingdom does.
@@ -202,7 +220,7 @@ step.
 
 ### Q-15 · Rollout and incremental playtesting
 
-- **Decision:** when new matches switch to `expansion-1`, and how incomplete content can be played.
+- **Decision required:** when new matches switch to `expansion-1`, and how incomplete content can be played.
 - **Why it matters:** the owner wants to play every wave, while published rulesets must never
   change.
 - **Alternatives:** (a) one switch at the end, nothing playable before; (b) publish each wave as a
@@ -219,10 +237,13 @@ step.
 - **Gameplay:** every wave playable locally against the CPU as soon as it passes its checks.
 - **Technical:** content-addressed storage makes this safe; no effect on deployed environments.
 - **Type:** product. **Owner (preliminary): approved**, including the local development path.
+- **Owner decision (2026-12-06): approved** — a ready-made deck per wave; development matches marked,
+  pinned to their exact content and excluded from statistics; `prototype-2` stays available
+  (specification 13.5).
 
 ### Q-16 · Draft Arena format
 
-- **Decision:** deck draft, run length, opponents, what happens afterwards.
+- **Decision required:** deck draft, run length, opponents, what happens afterwards.
 - **Why it matters:** the mode does not exist yet; its format is a product choice.
 - **Alternatives:** see specification 13.4.
 - **Recommendation and owner position:**
@@ -237,14 +258,17 @@ step.
     every offer can always be filled with three distinct cards even if no faction magic qualifies.
     Characters are drafted first, so the factions are known before magic. The result always has
     21 + 8 unique cards: always a valid deck.
-- **Still open:** CPU difficulty (rising with wins, or chosen by the player); whether the arena deck
-  may be copied into the deck builder afterwards.
+- **Settled since:** CPU difficulty rises with wins; the arena deck may be copied afterwards (below).
 - **Technical:** run state in new tables (additive migration); CPU arena drafting.
 - **Type:** product. **Owner (preliminary): approved provisionally.**
+- **Owner decision (2026-12-06): approved** — including CPU difficulty rising with wins (0–1 Easy, 2–3
+  Normal, 4–5 Hard, 6 Expert, provisional) and copying the arena deck into the deck builder after
+  the run (specification 13.4). Still open, low stakes: which decks and personalities the Arena CPU
+  uses.
 
 ### Q-17 · Practice: Duel Lab first
 
-- **Decision:** what Practice contains first.
+- **Decision required:** what Practice contains first.
 - **Alternatives:** (a) Duel Lab first, practice matches later if wanted; (b) practice matches
   first; (c) both at once.
 - **Recommendation:** (a).
@@ -254,16 +278,18 @@ step.
 
 ### Q-18 · Decks in the browser until accounts
 
-- **Decision:** where decks live before accounts exist.
+- **Decision required:** where decks live before accounts exist.
 - **Alternatives:** (a) the browser, with export and import; (b) a temporary server ownership model.
 - **Recommendation:** (a).
 - **Gameplay:** decks are per browser until accounts; export protects them.
 - **Technical:** the server validates and pins decks at match creation; no throw-away ownership code.
 - **Type:** product. **Owner (preliminary): approved.**
+- **Owner decision (2026-12-06): approved** — browser storage until accounts; server-side validation and
+  immutable match deck snapshots.
 
 ### Q-19 · The 24 CPU decks
 
-- **Decision:** how the prebuilt CPU decks are organized.
+- **Decision required:** how the prebuilt CPU decks are organized.
 - **Alternatives:** (a) one per partner pair; (b) two per faction; (c) free archetypes.
 - **Recommendation:** (a): every faction appears in four decks and every partnership is shown off.
 - **Technical:** decks are content, validated like player decks.
@@ -271,16 +297,18 @@ step.
 
 ### Q-20 · At most two clauses per ability
 
-- **Decision:** how complex an ability may be.
+- **Decision required:** how complex an ability may be.
 - **Alternatives:** (a) one clause; (b) at most two; (c) unlimited.
 - **Recommendation:** (b): allows "effect plus drawback" or "base effect plus conditional bonus".
 - **Gameplay:** readable cards; explainable duels.
 - **Technical:** validator limit.
 - **Type:** product.
+- **Owner decision (2026-12-06): approved, worded as effect components:** at most two effect components
+  per ability; one atomic multi-stat effect counts as one; activation conditions do not count.
 
 ### Q-21 · The 21 existing characters
 
-- **Decision:** what is kept when they are rebalanced.
+- **Decision required:** what is kept when they are rebalanced.
 - **Alternatives:** (a) keep ids, names and factions; new stats and abilities only in
   `expansion-1`; (b) redesign them.
 - **Recommendation:** (a).
@@ -289,29 +317,31 @@ step.
 
 ### Q-22 · Dual Momentum and Winter's Grasp
 
-- **Decision:** do the two retired `prototype-1` cards return?
+- **Decision required:** do the two retired `prototype-1` cards return?
 - **Alternatives:** (a) stay retired, candidates for the 16 new universal cards; (b) return.
 - **Recommendation:** (a).
 - **Type:** product, *low stakes*.
 
 ### Q-23 · Tie-break
 
-- **Decision:** keep "higher final SPD, then the alternating marker" for `expansion-1`?
+- **Decision required:** keep "higher final SPD, then the alternating marker" for `expansion-1`?
 - **Why it matters:** P7: under convergent play the marker decides many ties.
 - **Alternatives:** (a) keep and measure again; (b) add a rule now.
 - **Recommendation:** (a): more varied content should reduce ties; decide with data in E10.
 - **Type:** product (PROVISIONAL rule).
+- **Owner decision (2026-12-06): approved** — the tie-break is kept and re-evaluated with simulations and
+  human playtests once expanded content exists, the priority marker (P7) in particular.
 
 ### Q-24 · Purification
 
-- **Decision:** does Celestial purification prevent or remove harmful effects?
+- **Decision required:** does Celestial purification prevent or remove harmful effects?
 - **Alternatives:** (a) prevention, a protection variant; (b) removal after application.
 - **Recommendation:** (a); removal would need a second resolution pass.
 - **Type:** product, *low stakes*.
 
 ### Q-25 · Magic under an event that suppresses it
 
-- **Decision:** what happens to magic committed while the public event unconditionally suppresses it?
+- **Decision required:** what happens to magic committed while the public event unconditionally suppresses it?
 - **Alternatives:** (a) refuse the submission, nothing consumed; (b) allow it and consume the card;
   (c) allow it and refund.
 - **Recommendation:** (a): the event is public before commitment, so committing would only be a
@@ -320,18 +350,28 @@ step.
 
 ### Q-26 · How content is approved
 
-- **Decision:** the unit of approval for abilities and values.
+- **Decision required:** the unit of approval for abilities and values.
 - **Why it matters:** the owner wants no unnecessary checkpoints.
 - **Alternatives:** (a) per card; (b) per faction design sheet, values approved per wave; (c) only
   the finished collection.
 - **Recommendation:** (b). Two checkpoints per wave: the design sheets before the data is written,
   and the wave (with its simulation report) before it joins the development ruleset.
 - **Type:** product (process).
+- **Owner decision (2026-12-06): approved** — the owner approves complete content waves; Claude drafts
+  provisional content and values, simulates and refines on its own; final approval stays with the
+  owner.
 
 ### Summary
 
-| Question | Type | Owner position |
-|---|---|---|
+| Questions | State |
+|---|---|
+| Q-3, Q-7 (structure), Q-8, Q-10, Q-13, Q-15, Q-16, Q-18, Q-20, Q-23, Q-26 | decided 2026-12-06 (Q-8 and Q-13 differently from the recommendation) |
+| Q-1, Q-4, Q-5, Q-6 | approved (preliminary) |
+| Q-2 | direction approved; formal answer open |
+| Q-9, Q-11, Q-12, Q-14, Q-17, Q-19, Q-21, Q-22, Q-24, Q-25 | open |
+| Q-7's 22 new partnerships; the Arena CPU's decks and personalities | open |
+
+---|---|---|
 | Q-1, Q-4, Q-5, Q-6, Q-15, Q-18 | product | approved (preliminary) |
 | Q-16 | product | approved provisionally; CPU difficulty and copying the deck still open |
 | Q-2, Q-7, Q-10, Q-11, Q-12, Q-17 | product | direction approved; Q-7's remaining pairs and Q-10's priority list to confirm |
@@ -386,30 +426,25 @@ step.
 
 ---
 
-## Part 4 — What Claude decides without a checkpoint
+## Part 4 — What Claude decides without a checkpoint (owner agreement, 2026-12-06)
 
-Within the approved specification, these are engineering details decided and reported, not
-submitted for approval: data-file layout and field names; validator rules; log step names; API
-shapes and error codes (client-safe, as today); database schema details of additive migrations;
-test structure; CPU algorithm internals within the approved difficulty and personality behaviour;
-performance budgets and how they are measured; frontend component structure; placeholder art
-generation.
+Claude decides and reports: routine implementation details, data formats, validation mechanisms,
+database structure, API structure, internal CPU algorithms, testing strategy, component
+organization, performance optimization and placeholder artwork; drafting provisional content and
+balance values, running simulations and refining proposals.
 
-The owner's approval remains necessary for: rules visible to players; card, synergy and event content
-and values (per Q-26); balance changes after simulation; new dependencies, infrastructure or
-services; pushing, merging and deploying; any change to a LOCKED rule.
+The owner is asked only for: significant product decisions, changes to approved gameplay rules,
+major architectural changes, new external services or dependencies, irreversible operations
+(pushing, merging, deploying, deleting data) and the final approval of each content wave.
 
 ---
 
-## Part 5 — Changes for specification v1.0 and roadmap v1.0
+## Part 5 — Where the decisions went
 
-Applied when the owner finalizes, together with the answers to the open questions:
-
-1. Preliminary approvals above recorded as decisions.
-2. Q-15: the local development path, development decks per wave, the "development content" badge.
-3. Q-16: Arena matches are Quick Duels; the magic-offer validity guarantee.
-4. Artwork: planning starts early with procedurally generated placeholders (faction colour, symbol
-   and card name); final art never blocks gameplay work.
-5. Approval checkpoints reduced to those in Part 4.
-6. PR #10 stays a separate milestone; the expansion documents and code live only on
-   `feature/expansion-spec` and later expansion branches.
+- Specification v0.2: section 0.1 (decision record), 0.2 (working agreement), 5.2 (Q-3, Q-20), 6.2
+  and 6.4 (effect components, `MULTI_STAT_CHANGE`, random outcomes at resolution), 7.4
+  (suppression), 9.3 (partnership map), 10 (chains), 11 (randomness), 13.4 (Draft Arena), 13.5
+  (development content), 19 (wave approval), 22 (states).
+- Roadmap v0.2: approval points, the development path in E4, waves with ready-made decks and chains,
+  the Arena scope in E9, procedural placeholders from E4, the tie-break re-evaluation in E10.
+- PR #10 stays a separate milestone; the expansion documents live only on `feature/expansion-spec`.
