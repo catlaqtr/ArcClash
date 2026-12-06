@@ -1,7 +1,7 @@
 # ArcClash Plan: Gameplay Expansion Roadmap
 
-**Version:** 0.2, 2026-12-06 (v0.1: 2026-12-05), **not yet approved**; owner decisions of
-2026-12-06 incorporated (specification section 0.1)
+**Version:** 0.3, 2026-12-06 (v0.1: 2026-12-05), **not yet approved**; all 26 owner decisions
+incorporated (specification section 0.1); becomes v1.0 with the specification
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
 **Status:** Planning only. No milestone below has started. Nothing is implemented, pushed or merged
 until the owner approves the specification and this plan.
@@ -47,9 +47,11 @@ frontend.
   boundary with private decks, content as data with content-addressed rulesets, and resolution
   contract v3; `CLAUDE.md` rules updated where a LOCKED summary changes (counter-cycle exception,
   no duplicates).
-- **Owner decisions:** the questions still open (spec 0.1). The technical decisions are engineering
-  except TD-9 (approved with Q-15) and new dependencies (TD-11).
-- **Done when:** the owner approves.
+- **Owner decisions:** all 26 questions are decided; the 22 proposed partnerships (spec 9.3) remain.
+  The technical decisions are engineering, except TD-9 (approved with Q-15) and new dependencies
+  (TD-11).
+- **Done when:** the owner approves the partnership map; the specification and this roadmap become
+  v1.0 and the master design, ADRs and `CLAUDE.md` are updated as listed above.
 
 ### E2 — Expanded effect engine (contract v3) · L
 
@@ -57,14 +59,16 @@ frontend.
   (suppression); amplification; interception (protection charges and kinds, redirection, stance
   lock); counter rules (reversal, bonus changes); recorded random outcomes; the new log steps; the
   per-fighter order and simultaneous cross-fighter transformations. Content as data: format, loader,
-  validator, generated rules text. Stored format 3 and content-addressed ruleset documents
-  (additive migration). A test-only ruleset with synthetic content.
-- **Not in scope:** real content, screens, synergy changes.
+  validator, generated rules text. Stored format 3 (codec and fixtures). A test-only ruleset with
+  synthetic content. A new golden file pins `prototype-2` behaviour before the engine changes.
+- **Not in scope:** real content, screens, synergy changes, database migrations.
 - **Acceptance:** v2 golden files byte-identical; every primitive and condition unit-tested; the
   pairwise interaction matrix; the contradiction table of spec 7.7 as tests; invariant tests
   (termination, determinism, non-negative stats, one winner, complete log, seat symmetry); format 1,
   2 and 3 fixtures; migration tested on fixture data.
-- **Owner decisions:** Q-11, Q-12, Q-24, Q-25 (Q-10 and Q-13 approved).
+- **Detailed plan:** `docs/plans/expansion-e2-effect-engine.md`.
+- **Owner decisions:** none (Q-10 to Q-13, Q-24 and Q-25 approved); the start needs the owner's
+  authorization to begin implementation.
 
 ### E3 — Expanded roster and battle-order synergy engine · M
 
@@ -75,20 +79,20 @@ frontend.
 - **Acceptance:** synergy rules tests (tiers, stacking, at most one cross-faction synergy, chain
   replacement, resets between sets); hidden-information tests on views and logs; reproducible
   harness runs.
-- **Owner decisions:** none left (Q-4, Q-7 structure and Q-8 approved); Q-9 if score conditions
-  are built here.
+- **Owner decisions:** none (Q-4, Q-7 structure, Q-8 and Q-9 approved).
 
 ### E4 — Practice mode: Duel Lab · M (moved up from position 6)
 
 - **Scope:** the stateless Duel Lab request and its screen; the frontend's explanation timeline for
-  every v3 step kind (reused by every later screen); the **local development content path** (spec
+  every v3 step kind (reused by every later screen); content-addressed ruleset storage (the
+  additive migration, spec TD-3); the **local development content path** (spec
   13.5): development rulesets behind a local-only setting, a "Development content" choice next to
   "Standard" (`prototype-2`) in the menu, a badge on development matches, exact content pinned by
   hash, development matches excluded from statistics.
 - **Acceptance:** every effect kind and condition can be set up and explained; nothing stored or
   counted; development matches pinned and marked; `prototype-2` unchanged; preview and full-stack
   Playwright.
-- **Owner decisions:** Q-17 (Duel Lab first).
+- **Owner decisions:** none (Q-15 and Q-17 approved).
 
 ### E5 — Expanded content collection · XL, in waves
 
@@ -105,7 +109,8 @@ frontend.
 - **Before wave 2:** the owner approves the 22 proposed partnerships (spec 9.3).
 - **Done when:** all 420 definitions are approved; new matches switch to `expansion-1` only then
   (Q-15).
-- **Owner decisions:** Q-2, Q-14, Q-21, Q-22, the partnerships, and the approval of each wave.
+- **Owner decisions:** the partnerships before wave 2, and the approval of each complete wave (Q-2,
+  Q-14, Q-21, Q-22 and Q-26 approved).
 
 ### E6 — Deck builder and card catalog · L (starts after wave 1)
 
@@ -123,7 +128,8 @@ frontend.
   personalities; 24 decks; choosing or randomizing them at match creation; pinned strategy ids.
 - **Acceptance:** spec 12.6 (legality, information boundary, golden decisions, the ladder in
   simulation with Normal beating `greedy-power`, personality distinctness, latency, reproducibility).
-- **Owner decisions:** Q-19. Latency targets are engineering and reported.
+- **Owner decisions:** none (Q-5 and Q-19 approved); latency targets are engineering and reported.
+  The 24 decks are content and are approved with the wave that completes them.
 
 ### E8 — Championship · M (independent: can be scheduled anywhere after E0)
 
@@ -137,15 +143,16 @@ frontend.
 - **Scope (Q-16 approved, spec 13.4):** 21 character picks then 8 magic picks, one from three
   distinct offers each; universal and compatible faction magic offers with the valid-deck guarantee;
   Quick Duel encounters with the same temporary deck; the run ends at 7 wins or 3 losses; CPU
-  difficulty rising with wins (Easy, Normal, Hard, Expert); copying the arena deck into the deck
-  builder; run state in new tables (additive migration); screens.
-- **Owner decisions:** the CPU opponents' decks and personalities in the Arena (spec 13.4, low
-  stakes).
+  difficulty rising with wins (Easy, Normal, Hard, Expert); a random prebuilt CPU deck and
+  personality per encounter, avoiding repetition; copying the arena deck into the deck builder; run
+  state in new tables (additive migration); screens.
+- **Owner decisions:** none (Q-16 approved); difficulty thresholds stay subject to balancing.
 
 ### E10 — Comprehensive balancing and playtesting · L
 
 - **Scope:** the counter bonus at +4, +6 and +8 in simulation-only rulesets; the tie-break
-  re-evaluated with simulation and human playtests, the priority marker in particular (Q-23, P7); P1–P9 measured again; event swing and chooser advantage; the value of losing on
+  re-evaluated with simulation and human playtests, the priority marker in particular (Q-23, P7);
+  P1–P9 measured again; event swing and chooser advantage; the value of losing on
   purpose; a human playtest protocol and notes; the owner's decisions published as a new ruleset
   version.
 

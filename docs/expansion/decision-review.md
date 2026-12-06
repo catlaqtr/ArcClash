@@ -3,9 +3,8 @@
 **For:** the owner's explicit review before the specification is finalized
 **Date:** 2026-12-06
 **Refers to:** `docs/expansion/specification.md` v0.1 and `docs/plans/expansion-roadmap.md` v0.1
-**Status:** review material. Nothing is implemented. Owner decisions of 2026-12-06 are recorded under
-each question and in specification section 0.1; a recommendation without a recorded decision is
-**not** approved. The specification becomes v1.0 only when the owner finalizes it.
+**Status:** review material. Nothing is implemented. Every question now has a recorded owner decision
+(under each question and in specification section 0.1). The specification becomes v1.0 only when the owner finalizes it.
 
 Every question says whether it needs a **product decision** (the owner decides) or is
 **engineering** (Claude decides, reports, and the owner can still overrule). Product questions
@@ -29,7 +28,7 @@ step.
   the reversed cycle unmistakably.
 - **Technical:** one effect kind; the counter-rule phase reads the duel's active cycle; tests for all
   nine stance pairs under both cycles; master 4.2 and `CLAUDE.md` rule 5 amended.
-- **Type:** product. **Owner (preliminary): approved** — temporary reversal through specific events,
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved** — temporary reversal through specific events,
   the default cycle preserved.
 
 ### Q-2 · One faction per character
@@ -43,8 +42,8 @@ step.
 - **Gameplay:** clear counting; at most one battle-order pair and one chain can match a duel.
 - **Technical:** the validator enforces it for new rulesets; the engine keeps its set type so old
   rulesets are unchanged.
-- **Type:** product. **Owner (preliminary): approved** (general direction).
-- **Owner decision:** direction stated on 2026-12-06; the formal answer is still open.
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved** (general direction).
+- **Owner decision (2026-12-06): approved** — every character belongs to exactly one faction.
 
 ### Q-3 · Abilities act only when their fighter is committed
 
@@ -74,7 +73,7 @@ step.
 - **Gameplay:** inference from revealed effects becomes part of the skill.
 - **Technical:** the shared log names sources, never cards; previews show only one's own synergies;
   hidden-information tests per view.
-- **Type:** product. **Owner (preliminary): approved**, with the constraint that unrevealed character
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved**, with the constraint that unrevealed character
   identities, unused magic and private deck information are never revealed.
 
 ### Q-5 · Private decks
@@ -88,7 +87,7 @@ step.
 - **Technical:** the CPU's event choice stops reading the opponent's deck and estimates from the
   public collection and revealed cards; new ADR replacing that part of ADR-0003; the old strategy
   stays for old matches.
-- **Type:** product. **Owner (preliminary): approved** — the CPU never inspects hidden deck
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved** — the CPU never inspects hidden deck
   contents.
 
 ### Q-6 · Magic selection when few cards fit the drafted roster
@@ -101,7 +100,7 @@ step.
 - **Gameplay:** no stuck state; dead cards are a deck-building cost made visible early.
 - **Technical:** selection validation unchanged; compatibility checked at submission; warnings in
   the builder, the selection screen and the duel screen.
-- **Type:** product. **Owner (preliminary): approved** — clear compatibility warnings; only matching
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved** — clear compatibility warnings; only matching
   fighters may use faction magic.
 
 ### Q-7 · Shared faction partnership map
@@ -115,7 +114,7 @@ step.
   `expansion-1` is published.
 - **Gameplay:** one learnable map; 4 partners × 2 directions = the 48 directed pairs.
 - **Technical:** the validator checks four partners per faction and the pair counts.
-- **Type:** product. **Owner (preliminary): direction approved** (shared map, four partners,
+- **Type:** product. **Earlier position (2026-12-06, preliminary): direction approved** (shared map, four partners,
   Ninja–Pirate and Knight–Mage kept). **Still open:** the other 22 pairs — needed before wave 2.
 - **Owner decision (2026-12-06): approved** — four partners per faction, 24 roster partnerships, 48
   directed pairs, Ninja–Pirate and Knight–Mage kept. The 22 new partnerships are proposed with
@@ -146,6 +145,7 @@ step.
 - **Gameplay:** every set plays the same in Quick Duel and Championship.
 - **Technical:** the history resets per set; no cross-set state in conditions.
 - **Type:** product, *low stakes*.
+- **Owner decision (2026-12-06): approved** — score-based abilities read the current set's duel score, not the Championship set score.
 
 ### Q-10 · Simultaneous suppression and its priority rules
 
@@ -163,7 +163,7 @@ step.
   6. an event-based condition stays true while the event's effects are suppressed.
 - **Gameplay:** "both cards resolve at the same moment": easy to explain, no order surprises.
 - **Technical:** one evaluation, no fixed point, no recursion.
-- **Type:** product. **Owner (preliminary): direction approved**; this list is the explicit priority
+- **Type:** product. **Earlier position (2026-12-06, preliminary): direction approved**; this list is the explicit priority
   set for confirmation.
 - **Owner decision (2026-12-06): approved** — all six rules; unsuppressible sources declared explicitly and
   rare; every interaction in the log; `prototype-1` and `prototype-2` unchanged. Precise definitions:
@@ -179,7 +179,10 @@ step.
   protection can stop it.
 - **Gameplay:** Spirit redirection is strong but answerable.
 - **Technical:** finite charges, no loops.
-- **Type:** product, *low stakes*. **Owner (preliminary): loop prevention approved.**
+- **Type:** product, *low stakes*. **Earlier position (2026-12-06, preliminary): loop prevention approved.**
+- **Owner decision (2026-12-06): approved** — Spell Shield before redirection; at most one redirection; the new target's protection
+  can block a redirected effect if eligible; original provenance kept in the log; no repeated
+  activation.
 
 ### Q-12 · Stat multiplication limits
 
@@ -190,7 +193,10 @@ step.
 - **Recommendation:** (b).
 - **Gameplay:** doubling stays a big moment, never a runaway.
 - **Technical:** integer results; a second multiplication is logged as without effect.
-- **Type:** product, *low stakes*. **Owner (preliminary): direction approved.**
+- **Type:** product, *low stakes*. **Earlier position (2026-12-06, preliminary): direction approved.**
+- **Owner decision (2026-12-06): approved** — ×0.5, ×1.5 and ×2, rounded down, at most once per fighter stat per duel;
+  deterministic conflict handling without a player-one advantage (the first multiplication in the
+  per-fighter order applies); the existing stat-floor rule unchanged.
 
 ### Q-13 · When a random event outcome is rolled
 
@@ -217,6 +223,8 @@ step.
 - **Gameplay:** no faction is favoured by the event pool.
 - **Technical:** validator count.
 - **Type:** product, *low stakes*.
+- **Owner decision (2026-12-06): approved** — exactly one faction event per faction; strengthening one faction while weakening
+  another is used sparingly and checked for fairness by simulation.
 
 ### Q-15 · Rollout and incremental playtesting
 
@@ -236,7 +244,7 @@ step.
   - the Duel Lab can use development rulesets as well.
 - **Gameplay:** every wave playable locally against the CPU as soon as it passes its checks.
 - **Technical:** content-addressed storage makes this safe; no effect on deployed environments.
-- **Type:** product. **Owner (preliminary): approved**, including the local development path.
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved**, including the local development path.
 - **Owner decision (2026-12-06): approved** — a ready-made deck per wave; development matches marked,
   pinned to their exact content and excluded from statistics; `prototype-2` stays available
   (specification 13.5).
@@ -260,11 +268,11 @@ step.
     21 + 8 unique cards: always a valid deck.
 - **Settled since:** CPU difficulty rises with wins; the arena deck may be copied afterwards (below).
 - **Technical:** run state in new tables (additive migration); CPU arena drafting.
-- **Type:** product. **Owner (preliminary): approved provisionally.**
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved provisionally.**
 - **Owner decision (2026-12-06): approved** — including CPU difficulty rising with wins (0–1 Easy, 2–3
-  Normal, 4–5 Hard, 6 Expert, provisional) and copying the arena deck into the deck builder after
-  the run (specification 13.4). Still open, low stakes: which decks and personalities the Arena CPU
-  uses.
+  Normal, 4–5 Hard, 6 Expert, provisional), a random prebuilt CPU deck and a random personality per
+  encounter with repetition avoided where practical, and copying the arena deck into the deck builder
+  after the run (specification 13.4).
 
 ### Q-17 · Practice: Duel Lab first
 
@@ -274,7 +282,9 @@ step.
 - **Recommendation:** (a).
 - **Gameplay:** any duel configurable and explained in the real engine; nothing recorded.
 - **Technical:** stateless; no new tables.
-- **Type:** product (scope). **Owner (preliminary): moving Practice earlier approved.**
+- **Type:** product (scope). **Earlier position (2026-12-06, preliminary): moving Practice earlier approved.**
+- **Owner decision (2026-12-06): approved** — Practice begins with the Duel Lab on the real engine; no effect on match history,
+  rankings or progression; full practice matches not required initially.
 
 ### Q-18 · Decks in the browser until accounts
 
@@ -283,8 +293,8 @@ step.
 - **Recommendation:** (a).
 - **Gameplay:** decks are per browser until accounts; export protects them.
 - **Technical:** the server validates and pins decks at match creation; no throw-away ownership code.
-- **Type:** product. **Owner (preliminary): approved.**
-- **Owner decision (2026-12-06): approved** — browser storage until accounts; server-side validation and
+- **Type:** product. **Earlier position (2026-12-06, preliminary): approved.**
+- **Owner decision (2026-12-06): approved and confirmed** — browser storage (import and export) until accounts; server-side validation and
   immutable match deck snapshots.
 
 ### Q-19 · The 24 CPU decks
@@ -294,6 +304,8 @@ step.
 - **Recommendation:** (a): every faction appears in four decks and every partnership is shown off.
 - **Technical:** decks are content, validated like player decks.
 - **Type:** product, *low stakes*.
+- **Owner decision (2026-12-06): approved** — one deck per partnership; every faction a primary faction in four decks; other
+  factions where useful; the same unrestricted deck rules as players.
 
 ### Q-20 · At most two clauses per ability
 
@@ -314,6 +326,8 @@ step.
 - **Recommendation:** (a).
 - **Technical:** old matches keep the old definitions automatically (pinned).
 - **Type:** product, *low stakes*.
+- **Owner decision (2026-12-06): approved** — ids, names and factions kept; expanded stats and abilities only in the new ruleset and
+  its versioned development builds; historical rulesets and matches preserved.
 
 ### Q-22 · Dual Momentum and Winter's Grasp
 
@@ -321,6 +335,8 @@ step.
 - **Alternatives:** (a) stay retired, candidates for the 16 new universal cards; (b) return.
 - **Recommendation:** (a).
 - **Type:** product, *low stakes*.
+- **Owner decision (2026-12-06): approved** — retired from the existing rulesets; may be considered among the 16 new universal
+  cards, subject to balance and content approval.
 
 ### Q-23 · Tie-break
 
@@ -338,6 +354,7 @@ step.
 - **Alternatives:** (a) prevention, a protection variant; (b) removal after application.
 - **Recommendation:** (a); removal would need a second resolution pass.
 - **Type:** product, *low stakes*.
+- **Owner decision (2026-12-06): approved** — prevents eligible harmful effects, never removes resolved ones; no additional pass.
 
 ### Q-25 · Magic under an event that suppresses it
 
@@ -347,6 +364,9 @@ step.
 - **Recommendation:** (a): the event is public before commitment, so committing would only be a
   mistake.
 - **Type:** product, *low stakes*.
+- **Owner decision (2026-12-06): approved** — refused only when public information and the player's own submission guarantee
+  complete suppression; the refusal explains why and consumes nothing; unexpected suppression in
+  combat still consumes; bypass and immunity respected; no private opponent information used.
 
 ### Q-26 · How content is approved
 
@@ -365,18 +385,8 @@ step.
 
 | Questions | State |
 |---|---|
-| Q-3, Q-7 (structure), Q-8, Q-10, Q-13, Q-15, Q-16, Q-18, Q-20, Q-23, Q-26 | decided 2026-12-06 (Q-8 and Q-13 differently from the recommendation) |
-| Q-1, Q-4, Q-5, Q-6 | approved (preliminary) |
-| Q-2 | direction approved; formal answer open |
-| Q-9, Q-11, Q-12, Q-14, Q-17, Q-19, Q-21, Q-22, Q-24, Q-25 | open |
-| Q-7's 22 new partnerships; the Arena CPU's decks and personalities | open |
-
----|---|---|
-| Q-1, Q-4, Q-5, Q-6, Q-15, Q-18 | product | approved (preliminary) |
-| Q-16 | product | approved provisionally; CPU difficulty and copying the deck still open |
-| Q-2, Q-7, Q-10, Q-11, Q-12, Q-17 | product | direction approved; Q-7's remaining pairs and Q-10's priority list to confirm |
-| Q-3, Q-8, Q-13, Q-20, Q-23, Q-26 | product | open |
-| Q-9, Q-14, Q-19, Q-21, Q-22, Q-24, Q-25 | product, low stakes | open; can be approved together |
+| all 26 | decided by 2026-12-06 (Q-8 and Q-13 differently from the recommendation; Q-1, Q-4, Q-5, Q-6 given as preliminary, final with v1.0) |
+| remaining content decision | the 22 proposed partnerships (specification 9.3) |
 
 ---
 
@@ -390,16 +400,16 @@ step.
 | C-4 | Old tiers 2 / 3+ vs new 2 / 3–4 / 5 | new tiers only in the new ruleset | resolved (versioning) |
 | C-5 | Applied synergies reveal roster information | accepted as part of the reveal | resolved by Q-4 |
 | C-6 | CPU reads the opponent's "public" deck | CPU stops; new ADR | resolved by Q-5 |
-| C-7 | Abilities "infrastructure only" in `CLAUDE.md` | per-faction approval | Q-26 |
-| C-8 | Magic Seal deferred vs approved suppression | suppression semantics defined | Q-10 |
+| C-7 | Abilities "infrastructure only" in `CLAUDE.md` | approval per content wave; `CLAUDE.md` updated with v1.0 | resolved by Q-26 |
+| C-8 | Magic Seal deferred vs approved suppression | suppression semantics defined | resolved by Q-10 |
 | C-9 | No per-card priority field | phase rules settle conflicts | engineering |
 | C-10 | Protection planned up front cannot see later effects | first eligible effect in application order (v3 only) | engineering |
-| C-11 | Player one's effects first: seat bias | per-fighter order, simultaneous cross-fighter transforms | approved direction |
+| C-11 | Player one's effects first: seat bias | per-fighter order, simultaneous cross-fighter transforms | resolved (no seat advantage, Q-12) |
 | C-12 | Exactly two magic vs faction magic | any two, with warnings | resolved by Q-6 |
 | C-13 | "Eligible" events undefined | pool minus the event just active | engineering (keeps the LOCKED rule) |
-| C-14 | Score in Championship | current set | Q-9 |
-| C-15 | Redirection, purification outside the category lists | interception, protection variant | Q-11, Q-24 |
-| C-16 | Multiplication vs no cap | structural limits | Q-12 |
+| C-14 | Score in Championship | current set | resolved by Q-9 |
+| C-15 | Redirection, purification outside the category lists | interception, protection variant | resolved by Q-11, Q-24 |
+| C-16 | Multiplication vs no cap | structural limits | resolved by Q-12 |
 | C-17 | Milestone numbering clash | E1–E16 | engineering |
 | C-18 | Deck building after accounts in the master roadmap | browser decks first | resolved by Q-18 |
 | C-19 | Content resource serves the starter deck | versioned collection resource | engineering |

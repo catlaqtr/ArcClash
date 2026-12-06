@@ -1,6 +1,6 @@
 # ArcClash Gameplay Expansion — Specification
 
-**Document version:** 0.2, draft for the owner's review (owner decisions of 2026-12-06 recorded)
+**Document version:** 0.3, draft for the owner's review (all 26 questions decided; the partnership map awaits approval)
 **Date:** 2026-12-06 (v0.1: 2026-12-05)
 **Would define:** ruleset `expansion-1` (proposed name), stored format version 3
 **Status:** **Nothing in this document is implemented.** New matches still pin `prototype-2`. The
@@ -14,14 +14,16 @@ game that exists is described by `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` (v1.5)
 
 | Label | Meaning |
 |---|---|
-| **APPROVED** | A product decision the owner made in the expansion brief of 2026-12-05. An approved *category* of effect is not an approved *value*: no number in this document is final unless it says so. |
+| **APPROVED** | A product decision of the owner (expansion brief of 2026-12-05, decisions of 2026-12-06, section 0.1). An approved *category* of effect is not an approved *value*: no number in this document is final unless it says so. |
 | **LOCKED** | A rule of the current master design that the expansion keeps unchanged. |
-| **PROPOSED** | A recommendation made here, product or technical. Needs the owner's approval before it is built. |
+| **PROPOSED** | Awaits the owner's approval before it is built. |
+| **ENGINEERING** | Decided by Claude under the working agreement (0.2): within the approved rules, may be refined during implementation and is reported, not submitted for approval. |
+| **GUIDANCE** | Content-authoring guidance; the content itself is approved wave by wave (Q-26). |
 | **PROVISIONAL** | A number for drafting and balance work; expected to change with simulation and playtests. |
 | **ILLUSTRATIVE** | An example that explains a rule. Not content and not a value. |
-| **Q-n** | An open product question (section 22 lists them all, each with a recommendation). |
+| **Q-n** | A product question; section 0.1 records the decisions, section 22 lists all 26. |
 | **C-n** | A conflict or gap found between the brief, the master design and the code (section 3). |
-| **TD-n** | A technical decision proposed for approval (section 16). |
+| **TD-n** | A technical decision (section 16). |
 
 **After approval:** the approved parts are folded into the master design (v2.0) with a dated
 decision-log entry; new ADRs record the technical decisions; `CLAUDE.md` is updated where a
@@ -29,30 +31,40 @@ LOCKED summary rule changes (C-1, C-2). Until then this document changes nothing
 
 ### 0.1 Decision record
 
-Owner decisions on the open questions. A question not listed as decided is still open: its
-recommendation (section 22) is not approved by default.
+Owner decisions on the 26 questions. A recommendation counts as approved only when it is recorded
+here.
 
 | # | Decision | Date | State |
 |---|---|---|---|
-| Q-1 | Specific battlefield events may reverse the counter cycle temporarily, for their own duel; the default cycle is preserved | 2026-12-06 | approved (preliminary) |
-| Q-2 | One faction per character | 2026-12-06 | direction approved; formal answer pending |
+| Q-1 | Specific battlefield events may reverse the counter cycle temporarily, for their own duel; the default cycle is preserved | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
+| Q-2 | Every character belongs to exactly one faction | 2026-12-06 | **approved** |
 | Q-3 | An ability activates only in the duel its fighter plays. It may read previous duel results, previously played fighters, roster composition and the current score, but creates no effect that persists into later duels (initially) | 2026-12-06 | **approved** |
-| Q-4 | Activated synergies may reveal indirect information during combat; unrevealed character identities, unused magic and private deck information are never revealed | 2026-12-06 | approved (preliminary) |
-| Q-5 | Custom decks are private; the CPU never inspects hidden opponent deck contents | 2026-12-06 | approved (preliminary) |
-| Q-6 | Any two of the eight magic may be selected, with clear compatibility warnings; only matching fighters may use faction magic | 2026-12-06 | approved (preliminary) |
+| Q-4 | Activated synergies may reveal indirect information during combat; unrevealed character identities, unused magic and private deck information are never revealed | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
+| Q-5 | Custom decks are private; the CPU never inspects hidden opponent deck contents | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
+| Q-6 | Any two of the eight magic may be selected, with clear compatibility warnings; only matching fighters may use faction magic | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
 | Q-7 | Four partners per faction: 24 unordered roster partnerships, 48 directed cross-faction battle-order pairs; Ninja–Pirate and Knight–Mage kept; the remaining 22 proposed in 9.3 and approved before the content wave that needs them | 2026-12-06 | **approved**; the 22 pairs await approval |
 | Q-8 | Exactly 24 explicitly defined three-fighter chains, in any of three patterns: same faction (Samurai → Samurai → Samurai), two factions (Mage → Spirit → Mage), three factions (Ninja → Pirate → Samurai). A qualifying chain replaces the two-fighter bonus. No synergy is generated automatically for other sequences | 2026-12-06 | **approved** (replaces the v0.1 recommendation) |
+| Q-9 | Score-based abilities read the current set's duel score, not the Championship set score | 2026-12-06 | **approved** |
 | Q-10 | The six suppression priority rules, defined precisely in 7.4; unsuppressible sources explicitly declared and rare; every interaction explained in the log; `prototype-1` and `prototype-2` unchanged | 2026-12-06 | **approved** |
+| Q-11 | Spell Shield acts before redirection; an effect is redirected at most once; the new target's protection can block a redirected effect if eligible; the log keeps the effect's original provenance; no repeated activation (7.6) | 2026-12-06 | **approved** |
+| Q-12 | Multiplication by ×0.5, ×1.5 or ×2, rounded down, at most once per fighter stat per duel; deterministic conflict handling without any player-one advantage; the existing stat-floor rule unchanged (6.5, 7.3) | 2026-12-06 | **approved** |
 | Q-13 | The event and all its rules are public before players commit. Random combat outcomes (random stance changes, stat swaps, power modifiers and the like) are drawn only after both players have committed, during resolution, and recorded permanently; reloads, reconnects, retried commands and replays never re-roll | 2026-12-06 | **approved** (replaces the v0.1 recommendation) |
+| Q-14 | Exactly one faction event per faction; strengthening one faction while weakening another is allowed but used sparingly and checked for fairness by simulation | 2026-12-06 | **approved** |
 | Q-15 | Local-only playtesting path for incomplete content (13.5); a ready-made deck per wave; development matches clearly marked, pinned to their exact content, excluded from ordinary and competitive statistics; `prototype-2` stays available; `expansion-1` becomes the default only after the complete collection is implemented, tested and approved | 2026-12-06 | **approved** |
-| Q-16 | Draft Arena as in 13.4 | 2026-12-06 | **approved** |
-| Q-18 | Decks are stored in the browser until accounts exist; the server validates decks and pins immutable snapshots at match creation | 2026-12-06 | approved |
+| Q-16 | Draft Arena as in 13.4, including the Arena CPU: a random prebuilt deck and a random personality per encounter, difficulty rising with wins, repetition avoided where practical | 2026-12-06 | **approved** |
+| Q-17 | Practice begins with the Duel Lab on the real engine; it never affects match history, rankings or progression; full practice matches not required initially | 2026-12-06 | **approved** |
+| Q-18 | Decks are stored in the browser, with import and export, until accounts exist; the server validates decks and pins immutable snapshots at match creation | 2026-12-06 | **approved** (confirmed) |
+| Q-19 | One prebuilt CPU deck per partnership (24); every faction is a primary faction in four decks; other factions may be added where useful; CPU decks follow the same unrestricted deck rules as players | 2026-12-06 | **approved** |
 | Q-20 | At most two effect components per ability; a single atomic multi-stat effect counts as one; activation conditions do not count; the architecture stays extensible, readability first | 2026-12-06 | **approved** |
+| Q-21 | The 21 existing characters keep ids, names and factions; their expanded stats and abilities belong only to the new ruleset and its versioned development builds; historical rulesets and matches preserved | 2026-12-06 | **approved** |
+| Q-22 | Dual Momentum and Winter's Grasp stay retired from the existing rulesets; they may be considered among the 16 new universal cards, subject to balance and content approval | 2026-12-06 | **approved** |
 | Q-23 | The existing tie-break is kept; it is re-evaluated (P7) by simulation and human playtests once expanded content exists | 2026-12-06 | **approved** |
+| Q-24 | Purification prevents eligible harmful effects and never removes resolved ones; no additional resolution pass | 2026-12-06 | **approved** |
+| Q-25 | Magic that public information guarantees to be entirely suppressed cannot be submitted; the refusal explains why and consumes nothing; unexpected suppression or blocking during combat still consumes committed magic; the check respects bypass and immunity and never uses private opponent information (7.4) | 2026-12-06 | **approved** |
 | Q-26 | Content is approved by complete waves (section 19), not per card or value | 2026-12-06 | **approved** |
 
-Still open: Q-2 (formal), Q-9, Q-11, Q-12, Q-14, Q-17, Q-19, Q-21, Q-22, Q-24, Q-25, and the 22
-partnerships of 9.3.
+All 26 questions are decided. **Still open:** the 22 proposed partnerships of 9.3 (the remaining
+content-design decision before this specification becomes v1.0).
 
 ### 0.2 Working agreement (owner, 2026-12-06)
 
@@ -122,7 +134,10 @@ snapshot fixtures stay untouched; old matches are never reinterpreted with new d
 
 ## 3. Conflicts and gaps found
 
-| # | Finding | Recommended resolution |
+All twenty are resolved by the decisions in 0.1 or by engineering; the decision review lists their
+state.
+
+| # | Finding | Resolution |
 |---|---|---|
 | C-1 | **Counter-cycle reversal events vs the LOCKED counter cycle.** The brief approves events that reverse the cycle; the master design and `CLAUDE.md` lock "Attack beats Speed; Speed beats Defense; Defense beats Attack". | Record a scoped exception: the cycle stays the LOCKED default; only a battlefield event may reverse it, for its own duel. Amend master 4.2 and `CLAUDE.md` rule 5 on approval. **Q-1** |
 | C-2 | Duplicates were an open question (master 3.1, 18); the brief settles them. | "No duplicates" becomes LOCKED; update the decision register. |
@@ -156,7 +171,7 @@ snapshot fixtures stay untouched; old matches are never reinterpreted with new d
 - Every card is permanently available to every player: no unlocking, no pay-to-win.
 - The backend validates a deck and pins its contents when a match starts.
 
-### 4.2 Validation (PROPOSED)
+### 4.2 Validation (ENGINEERING)
 
 | Check | Result |
 |---|---|
@@ -169,7 +184,7 @@ snapshot fixtures stay untouched; old matches are never reinterpreted with new d
 Errors are player-reachable rule violations (`GameRuleException`, 422) with fixed client-safe
 reasons such as `DECK_SIZE`, `DUPLICATE_CARD`, `UNKNOWN_CARD`. Warnings never block.
 
-### 4.3 Card identity (PROPOSED)
+### 4.3 Card identity (ENGINEERING)
 
 A card id is a stable identity across rulesets (existing conventions: `ninja_moon_veil`,
 `flame-blade`, `blood-moon`, `ninja-pack`). A ruleset version decides what an id means; a deck is a
@@ -190,7 +205,7 @@ list of ids; a match pins the definitions. A rename keeps the id.
 
 APPROVED: twelve factions with the identities below; factions specialize but do not own
 mechanics exclusively; each faction offers several archetypes. The other two columns are
-PROPOSED guidance for authoring.
+GUIDANCE.
 
 | Faction | Identity (APPROVED) | Ability categories it leans on | Model features it needs |
 |---|---|---|---|
@@ -208,9 +223,9 @@ PROPOSED guidance for authoring.
 | Spirit | illusions, stance disruption, effect redirection | stance manipulation, anti-counter, magic negation | `REDIRECT`, random stance changes, `STANCE_LOCK` |
 
 "Illusions" is read as stance disruption and randomization; nothing hides or falsifies revealed
-information (PROPOSED).
+information (GUIDANCE).
 
-**Coverage rule (PROPOSED, PROVISIONAL):** each faction's 15 abilities use at least five of the
+**Coverage rule (GUIDANCE, PROVISIONAL):** each faction's 15 abilities use at least five of the
 sixteen categories, and every category appears in at least three factions.
 
 ### 5.2 Character rules
@@ -225,9 +240,9 @@ sixteen categories, and every category appears in at least three factions.
   | strong | 17–18 |
   | exceptional | 15–16 |
 
-- PROPOSED: each character declares its strength; the validator rejects stats outside 1–10 or totals
+- ENGINEERING: each character declares its strength; the validator rejects stats outside 1–10 or totals
   outside 15–22 and warns when the total does not match the declared strength.
-- PROPOSED (**Q-2**): exactly one faction per character.
+- APPROVED (**Q-2**): every character belongs to exactly one faction.
 - APPROVED (**Q-3**): an ability activates only in the duel in which its own fighter is committed. A
   drafted but unplayed or consumed fighter's ability does nothing. An ability may read previous duel
   results, previously played fighters, roster composition and the current score, but it creates no
@@ -235,15 +250,16 @@ sixteen categories, and every category appears in at least three factions.
 - APPROVED (**Q-20**): an ability has at most **two effect components**. A single atomic multi-stat
   effect (`MULTI_STAT_CHANGE`) counts as one component; activation conditions and checkpoints do not
   count. The effect architecture stays extensible; readable abilities come first.
-- APPROVED: the 21 existing characters are retained and rebalanced, with abilities. PROPOSED: they
-  keep their ids, names and factions; their new stats and abilities exist only in `expansion-1`.
+- APPROVED (**Q-21**): the 21 existing characters are retained and rebalanced, with abilities; they
+  keep their ids, names and factions; their expanded stats and abilities belong only to the new
+  ruleset and its versioned development builds; historical rulesets and matches are preserved.
   Today's totals (Ninja 20–21, Pirate 19–21, Mage 18–20, Knight 18–20) all lie in 15–22; under the
   strength guideline the 21-total cards need weak abilities or lower stats (finding P2).
 
 ### 5.3 The sixteen ability categories (APPROVED) in the model
 
 The categories are authoring and filter tags; behaviour comes only from conditions and effects
-(section 6). Interpretation PROPOSED.
+(section 6). Interpretation: GUIDANCE.
 
 | Category | Meaning | Conditions and effects | Checkpoint |
 |---|---|---|---|
@@ -265,11 +281,12 @@ The categories are authoring and filter tags; behaviour comes only from conditio
 | Battlefield event-based | the active event | `EVENT_IS`, `EVENT_CATEGORY`, `EVENT_TAG` | reveal |
 
 Conditions about previous duels are false in duel 1 of a set; history resets between sets
-(APPROVED for battle order, PROPOSED for every history condition).
+(APPROVED for battle order; for score by Q-9; applied to every history condition, so each set
+plays alike).
 
 ---
 
-## 6. Effect model v3 (PROPOSED)
+## 6. Effect model v3 (ENGINEERING, within the approved direction: declarative, validated content)
 
 ### 6.1 Principles
 
@@ -352,7 +369,7 @@ magic selection or deck list, and any condition on a random outcome.
 | `MULTI_STAT_CHANGE` | target, an amount per stat (two or three stats) — one atomic component | additive | any negative amount on the opponent | new |
 | `STAT_CONVERT` | target, from, to, amount or `ALL` | transformation | target is the opponent | new |
 | `STAT_STEAL` | stat, amount (from the opponent to own fighter) | transformation (cross-fighter) | always | new |
-| `STAT_MULTIPLY` | target, stat, factor ∈ {½, 3⁄2, 2} | transformation | target is the opponent | new |
+| `STAT_MULTIPLY` | target, stat, factor ∈ {×0.5, ×1.5, ×2} | transformation | target is the opponent | new |
 | `STAT_EQUALIZE` | stat, mode: `OWN_TO_OPPONENT`, `BOTH_TO_LOWER`, `BOTH_TO_AVERAGE` | transformation (cross-fighter) | modes that can lower the opponent | new |
 | `STANCE_LOCK` | own fighter | interception | never | new |
 | `COUNTER_BONUS_CHANGE` | target, amount | counter | negative on the opponent | new |
@@ -368,20 +385,27 @@ if it belongs to one of the two factions, each faction with its own effect list.
 
 Events and the controller's own effects are never protection-eligible (decision D6, kept).
 
-### 6.5 Amounts and rounding (PROPOSED)
+### 6.5 Amounts and rounding (APPROVED where marked; otherwise ENGINEERING)
 
 - Integers only. A scaled amount is `base + perUnit × count`, where count is one of: own wins, own
   defeats, opponent wins, duel number − 1, own roster count of a faction, own distinct factions.
   The game structure bounds every count (at most 4 or 5).
-- `STAT_MULTIPLY` rounds down; **at most one multiplication per fighter stat per duel**: later ones
-  are logged as having no effect. `BOTH_TO_AVERAGE` rounds down.
-- `STAT_STEAL` and `STAT_CONVERT` move at most what the stat holds, so no stat becomes negative.
+- APPROVED (**Q-12**): `STAT_MULTIPLY` uses ×0.5, ×1.5 or ×2 and rounds down; **at most one
+  multiplication per fighter stat per duel**. When several multiplications target the same fighter
+  stat, the first in the order of 7.3 applies (event, then the fighter's own controller, then the
+  opponent; never player one first); the others are logged as having no effect.
+- `BOTH_TO_AVERAGE` rounds down.
+- **Stat floor (LOCKED rule kept):** additive modifiers are summed and floored at 0 once, as today.
+  The new transformations never create a negative value of their own: `STAT_STEAL` and
+  `STAT_CONVERT` move at most what the stat holds, a multiplication of a non-negative value stays
+  non-negative, and simultaneous cross-fighter losses on one stat are capped at the value it held
+  (7.3). This is a bound on the new effects, not a change of the floor rule.
 - No global cap on stats or Duel Power (APPROVED: stacking allowed initially). Magnitudes are kept
   in check by authoring budgets and simulation gates (section 17).
 
 ---
 
-## 7. Resolution contract v3 (PROPOSED)
+## 7. Resolution contract v3 (APPROVED principles: Q-10 to Q-13, Q-24, Q-25, no seat advantage; phase details ENGINEERING)
 
 ### 7.1 Scope
 
@@ -414,12 +438,12 @@ Contract v3 applies only to rulesets that declare it (`expansion-1` onwards). `p
   but removes the player-one-first rule, so the seat never decides an outcome (C-11).
 - **Cross-fighter transformations** (steal, equalize) are simultaneous: each reads the stats as they
   stood after the single-fighter transformations; one controller's effects use a running budget so a
-  fighter never gives up more than it held; the deltas of both controllers are added; stats are then
-  floored at 0.
+  fighter never gives up more than it held; the deltas of both controllers are added, and the total
+  loss of a stat is capped at the value it held before this step (the bound of 6.5).
 - Effects produced at CP1 and CP2 join their phase in the same order.
 - Never input, collection or database order (existing rule).
 
-### 7.4 Source control: suppression (APPROVED rules, Q-10; precise definitions PROPOSED)
+### 7.4 Source control: suppression (APPROVED, Q-10 and Q-25)
 
 Applies only to contract v3. `prototype-1` and `prototype-2` have no suppression and keep resolving
 exactly as today.
@@ -479,9 +503,19 @@ prevent suppression.
 after R2; they neither stop nor redirect a suppression (rule 5). A shield or redirect printed on a
 suppressed source is never granted.
 
-**Consumption.** Committed magic that is suppressed is consumed when the duel resolves, exactly as
-blocked magic is today (rule 4). A submission refused as invalid consumes nothing (existing rule; see
-Q-25 for magic that the public event suppresses unconditionally).
+**Consumption.** Committed magic that is suppressed or blocked during combat is consumed when the
+duel resolves, exactly as blocked magic is today (rule 4). A submission refused as invalid consumes
+nothing (existing rule).
+
+**Refusing magic that is certain to be suppressed (APPROVED, Q-25).** At submission the server
+refuses a magic card when public information and the player's own submission alone guarantee that
+the card will be entirely suppressed: the active event suppresses it unconditionally, or under a
+condition decided only by the public event and the player's own fighter, stance and magic. The check
+respects bypass and immunity (an unsuppressible card is never refused). It never uses the opponent's
+private information, and a suppression that depends on the opponent's choices does not count as
+certain. The refusal is a client-safe rule violation (code `MAGIC_SUPPRESSED_BY_EVENT`, 422) that
+names the event; nothing is consumed. Unexpected suppression or blocking during combat still
+consumes the committed magic.
 
 **Unsuppressible sources.** Declared on the definition, shown in the generated rules text ("cannot
 be suppressed"), counted by the validator and listed in every wave report so their number stays
@@ -511,13 +545,16 @@ When an atomic effect is about to apply to a fighter, in this order:
    still apply (events are never intercepted, D6).
 2. **Protection (`SHIELD`):** a charge is consumed by the first eligible harmful opposing effect in
    application order (C-10); the effect is negated and logged; committed magic is still consumed.
-3. **Redirection (`REDIRECT`):** an eligible harmful opposing effect that was not negated is turned
-   on the fighter of the side that controls it. It applies at the position the original would have
-   taken, counts from then on as controlled by the redirecting side (so the new target's protection
-   can negate it), and can never be redirected again.
+3. **Redirection (`REDIRECT`, APPROVED, Q-11):** an eligible harmful opposing effect that was not
+   negated is turned on the fighter of the side that controls it. It applies at the position the
+   original would have taken. For eligibility it counts from then on as controlled by the redirecting
+   side, so the new target's protection blocks it if eligible. It can never be redirected again, and
+   it never activates its source a second time. The log keeps its **original provenance** (source,
+   controller, original target) together with the redirecting source.
 
-Purification (Celestial) is a protection variant (more charges, or a kind filter such as stat
-reductions). It prevents; it never removes an effect already applied (**Q-24**).
+Purification (Celestial, APPROVED, **Q-24**) is a protection variant (more charges, or a kind filter
+such as stat reductions). It prevents eligible harmful effects; it never removes an effect already
+resolved, and it needs no additional resolution pass.
 
 ### 7.7 Contradictory effects
 
@@ -533,7 +570,7 @@ reductions). It prevents; it never removes an effect already applied (**Q-24**).
 | amplifying an amplifier | no effect |
 | redirecting a redirected effect | impossible |
 | protection and redirect both available | protection first |
-| a transformation would make a stat negative | bounded, then floored at 0 |
+| a transformation would make a stat negative | impossible: bounded (6.5) |
 | event suppressed for one fighter vs a duel-wide rule change | the rule change stays |
 | event-based condition while the event's effects are suppressed | the event is still active: the condition holds |
 
@@ -556,7 +593,7 @@ stream always give the same resolution.
 
 ### 7.9 The duel log
 
-New step kinds (PROPOSED): source suppressed, source amplified, clause triggered, effect redirected,
+New step kinds (ENGINEERING): source suppressed, source amplified, clause triggered, effect redirected,
 stance change blocked by lock, stat converted, stat stolen, stat multiplied, stats equalized,
 counter cycle reversed, counter bonus changed, random outcome, plus the existing kinds. Every step
 names its source.
@@ -575,10 +612,10 @@ The shared log holds only what the reveal exposes (C-5). Explanations for the ow
 - A faction card can only be used with a committed fighter of that faction.
 - The eight current cards (Flame Blade, Iron Fortress, Lightning Dash, Mirror Curse, Weakening
   Curse, Armor Shatter, Time Snare, Spell Shield) are retained and rebalanced as universal cards.
-  PROPOSED (**Q-22**): Dual Momentum and Winter's Grasp stay `prototype-1` content; they may be
-  reconsidered as candidates for the 16 new universal cards.
+  APPROVED (**Q-22**): Dual Momentum and Winter's Grasp stay retired from the existing rulesets; they
+  may be considered among the 16 new universal cards, subject to balance and content approval.
 
-### 8.2 Using faction magic (PROPOSED)
+### 8.2 Using faction magic (APPROVED rule; ENGINEERING details)
 
 Checked at submission: a mismatch is a rule violation (new code `MAGIC_FACTION_MISMATCH`, 422) and
 consumes nothing. The duel screen disables cards the chosen fighter cannot use; the CPU never
@@ -643,7 +680,7 @@ applies to the owner's committed fighter of that faction.
 
 24 synergies; each faction has 4 partners; active when at least two drafted fighters of each of the
 two factions are in the roster; bonuses only for fighters of the two factions; they stack with
-faction tiers; no three-faction synergies. PROPOSED shape: an id, a name, the two factions and an
+faction tiers; no three-faction synergies. ENGINEERING shape: an id, a name, the two factions and an
 effect list per faction. The validator checks that every pair is unique and every faction has
 exactly four partners.
 
@@ -732,7 +769,7 @@ chains. Inspectable in the deck builder and during combat.
 - A qualifying chain **replaces** the two-fighter bonus of the current duel (for example the
   Samurai → Samurai pair inside Samurai → Samurai → Samurai). If no pair exists for the last two
   factions, nothing is replaced and the chain simply applies.
-- PROPOSED (engineering): chains are unique, so at most one matches; a chain should be worth more
+- ENGINEERING: chains are unique, so at most one matches; a chain should be worth more
   than the pair it replaces (validator warning); the mix of patterns is chosen with each wave's
   content and approved with the wave, aiming at every faction taking part in several chains.
 
@@ -754,14 +791,16 @@ after every non-final duel the previous loser chooses between two distinct rando
 never the event just active; older events may return; events are not part of decks; distinctive
 arena visuals and sound later.
 
-**Where the current five belong (PROPOSED):** Blood Moon and Heavy Fog are universal stat events;
+**Where the current five belong (GUIDANCE):** Blood Moon and Heavy Fog are universal stat events;
 Knight's Kingdom and Wind Festival faction events; Chaotic Battlefield a special mechanic event.
 
-**PROPOSED:**
+**Rules:**
 
-- One faction event per faction (**Q-14**); a faction event may also hinder another faction, as
-  Knight's Kingdom does.
-- Eligible = the pinned pool minus the event just active (C-13).
+- APPROVED (**Q-14**): exactly one faction event per faction. An event may strengthen one faction and
+  weaken another, as Knight's Kingdom does, but this is used sparingly and its fairness is checked by
+  simulation.
+- ENGINEERING: eligible = the pinned pool minus the event just active (C-13; the LOCKED offer rule
+  unchanged).
 - Counter-cycle reversal only for events, only for their duel (C-1, **Q-1**, approved).
 - **Controlled randomness (APPROVED, Q-13):** the event and all its rules, including every possible
   random outcome and its chance, are public before players choose their fighters, stances and magic.
@@ -790,7 +829,7 @@ revealed history, likely opponent choices and simulated futures; Java heuristics
 scoring, lookahead and simulation; no external AI service; tested for decision quality, difficulty
 progression, latency, fairness and reproducibility.
 
-### 12.2 Difficulty ladder (PROPOSED)
+### 12.2 Difficulty ladder (ENGINEERING within the approved scope)
 
 | Difficulty | How it decides |
 |---|---|
@@ -806,7 +845,7 @@ Specialist: synergies, chains, amplification; Gambler: high-variance choices and
 Adaptive: shifts weights with the opponent's revealed tendencies). A personality changes the style,
 never the difficulty tier: tests check that the ladder order holds for every personality.
 
-### 12.3 Information boundary (PROPOSED, new ADR replacing parts of ADR-0003)
+### 12.3 Information boundary (APPROVED, Q-5; new ADR replacing parts of ADR-0003)
 
 CPU contexts may hold: the CPU's own deck, offers, picks, roster, magic selection and history; the
 public collection of the pinned ruleset; the active event and event offers; the score; the
@@ -816,7 +855,7 @@ submission. Contexts are still built only in `CpuTurns`, and the CPU still commi
 can submit. Expert's sampling draws hidden rosters from the public collection, weighted by what was
 revealed, never from the opponent's real roster.
 
-### 12.4 Reproducibility, latency and versioning (PROPOSED)
+### 12.4 Reproducibility, latency and versioning (ENGINEERING)
 
 - All CPU randomness from the injected `RandomSource`; simulation budgets are fixed iteration
   counts, never wall-clock time, so a seed reproduces every decision.
@@ -826,11 +865,13 @@ revealed, never from the opponent's real roster.
   decision ≤ 20 ms up to Normal, ≤ 100 ms Hard, ≤ 300 ms Expert. The CPU decides inside the
   command transaction, so the budget also bounds how long the match row stays locked.
 
-### 12.5 The 24 CPU decks (PROPOSED, **Q-19**)
+### 12.5 The 24 CPU decks (APPROVED, **Q-19**)
 
-One deck per partnership (24 partnerships, so each faction appears in four decks), each with an
-archetype tag and a suggested personality, built under the normal deck rules and pinned like any
-deck.
+One deck per partnership (24). The two factions of the partnership are the deck's primary factions,
+so every faction is a primary faction in exactly four decks; other factions may be added where
+strategically useful. CPU decks follow the same unrestricted deck rules as players (21 + 8 unique
+cards, no composition restriction). Each deck has an archetype tag and a suggested personality and is
+pinned like any deck.
 
 ### 12.6 Tests
 
@@ -855,21 +896,21 @@ As today: one set, first to three duel wins, with the player's own deck once dec
 
 Best of three sets with the same deck; a fresh draft and a fresh choice of two magic each set; all
 per-set state resets (used fighters, magic usage, battle history, history conditions); duel 1 of
-each set draws a random event. PROPOSED: the tie-priority marker is drawn at random at each set
+each set draws a random event. ENGINEERING (existing behaviour): the tie-priority marker is drawn at random at each set
 start (as stored today); the CPU keeps its deck, difficulty and personality for the whole match.
 The persisted model already has sets; the work is in creation, transitions, views and screens.
 
 ### 13.3 Practice (APPROVED: configurable, real engine, separate from records)
 
-PROPOSED in two parts:
+APPROVED (**Q-17**): Practice begins with the Duel Lab on the real, authoritative combat engine. It
+never affects ordinary match history, rankings or progression.
 
 - **Duel Lab** (first): a stateless request that resolves one duel with everything configured:
   ruleset, event, both fighters, stances, magic, rosters, battle history, score, marker holder and
   an optional random seed. It returns the normal duel resolution and explanation. Nothing is
   stored; nothing counts towards records. All inputs come from the player, so nothing is hidden.
   Faction and selection rules are enforced as in real play.
-- **Practice matches against a configured CPU:** later, only if wanted (**Q-17**). If stored, they
-  carry a practice mode and are excluded from every statistic.
+- Full practice matches against a configured CPU are not required initially.
 
 ### 13.4 Draft Arena (APPROVED, Q-16)
 
@@ -878,7 +919,7 @@ PROPOSED in two parts:
 - A run starts by drafting one temporary deck: **21 unique character picks, then 8 unique magic
   picks**, each a choice of one from **three distinct offers**. Characters come first, so the drafted
   factions are known before magic is offered.
-- Character offers come from the whole collection; PROPOSED (engineering): no card is offered twice
+- Character offers come from the whole collection; ENGINEERING: no card is offered twice
   in one run (21 × 3 = 63 of 180).
 - Magic offers contain universal magic and faction magic **only of factions already drafted**.
 - **A valid deck is guaranteed:** at most 8 × 3 = 24 magic offers are made in a run and there are 24
@@ -896,8 +937,11 @@ PROPOSED in two parts:
 |---|---|---|---|---|
 | CPU difficulty | Easy | Normal | Hard | Expert |
 
-PROPOSED, still open (low stakes): each CPU opponent uses one of the 24 prebuilt CPU decks, chosen at
-random, with a random personality; an alternative is a CPU arena draft of its own.
+**Arena CPU (APPROVED):** for every encounter the server picks one of the 24 prebuilt CPU decks and
+one of the six personalities at random; the difficulty follows the table above, subject to balancing.
+ENGINEERING: repetition is avoided where practical — no deck twice in one run (a run has at most nine
+encounters) and never the same personality twice in a row; the draws are recorded with the run and
+never re-rolled.
 
 ### 13.5 Local development content (APPROVED, Q-15)
 
@@ -924,7 +968,7 @@ distribution; potential roster and cross-faction synergies; battle-order pairs a
 compatibility warnings; several saved decks; choose a deck before a match. The backend validates
 and pins the deck when a match starts.
 
-PROPOSED (TD-8):
+APPROVED (**Q-18**, TD-8), details ENGINEERING:
 
 - Decks are kept in the browser (with an export/import code) until accounts exist.
 - `POST /api/decks/validation` and `POST /api/decks/analysis` are stateless and use the ruleset that
@@ -946,7 +990,7 @@ cosmetics never affect gameplay; possibly experience, levels, achievements and p
 customization; cosmetic monetization perhaps later. Authentication, authorization and match
 ownership are mandatory before any public deployment (ADR-0002).
 
-Constraints carried forward (PROPOSED): a ranked season pins its ruleset; replays and spectators use
+Constraints carried forward (FUTURE, following the approved hidden-information rules): a ranked season pins its ruleset; replays and spectators use
 the public log only and never show an unplayed roster, even after the match; a human opponent's deck
 is private like a CPU's.
 
@@ -1019,7 +1063,7 @@ is private like a CPU's.
 The +4 stays for `expansion-1` drafts. +6 and +8 are evaluated as simulation-only rulesets after
 the collection exists; a change needs the owner's decision and is a new ruleset version.
 
-### 17.3 Simulation harness v2 (PROPOSED)
+### 17.3 Simulation harness v2 (ENGINEERING)
 
 Extends the existing opt-in harness with: custom and prebuilt decks, abilities, faction
 combinations, magic interactions, pairs and chains, pluggable CPU difficulties and personalities,
@@ -1050,7 +1094,7 @@ rate near 50 %. Content never changes because of a simulation result without the
 
 ---
 
-## 19. Content-authoring workflow (APPROVED principle, Q-26; steps PROPOSED)
+## 19. Content-authoring workflow (APPROVED principle, Q-26; steps ENGINEERING)
 
 The owner approves **complete content waves**, not individual cards or numbers. Within a wave Claude
 drafts provisional content and values, runs simulations and refines the proposal on its own (0.2).
@@ -1069,7 +1113,7 @@ drafts provisional content and values, runs simulations and refines the proposal
    ruleset; changes requested go back to step 1.
 8. **Publication** of the complete collection: a frozen ruleset version with its content hash.
 
-**Waves (PROPOSED):** wave 1 completes the four existing factions (39 new characters, abilities for
+**Waves (ENGINEERING plan):** wave 1 completes the four existing factions (39 new characters, abilities for
 all 60, their faction magic, tiers, pairs and the chains among them); waves 2 and 3 add four factions
 each, grouped to maximise partnerships inside and towards earlier waves; wave 4 brings the universal
 magic, the new events and the remaining chains, up to exactly 24. The 22 new partnerships (9.3) are
@@ -1110,33 +1154,33 @@ directed pairs (48 + 12 same-faction), chains (24), events per category (8/12/10
 
 ## 22. Questions for the owner
 
-Section 0.1 records the decisions. "Open" means the recommendation is **not** approved yet.
+Section 0.1 records the decisions. All 26 are decided; only the partnership map of 9.3 is open.
 
 | # | Question | Recommendation | State |
 |---|---|---|---|
-| Q-1 | May battlefield events reverse the LOCKED counter cycle for their own duel? | Yes, events only, one duel | approved (preliminary) |
-| Q-2 | Exactly one faction per character? | Yes | direction approved; formal answer open |
+| Q-1 | May battlefield events reverse the LOCKED counter cycle for their own duel? | Yes, events only, one duel | **approved** (preliminary; final with v1.0) |
+| Q-2 | Exactly one faction per character? | Yes | **approved** |
 | Q-3 | Does an ability act only in the duel its fighter plays? | Yes | **approved** (no persistent effects) |
-| Q-4 | May an applied synergy or ability reveal the condition it met? | Yes; never cards | approved (preliminary) |
-| Q-5 | Are deck lists private? | Yes | approved (preliminary) |
-| Q-6 | Any two of eight magic selectable, with warnings? | Yes | approved (preliminary) |
+| Q-4 | May an applied synergy or ability reveal the condition it met? | Yes; never cards | **approved** (preliminary; final with v1.0) |
+| Q-5 | Are deck lists private? | Yes | **approved** (preliminary; final with v1.0) |
+| Q-6 | Any two of eight magic selectable, with warnings? | Yes | **approved** (preliminary; final with v1.0) |
 | Q-7 | One partnership map for roster synergies and directed pairs? | Yes; 22 pairs in 9.3 | **approved**; the 22 pairs open |
 | Q-8 | Chain patterns | — | **approved**: 24 explicit chains, same-, two- and three-faction |
-| Q-9 | Score conditions read the current set's duel score? | Yes | open |
+| Q-9 | Score conditions read the current set's duel score? | Yes | **approved** |
 | Q-10 | Suppression rules | the six rules of 7.4 | **approved** |
-| Q-11 | Protection before redirection; at most one redirection per effect? | Yes | open |
-| Q-12 | Multiplication: ½, 3⁄2, 2, rounded down, once per fighter stat per duel? | Yes | open |
+| Q-11 | Protection before redirection; at most one redirection per effect? | Yes | **approved** (provenance kept in the log) |
+| Q-12 | Multiplication: ×0.5, ×1.5, ×2, rounded down, once per fighter stat per duel? | Yes | **approved** (×0.5, ×1.5, ×2; no seat advantage; floor rule kept) |
 | Q-13 | Timing of random outcomes | — | **approved**: rules public before commitment, outcomes drawn at resolution and recorded |
-| Q-14 | One faction event per faction? | Yes | open |
+| Q-14 | One faction event per faction? | Yes | **approved** (strengthen/weaken used sparingly, simulated) |
 | Q-15 | Rollout and development content | — | **approved** (13.5) |
-| Q-16 | Draft Arena format | — | **approved** (13.4); CPU decks and personalities in the Arena open |
-| Q-17 | Practice: the Duel Lab first, practice matches only if wanted later? | Yes | open (moving Practice earlier approved) |
-| Q-18 | Decks in the browser until accounts? | Yes | approved |
-| Q-19 | One CPU deck per partnership? | Yes | open |
+| Q-16 | Draft Arena format | — | **approved** (13.4), Arena CPU included |
+| Q-17 | Practice: the Duel Lab first, practice matches only if wanted later? | Yes | **approved** |
+| Q-18 | Decks in the browser until accounts? | Yes | **approved** (confirmed) |
+| Q-19 | One CPU deck per partnership? | Yes | **approved** (four primary decks per faction) |
 | Q-20 | Ability complexity | — | **approved**: at most two effect components |
-| Q-21 | The 21 existing characters keep ids, names and factions, with new stats and abilities only in `expansion-1`? | Yes | open |
-| Q-22 | Dual Momentum and Winter's Grasp stay retired (candidates for the new universal cards)? | Yes | open |
+| Q-21 | The 21 existing characters keep ids, names and factions, with new stats and abilities only in `expansion-1`? | Yes | **approved** |
+| Q-22 | Dual Momentum and Winter's Grasp stay retired (candidates for the new universal cards)? | Yes | **approved** |
 | Q-23 | Tie-break | — | **approved**: unchanged, re-evaluated with data |
-| Q-24 | Purification prevents harmful effects and never removes applied ones? | Yes | open |
-| Q-25 | Refuse a magic submission that the public event suppresses unconditionally? | Yes; nothing consumed | open |
+| Q-24 | Purification prevents harmful effects and never removes applied ones? | Yes | **approved** |
+| Q-25 | Refuse a magic submission that the public event suppresses unconditionally? | Yes; nothing consumed | **approved** (public information only; bypass and immunity respected) |
 | Q-26 | Unit of content approval | — | **approved**: complete waves |
