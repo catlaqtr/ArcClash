@@ -29,6 +29,10 @@ import java.util.Map;
  * documents ({@code null} fields are omitted), so version-1 documents stay byte-identical. A
  * version-1 document that contains version-2 content is rejected as corrupt.
  * {@code GameSnapshotCodecTest} decodes committed fixtures of every supported version.
+ *
+ * <p>Version 3 (contract v3, ADR-0006 and ADR-0007) is written and read only by
+ * {@link ContractV3Codec}, which rejects versions 1 and 2 as this codec rejects version 3; its
+ * fixtures are decoded by {@code ContractV3CodecTest}.
  */
 public final class SnapshotDocuments {
 

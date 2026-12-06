@@ -1,0 +1,590 @@
+{
+  "formatVersion" : 3,
+  "contract" : "V3",
+  "eventId" : "test-storm",
+  "duelNumber" : 3,
+  "winner" : "PLAYER_ONE",
+  "tieBreak" : "NONE",
+  "counterCycleReversed" : false,
+  "playerOne" : {
+    "side" : "PLAYER_ONE",
+    "characterId" : "test-knight-03",
+    "baseStats" : {
+      "attack" : 7,
+      "defense" : 6,
+      "speed" : 6
+    },
+    "finalStats" : {
+      "attack" : 6,
+      "defense" : 9,
+      "speed" : 7
+    },
+    "submittedStance" : "SPEED",
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 22,
+    "stanceStatValue" : 9,
+    "countered" : false,
+    "counterBonus" : 0,
+    "counterBonusCancelled" : false,
+    "directPowerModifier" : 0,
+    "power" : 31
+  },
+  "playerTwo" : {
+    "side" : "PLAYER_TWO",
+    "characterId" : "test-mage-01",
+    "baseStats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 6
+    },
+    "finalStats" : {
+      "attack" : 8,
+      "defense" : 8,
+      "speed" : 6
+    },
+    "submittedStance" : "SPEED",
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 22,
+    "stanceStatValue" : 8,
+    "countered" : false,
+    "counterBonus" : 0,
+    "counterBonusCancelled" : false,
+    "directPowerModifier" : 0,
+    "power" : 30
+  },
+  "steps" : [ {
+    "type" : "FIGHTER_REVEALED",
+    "side" : "PLAYER_ONE",
+    "characterId" : "test-knight-03",
+    "faction" : "Knight",
+    "baseStats" : {
+      "attack" : 7,
+      "defense" : 6,
+      "speed" : 6
+    },
+    "stance" : "SPEED"
+  }, {
+    "type" : "FIGHTER_REVEALED",
+    "side" : "PLAYER_TWO",
+    "characterId" : "test-mage-01",
+    "faction" : "Mage",
+    "baseStats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 6
+    },
+    "stance" : "SPEED"
+  }, {
+    "type" : "SUPPRESSION_ACTIVATED",
+    "suppressor" : {
+      "id" : "test-banner",
+      "name" : "Test Banner",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_ONE"
+    },
+    "clauseIndex" : 0,
+    "subject" : "PLAYER_ONE",
+    "scope" : "OPPONENT_ROSTER_SYNERGIES"
+  }, {
+    "type" : "SUPPRESSION_ACTIVATED",
+    "suppressor" : {
+      "id" : "test-banner",
+      "name" : "Test Banner",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_ONE"
+    },
+    "clauseIndex" : 0,
+    "subject" : "PLAYER_ONE",
+    "scope" : "OPPONENT_BATTLE_ORDER_SYNERGY"
+  }, {
+    "type" : "SOURCE_SUPPRESSED",
+    "target" : {
+      "id" : "test-mentors",
+      "name" : "Test Mentors",
+      "kind" : "ROSTER_SYNERGY",
+      "controller" : "PLAYER_TWO"
+    },
+    "by" : [ {
+      "id" : "test-banner",
+      "name" : "Test Banner",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_ONE"
+    } ]
+  }, {
+    "type" : "SOURCE_SUPPRESSED",
+    "target" : {
+      "id" : "test-ninja-pack",
+      "name" : "Test Ninja Pack",
+      "kind" : "ROSTER_SYNERGY",
+      "controller" : "PLAYER_TWO"
+    },
+    "by" : [ {
+      "id" : "test-banner",
+      "name" : "Test Banner",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_ONE"
+    } ]
+  }, {
+    "type" : "SOURCE_SUPPRESSED",
+    "target" : {
+      "id" : "test-knight-line",
+      "name" : "Test Knight Line",
+      "kind" : "BATTLE_ORDER_SYNERGY",
+      "controller" : "PLAYER_TWO"
+    },
+    "by" : [ {
+      "id" : "test-banner",
+      "name" : "Test Banner",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_ONE"
+    } ]
+  }, {
+    "type" : "SOURCE_AMPLIFIED",
+    "target" : {
+      "id" : "test-knight-03",
+      "name" : "Riposte",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_ONE"
+    },
+    "by" : {
+      "id" : "test-mentors",
+      "name" : "Test Mentors",
+      "kind" : "ROSTER_SYNERGY",
+      "controller" : "PLAYER_ONE"
+    },
+    "amount" : 1
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 0,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_ONE"
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 1,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_ONE"
+  }, {
+    "type" : "RANDOM_OUTCOME",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "stage" : "REVEAL_CLAUSES",
+    "side" : "PLAYER_ONE",
+    "bound" : 3,
+    "value" : 2,
+    "outcome" : "SWAP"
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 0,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_TWO"
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 1,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_TWO"
+  }, {
+    "type" : "RANDOM_OUTCOME",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "stage" : "REVEAL_CLAUSES",
+    "side" : "PLAYER_TWO",
+    "bound" : 3,
+    "value" : 1,
+    "outcome" : "STAT_CHANGE"
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-knight-line",
+      "name" : "Test Knight Line",
+      "kind" : "BATTLE_ORDER_SYNERGY",
+      "controller" : "PLAYER_ONE"
+    },
+    "clauseIndex" : 0,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_ONE"
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-knight-03",
+      "name" : "Riposte",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_ONE"
+    },
+    "clauseIndex" : 0,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_ONE"
+  }, {
+    "type" : "REDIRECT_GRANTED",
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "id" : "test-knight-03",
+      "name" : "Riposte",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_ONE"
+    },
+    "charges" : 1,
+    "kinds" : [ "STAT", "POWER" ]
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-mage-01",
+      "name" : "Gamble",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_TWO"
+    },
+    "clauseIndex" : 0,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_TWO"
+  }, {
+    "type" : "RANDOM_OUTCOME",
+    "source" : {
+      "id" : "test-mage-01",
+      "name" : "Gamble",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_TWO"
+    },
+    "stage" : "REVEAL_CLAUSES",
+    "side" : "PLAYER_TWO",
+    "bound" : 2,
+    "value" : 1,
+    "outcome" : "POWER_CHANGE"
+  }, {
+    "type" : "CLAUSE_TRIGGERED",
+    "source" : {
+      "id" : "test-ward",
+      "name" : "Test Ward",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_TWO"
+    },
+    "clauseIndex" : 0,
+    "checkpoint" : "REVEAL",
+    "subject" : "PLAYER_TWO"
+  }, {
+    "type" : "PROTECTION_GRANTED",
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "id" : "test-ward",
+      "name" : "Test Ward",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_TWO"
+    },
+    "charges" : 1,
+    "kinds" : [ "STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER" ]
+  }, {
+    "type" : "STAT_MODIFIED",
+    "effectId" : 5,
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "id" : "test-knight-line",
+      "name" : "Test Knight Line",
+      "kind" : "BATTLE_ORDER_SYNERGY",
+      "controller" : "PLAYER_ONE"
+    },
+    "stat" : "DEFENSE",
+    "amount" : 3,
+    "before" : 6,
+    "after" : 9
+  }, {
+    "type" : "STAT_MODIFIED",
+    "effectId" : 4,
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "stat" : "DEFENSE",
+    "amount" : 1,
+    "before" : 7,
+    "after" : 8
+  }, {
+    "type" : "STATS_SWAPPED",
+    "effectId" : 2,
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "first" : "ATTACK",
+    "second" : "SPEED",
+    "before" : {
+      "attack" : 7,
+      "defense" : 9,
+      "speed" : 6
+    },
+    "after" : {
+      "attack" : 6,
+      "defense" : 9,
+      "speed" : 7
+    }
+  }, {
+    "type" : "RANDOM_OUTCOME",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "stage" : "STANCE_PHASE",
+    "side" : "PLAYER_ONE",
+    "bound" : 2,
+    "value" : 1,
+    "outcome" : "DEFENSE"
+  }, {
+    "type" : "STANCE_CHANGED",
+    "effectId" : 1,
+    "side" : "PLAYER_ONE",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "from" : "SPEED",
+    "to" : "DEFENSE",
+    "random" : true
+  }, {
+    "type" : "RANDOM_OUTCOME",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "stage" : "STANCE_PHASE",
+    "side" : "PLAYER_TWO",
+    "bound" : 2,
+    "value" : 1,
+    "outcome" : "DEFENSE"
+  }, {
+    "type" : "STANCE_CHANGED",
+    "effectId" : 3,
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "from" : "SPEED",
+    "to" : "DEFENSE",
+    "random" : true
+  }, {
+    "type" : "BASE_POWER_CALCULATED",
+    "side" : "PLAYER_ONE",
+    "finalStats" : {
+      "attack" : 6,
+      "defense" : 9,
+      "speed" : 7
+    },
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 22,
+    "stanceStatValue" : 9,
+    "power" : 31
+  }, {
+    "type" : "BASE_POWER_CALCULATED",
+    "side" : "PLAYER_TWO",
+    "finalStats" : {
+      "attack" : 8,
+      "defense" : 8,
+      "speed" : 6
+    },
+    "finalStance" : "DEFENSE",
+    "baseTotal" : 22,
+    "stanceStatValue" : 8,
+    "power" : 30
+  }, {
+    "type" : "EFFECT_REDIRECTED",
+    "effectId" : 7,
+    "newEffectId" : 9,
+    "source" : {
+      "id" : "test-mage-01",
+      "name" : "Gamble",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_TWO"
+    },
+    "kind" : "POWER_CHANGE",
+    "from" : "PLAYER_ONE",
+    "to" : "PLAYER_TWO",
+    "redirect" : {
+      "id" : "test-knight-03",
+      "name" : "Riposte",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_ONE"
+    }
+  }, {
+    "type" : "EFFECT_NEGATED",
+    "effectId" : 9,
+    "side" : "PLAYER_TWO",
+    "source" : {
+      "id" : "test-mage-01",
+      "name" : "Gamble",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_TWO"
+    },
+    "kind" : "POWER_CHANGE",
+    "protection" : {
+      "id" : "test-ward",
+      "name" : "Test Ward",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_TWO"
+    }
+  }, {
+    "type" : "FINAL_POWER",
+    "side" : "PLAYER_ONE",
+    "power" : 31
+  }, {
+    "type" : "FINAL_POWER",
+    "side" : "PLAYER_TWO",
+    "power" : 30
+  }, {
+    "type" : "WINNER_DECLARED",
+    "winner" : "PLAYER_ONE",
+    "winnerPower" : 31,
+    "loserPower" : 30
+  } ],
+  "effects" : [ {
+    "effectId" : 1,
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 0,
+    "printedIndex" : 0,
+    "kind" : "RANDOMIZE_STANCE",
+    "target" : "PLAYER_ONE",
+    "outcome" : "APPLIED"
+  }, {
+    "effectId" : 2,
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 1,
+    "printedIndex" : 0,
+    "kind" : "SWAP",
+    "target" : "PLAYER_ONE",
+    "outcome" : "APPLIED"
+  }, {
+    "effectId" : 3,
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 0,
+    "printedIndex" : 0,
+    "kind" : "RANDOMIZE_STANCE",
+    "target" : "PLAYER_TWO",
+    "outcome" : "APPLIED"
+  }, {
+    "effectId" : 4,
+    "source" : {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "kind" : "EVENT"
+    },
+    "clauseIndex" : 1,
+    "printedIndex" : 0,
+    "kind" : "STAT_CHANGE",
+    "target" : "PLAYER_TWO",
+    "outcome" : "APPLIED"
+  }, {
+    "effectId" : 5,
+    "source" : {
+      "id" : "test-knight-line",
+      "name" : "Test Knight Line",
+      "kind" : "BATTLE_ORDER_SYNERGY",
+      "controller" : "PLAYER_ONE"
+    },
+    "clauseIndex" : 0,
+    "printedIndex" : 0,
+    "kind" : "STAT_CHANGE",
+    "controller" : "PLAYER_ONE",
+    "target" : "PLAYER_ONE",
+    "outcome" : "APPLIED"
+  }, {
+    "effectId" : 6,
+    "source" : {
+      "id" : "test-knight-03",
+      "name" : "Riposte",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_ONE"
+    },
+    "clauseIndex" : 0,
+    "printedIndex" : 0,
+    "kind" : "REDIRECT",
+    "controller" : "PLAYER_ONE",
+    "target" : "PLAYER_ONE",
+    "outcome" : "APPLIED"
+  }, {
+    "effectId" : 7,
+    "source" : {
+      "id" : "test-mage-01",
+      "name" : "Gamble",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_TWO"
+    },
+    "clauseIndex" : 0,
+    "printedIndex" : 0,
+    "kind" : "POWER_CHANGE",
+    "controller" : "PLAYER_TWO",
+    "target" : "PLAYER_ONE",
+    "outcome" : "REDIRECTED",
+    "redirectedTo" : 9
+  }, {
+    "effectId" : 8,
+    "source" : {
+      "id" : "test-ward",
+      "name" : "Test Ward",
+      "kind" : "MAGIC",
+      "controller" : "PLAYER_TWO"
+    },
+    "clauseIndex" : 0,
+    "printedIndex" : 0,
+    "kind" : "SHIELD",
+    "controller" : "PLAYER_TWO",
+    "target" : "PLAYER_TWO",
+    "outcome" : "APPLIED"
+  }, {
+    "effectId" : 9,
+    "source" : {
+      "id" : "test-mage-01",
+      "name" : "Gamble",
+      "kind" : "CHARACTER_ABILITY",
+      "controller" : "PLAYER_TWO"
+    },
+    "clauseIndex" : 0,
+    "printedIndex" : 0,
+    "kind" : "POWER_CHANGE",
+    "controller" : "PLAYER_ONE",
+    "target" : "PLAYER_TWO",
+    "outcome" : "NEGATED",
+    "redirectedFrom" : 7
+  } ]
+}
