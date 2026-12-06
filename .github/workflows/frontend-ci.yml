@@ -73,7 +73,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       # The /preview checkpoint against the Vite dev server: scenes, keyboard, reduced motion,
-      # phone width, and no API calls or stored secrets. The full-stack project needs the backend
-      # and is run locally.
+      # phone width, and no API calls or stored secrets. The full-stack project runs in
+      # fullstack-e2e.yml, with the backend and PostgreSQL.
       - name: Preview end-to-end tests
         run: npx playwright test --project=preview --trace off

@@ -1,0 +1,89 @@
+name: Full-stack E2E
+
+# Complete Quick Duels in real Chromium against the real backend and PostgreSQL, so no change to
+# either side can silently break browser gameplay. Runs for every change, backend-only ones too.
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fullstack-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fullstack:
+    name: Playwright against the backend and PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # The local development setup itself: PostgreSQL from compose.yaml on 127.0.0.1:5434, with a
+      # throwaway password generated for this run (masked in the log, never stored).
+      - name: Start PostgreSQL (compose.yaml)
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+          POSTGRES_PASSWORD="$password" docker compose up --detach --wait postgres
+
+      - name: Build the backend
+        working-directory: backend
+        run: ./mvnw -B -ntp package -DskipTests -Djacoco.skip=true
+
+      # Started as from source: the default datasource localhost:5434, the API on :8081.
+      - name: Start the backend
+        working-directory: backend
+        run: |
+          nohup java -jar target/backend-*.jar > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl -fsS -o /dev/null http://localhost:8081/api/content/current; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The backend did not become ready:"
+          tail -n 200 "$RUNNER_TEMP/backend.log"
+          exit 1
+
+      - name: Install the frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      # Match creation across tabs and complete games: desktop, phone, reduced motion, keyboard,
+      # reloads, browser restarts, lost responses, offline, stale tabs (the Vite dev server proxies
+      # /api to the backend). Tokens never leave the page; traces are kept only for failures.
+      - name: Full-stack end-to-end tests
+        working-directory: frontend
+        run: npx playwright test --project=fullstack --trace retain-on-failure
+
+      - name: Upload traces and the backend log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fullstack-e2e-failure
+          path: |
+            frontend/test-results/
+            ${{ runner.temp }}/backend.log
+          if-no-files-found: ignore
+          retention-days: 7
