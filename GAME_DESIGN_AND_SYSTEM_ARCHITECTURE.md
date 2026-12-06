@@ -1,9 +1,9 @@
 # Card-Drafting Duel Game — Game Design & System Architecture
 
-**Version:** 1.5 — design baseline (Phase 3 complete: ruleset prototype-2)  
-**Last updated:** 2026-12-02  
+**Version:** 2.0 — design baseline (playable: ruleset prototype-2) + approved gameplay expansion (not yet implemented)  
+**Last updated:** 2026-12-06  
 **Project name:** ArcClash (adopted 2026-11-28)  
-**Status:** Product concept and agreed combat rules; implementation in progress — see `docs/STATUS.md` for what is built and verified  
+**Status:** Product concept and agreed combat rules; implementation in progress — see `docs/STATUS.md` for what is built and verified. The approved gameplay expansion (section 1.5) is specified in `docs/expansion/specification.md` v1.0 and is **future** functionality until `docs/STATUS.md` records it as implemented  
 **Primary audience:** The project owner, a senior-developer mentor, and coding assistants such as Claude Code  
 **Intended stack:** Java + Spring Boot, PostgreSQL, React + TypeScript, Docker  
 
@@ -37,19 +37,28 @@ The game should be easy to learn and satisfying to watch, but difficult to maste
 
 This is **not** a physics-based fighting game, real-time action game, or full Yu-Gi-Oh! rules clone. There are no health bars, damage-over-time loops, initiative bidding, attack turns, parries/dodges as universal base mechanics, or double KOs in the agreed combat design. Individual future card effects may introduce new twists, subject to explicit design approval.
 
+### 1.5 Approved gameplay expansion — APPROVED, not yet implemented
+
+On 2026-12-06 the owner approved the Major Gameplay Expansion: specification `docs/expansion/specification.md` **v1.0** (all 26 decisions and the faction partnership map), with the roadmap `docs/plans/expansion-roadmap.md` v1.0 (milestones E0–E16). It defines a future ruleset `expansion-1`: twelve factions, abilities for every character, a larger magic and event collection, synergy tiers, 24 partnerships with 48 directed battle-order combinations and 24 three-fighter chains, resolution contract v3, a deck builder, Practice (Duel Lab), Draft Arena, CPU difficulties and personalities.
+
+- **Implemented vs approved:** only what `docs/STATUS.md` lists is built. Every rule of this document describes the playable rulesets `prototype-1` and `prototype-2`, which never change; new matches pin `prototype-2` until the owner approves the complete `expansion-1` collection.
+- **Provisional content:** individual card effects and every numerical value of the expansion stay **PROVISIONAL** until the content wave that contains them is approved.
+- **Battle history, not persistence:** faction mechanics about momentum, previous victories, defeats or consecutive attacks are activation conditions on the battle history of the current set, read by the ability of the fighter being played; no ability creates an effect that persists between duels.
+- **Changed LOCKED summaries** (also in section 2): no duplicate cards in a deck; a battlefield event of `expansion-1` may reverse the counter cycle for its own duel.
+
 ---
 
 ## 2. Decision register — what is fixed vs adjustable
 
 | Decision | Status | Details |
 |---|---|---|
-| 21 characters + 8 magic in personal deck | **LOCKED** | Per deck; restrictions on duplicate copies are not finalized |
+| 21 characters + 8 magic in personal deck | **LOCKED** | Per deck; **no duplicate copies** (LOCKED 2026-12-06, expansion C-2) |
 | Draft five fighters in five separate picks | **LOCKED** | Each pick offers 3 randomly drawn, non-repeating character cards from the player's 21-card deck |
 | Draft secrecy | **LOCKED** | Do not expose opponent's draft choices, unused roster, or unplayed choices |
 | Two selected magic cards per set | **LOCKED** | Chosen from the 8; each usable once, maximum one per duel |
 | 3 character stats | **LOCKED** | Attack (ATK), Defense (DEF), Speed (SPD) |
 | 3 secret stances | **LOCKED** | Attack, Defense, Speed; selected with fighter |
-| Counter cycle | **LOCKED** | Attack beats Speed; Speed beats Defense; Defense beats Attack |
+| Counter cycle | **LOCKED** | Attack beats Speed; Speed beats Defense; Defense beats Attack. Approved exception (2026-12-06, expansion Q-1): a specific battlefield event of `expansion-1` may reverse the cycle for its own duel only; the default cycle is preserved |
 | One instant Duel Power result | **LOCKED** | No HP or multi-round damage simulation |
 | Duel Power formula | **LOCKED as baseline** | Final ATK + final DEF + final SPD + final selected-stance stat + counter bonus + explicit direct Duel Power modifiers |
 | Counter bonus amount | **PROVISIONAL** | +4 Duel Power in the first prototype; balance-test rather than treating as immutable |
@@ -62,6 +71,7 @@ This is **not** a physics-based fighting game, real-time action game, or full Yu
 | Quick Duel | **LOCKED** | One set; first to 3 duel wins, maximum 5 duels |
 | Championship | **LOCKED** | First to 2 sets; fresh draft + magic selection at each set |
 | PvE first, PvP later | **LOCKED implementation direction** | Rules engine must work for both |
+| Gameplay expansion (`expansion-1`) | **APPROVED, FUTURE implementation** | `docs/expansion/specification.md` v1.0; roadmap E0–E16; card effects and numbers PROVISIONAL per content wave |
 | Social systems and rank | **FUTURE** | Friends, invitations, emotes, chat, profiles, ranked, cosmetics, tournaments |
 | 50k users / 2k concurrent players | **TARGET scenario, not measured capacity** | Design for reasonable scalability; benchmark before sizing |
 | React / Java / PostgreSQL / Vercel / Render | **RECOMMENDED**, not permanent | Can migrate backend infrastructure to AWS later |
@@ -179,6 +189,8 @@ Each stat contributes to the general power total; the active stance adds its mat
 When your stance counters the opponent's **final stance**, your fighter receives **+4 Duel Power** in the prototype. The loser of the stance interaction does not receive a penalty; it simply misses out on the bonus. Same stance versus same stance: neither gets a counter bonus.
 
 **Critical:** Reevaluate counters **after** stance-changing effects have resolved. If a card forces a new stance, the Duel Power duplicate-stat choice changes too.
+
+**Approved exception (2026-12-06, expansion Q-1, not yet implemented):** in the future ruleset `expansion-1`, a specific battlefield event may reverse the counter cycle (Speed beats Attack; Defense beats Speed; Attack beats Defense) for its own duel only. The cycle above stays the default and is unchanged in `prototype-1` and `prototype-2`.
 
 ### 4.3 Duel Power calculation — LOCKED formula, PROVISIONAL numeric bonus
 
@@ -771,23 +783,9 @@ Logs, metrics, alerts, error tracking, database backups and restore tests, secre
 - Account security basics: credential storage, session handling, rate limits on sensitive actions.
 - **Done when:** Only authenticated owners can read or act on their matches; prototype tokens are retired. **No public deployment happens before this milestone is complete** (corrected 2026-11-28).
 
-### Milestone 8 — Deck building, Championship, public PvE deployment
+### After Milestone 7 — the expansion roadmap
 
-- Saved deck validation for 21+8; Championship best-of-three sets over the API.
-- Docker/dev setup, CI, initial Vercel/Render deployment, managed database, monitoring and backup plans.
-- **Done when:** Publicly playable end-to-end PvE with authentication, documented setup and tested core rules.
-
-### Milestone 9 — Secure multiplayer foundation
-
-- Two human commits on the existing server-side visibility model, WebSocket notifications, reconnects/timeouts.
-- Friend invitations can be a follow-up after simple PvP.
-- **Done when:** Two independent browsers play valid PvP without leaks or double resolution, even with retries.
-
-### Milestone 10 — Social and competitive growth
-
-- Profiles, friends, invitations, presence, emotes; later chat, casual queue, ranked.
-- Only add multi-instance and shared message infrastructure after baseline multiplayer is correct and load metrics justify it.
-- **Done when:** Features meet security/moderation rules, remain optional for core gameplay, and don't couple chat to the Duel Engine.
+Milestones 0–6 are done (`docs/STATUS.md`). The former Milestones 8–10 (deck building, Championship, public PvE deployment, secure multiplayer, social and competitive growth) are now part of the approved expansion roadmap `docs/plans/expansion-roadmap.md` (E1–E16, approved 2026-12-06), which also places Milestone 7 (accounts) as E12, before any public deployment (E13). The roadmap is the authority for order and scope; this section keeps Milestones 0–7 for history.
 
 **Note:** Milestone order can adapt. For example, a simple frontend can appear earlier to keep development enjoyable; do not sacrifice correctness for an elaborate animation first.
 
@@ -884,6 +882,7 @@ Start with the **Duel Engine and a complete 3×3 stance test matrix**. This is t
   - D11: ruleset **prototype-2** (faction and battle-order synergies, Chaotic Battlefield, the revised starter deck with Mirror Curse and Spell Shield, the Phase 3 resolution semantics) is pinned by newly created matches. Prototype-1 matches keep their cards, events, CPU behaviour and rules. There is no runtime feature flag.
   - Character abilities remain infrastructure only.
   - The stacking risk is recorded for the balance-testing milestone (section 4.5).
+- **2026-12-05/06 — Gameplay expansion approved (owner):** specification `docs/expansion/specification.md` v1.0 and roadmap `docs/plans/expansion-roadmap.md` v1.0 approved, with all 26 decisions (Q-1 to Q-26) and the complete partnership map (24 partnerships, 48 directed battle-order combinations). LOCKED summaries changed: no duplicate cards in a deck (C-2); a battlefield event of `expansion-1` may reverse the counter cycle for its own duel (Q-1). Clarification: momentum, victory, defeat and consecutive-attack mechanics are battle-history activation conditions, never persistent effects between duels. Technical decisions: ADR-0005 (CPU information boundary with private decks), ADR-0006 (content as data, content-addressed rulesets), ADR-0007 (resolution contract v3). `prototype-1` and `prototype-2` unchanged; new matches keep pinning `prototype-2`. Former Milestones 8–10 superseded by the expansion roadmap.
 
 ---
 

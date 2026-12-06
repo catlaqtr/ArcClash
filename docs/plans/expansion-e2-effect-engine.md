@@ -1,11 +1,14 @@
 # ArcClash Plan: E2 — Expanded Effect Engine (resolution contract v3)
 
-**Version:** 0.1, 2026-12-06 — prepared, **not started**
+**Version:** 1.0, 2026-12-06 — approved with the specification; **in progress** (authorized 2026-12-06)
 **Roadmap:** `docs/plans/expansion-roadmap.md`, milestone E2 (the first implementation milestone)
 **Specification:** `docs/expansion/specification.md` (sections 6 and 7; section numbers below refer
 to it)
-**Start:** only when the owner explicitly authorizes implementation. E2 does not depend on the
-partnership map (9.3), so it can start before wave 2 content is designed.
+**Start:** authorized by the owner on 2026-12-06. Owner requirements for E2: capture the
+`prototype-2` golden results before any engine change and never regenerate them from the expanded
+implementation; seat-swap fairness tests account for legitimate priority-marker behaviour and
+equivalent random inputs; momentum, victory, defeat and consecutive-attack mechanics are
+battle-history activation conditions only.
 
 ---
 

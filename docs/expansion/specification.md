@@ -1,11 +1,12 @@
 # ArcClash Gameplay Expansion — Specification
 
-**Document version:** 0.3, draft for the owner's review (all 26 questions decided; the partnership map awaits approval)
-**Date:** 2026-12-06 (v0.1: 2026-12-05)
-**Would define:** ruleset `expansion-1` (proposed name), stored format version 3
-**Status:** **Nothing in this document is implemented.** New matches still pin `prototype-2`. The
-game that exists is described by `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` (v1.5) and
-`docs/STATUS.md`; this document does not replace them.
+**Document version:** 1.0 — **approved by the owner on 2026-12-06** (drafts 0.1–0.3: 2026-12-05/06)
+**Defines:** ruleset `expansion-1`, stored format version 3
+**Status:** approved specification of **future** functionality. What is built is tracked in
+`docs/STATUS.md`; the game that players can play today is still `prototype-2`, described by
+`GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` (v2.0, which records this expansion as approved and not yet
+implemented). Individual card effects and every numerical value stay **PROVISIONAL** until the
+content wave that contains them is approved (Q-26).
 **Companion:** `docs/plans/expansion-roadmap.md` (phased implementation plan)
 
 ---
@@ -25,24 +26,23 @@ game that exists is described by `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` (v1.5)
 | **C-n** | A conflict or gap found between the brief, the master design and the code (section 3). |
 | **TD-n** | A technical decision (section 16). |
 
-**After approval:** the approved parts are folded into the master design (v2.0) with a dated
-decision-log entry; new ADRs record the technical decisions; `CLAUDE.md` is updated where a
-LOCKED summary rule changes (C-1, C-2). Until then this document changes nothing.
+**Approval (2026-12-06):** the master design v2.0 records the approved expansion and its decision
+log entry; ADR-0005 to ADR-0007 record the technical decisions; `CLAUDE.md` records the changed
+LOCKED summary rules (C-1, C-2). No label **PROPOSED** remains in this version.
 
 ### 0.1 Decision record
 
-Owner decisions on the 26 questions. A recommendation counts as approved only when it is recorded
-here.
+Owner decisions on the 26 questions, all approved on 2026-12-06.
 
 | # | Decision | Date | State |
 |---|---|---|---|
-| Q-1 | Specific battlefield events may reverse the counter cycle temporarily, for their own duel; the default cycle is preserved | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
+| Q-1 | Specific battlefield events may reverse the counter cycle temporarily, for their own duel; the default cycle is preserved | 2026-12-06 | **approved** |
 | Q-2 | Every character belongs to exactly one faction | 2026-12-06 | **approved** |
 | Q-3 | An ability activates only in the duel its fighter plays. It may read previous duel results, previously played fighters, roster composition and the current score, but creates no effect that persists into later duels (initially) | 2026-12-06 | **approved** |
-| Q-4 | Activated synergies may reveal indirect information during combat; unrevealed character identities, unused magic and private deck information are never revealed | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
-| Q-5 | Custom decks are private; the CPU never inspects hidden opponent deck contents | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
-| Q-6 | Any two of the eight magic may be selected, with clear compatibility warnings; only matching fighters may use faction magic | 2026-12-06 | **approved** (given as preliminary; final with v1.0) |
-| Q-7 | Four partners per faction: 24 unordered roster partnerships, 48 directed cross-faction battle-order pairs; Ninja–Pirate and Knight–Mage kept; the remaining 22 proposed in 9.3 and approved before the content wave that needs them | 2026-12-06 | **approved**; the 22 pairs await approval |
+| Q-4 | Activated synergies may reveal indirect information during combat; unrevealed character identities, unused magic and private deck information are never revealed | 2026-12-06 | **approved** |
+| Q-5 | Custom decks are private; the CPU never inspects hidden opponent deck contents | 2026-12-06 | **approved** |
+| Q-6 | Any two of the eight magic may be selected, with clear compatibility warnings; only matching fighters may use faction magic | 2026-12-06 | **approved** |
+| Q-7 | Four partners per faction: 24 unordered roster partnerships, 48 directed cross-faction battle-order pairs; Ninja–Pirate and Knight–Mage kept; the remaining 22 as listed in 9.3 (map approved 2026-12-06) | 2026-12-06 | **approved**, with the complete map of 9.3 |
 | Q-8 | Exactly 24 explicitly defined three-fighter chains, in any of three patterns: same faction (Samurai → Samurai → Samurai), two factions (Mage → Spirit → Mage), three factions (Ninja → Pirate → Samurai). A qualifying chain replaces the two-fighter bonus. No synergy is generated automatically for other sequences | 2026-12-06 | **approved** (replaces the v0.1 recommendation) |
 | Q-9 | Score-based abilities read the current set's duel score, not the Championship set score | 2026-12-06 | **approved** |
 | Q-10 | The six suppression priority rules, defined precisely in 7.4; unsuppressible sources explicitly declared and rare; every interaction explained in the log; `prototype-1` and `prototype-2` unchanged | 2026-12-06 | **approved** |
@@ -63,8 +63,12 @@ here.
 | Q-25 | Magic that public information guarantees to be entirely suppressed cannot be submitted; the refusal explains why and consumes nothing; unexpected suppression or blocking during combat still consumes committed magic; the check respects bypass and immunity and never uses private opponent information (7.4) | 2026-12-06 | **approved** |
 | Q-26 | Content is approved by complete waves (section 19), not per card or value | 2026-12-06 | **approved** |
 
-All 26 questions are decided. **Still open:** the 22 proposed partnerships of 9.3 (the remaining
-content-design decision before this specification becomes v1.0).
+All 26 questions are decided, and the complete partnership map of 9.3 is approved (2026-12-06).
+
+**Clarification (owner, 2026-12-06):** faction mechanics about momentum, previous victories,
+defeats or consecutive attacks use the battle history as **activation conditions** of the ability of
+the fighter being played (section 6.3); they never create persistent ability effects between duels
+(Q-3).
 
 ### 0.2 Working agreement (owner, 2026-12-06)
 
@@ -280,6 +284,12 @@ The categories are authoring and filter tags; behaviour comes only from conditio
 | Score-based | current set score | `SCORE_STATE`, win counts, scaled amounts | reveal |
 | Battlefield event-based | the active event | `EVENT_IS`, `EVENT_CATEGORY`, `EVENT_TAG` | reveal |
 
+Momentum, previous victories, previous defeats and consecutive attacks are expressed **only** as
+these battle-history activation conditions of the fighter being played (owner, 2026-12-06): for
+example "if your last two duels were won" is `OWN_CONSECUTIVE_RESULTS(WON, AT_LEAST, 2)`, and
+"consecutive attacks" is `OWN_CONSECUTIVE_STANCES(ATTACK, AT_LEAST, n)`. No ability stores a value,
+counter or effect that carries from one duel into a later one (Q-3).
+
 Conditions about previous duels are false in duel 1 of a set; history resets between sets
 (APPROVED for battle order; for score by Q-9; applied to every history condition, so each set
 plays alike).
@@ -348,6 +358,7 @@ ILLUSTRATIVE (shape only; names, stats and `N` are not content):
 | `STAT_COMPARE(subject, stat, basis, comparator, value or other fighter)` | `BASE` printed stats, or `CURRENT` values | base: any; current: after stats or later | new |
 | `ROSTER_FACTION_COUNT(faction or OWN_FACTION, comparator, n)`, `ROSTER_DISTINCT_FACTIONS(comparator, n)` | own drafted roster | any | new |
 | `PREVIOUS_OWN_FIGHTER_FACTION(f)`, `PREVIOUS_OWN_STANCE(s)`, `PREVIOUS_OWN_RESULT(WON or LOST)` | own history this set (final stances) | any | new |
+| `OWN_CONSECUTIVE_RESULTS(WON or LOST, comparator, n)`, `OWN_CONSECUTIVE_STANCES(s, comparator, n)` | own most recent duels this set, counted backwards until the first that differs | any | new |
 | `OPPONENT_PREVIOUS_FIGHTER_FACTION(f)` | the opponent's revealed history | any | new |
 | `SCORE_STATE(BEHIND, LEVEL, AHEAD)`, `OWN_WINS(cmp, n)`, `OPPONENT_WINS(cmp, n)`, `DUEL_NUMBER(cmp, n)` | current set | any | new |
 | `OWN_MAGIC_COMMITTED(category?)`, `OPPONENT_MAGIC_COMMITTED(category?)` | revealed magic | any | new |
@@ -684,39 +695,39 @@ faction tiers; no three-faction synergies. ENGINEERING shape: an id, a name, the
 effect list per faction. The validator checks that every pair is unique and every faction has
 exactly four partners.
 
-### 9.3 Partnership map (APPROVED structure, Q-7; the 22 new pairs PROPOSED)
+### 9.3 Partnership map (APPROVED, Q-7, 2026-12-06)
 
-APPROVED: four partners per faction, 24 unordered partnerships for cross-faction roster synergies,
-the same 24 in both directions as the 48 directed battle-order pairs, Ninja–Pirate and Knight–Mage
-kept. PROPOSED: the remaining 22 partnerships below, chosen so that one faction supplies what the
-other uses. To be approved before the content wave that first needs them (wave 2).
+Four partners per faction, 24 unordered partnerships for cross-faction roster synergies, the same 24
+in both directions as the 48 directed battle-order pairs, Ninja–Pirate and Knight–Mage kept. The
+other 22 were chosen so that one faction supplies what the other uses. The effects of each
+partnership are content, approved with their wave.
 
 | # | Partnership | Why they complement each other | State |
 |---|---|---|---|
 | 1 | Ninja – Pirate | speed and ambushes open the way for aggression; raiders | kept (exists in `prototype-2`) |
 | 2 | Knight – Mage | protection shelters spellcasting; magic reinforces formations | kept (exists in `prototype-2`) |
-| 3 | Ninja – Samurai | Ninja stance manipulation sets up Samurai counters | proposed |
-| 4 | Ninja – Spirit | deception and illusions: both disrupt the opponent's stance | proposed |
-| 5 | Ninja – Demon | ambushes deliver curses; speed offsets Demon drawbacks | proposed |
-| 6 | Pirate – Undead | stealing and attrition: both weaken the opponent | proposed |
-| 7 | Pirate – Beast | aggression and raw strength; consecutive attacks | proposed |
-| 8 | Pirate – Mech | stolen stats converted by Mech | proposed |
-| 9 | Knight – Celestial | protection and blessings: the defensive comeback core | proposed |
-| 10 | Knight – Samurai | "Defense beats Attack" meets counter mastery | proposed |
-| 11 | Knight – Dragon | formations hold while Dragons dominate | proposed |
-| 12 | Mage – Spirit | magic negation and effect redirection: control of opposing effects | proposed |
-| 13 | Mage – Mech | transformations and stat conversion: a stat-manipulation engine | proposed |
-| 14 | Mage – Demon | amplified magic fuelled by sacrifice | proposed |
-| 15 | Samurai – Dragon | precision and conditional power: both reward meeting conditions | proposed |
-| 16 | Samurai – Celestial | Celestial protection lets Samurai commit to counter stances | proposed |
-| 17 | Demon – Undead | curses and attrition; defeated fighters feed sacrifice | proposed |
-| 18 | Demon – Dragon | high-risk and conditional power: the burst pairing | proposed |
-| 19 | Undead – Spirit | defeated fighters and disruption: attrition that confuses | proposed |
-| 20 | Undead – Mech | both grow over the set (defeats, duel number) | proposed |
-| 21 | Beast – Dragon | strength and battlefield dominance | proposed |
-| 22 | Beast – Celestial | pack strength sustained by comeback blessings | proposed |
-| 23 | Beast – Mech | consecutive attacks and upgrades: momentum over the set | proposed |
-| 24 | Celestial – Spirit | purification and redirection: protective control | proposed |
+| 3 | Ninja – Samurai | Ninja stance manipulation sets up Samurai counters | approved |
+| 4 | Ninja – Spirit | deception and illusions: both disrupt the opponent's stance | approved |
+| 5 | Ninja – Demon | ambushes deliver curses; speed offsets Demon drawbacks | approved |
+| 6 | Pirate – Undead | stealing and attrition: both weaken the opponent | approved |
+| 7 | Pirate – Beast | aggression and raw strength; consecutive attacks | approved |
+| 8 | Pirate – Mech | stolen stats converted by Mech | approved |
+| 9 | Knight – Celestial | protection and blessings: the defensive comeback core | approved |
+| 10 | Knight – Samurai | "Defense beats Attack" meets counter mastery | approved |
+| 11 | Knight – Dragon | formations hold while Dragons dominate | approved |
+| 12 | Mage – Spirit | magic negation and effect redirection: control of opposing effects | approved |
+| 13 | Mage – Mech | transformations and stat conversion: a stat-manipulation engine | approved |
+| 14 | Mage – Demon | amplified magic fuelled by sacrifice | approved |
+| 15 | Samurai – Dragon | precision and conditional power: both reward meeting conditions | approved |
+| 16 | Samurai – Celestial | Celestial protection lets Samurai commit to counter stances | approved |
+| 17 | Demon – Undead | curses and attrition; defeated fighters feed sacrifice | approved |
+| 18 | Demon – Dragon | high-risk and conditional power: the burst pairing | approved |
+| 19 | Undead – Spirit | defeated fighters and disruption: attrition that confuses | approved |
+| 20 | Undead – Mech | both grow over the set (defeats, duel number) | approved |
+| 21 | Beast – Dragon | strength and battlefield dominance | approved |
+| 22 | Beast – Celestial | pack strength sustained by comeback blessings | approved |
+| 23 | Beast – Mech | consecutive attacks and upgrades: momentum over the set | approved |
+| 24 | Celestial – Spirit | purification and redirection: protective control | approved |
 
 Resulting partners per faction (each exactly four):
 
@@ -998,7 +1009,7 @@ is private like a CPU's.
 
 ## 16. Architecture and compatibility
 
-### 16.1 Technical decisions proposed
+### 16.1 Technical decisions (ENGINEERING, recorded in ADR-0005 to ADR-0007)
 
 | # | Decision | Why |
 |---|---|---|
@@ -1152,19 +1163,19 @@ directed pairs (48 + 12 same-faction), chains (24), events per category (8/12/10
 
 ---
 
-## 22. Questions for the owner
+## 22. The 26 questions
 
-Section 0.1 records the decisions. All 26 are decided; only the partnership map of 9.3 is open.
+Section 0.1 records the decisions. All 26 are approved.
 
 | # | Question | Recommendation | State |
 |---|---|---|---|
-| Q-1 | May battlefield events reverse the LOCKED counter cycle for their own duel? | Yes, events only, one duel | **approved** (preliminary; final with v1.0) |
+| Q-1 | May battlefield events reverse the LOCKED counter cycle for their own duel? | Yes, events only, one duel | **approved** |
 | Q-2 | Exactly one faction per character? | Yes | **approved** |
 | Q-3 | Does an ability act only in the duel its fighter plays? | Yes | **approved** (no persistent effects) |
-| Q-4 | May an applied synergy or ability reveal the condition it met? | Yes; never cards | **approved** (preliminary; final with v1.0) |
-| Q-5 | Are deck lists private? | Yes | **approved** (preliminary; final with v1.0) |
-| Q-6 | Any two of eight magic selectable, with warnings? | Yes | **approved** (preliminary; final with v1.0) |
-| Q-7 | One partnership map for roster synergies and directed pairs? | Yes; 22 pairs in 9.3 | **approved**; the 22 pairs open |
+| Q-4 | May an applied synergy or ability reveal the condition it met? | Yes; never cards | **approved** |
+| Q-5 | Are deck lists private? | Yes | **approved** |
+| Q-6 | Any two of eight magic selectable, with warnings? | Yes | **approved** |
+| Q-7 | One partnership map for roster synergies and directed pairs? | Yes; 22 pairs in 9.3 | **approved**, complete map |
 | Q-8 | Chain patterns | — | **approved**: 24 explicit chains, same-, two- and three-faction |
 | Q-9 | Score conditions read the current set's duel score? | Yes | **approved** |
 | Q-10 | Suppression rules | the six rules of 7.4 | **approved** |

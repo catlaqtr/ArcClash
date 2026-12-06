@@ -1,10 +1,12 @@
 # ArcClash Expansion — Decision Review
 
-**For:** the owner's explicit review before the specification is finalized
-**Date:** 2026-12-06
-**Refers to:** `docs/expansion/specification.md` v0.1 and `docs/plans/expansion-roadmap.md` v0.1
-**Status:** review material. Nothing is implemented. Every question now has a recorded owner decision
-(under each question and in specification section 0.1). The specification becomes v1.0 only when the owner finalizes it.
+**For:** the record of how the expansion decisions were made
+**Date:** 2026-12-06 (final)
+**Refers to:** `docs/expansion/specification.md` v1.0 and `docs/plans/expansion-roadmap.md` v1.0
+(this review was first written against v0.1 of both)
+**Status:** **final.** All 26 questions and the complete partnership map were approved by the owner on
+2026-12-06; the decisions are recorded under each question and in specification section 0.1. The
+"Earlier position" lines keep the history of preliminary answers.
 
 Every question says whether it needs a **product decision** (the owner decides) or is
 **engineering** (Claude decides, reports, and the owner can still overrule). Product questions
@@ -117,8 +119,8 @@ step.
 - **Type:** product. **Earlier position (2026-12-06, preliminary): direction approved** (shared map, four partners,
   Ninja–Pirate and Knight–Mage kept). **Still open:** the other 22 pairs — needed before wave 2.
 - **Owner decision (2026-12-06): approved** — four partners per faction, 24 roster partnerships, 48
-  directed pairs, Ninja–Pirate and Knight–Mage kept. The 22 new partnerships are proposed with
-  reasons in specification 9.3, for approval before wave 2.
+  directed pairs, Ninja–Pirate and Knight–Mage kept. The complete map of specification 9.3 (all 24
+  partnerships, 48 directed battle-order combinations) approved on 2026-12-06.
 
 ### Q-8 · Chain structure
 
@@ -385,8 +387,9 @@ step.
 
 | Questions | State |
 |---|---|
-| all 26 | decided by 2026-12-06 (Q-8 and Q-13 differently from the recommendation; Q-1, Q-4, Q-5, Q-6 given as preliminary, final with v1.0) |
-| remaining content decision | the 22 proposed partnerships (specification 9.3) |
+| all 26 | approved, final on 2026-12-06 (Q-8 and Q-13 differently from the recommendation) |
+| partnership map (specification 9.3) | approved on 2026-12-06: 24 partnerships, 48 directed combinations |
+| clarification | momentum, previous victories, defeats and consecutive attacks are battle-history activation conditions, never persistent effects between duels (specification 5.3, 6.3) |
 
 ---
 
@@ -400,7 +403,7 @@ step.
 | C-4 | Old tiers 2 / 3+ vs new 2 / 3–4 / 5 | new tiers only in the new ruleset | resolved (versioning) |
 | C-5 | Applied synergies reveal roster information | accepted as part of the reveal | resolved by Q-4 |
 | C-6 | CPU reads the opponent's "public" deck | CPU stops; new ADR | resolved by Q-5 |
-| C-7 | Abilities "infrastructure only" in `CLAUDE.md` | approval per content wave; `CLAUDE.md` updated with v1.0 | resolved by Q-26 |
+| C-7 | Abilities "infrastructure only" in `CLAUDE.md` | approval per content wave; `CLAUDE.md` updated with v1.0 | resolved by Q-26; `CLAUDE.md` updated |
 | C-8 | Magic Seal deferred vs approved suppression | suppression semantics defined | resolved by Q-10 |
 | C-9 | No per-card priority field | phase rules settle conflicts | engineering |
 | C-10 | Protection planned up front cannot see later effects | first eligible effect in application order (v3 only) | engineering |

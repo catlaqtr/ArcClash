@@ -1,13 +1,14 @@
 # ArcClash Plan: Gameplay Expansion Roadmap
 
-**Version:** 0.3, 2026-12-06 (v0.1: 2026-12-05), **not yet approved**; all 26 owner decisions
-incorporated (specification section 0.1); becomes v1.0 with the specification
+**Version:** 1.0, **approved by the owner on 2026-12-06** (drafts 0.1–0.3: 2026-12-05/06); all 26
+owner decisions and the partnership map incorporated (specification v1.0, section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
-**Status:** Planning only. No milestone below has started. Nothing is implemented, pushed or merged
-until the owner approves the specification and this plan.
+**Status:** E0 and E1 done; **E2 in progress** (authorized 2026-12-06). Every later milestone is
+approved future work and starts only when the owner authorizes it. What is implemented is tracked in
+`docs/STATUS.md`.
 
 The owner's sixteen milestones are kept, numbered E1–E16 to avoid clashing with the master
-design's M0–M10 (spec C-17). Four changes of order are proposed, each justified in section 3.
+design's M0–M10 (spec C-17). Four changes of order were approved, each justified in section 3.
 
 ---
 
@@ -34,26 +35,26 @@ design's M0–M10 (spec C-17). Four changes of order are proposed, each justifie
 
 Size is relative: S (days), M (a week or two), L (several weeks), XL (a long or open-ended track).
 
-### E0 — Before the expansion (owner)
+### E0 — Before the expansion (owner) · **done**
 
-Merge PR #10 into `main` when the owner approves it; human playtesting of the current MVP, as
+PR #10 merged into `main` on 2026-12-06. Merge PR #10 into `main` when the owner approves it; human playtesting of the current MVP, as
 already planned. Not part of the expansion, and nothing in E1–E16 depends on more than the merged
 frontend.
 
-### E1 — Master specification and architecture review (this document set) · S
+### E1 — Master specification and architecture review (this document set) · S · **done**
 
 - **Deliverables:** the specification, this roadmap; on approval: the owner's answers to Q-1 to
   Q-26 folded into the master design v2.0 with a decision-log entry; ADRs for the CPU information
   boundary with private decks, content as data with content-addressed rulesets, and resolution
   contract v3; `CLAUDE.md` rules updated where a LOCKED summary changes (counter-cycle exception,
   no duplicates).
-- **Owner decisions:** all 26 questions are decided; the 22 proposed partnerships (spec 9.3) remain.
-  The technical decisions are engineering, except TD-9 (approved with Q-15) and new dependencies
-  (TD-11).
-- **Done when:** the owner approves the partnership map; the specification and this roadmap become
-  v1.0 and the master design, ADRs and `CLAUDE.md` are updated as listed above.
+- **Owner decisions:** all 26 questions and the complete partnership map (spec 9.3) approved on
+  2026-12-06. The technical decisions are engineering, except TD-9 (approved with Q-15) and new
+  dependencies (TD-11).
+- **Done (2026-12-06):** specification and roadmap v1.0; master design v2.0; ADR-0005 to ADR-0007;
+  `CLAUDE.md` updated.
 
-### E2 — Expanded effect engine (contract v3) · L
+### E2 — Expanded effect engine (contract v3) · L · **in progress**
 
 - **Scope:** clauses and checkpoints; the condition vocabulary; the new effect kinds; source control
   (suppression); amplification; interception (protection charges and kinds, redirection, stance
@@ -65,10 +66,10 @@ frontend.
 - **Acceptance:** v2 golden files byte-identical; every primitive and condition unit-tested; the
   pairwise interaction matrix; the contradiction table of spec 7.7 as tests; invariant tests
   (termination, determinism, non-negative stats, one winner, complete log, seat symmetry); format 1,
-  2 and 3 fixtures; migration tested on fixture data.
+  2 and 3 fixtures; no migration (the ruleset-document table arrives with E4).
 - **Detailed plan:** `docs/plans/expansion-e2-effect-engine.md`.
-- **Owner decisions:** none (Q-10 to Q-13, Q-24 and Q-25 approved); the start needs the owner's
-  authorization to begin implementation.
+- **Owner decisions:** none (Q-10 to Q-13, Q-24 and Q-25 approved); implementation authorized on
+  2026-12-06.
 
 ### E3 — Expanded roster and battle-order synergy engine · M
 
@@ -106,7 +107,8 @@ frontend.
 - **Each wave:** Claude drafts design sheets, data, tests and provisional values, runs the
   simulation and refines on its own; the owner then reviews **the complete wave** once (spec 19).
   An approved wave becomes playable locally as development content with its ready-made deck.
-- **Before wave 2:** the owner approves the 22 proposed partnerships (spec 9.3).
+- **Partnership map:** approved on 2026-12-06 (spec 9.3); the effects of each partnership are
+  approved with their wave.
 - **Done when:** all 420 definitions are approved; new matches switch to `expansion-1` only then
   (Q-15).
 - **Owner decisions:** the partnerships before wave 2, and the approval of each complete wave (Q-2,

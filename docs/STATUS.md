@@ -142,10 +142,9 @@ on demonstration data.
 | M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
 | M4 Effect system | Done (prototype-2; abilities infrastructure only) |
 | M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
-| M6 React UI | Done for the PvE Quick Duel (local development only): F0–F8 done and approved by the owner 2026-12-05; merge into `main` pending the owner's approval |
+| M6 React UI | Done for the PvE Quick Duel (local development only): F0–F8 done and approved by the owner 2026-12-05; merged into `main` 2026-12-06 (PR #10) |
 | M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
-| M8 Decks, Championship, public PvE deployment | Not started |
-| M9–M10 PvP, social and competitive | Not started |
+| M8–M10 | Superseded on 2026-12-06 by the approved expansion roadmap (E1–E16, below) |
 
 ## Planned sequence
 
@@ -155,13 +154,23 @@ on demonstration data.
 4. ~~Balance simulation baseline~~ (done 2026-12-03: measurement only, no content changes).
 5. ~~React + TypeScript frontend with log-driven animations~~ (done 2026-12-05 for the PvE Quick
    Duel: F0–F2 on 2026-12-04, F3–F8 on 2026-12-05; plan: `docs/plans/frontend-milestone.md`).
-6. Accounts, authentication and match ownership, replacing prototype tokens. **This comes before
-   any public deployment.**
-7. Championship API, saved decks, first public PvE deployment.
-8. PvP.
-9. Matchmaking, ranking, social features, scale testing.
+6. From here on the order follows the approved expansion roadmap below. Accounts, authentication
+   and match ownership (E12) still come before any public deployment (E13).
 
-**Proposed, not approved:** a major gameplay expansion (twelve factions, 180 characters with
-abilities, 60 magic cards, 144 synergies, 36 events, CPU difficulties, Championship, Practice and
-Draft Arena). Specification `docs/expansion/specification.md`, roadmap
-`docs/plans/expansion-roadmap.md`; both await the owner's review, and none of it is implemented.
+## Gameplay expansion: approved, mostly not yet implemented
+
+Approved by the owner on 2026-12-06: specification `docs/expansion/specification.md` **v1.0**
+(all 26 decisions, the complete partnership map), roadmap `docs/plans/expansion-roadmap.md` **v1.0**,
+decision record `docs/expansion/decision-review.md`, ADR-0005 to ADR-0007. It defines a future
+ruleset `expansion-1` (twelve factions, 180 characters with abilities, 72 magic cards, 36 events,
+synergy tiers, 24 partnerships, 24 chains, CPU difficulties and personalities, deck builder,
+Practice, Draft Arena). **Approved is not implemented:** players still play `prototype-2`, new
+matches pin it, and the table below is the only record of what is built. Card effects and numbers
+stay PROVISIONAL until their content wave is approved.
+
+| Milestone | Status |
+|---|---|
+| E0 Merge PR #10, playtesting | Done (merged 2026-12-06); human playtesting continues |
+| E1 Specification and architecture review | Done (2026-12-06) |
+| E2 Expanded effect engine (contract v3), content as data, format 3 | In progress (authorized 2026-12-06; plan `docs/plans/expansion-e2-effect-engine.md`) |
+| E3–E16 | Not started; each starts only on the owner's authorization |
