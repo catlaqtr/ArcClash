@@ -45,6 +45,7 @@ On 2026-12-06 the owner approved the Major Gameplay Expansion: specification `do
 - **Provisional content:** individual card effects and every numerical value of the expansion stay **PROVISIONAL** until the content wave that contains them is approved.
 - **Battle history, not persistence:** faction mechanics about momentum, previous victories, defeats or consecutive attacks are activation conditions on the battle history of the current set, read by the ability of the fighter being played; no ability creates an effect that persists between duels.
 - **Changed LOCKED summaries** (also in section 2): no duplicate cards in a deck; a battlefield event of `expansion-1` may reverse the counter cycle for its own duel.
+- **Engine groundwork (E2, 2026-12-06):** resolution contract v3 (`DuelEngineV3`, ADR-0007), the content format with its validator and generated rules text (ADR-0006, `docs/content-format.md`) and stored format 3 are implemented and tested at engine level. **No playable ruleset uses them:** matches, the API and the screens are unchanged, and only synthetic test content exists until the first content wave is approved.
 
 ---
 

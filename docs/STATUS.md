@@ -1,14 +1,14 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-05 with `./mvnw clean verify`: 335 tests, all passing (including the
-balance-simulation smoke and unit tests; the large baseline run is opt-in). This includes
-PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests via
-Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
+**Last verified:** 2026-12-06 on `feature/e2-effect-engine` with `./mvnw clean verify`: 481 tests, all
+passing (including the balance-simulation smoke and unit tests; the large baseline run is opt-in).
+This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
+via Testcontainers. Coverage: 96.6% of instructions, 89.3% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-05 on `feature/frontend` (F3–F8 and the final review, for the
-pull request into `main`): format, lint, typecheck, 173 unit and component tests, production build, 12
-preview and 19 full-stack Playwright tests, all passing. The full-stack tests run against the real
+**Frontend last verified:** 2026-12-06 on `feature/e2-effect-engine` (no frontend change; the 19
+full-stack tests ran against a backend built from that branch): format, lint, typecheck, 173 unit and
+component tests, production build, 12 preview and 19 full-stack Playwright tests, all passing. The full-stack tests run against the real
 backend and PostgreSQL, locally and in CI (`fullstack-e2e.yml`). 13 of them play complete Quick
 Duels through the real screens (they also pass against the Docker frontend and backend
 containers); the other 6 cover match creation and run through the dev server. A backend run from
@@ -47,7 +47,7 @@ on demonstration data.
 | Counter bonus, stat floor, tie-break | Done | +4 (PROVISIONAL); summed-then-floored (D3); final SPD, then alternating marker (D4) |
 | Duel explanation log | Done | Ordered steps in every resolution, including protection, negation and reason, swaps, stance changes with the persisted random outcome, cancelled or withheld counters; stored as versioned JSONB |
 | Effect types | Done | Additive stat, direct power, stat swaps, forced/random stance changes, counter cancellation, protection (one atomic effect, D6); timing contract v2 (design 5.5); reference examples A–D verified (D with a real swap) |
-| Historical behaviour | Done | Golden tests: 500 seeded prototype-1 resolutions and 300 weighted-v1 decision sets from before Phase 3 are reproduced exactly |
+| Historical behaviour | Done | Golden tests: 500 seeded prototype-1 resolutions and 300 weighted-v1 decision sets from before Phase 3 are reproduced exactly; since 2026-12-06 also 2,000 seeded prototype-2 resolutions and 300 complete prototype-2 Quick Duels, captured from the contract-v2 engine before contract v3 was built |
 | Draft | Done | 3 never-before-offered cards per pick; 15/5/10/6 per set; fresh draft each set |
 | Magic | Done | Free choice of 2 of 8; once per set; ≤ 1 per duel; consumed on resolution even if blocked; rejected submissions consume nothing |
 | Battlefield events | Done | 4 PROVISIONAL events (all-fighter and faction effects); random first event; loser chooses 1 of 2, never the previous event |
@@ -172,5 +172,5 @@ stay PROVISIONAL until their content wave is approved.
 |---|---|
 | E0 Merge PR #10, playtesting | Done (merged 2026-12-06); human playtesting continues |
 | E1 Specification and architecture review | Done (2026-12-06) |
-| E2 Expanded effect engine (contract v3), content as data, format 3 | In progress (authorized 2026-12-06; plan `docs/plans/expansion-e2-effect-engine.md`) |
+| E2 Expanded effect engine (contract v3), content as data, format 3 | Done at engine level (2026-12-06, local branch `feature/e2-effect-engine`, awaiting the owner's review): `DuelEngineV3` with every effect kind and condition of specification 6 and the rules of section 7; the content format, `ContentValidator`, generated rules text and content hash; stored format 3 (`ContractV3Codec`); a synthetic test ruleset. `prototype-1` and `prototype-2` unchanged and pinned by golden files (the `prototype-2` file captured before any engine change). **Nothing playable uses it:** no ruleset, API, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0006, ADR-0007 and `docs/content-format.md` |
 | E3–E16 | Not started; each starts only on the owner's authorization |

@@ -3,7 +3,7 @@
 **Version:** 1.0, **approved by the owner on 2026-12-06** (drafts 0.1–0.3: 2026-12-05/06); all 26
 owner decisions and the partnership map incorporated (specification v1.0, section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
-**Status:** E0 and E1 done; **E2 in progress** (authorized 2026-12-06). Every later milestone is
+**Status:** E0, E1 and E2 done (E2 on a local branch, awaiting the owner's review). Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -54,7 +54,7 @@ frontend.
 - **Done (2026-12-06):** specification and roadmap v1.0; master design v2.0; ADR-0005 to ADR-0007;
   `CLAUDE.md` updated.
 
-### E2 — Expanded effect engine (contract v3) · L · **in progress**
+### E2 — Expanded effect engine (contract v3) · L · **done** (2026-12-06, awaiting review)
 
 - **Scope:** clauses and checkpoints; the condition vocabulary; the new effect kinds; source control
   (suppression); amplification; interception (protection charges and kinds, redirection, stance

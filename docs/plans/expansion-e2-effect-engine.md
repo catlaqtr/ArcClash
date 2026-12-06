@@ -1,6 +1,6 @@
 # ArcClash Plan: E2 — Expanded Effect Engine (resolution contract v3)
 
-**Version:** 1.0, 2026-12-06 — approved with the specification; **in progress** (authorized 2026-12-06)
+**Version:** 1.0, 2026-12-06 — approved with the specification; **done** 2026-12-06 on the local branch `feature/e2-effect-engine` (not pushed or merged; awaiting the owner's review). Result: section 9
 **Roadmap:** `docs/plans/expansion-roadmap.md`, milestone E2 (the first implementation milestone)
 **Specification:** `docs/expansion/specification.md` (sections 6 and 7; section numbers below refer
 to it)
@@ -118,3 +118,33 @@ All on a new local branch from the then-current base; nothing pushed or merged w
 | Engine complexity | one phase per commit with its tests; the contradiction table and invariants as tests |
 | Rules that only show their problems with real content | the synthetic ruleset covers every kind; E3 and E4 bring simulation and the Duel Lab |
 | A stored format that later needs change | format 3 fixtures are committed only when the format is complete within E2; a later change of meaning becomes format 4 (ADR-0004), committed fixtures are never edited |
+
+## 9. Result (2026-12-06)
+
+| Work package | Delivered |
+|---|---|
+| WP0 | `Prototype2GoldenTest`: 1,500 seeded duels of the revised starter content, 500 with the abilities fixture and 300 complete weighted-v1 Quick Duels, captured from the v2 implementation before any engine change (`golden/prototype2-*.txt`); unchanged since |
+| WP1 | `ResolutionContract`; `Ruleset.contract()` is V2 for both prototypes; `DuelEngine` untouched |
+| WP2, WP3 | `game.v3.model` and `game.v3.engine` (`DuelEngineV3`, `MagicSuppressionCheck`); details in ADR-0007 |
+| WP4 | `ContentDocuments`, `ContentValidator`, `RulesText`, content hash, `src/test/resources/content/synthetic-v3.json`; details in ADR-0006 and `docs/content-format.md` |
+| WP5 | `ContractV3Codec` and the fixtures `ruleset-v3.json`, `deck-v3.json`, `resolution-v3.json` |
+| WP6 | ADR-0006 and ADR-0007 implementation sections, master design 1.5, `docs/STATUS.md`, `docs/content-format.md`, `CLAUDE.md` |
+
+Acceptance criteria 1–11 are covered by `DuelEngineV3ReferenceTest`, `DuelEngineV3EffectsTest`,
+`DuelEngineV3InteractionTest`, `DuelEngineV3InteractionMatrixTest`, `DuelEngineV3InvariantTest`,
+`MagicSuppressionCheckTest`, `SyntheticRulesetDuelTest`, `ContentValidatorTest`,
+`ContentDocumentsTest`, `RulesTextTest` and `ContractV3CodecTest` (146 new tests; 481 in all).
+
+Deviations and decisions made during implementation (no approved rule changed):
+
+- Order within one fighter's effects adds a last tie-break before the effect id: an original effect
+  comes before a redirected one, so that two players using the same card never depend on the seat.
+- An event clause is evaluated fighter by fighter; its random choice is drawn separately for each
+  fighter. Only the order of draws follows the seats; seat-swap tests replay the same draws in the
+  swapped order.
+- The validator also refuses content that would resolve but mean nothing (an amount that is always 0,
+  a scaled amount without a per-unit value, a card amplifying only itself) and requires at least three
+  events per ruleset (the loser's choice of two events other than the one just active).
+- The chance table of specification 8.3 shows 99.8 % for four characters; the exact value is
+  1 − 136/54264 = 99.75 %, which the validator's warning prints as 99.7 %.
+- Synergy structure (tiers, partner graph, pairs, chains) is validated with the synergy engine in E3.
