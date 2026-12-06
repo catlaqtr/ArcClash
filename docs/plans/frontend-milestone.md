@@ -1,13 +1,15 @@
 # ArcClash Plan: First Playable React Frontend
 
-**Status (2026-12-05): F0–F8 implemented**, locally on `feature/frontend` (the F3–F8 commits are
-not pushed; no pull request). A complete PvE Quick Duel is playable in the browser.
+**Status (2026-12-05): F0–F8 implemented and approved by the owner**, subject to the final review
+and a green GitHub CI; proposed for `main` in a pull request from `feature/frontend`. A complete
+PvE Quick Duel is playable in the browser.
 - Approved by the owner on 2026-12-03, after the balance simulation milestone was merged.
 - F0, F1 and F2 implemented 2026-12-04. The owner reviewed the running preview locally and
   **approved F2 on 2026-12-05** (section 3.2), together with F3–F8, to be implemented without a
   further approval between steps.
-- F3–F8 implemented 2026-12-05 (section 9.1). Awaiting the owner's review before pushing or
-  merging.
+- F3–F8 implemented 2026-12-05 (section 9.1). The owner approved them the same day, subject to a
+  final targeted review and successful CI; the review added regression tests and the full-stack
+  CI job. Merging waits for the owner's approval.
 - **Scope:** local development only. No public deployment until accounts, authentication and match
   ownership exist (Milestone 7, ADR-0002).
 
@@ -320,5 +322,6 @@ following; all of it is presentation only and changes no rule, content or CPU be
 - **Opponent:** the board shows the CPU's ready state, fighters left, and the fighters and magic
   revealed in resolved duels. Unused magic is shown face down as the selection size (2) minus the
   revealed magic of the set: the count is public, the cards are not.
-- **End-to-end tests:** `e2e/game.spec.ts` (section 8) runs locally against the real backend and
-  PostgreSQL. It is not in CI yet: CI has no backend for the frontend job.
+- **End-to-end tests:** `e2e/game.spec.ts` (section 8) runs against the real backend and
+  PostgreSQL, locally and in CI (`.github/workflows/fullstack-e2e.yml`, added in the final review
+  of 2026-12-05, which completes the full-stack job section 8 planned).

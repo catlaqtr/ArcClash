@@ -203,23 +203,28 @@ a JDK: get the branch (step 1), then follow
 | `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                 |
 | `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                             |
 | `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                    |
-| `npx playwright test --project=fullstack` | Match creation and complete Quick Duels against the real backend (see below)                               |
+| `npx playwright test --project=fullstack` | Match creation and complete Quick Duels against the real backend (see below); also in CI                   |
 | `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                           |
 
 Playwright uses Chromium. Run `npx playwright install chromium` once on a new machine.
 
 The `fullstack` project needs the backend on port 8081 (from source or the Docker backend
 container) and the dev server, which Playwright starts or reuses (the creation tests' harness page
-is not in the production build). `e2e/game.spec.ts` plays complete Quick Duels through the real
+is not in the production build). GitHub Actions runs it for every push and pull request
+(`.github/workflows/fullstack-e2e.yml`): PostgreSQL from `compose.yaml`, the backend jar started as
+from source, and the dev server, so a change to either side cannot silently break browser
+gameplay. `e2e/game.spec.ts` plays complete Quick Duels through the real
 screens (`e2e/play.ts`) against the real backend and PostgreSQL:
 
 - desktop, with one reveal watched to the end and the result checked against the server's own view;
-- a phone viewport without sideways scrolling, and reduced motion;
+- a phone viewport without sideways scrolling (the match, menu, starter deck, history and
+  settings), and reduced motion;
 - keyboard only, without a pointer;
 - reloads in the draft and during a reveal, a browser restart with the stored keys, and a match
   this browser holds no key for;
-- a lost response replayed safely, an offline command that works once back online, and a stale
-  second tab whose command is refused;
+- lost responses replayed safely (a draft pick and a duel lock-in: applied once, revealed once),
+  an offline command that works once back online, and stale second tabs whose commands are
+  refused (a draft pick, and a different fighter for a duel already locked in);
 - no token in any address.
 
 Each run creates new matches in the local database; nothing is deleted.

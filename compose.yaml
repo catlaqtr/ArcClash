@@ -3,16 +3,21 @@
 #   docker compose up -d                       PostgreSQL alone, for running the apps from source
 #   docker compose --profile app up --build    PostgreSQL, backend (:8081) and frontend (:5173)
 #   docker compose --profile app down          stop everything (the database volume is kept)
+#
+# Every port listens on this computer only (127.0.0.1). The containers restart with Docker unless
+# they were stopped on purpose (`stop` or `down`).
 services:
   postgres:
     image: postgres:17
     container_name: arcclash-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: arcclash
       POSTGRES_USER: arcclash
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5434:5432"
+      # Host port 5434 on 127.0.0.1 only: the backend run from source connects to localhost:5434.
+      - "127.0.0.1:5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,6 +29,7 @@ services:
   backend:
     profiles: [app]
     build: ./backend
+    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/arcclash
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -42,6 +48,7 @@ services:
   frontend:
     profiles: [app]
     build: ./frontend
+    restart: unless-stopped
     environment:
       ARCCLASH_API_TARGET: http://backend:8081
     ports:

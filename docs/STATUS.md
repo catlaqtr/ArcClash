@@ -6,12 +6,13 @@ PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart
 Testcontainers. Coverage: 95% of instructions, 85% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-05 on `feature/frontend` (F3–F8 committed locally, not pushed;
-no pull request): format, lint, typecheck, 173 unit and component tests, production build, 12
-preview and 17 full-stack Playwright tests, all passing. The full-stack tests run against the real
-backend and PostgreSQL. 11 of them play complete Quick Duels through the real screens and passed
-against the Docker frontend and backend containers. The other 6 cover match creation and run
-through the dev server.
+**Frontend last verified:** 2026-12-05 on `feature/frontend` (F3–F8 and the final review, for the
+pull request into `main`): format, lint, typecheck, 173 unit and component tests, production build, 12
+preview and 19 full-stack Playwright tests, all passing. The full-stack tests run against the real
+backend and PostgreSQL, locally and in CI (`fullstack-e2e.yml`). 13 of them play complete Quick
+Duels through the real screens (they also pass against the Docker frontend and backend
+containers); the other 6 cover match creation and run through the dev server. A backend run from
+source still connects to the PostgreSQL container on `localhost:5434`, now bound to `127.0.0.1`.
 
 This page records what the code actually does, verified by tests. Game rules live in
 `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` and the API contract in `docs/api.md`. Update this page
@@ -75,11 +76,12 @@ on demonstration data.
 | Accounts / authentication / match ownership | Not started | Required before any public deployment |
 | Frontend foundation (F1) | Done (local development only) | React + TypeScript + Vite in `frontend/`: Zod-validated API client, credential store, crash- and race-safe match creation across tabs (Web Locks, best-effort lease fallback), version ordering, single-flight commands. See `frontend/README.md` |
 | Frontend visual preview (F2) | Done, **approved by the owner 2026-12-05** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed. The owner's preliminary visual decisions (2026-12-04) are recorded in the plan, section 3.1: a dismissible, replayable event announcement (provisional 3.2 s) and phone draft navigation with a comparison of all three offered cards are implemented. The owner approved the visual direction on 2026-12-05 (plan, section 3.2) |
-| Frontend game screens (F3–F8) | Done (local development only), 2026-12-05 | Approved by the owner on 2026-12-05 (`docs/plans/frontend-milestone.md`, section 9.1). PvE Quick Duel only. Menu with Continue; draft; magic selection; event choice after a lost duel; duel board with the event announcement, score, priority marker and only server-revealed opponent data; server-authoritative lock-in; reveal with play, step, skip, speed, reduced motion and the text log; a presentation queue that never interrupts a reveal or replays one by itself; result, duel replays, history, settings, starter deck. Recovery after reloads, browser and backend restarts; retries and stale-tab protection. Playwright plays complete matches against the real backend (desktop, phone, reduced motion, keyboard) |
-| Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests. The full-stack Playwright tests run locally only (CI has no backend for them yet) |
+| Frontend game screens (F3–F8) | Done (local development only), 2026-12-05 | Approved by the owner on 2026-12-05 (`docs/plans/frontend-milestone.md`, section 9.1). PvE Quick Duel only. Menu with Continue; draft; magic selection; event choice after a lost duel; duel board with the event announcement, score, priority marker and only server-revealed opponent data; server-authoritative lock-in; reveal with play, step, skip, speed, reduced motion and the text log; a presentation queue that never interrupts a reveal or replays one by itself; result, duel replays, history, settings, starter deck. Recovery after reloads, browser and backend restarts; retries and stale-tab protection. Playwright plays complete matches against the real backend (desktop, phone, reduced motion, keyboard), locally and in CI |
+| Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests |
+| Full-stack end-to-end CI | Done | `.github/workflows/fullstack-e2e.yml`, same triggers: PostgreSQL from `compose.yaml` (throwaway password per run), the backend jar on :8081 as run from source, and every `fullstack` Playwright test through the dev server: match creation and complete Quick Duels, so a change to either side cannot silently break browser gameplay |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
 | Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
-| Local Docker stack | Done (local development only) | `docker compose --profile app up --build`: PostgreSQL, the backend image and the frontend production build (`vite preview`, strict CSP, `/api` proxied), app ports on `127.0.0.1` only, non-root containers. Verified 2026-12-05: images build (also from a simulated Git for Windows checkout), Flyway migrates, 12 preview Playwright tests pass against the frontend container, and 6 full-stack tests pass against the backend container (through the dev server, whose harness page the production build omits). Rebuilt and verified again 2026-12-05 with F3–F8: the existing database volume and its matches were kept; 11 complete-game and 12 preview Playwright tests pass against the frontend and backend containers; a complete Quick Duel was played in the browser, with a backend container restart mid-match |
+| Local Docker stack | Done (local development only) | `docker compose --profile app up --build`: PostgreSQL, the backend image and the frontend production build (`vite preview`, strict CSP, `/api` proxied), every port on `127.0.0.1` only (PostgreSQL included, since 2026-12-05), non-root containers, restarted with Docker unless stopped on purpose. Verified 2026-12-05: images build (also from a simulated Git for Windows checkout), Flyway migrates, 12 preview Playwright tests pass against the frontend container, and 6 full-stack tests pass against the backend container (through the dev server, whose harness page the production build omits). Rebuilt and verified again 2026-12-05 with F3–F8: the existing database volume and its matches were kept; 11 complete-game and 12 preview Playwright tests pass against the frontend and backend containers; a complete Quick Duel was played in the browser, with a backend container restart mid-match |
 | Deployment | Not started | |
 
 ## Known limitations and security notes
@@ -126,7 +128,9 @@ on demonstration data.
       presented; they can still be replayed.
     - The event announcement opens again whenever the duel screen is reopened (for example after a
       reload).
-    - The full-stack Playwright suite is not yet in CI.
+    - Two tabs of one match in one browser: if both lock in a duel, the server keeps the first
+      choice and refuses the second (tested). The second tab then shows that duel's reveal, but
+      does not say that its own choice was refused.
 
 ## Progress against the design roadmap (section 16)
 
@@ -138,7 +142,7 @@ on demonstration data.
 | M3 Computer opponent and playable PvE | Done (Quick Duel over the API) |
 | M4 Effect system | Done (prototype-2; abilities infrastructure only) |
 | M5 REST + PostgreSQL | Done for PvE Quick Duel (with prototype access control) |
-| M6 React UI | Done for the PvE Quick Duel (local development only): F0–F8 done 2026-12-05, awaiting the owner's review |
+| M6 React UI | Done for the PvE Quick Duel (local development only): F0–F8 done and approved by the owner 2026-12-05; merge into `main` pending the owner's approval |
 | M7 Accounts, authentication, match ownership | Not started — **required before any public deployment** |
 | M8 Decks, Championship, public PvE deployment | Not started |
 | M9–M10 PvP, social and competitive | Not started |

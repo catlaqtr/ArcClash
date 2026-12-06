@@ -71,11 +71,15 @@ these containers publicly.
    it stands.
 
 Stop with `Ctrl+C`, or with `docker compose --profile app down` (the database volume is kept).
-After pulling new code, run the `up --build` command again to rebuild the images.
+After pulling new code, run the `up --build` command again to rebuild the images. Started with
+`-d` (`docker compose --profile app up --build -d`), the containers keep running in the background
+and come back after Docker Desktop or the computer restarts, until you stop them with `stop` or
+`down`.
 
 - The frontend container serves the production build (`vite preview` with the strict Content
   Security Policy) and forwards `/api` to the backend container.
-- The backend and frontend ports listen on this computer only (`127.0.0.1`).
+- Every port (PostgreSQL 5434, backend 8081, frontend 5173) listens on this computer only
+  (`127.0.0.1`).
 - The image builds skip the tests; run them as described in [Tests](#tests) and
   [frontend/README.md](frontend/README.md).
 - If the backend log shows `password authentication failed for user "arcclash"`, the database
@@ -90,7 +94,7 @@ After pulling new code, run the `up --build` command again to rebuild the images
    cp .env.example .env
    ```
 
-2. Start PostgreSQL alone (listens on host port **5434**):
+2. Start PostgreSQL alone (listens on **127.0.0.1:5434**, this computer only):
 
    ```bash
    docker compose up -d
@@ -128,7 +132,10 @@ automatically, so Docker must be running; about a minute in total). It also writ
 report to `backend/target/site/jacoco/index.html`.
 
 The same command runs in GitHub Actions for every push to `main` or a `feature/**` branch and
-every pull request (`.github/workflows/backend-ci.yml`).
+every pull request (`.github/workflows/backend-ci.yml`). On the same triggers,
+`.github/workflows/frontend-ci.yml` checks the frontend, and `.github/workflows/fullstack-e2e.yml`
+plays complete Quick Duels in Chromium against the real backend and PostgreSQL (see
+[frontend/README.md](frontend/README.md)).
 
 **Balance simulation (opt-in, no Docker needed):** plays CPU-versus-CPU Quick Duels through the real
 rules engine and writes a measurement report to `backend/target/simulation/baseline/`. See
