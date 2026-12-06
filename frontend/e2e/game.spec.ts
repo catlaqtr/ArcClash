@@ -26,6 +26,8 @@ interface ServerVerdict {
   readonly duels: number;
   readonly score: { readonly yourDuelWins: number; readonly opponentDuelWins: number };
   readonly version: number;
+  /** This player's stance in each resolved duel, in play order, as the server recorded it. */
+  readonly yourStances: readonly string[];
 }
 
 /** The server's current view of the match, read with this browser's stored token. */
@@ -41,7 +43,7 @@ function serverVerdict(page: Page, matchId: string): Promise<ServerVerdict> {
       awaiting: string;
       winner: string | null;
       you: string;
-      duels: unknown[];
+      duels: { playerOne: { stance: string }; playerTwo: { stance: string } }[];
       score: { yourDuelWins: number; opponentDuelWins: number };
       version: number;
     };
@@ -55,8 +57,38 @@ function serverVerdict(page: Page, matchId: string): Promise<ServerVerdict> {
         opponentDuelWins: view.score.opponentDuelWins,
       },
       version: view.version,
+      yourStances: view.duels.map(
+        (duel) => (view.you === 'PLAYER_ONE' ? duel.playerOne : duel.playerTwo).stance,
+      ),
     };
   }, matchId);
+}
+
+/**
+ * Keeps a tab on the state it first loaded, as a tab that has not refetched yet: later reads of
+ * the match answer with that first view until the tab sends a command. Only reads are held;
+ * commands and the reads after them reach the real server.
+ */
+async function holdStale(page: Page, matchId: string): Promise<void> {
+  let firstView: string | null = null;
+  let stale = true;
+  await page.route(`**/api/matches/${matchId}`, async (route) => {
+    if (route.request().method() !== 'GET' || !stale) {
+      await route.continue();
+      return;
+    }
+    if (firstView === null) {
+      const response = await route.fetch();
+      firstView = await response.text();
+      await route.fulfill({ response, body: firstView });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: firstView });
+  });
+  await page.route(`**/api/matches/${matchId}/*`, async (route) => {
+    stale = false;
+    await route.continue();
+  });
 }
 
 /** Collects console errors, page errors and every requested URL. */
@@ -178,6 +210,19 @@ test.describe('a complete Quick Duel', () => {
       await playToTheEnd(page);
       await expect(h1(page)).toHaveText(/^(Victory|Defeat)$/);
       expect(await overflow()).toBeLessThanOrEqual(0);
+
+      // The other screens fit the phone too.
+      const screens = [
+        ['/', page.getByRole('button', { name: 'New Quick Duel' })],
+        ['/deck', page.getByRole('heading', { name: 'Characters · 21' })],
+        ['/history', page.getByRole('link', { name: 'View result' }).first()],
+        ['/settings', page.getByRole('button', { name: 'Forget all matches' })],
+      ] as const;
+      for (const [path, loaded] of screens) {
+        await page.goto(path);
+        await expect(loaded).toBeVisible();
+        expect(await overflow(), path).toBeLessThanOrEqual(0);
+      }
     });
   });
 
@@ -347,6 +392,72 @@ test.describe('network and concurrency', () => {
     );
   });
 
+  test('a lock-in whose response is lost resolves the duel once and reveals it once', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const matchId = await startQuickDuel(page);
+    await draftTeam(page);
+    await chooseMagic(page);
+    let dropped = 0;
+    // The server resolves the duel, the browser never hears back, then sends the lock-in again.
+    await page.route('**/api/matches/*/duel-submissions', async (route) => {
+      const response = await route.fetch();
+      if (dropped === 0) {
+        dropped++;
+        await route.abort('connectionreset');
+        return;
+      }
+      await route.fulfill({ response });
+    });
+    await lockIn(page, 'Attack', true);
+    await expect(h1(page)).toHaveText('Reveal');
+    expect(dropped).toBe(1);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    const verdict = await serverVerdict(page, matchId);
+    expect(verdict.duels).toBe(1);
+    expect(verdict.yourStances).toEqual(['ATTACK']);
+    const label = await finishReveal(page);
+    expect(label).toBe(
+      verdict.awaiting === 'YOUR_EVENT_CHOICE' ? 'Choose the next event' : 'On to duel 2',
+    );
+    // Presented once: the next screen is the next phase, not the same reveal again.
+    await expect(h1(page)).toHaveText(/^(Choose the battlefield|Battlefield: set 1, duel 2)$/);
+  });
+
+  test('two tabs at a duel: a stale tab cannot change the choice already locked in', async ({
+    context,
+  }) => {
+    test.setTimeout(90_000);
+    const first = await context.newPage();
+    const matchId = await startQuickDuel(first);
+    await draftTeam(first);
+    await chooseMagic(first);
+    await expect(h1(first)).toHaveText('Battlefield: set 1, duel 1');
+
+    const second = await context.newPage();
+    await holdStale(second, matchId);
+    await second.goto(`/match/${matchId}`);
+    await expect(h1(second)).toHaveText('Battlefield: set 1, duel 1');
+
+    await lockIn(first, 'Attack');
+    await expect(h1(first)).toHaveText('Reveal');
+
+    // The stale tab still offers duel 1 and locks in another fighter with another stance.
+    await second.keyboard.press('Escape');
+    const team = second.getByRole('region', { name: 'Your team' });
+    await team.getByRole('button', { pressed: false }).nth(1).click();
+    await second.getByRole('radio', { name: /^Defense/ }).click();
+    await second.getByRole('button', { name: 'Lock in' }).click();
+
+    // The server kept the first choice; the stale tab now shows that duel's reveal.
+    await expect(h1(second)).toHaveText('Reveal');
+    const verdict = await serverVerdict(first, matchId);
+    expect(verdict.duels).toBe(1);
+    expect(verdict.yourStances).toEqual(['ATTACK']);
+  });
+
   test('offline: the command fails with a clear message and works once back online', async ({
     page,
     context,
@@ -374,20 +485,20 @@ test.describe('network and concurrency', () => {
     const first = await context.newPage();
     const matchId = await startQuickDuel(first);
     const second = await context.newPage();
+    await holdStale(second, matchId);
     await second.goto(`/match/${matchId}`);
     await expect(h1(second)).toHaveText(/Pick 1\s*of 5/);
 
     await draftPick(first, 1);
     await expect(h1(first)).toHaveText(/Pick 2\s*of 5/);
 
-    // The second tab still shows pick 1 unless it refetched meanwhile. It picks a different card
-    // (the same card would be an identical, harmless replay of the first tab's command).
+    // The second tab still shows pick 1. It picks a different card (the same card would be an
+    // identical, harmless replay of the first tab's command): the server refuses it.
+    await expect(h1(second)).toHaveText(/Pick 1\s*of 5/);
     const offered = second.getByRole('region', { name: 'Offered cards' });
-    if ((await h1(second).textContent())?.includes('Pick 1') === true) {
-      await offered.getByRole('button', { pressed: false }).nth(1).click();
-      await second.getByRole('button', { name: 'Confirm pick' }).click();
-      await expect(second.getByText(/already moved on/)).toBeVisible();
-    }
+    await offered.getByRole('button', { pressed: false }).nth(1).click();
+    await second.getByRole('button', { name: 'Confirm pick' }).click();
+    await expect(second.getByText(/already moved on/)).toBeVisible();
     await expect(h1(second)).toHaveText(/Pick 2\s*of 5/);
     const verdict = await serverVerdict(first, matchId);
     expect(verdict.version).toBe(1);
