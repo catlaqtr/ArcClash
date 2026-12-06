@@ -160,3 +160,8 @@ on demonstration data.
 7. Championship API, saved decks, first public PvE deployment.
 8. PvP.
 9. Matchmaking, ranking, social features, scale testing.
+
+**Proposed, not approved:** a major gameplay expansion (twelve factions, 180 characters with
+abilities, 60 magic cards, 144 synergies, 36 events, CPU difficulties, Championship, Practice and
+Draft Arena). Specification `docs/expansion/specification.md`, roadmap
+`docs/plans/expansion-roadmap.md`; both await the owner's review, and none of it is implemented.
