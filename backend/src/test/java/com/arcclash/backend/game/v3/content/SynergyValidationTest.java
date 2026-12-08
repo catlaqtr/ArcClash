@@ -88,6 +88,35 @@ class SynergyValidationTest {
             assertThat(COMPLETE.synergies()).hasSize(36 + 48 + 12 + 48 + 24);
         }
 
+        /**
+         * 144 logical synergies (36 tiers, 24 partnerships, 12 same-faction and 48 cross-faction pairs,
+         * 24 chains) are 168 sources: each partnership is two faction-specific sources, one per side.
+         */
+        @Test
+        void aCompleteExpansionHas144LogicalSynergiesIn168Sources() {
+            Map<String, Long> sourcesByType = new java.util.TreeMap<>();
+            java.util.Set<Object> logical = new java.util.HashSet<>();
+            Map<String, List<String>> sidesByPartnership = new java.util.TreeMap<>();
+            for (SourceDefinition synergy : COMPLETE.synergies()) {
+                SynergyShape shape = COMPLETE.shapeOf(synergy.id()).orElseThrow();
+                sourcesByType.merge(shape.type(), 1L, Long::sum);
+                if (shape instanceof SynergyShape.Partnership p) {
+                    logical.add(p.key());
+                    sidesByPartnership.computeIfAbsent(p.key(), k -> new ArrayList<>()).add(p.beneficiary());
+                } else {
+                    logical.add(shape);
+                }
+            }
+
+            assertThat(sourcesByType).containsExactlyInAnyOrderEntriesOf(Map.of("FACTION_TIER", 36L, "PARTNERSHIP", 48L,
+                    "PAIR", 60L, "CHAIN", 24L));
+            assertThat(COMPLETE.synergies()).hasSize(168);
+            assertThat(logical).hasSize(36 + 24 + 12 + 48 + 24).hasSize(144);
+            assertThat(sidesByPartnership).hasSize(24);
+            sidesByPartnership.forEach((key, beneficiaries) -> assertThat(beneficiaries).as(key)
+                    .containsExactlyInAnyOrder(key.split("\\+")));
+        }
+
         @Test
         void aMissingTierIsAnError() {
             ContentRuleset ruleset = change(shape -> shape.equals(new SynergyShape.FactionTier("Mech", SynergyShape.Tier.III)),

@@ -57,10 +57,16 @@ public final class RulesText {
     }
 
     /**
-     * The rules text of a structured synergy: when the synergy rules select it (specification 9 and
-     * 10), then the text of its clauses.
+     * The rules text of a synergy of a ruleset: when the synergy rules select it (specification 9 and
+     * 10), then the text of its clauses. A chain names the pair it replaces only if the ruleset has
+     * that pair; otherwise nothing is replaced and the chain simply applies, as the synergy rules
+     * select it. A synergy without structure gets the text of its clauses only.
      */
-    public static String of(SourceDefinition synergy, SynergyShape shape) {
+    public static String of(ContentRuleset ruleset, SourceDefinition synergy) {
+        SynergyShape shape = ruleset.shapeOf(synergy.id()).orElse(null);
+        if (shape == null) {
+            return of(synergy);
+        }
         String when = switch (shape) {
             case SynergyShape.FactionTier t -> t.faction() + " tier " + t.tier() + ": with "
                     + (t.tier().minimumCount() == t.tier().maximumCount() ? (t.tier() == SynergyShape.Tier.I ? "exactly " : "")
@@ -75,7 +81,9 @@ public final class RulesText {
                     + article(p.to()) + ", whatever the result.";
             case SynergyShape.Chain c -> "Chain " + c.first() + " → " + c.second() + " → " + c.third()
                     + ": when your fighters of the two previous duels of this set and this one follow this order,"
-                    + " whatever the results. Replaces the " + c.second() + " → " + c.third() + " pair.";
+                    + " whatever the results."
+                    + (ruleset.synergyShapes().containsValue(c.replacedPair())
+                    ? " Replaces the " + c.second() + " → " + c.third() + " pair." : "");
         };
         return when + " " + of(synergy);
     }

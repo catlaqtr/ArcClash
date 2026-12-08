@@ -1,6 +1,15 @@
 package com.arcclash.backend.content.data;
 
+import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.v3.SyntheticExpansion;
+import com.arcclash.backend.game.v3.model.DuelResult;
+import com.arcclash.backend.game.v3.model.HistoryEntry;
+import com.arcclash.backend.game.v3.synergy.ShapedSynergy;
+import com.arcclash.backend.game.v3.synergy.SynergyCatalog;
+import com.arcclash.backend.game.v3.synergy.SynergyEngine;
+import com.arcclash.backend.game.v3.synergy.SynergySelection;
+import java.util.List;
+import java.util.Map;
 import com.arcclash.backend.game.v3.content.ContentRuleset;
 import com.arcclash.backend.game.v3.content.RulesText;
 import com.arcclash.backend.game.v3.model.SourceDefinition;
@@ -86,8 +95,62 @@ class SynergyFormatTest {
                 + " Ninja → Ninja pair.");
     }
 
+    /**
+     * The text says what the selection does: a chain names a replaced pair exactly when the synergy
+     * rules replace one, and a tier names exactly the counts that select it.
+     */
+    @Test
+    void rulesTextMatchesWhatTheSynergyRulesSelect() {
+        SynergyCatalog catalog = SynergyCatalog.from(EXPANSION);
+        int replacing = 0;
+        for (SynergyShape.Chain chain : SyntheticExpansion.chains()) {
+            String id = "syn-chain-" + SyntheticExpansion.slug(chain.first()) + "-"
+                    + SyntheticExpansion.slug(chain.second()) + "-" + SyntheticExpansion.slug(chain.third());
+            SynergySelection selection = SynergyEngine.select(catalog, chain.factions(),
+                    List.of(new HistoryEntry(chain.first(), Stance.ATTACK, DuelResult.WON),
+                            new HistoryEntry(chain.second(), Stance.SPEED, DuelResult.LOST)), chain.third());
+            assertThat(selection.battleOrder().map(ShapedSynergy::id)).contains(id);
+            boolean replaces = selection.replacedPair().isPresent();
+            assertThat(text(id).contains("Replaces the " + chain.second() + " → " + chain.third() + " pair."))
+                    .as(id).isEqualTo(replaces);
+            if (replaces) {
+                replacing++;
+            }
+        }
+        assertThat(replacing).as("some chains replace a pair, some have none to replace").isBetween(1, 23);
+
+        // The counts each tier's text states are exactly the drafted counts that select that tier.
+        Map<SynergyShape.Tier, String> stated = Map.of(SynergyShape.Tier.I, "exactly 2", SynergyShape.Tier.II, "3 or 4",
+                SynergyShape.Tier.III, "with 5");
+        Map<SynergyShape.Tier, List<Integer>> statedCounts = Map.of(SynergyShape.Tier.I, List.of(2),
+                SynergyShape.Tier.II, List.of(3, 4), SynergyShape.Tier.III, List.of(5));
+        for (SynergyShape.Tier tier : SynergyShape.Tier.values()) {
+            assertThat(text("syn-tier-mage-" + tier.name().toLowerCase(java.util.Locale.ROOT)))
+                    .contains(stated.get(tier) + " Mage fighters drafted");
+            for (int count = 1; count <= 5; count++) {
+                List<String> roster = new java.util.ArrayList<>(java.util.Collections.nCopies(count, "Mage"));
+                while (roster.size() < 5) {
+                    roster.add("Ninja");
+                }
+                boolean selected = SynergyEngine.select(catalog, roster, List.of(), "Mage").tier()
+                        .map(t -> ((SynergyShape.FactionTier) t.shape()).tier() == tier).orElse(false);
+                assertThat(selected).as("%s with %d Mage", tier, count)
+                        .isEqualTo(statedCounts.get(tier).contains(count));
+            }
+        }
+    }
+
+    @Test
+    void anUnstructuredSynergyGetsOnlyTheTextOfItsClauses() {
+        SourceDefinition synergy = EXPANSION.synergies().getFirst();
+        ContentRuleset unstructured = new ContentRuleset("u", 4, EXPANSION.characters(), EXPANSION.magic(),
+                EXPANSION.events(), List.of(synergy));
+
+        assertThat(RulesText.of(unstructured, synergy)).isEqualTo(RulesText.of(synergy));
+    }
+
     private static String text(String id) {
         SourceDefinition synergy = EXPANSION.synergies().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow();
-        return RulesText.of(synergy, EXPANSION.shapeOf(id).orElseThrow());
+        return RulesText.of(EXPANSION, synergy);
     }
 }

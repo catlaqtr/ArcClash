@@ -92,6 +92,30 @@ class SynergyEngineTest {
         }
 
         @Test
+        void incompleteContentNeverFailsSelectionItOnlySelectsWhatExists() {
+            // Development content: one side of one partnership, one pair, nothing else.
+            SynergyCatalog partial = SynergyCatalog.of(List.of(
+                    shaped("ninja-side", new SynergyShape.Partnership("Ninja", "Pirate", "Ninja")),
+                    shaped("ninja-pirate", new SynergyShape.Pair("Ninja", "Pirate"))));
+            List<String> roster = List.of("Ninja", "Ninja", "Pirate", "Pirate", "Knight");
+
+            assertThat(SynergyEngine.select(partial, roster, List.of(), "Ninja").partnership().map(ShapedSynergy::id))
+                    .contains("ninja-side");
+            assertThat(SynergyEngine.select(partial, roster, List.of(), "Pirate").partnership())
+                    .as("the missing Pirate side is not replaced by the Ninja side").isEmpty();
+            assertThat(SynergyEngine.select(partial, roster, history(List.of("Knight", "Ninja")), "Pirate").battleOrder()
+                    .map(ShapedSynergy::id)).as("no chain written: the pair applies").contains("ninja-pirate");
+            for (String a : FACTIONS) {
+                for (String b : FACTIONS) {
+                    for (String c : FACTIONS) {
+                        assertThat(SynergyEngine.select(SynergyCatalog.EMPTY, List.of(a, b, c), history(List.of(a, b)), c))
+                                .isEqualTo(SynergySelection.NONE);
+                    }
+                }
+            }
+        }
+
+        @Test
         void aMissingTierDefinitionGivesNothing() {
             SynergyCatalog onlyTierOne = SynergyCatalog.of(List.of(shaped("t1", new SynergyShape.FactionTier("Ninja", Tier.I))));
 
