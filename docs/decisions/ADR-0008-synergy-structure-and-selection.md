@@ -18,7 +18,18 @@
 
    `ContentRuleset.synergyShapes` maps synergy ids to their `SynergyShape`. Absent shapes change neither the canonical document nor the content hash, so E2 documents and the committed format-3 fixture still read unchanged.
 2. **Tier thresholds are rules, not content.** Content names the tier. The counts (exactly 2; 3–4; 5) are constants of `SynergyShape.Tier`, so content cannot misstate them.
-3. **One source per partnership side.** A partnership is two synergy sources: same two factions, each naming the faction it benefits. Each side keeps its own effects, name and log provenance. Only the committed fighter of a participating faction gets its side.
+3. **One source per partnership side.** A partnership is two synergy sources: same two factions, each naming the faction it benefits. Each side keeps its own effects, name and log provenance. Only the committed fighter of a participating faction gets its side, and only its own side: the selection looks up the side whose beneficiary is the fighter's faction, so a missing side is never replaced by the other one.
+
+   A complete expansion therefore has **144 logical synergies in 168 source definitions**:
+
+   | Synergy | Logical | Sources |
+   |---|---|---|
+   | Faction tiers (12 × I, II, III) | 36 | 36 |
+   | Cross-faction partnerships | 24 | 48 (two sides each) |
+   | Same-faction pairs | 12 | 12 |
+   | Directed cross-faction pairs | 48 | 48 |
+   | Chains | 24 | 24 |
+   | **Total** | **144** | **168** |
 4. **Selection is a pure pre-pass to resolution.** `SynergyEngine.select` reads one side's own data:
    - its drafted roster (consumed fighters included);
    - its own history of the current set;
@@ -49,4 +60,5 @@
 - **Format:** `content.data.ContentDocuments` reads and writes the optional `synergy` object with strict paths.
 - **Rules text:** `RulesText.of(synergy, shape)` adds when the synergy applies.
 - **Validation:** `ContentValidator` (codes in `docs/content-format.md`).
+- **Publication gate (E4 onwards):** nothing loads a playable contract-v3 ruleset yet. The loader that does must refuse an `expansion-1` ruleset unless `validateComplete(ruleset, PartnershipMap.EXPANSION_1)` reports no errors, so incomplete or unstructured development content cannot be published as the expansion. Development rulesets (spec 13.5) are checked with `validate` and stay marked as development content. Synthetic content lives in test scope only.
 - **Not in E3:** match orchestration, views and the API (E4 onwards). `prototype-1` and `prototype-2` keep their contract-v2 synergy rules (`game.synergy`), unchanged.

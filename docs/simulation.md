@@ -139,6 +139,13 @@ cd backend
 **Output:** `backend/target/simulation/v3/report.md` and `metrics.json`; the same settings always give
 byte-identical files. 1,000 seeds (18,000 sets) take under 10 seconds.
 
+**How many sets.** A set is one Quick Duel. Three strategies make six pairings:
+- three self-play pairings, 2 sets per seed each;
+- three cross-play pairings, 4 sets per seed each.
+
+That is 3 × 2 + 3 × 4 = 18 sets per seed, so 1,000 seeds give 18,000 sets (each pairing's 1,000 seeds
+form its own sample).
+
 **Strategies** (test-only measuring instruments, not CPU opponents):
 - `v3-random`: uniformly random legal choices.
 - `v3-greedy`: stat-greedy and synergy-blind.
@@ -160,8 +167,25 @@ effects and seat effects can be told apart.
 - magic use, wins and suppression;
 - events chosen and the chooser's results;
 - Duel Power and margin distributions;
-- counterfactual winners without the own synergies or magic. These replay the duel's own random
-  draws; a duel that would need a different draw is left out.
+- counterfactual winners without the own synergies or magic (see below).
+
+**Counterfactuals** (`V3Counterfactual`). For each side that had synergies (or committed magic), the
+duel is resolved again without all of that side's synergies (or without its magic). It reuses the
+same commitments and the duel's own random outcomes. Every draw is logged once with its source, so
+the removed sources' draws are dropped and every other source gets exactly its own outcome. The
+counterfactual is accepted only if it makes exactly those draws again.
+
+*Decisive* means the winner changes. Limits to keep in mind when reading a balance report:
+- **Not replayable:** a counterfactual that would need an outcome the duel never drew (for example
+  a removed suppression lets an opposing random ability trigger) is not replayable. It is counted
+  in the report and left out of the decisive rate, so that rate covers replayable duels only. On
+  the synthetic content no synergy or magic draws randomly, so every counterfactual replays.
+- **All together:** all of a side's synergies are removed together. The rate says nothing about one
+  synergy alone, nor about how much power it added.
+- **No re-decisions:** nobody re-decides. A player without the synergy might have chosen another
+  fighter, stance or magic; the counterfactual does not model that.
+- **Selection bias:** win rates *when committed* and *with a synergy* are associations. Strategies
+  choose when to play them, so they are not causal effects.
 
 **Invariants on every set** (`V3Invariants`):
 - the locked draft, magic, event and scoring rules;

@@ -93,3 +93,52 @@ Draft Arena, advanced CPU, accounts and multiplayer. `prototype-2` stays the def
   - synthetic simulation numbers say nothing about the balance of the final game;
   - the chain-strength warning compares printed amounts only;
   - counterfactuals that would need a different random draw are left out.
+
+## 7. Final review (2026-12-07, before the pull request)
+
+The owner approved E3 subject to a final targeted review and green CI. The review compared the
+branch with specification v1.0 sections 9 and 10 and with this plan.
+
+**Confirmed correct, with tests:**
+- **Faction tiers:** the highest tier only, and consumed fighters count.
+- **Partnerships:**
+  - two of each faction are needed; unrelated fighters get no bonus;
+  - exactly one side, the fighter's own, is selected (exhaustive over 4,368 compositions);
+  - a missing side is never replaced by the other one.
+- **Map:** four reciprocal partners per faction, and the exact map of 9.3.
+- **Battle order:**
+  - directed pairs;
+  - one-, two- and three-faction chains;
+  - a chain replaces its pair, or simply applies if no such pair exists;
+  - insufficient history; set-scoped history.
+- **Engine and boundaries:**
+  - deterministic selection;
+  - integration with the unchanged `DuelEngineV3`, including suppression, amplification and protection;
+  - no combat logic in the synergy package;
+  - selection and previews read one side's own data only.
+- **Catalog and validation:**
+  - a complete expansion is 144 logical synergies in 168 sources (ADR-0008, `SynergyValidationTest`);
+  - incomplete development content selects only what exists and never fails selection;
+  - E2 hashes and fixtures are unchanged.
+
+**Defects found and fixed:**
+1. **Chain rules text.** The text always said a chain replaces its last two factions' pair, even when the
+   ruleset has no such pair (where the chain simply applies). `RulesText.of(ruleset, synergy)` now names
+   a replaced pair only if it exists. A test ties every chain's and tier's text to what the selection
+   does.
+2. **Counterfactual replay (harness).** Draws were matched by position and bound only. If a removed
+   source had drawn, its outcome could silently pass to another source with the same bound, and the
+   real duel's unused draws went unnoticed. `V3Counterfactual` now drops the removed sources' logged
+   draws, gives every other source exactly its own outcome, and accepts the result only if the same
+   draws recur. Otherwise the case is counted as not replayable and left out of the decisive rate.
+   The synthetic content made no such draws, so earlier synthetic numbers were unaffected; real
+   content with random synergies or magic would have been.
+3. **Report clarity.** The report now has:
+   - a "not applied" column;
+   - the share base of chains replacing pairs;
+   - the count of not-replayable counterfactuals;
+   - a "Reading the numbers" note: what is decisive; associations are not causal effects.
+
+**Documented:**
+- the publication gate for E4: an `expansion-1` ruleset must pass `validateComplete` before it loads;
+- the counterfactual limits and the arithmetic of the set count (`docs/simulation.md`).

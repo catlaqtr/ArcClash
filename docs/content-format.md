@@ -185,6 +185,10 @@ in a complete expansion.
   one, two or three distinct factions. A chain replaces the pair of its last two factions (if that pair
   exists). Battle-order effects last the current duel only.
 - **One synergy per place:** two synergies with the same structure are an error.
+- **Counting:** a complete expansion has 144 logical synergies in 168 entries, because each of the 24
+  partnerships is written as two entries, one per beneficiary (ADR-0008).
+- **Rules text:** `RulesText.of(ruleset, synergy)` states when the synergy is selected; a chain names
+  the pair it replaces only if the ruleset has that pair.
 
 ## Checking content
 

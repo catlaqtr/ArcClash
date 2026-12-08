@@ -1,9 +1,9 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-07 on `feature/e3-synergy-engine` with `./mvnw clean verify`: 584 tests, all
+**Last verified:** 2026-12-07 on `feature/e3-synergy-engine` with `./mvnw clean verify`: 591 tests, all
 passing (including the smoke and unit tests of both simulation harnesses; large runs are opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.6% of instructions, 89.4% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.6% of instructions, 89.3% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
 **Frontend last verified:** 2026-12-07 on `feature/e3-synergy-engine` (no frontend change; the 19
@@ -173,5 +173,5 @@ stay PROVISIONAL until their content wave is approved.
 | E0 Merge PR #10, playtesting | Done (merged 2026-12-06); human playtesting continues |
 | E1 Specification and architecture review | Done (2026-12-06) |
 | E2 Expanded effect engine (contract v3), content as data, format 3 | Done at engine level (2026-12-06; approved and merged into `main` 2026-12-07, PR #11): `DuelEngineV3` with every effect kind and condition of specification 6 and the rules of section 7; the content format, `ContentValidator`, generated rules text and content hash; stored format 3 (`ContractV3Codec`); a synthetic test ruleset. `prototype-1` and `prototype-2` unchanged and pinned by golden files (the `prototype-2` file captured before any engine change). **Nothing playable uses it:** no ruleset, API, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0006, ADR-0007 and `docs/content-format.md` |
-| E3 Expanded roster and battle-order synergy engine | Done at engine level (2026-12-07, local branch `feature/e3-synergy-engine`, awaiting the owner's review): synergy structure as data (tiers I–III, partnership sides, directed pairs, chains); `SynergyEngine` selects each side's synergies from its own roster and set history, a chain replacing its pair, and `DuelEngineV3` resolves them unchanged; the approved 24-partnership map as a checked constant; development and complete-expansion validation; owner-only previews in the domain; simulation harness v2. **Nothing playable uses it:** no API, view, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0008, `docs/content-format.md`, `docs/simulation.md` |
+| E3 Expanded roster and battle-order synergy engine | Done at engine level (2026-12-07, local branch `feature/e3-synergy-engine`, awaiting the owner's review): synergy structure as data (tiers I–III, partnership sides, directed pairs, chains); `SynergyEngine` selects each side's synergies from its own roster and set history, a chain replacing its pair, and `DuelEngineV3` resolves them unchanged; the approved 24-partnership map as a checked constant; development and complete-expansion validation; owner-only previews in the domain; simulation harness v2. Final review done 2026-12-07 (chain rules text and counterfactual replay fixed; E3 plan, section 7). **Nothing playable uses it:** no API, view, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0008, `docs/content-format.md`, `docs/simulation.md` |
 | E4–E16 | Not started; each starts only on the owner's authorization |
