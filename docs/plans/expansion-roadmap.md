@@ -3,7 +3,8 @@
 **Version:** 1.0, **approved by the owner on 2026-12-06** (drafts 0.1–0.3: 2026-12-05/06); all 26
 owner decisions and the partnership map incorporated (specification v1.0, section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
-**Status:** E0, E1 and E2 done (E2 on a local branch, awaiting the owner's review). Every later milestone is
+**Status:** E0, E1 and E2 done (E2 merged into `main` on 2026-12-07, PR #11); E3 done on a local branch
+(2026-12-07, awaiting the owner's review). Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -54,7 +55,7 @@ frontend.
 - **Done (2026-12-06):** specification and roadmap v1.0; master design v2.0; ADR-0005 to ADR-0007;
   `CLAUDE.md` updated.
 
-### E2 — Expanded effect engine (contract v3) · L · **done** (2026-12-06, awaiting review)
+### E2 — Expanded effect engine (contract v3) · L · **done** (2026-12-06; merged 2026-12-07, PR #11)
 
 - **Scope:** clauses and checkpoints; the condition vocabulary; the new effect kinds; source control
   (suppression); amplification; interception (protection charges and kinds, redirection, stance
@@ -71,7 +72,7 @@ frontend.
 - **Owner decisions:** none (Q-10 to Q-13, Q-24 and Q-25 approved); implementation authorized on
   2026-12-06.
 
-### E3 — Expanded roster and battle-order synergy engine · M
+### E3 — Expanded roster and battle-order synergy engine · M · **done** (2026-12-07, awaiting review)
 
 - **Scope:** three faction tiers; cross-faction roster synergies; same-faction and directed pairs;
   chains replacing pairs; the per-set history (fighters, final stances, results) that history
@@ -81,6 +82,10 @@ frontend.
   replacement, resets between sets); hidden-information tests on views and logs; reproducible
   harness runs.
 - **Owner decisions:** none (Q-4, Q-7 structure, Q-8 and Q-9 approved).
+- **Detailed plan and result:** `docs/plans/expansion-e3-synergy-engine.md`; ADR-0008.
+- **Moved to E4:** the owner excluded public API changes from E3, so the own synergy preview exists
+  in the domain (`SynergyPreview`) and reaches views together with v3 matches in E4. Hidden-information
+  tests for E3 cover the selection, previews and duel logs.
 
 ### E4 — Practice mode: Duel Lab · M (moved up from position 6)
 

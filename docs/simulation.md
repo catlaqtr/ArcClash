@@ -7,6 +7,10 @@ A test-scope harness plays complete CPU-versus-CPU Quick Duels through the real 
   owner to decide on.
 - The current baseline: [`docs/balance/prototype-2-baseline.md`](balance/prototype-2-baseline.md).
 - The approved plan: [`docs/plans/balance-simulation.md`](plans/balance-simulation.md).
+- Two harnesses share the seed streams, the estimator and the metric store:
+  - the **prototype harness** (below), for the playable contract-v2 rulesets;
+  - **harness v2** ([below](#harness-v2-contract-v3-and-the-synergy-engine)), for contract v3 and the
+    expansion synergy rules on synthetic content (E3).
 
 ## Running it
 
@@ -103,6 +107,78 @@ Code: `backend/src/test/java/com/arcclash/backend/simulation/`.
   probably undervalued.
 - "When played" rates are associations: strategies choose when to play a card.
 - Counterfactuals keep the decisions fixed.
+
+## Harness v2: contract v3 and the synergy engine
+
+Added in E3 (specification 17.3). It plays one-set Quick Duels of a contract-v3 ruleset:
+- the draft (five picks from three never-offered cards of the own 21-card deck);
+- the selection of two of eight magic cards;
+- a random first event, then the previous loser choosing one of two events (never the one just
+  active).
+
+Each duel, both seats commit, then `SynergyEngine` selects each side's synergies from its own roster
+and history and `DuelEngineV3` resolves; `DuelSet` keeps the score and the priority marker. The
+harness sequences the real rules and checks every submission; it never computes a duel itself.
+
+**Synthetic content only.** Until the first real content wave exists it runs on
+`SyntheticExpansion` (test scope): all twelve factions, the approved partnership map, every tier,
+partnership side, pair and chain. Its outcomes exercise the rules and the harness. **They are not
+evidence about the balance of the final game**, and the report says so at the top.
+
+```bash
+cd backend
+./mvnw test -Dtest=ExpansionSimulation -Dsimulation.v3.seeds=2000 -Djacoco.skip=true
+```
+
+| Property | Meaning | Default |
+|---|---|---|
+| `simulation.v3.seeds` | Seeds per pairing. Required: the run is skipped without it | — |
+| `simulation.masterSeed` | Master seed for all random streams | `20261207` |
+| `simulation.v3.decks` | Factions of one fixed deck for every seat, comma-separated, at least two (for example `Ninja,Pirate`) | a random archetype per seat world: duo, trio, quad or spread |
+
+**Output:** `backend/target/simulation/v3/report.md` and `metrics.json`; the same settings always give
+byte-identical files. 1,000 seeds (18,000 sets) take under 10 seconds.
+
+**Strategies** (test-only measuring instruments, not CPU opponents):
+- `v3-random`: uniformly random legal choices.
+- `v3-greedy`: stat-greedy and synergy-blind.
+- `v3-synergy`: drafts towards tiers and a partnership, plays the fighter with the strongest selected
+  synergies (chains first), avoids events that suppress all synergies.
+
+All three get only their own seat's state and public information (`V3Strategy.SeatView`). Pairings
+and seat-world rotation are as in the prototype harness. A seat world carries its deck, so deck
+effects and seat effects can be told apart.
+
+**Measured per pairing:**
+- seat and initial-marker win rates; tie-breaks;
+- faction offer, draft, play and win rates; roster profiles; partnership eligibility; deck
+  archetypes;
+- activation of every synergy type (selected, applied, suppressed, win rate); pairs versus chains,
+  and chains replacing their pair;
+- stacking (synergies per fighter, applied effects, own sources);
+- counter outcomes, reversed cycles;
+- magic use, wins and suppression;
+- events chosen and the chooser's results;
+- Duel Power and margin distributions;
+- counterfactual winners without the own synergies or magic. These replay the duel's own random
+  draws; a duel that would need a different draw is left out.
+
+**Invariants on every set** (`V3Invariants`):
+- the locked draft, magic, event and scoring rules;
+- each fighter once, win or lose; set-scoped history;
+- the selection reproduced from the side's own data, and the engine given exactly those sources;
+- at most one tier, partnership and battle-order synergy;
+- a chain never together with its replaced pair;
+- every selected synergy accounted for in the log;
+- each duel resolving identically from the same inputs.
+
+**In `./mvnw verify`:** `V3SimulationTest` covers:
+- a smoke run of every pairing (10 seeds, 180 sets) with a report;
+- identical reports sequentially and in parallel;
+- rotation and deck plans;
+- the information boundary of the strategies.
+
+It never asserts balance numbers.
 
 ## Changing the harness
 

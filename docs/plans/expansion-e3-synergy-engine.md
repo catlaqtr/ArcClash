@@ -64,3 +64,32 @@ checkpoint unless a product decision or an architectural blocker appears).
 
 Public API, frontend, database migrations, Practice mode, real content, deck building, Championship,
 Draft Arena, advanced CPU, accounts and multiplayer. `prototype-2` stays the default ruleset.
+
+## 6. Result (2026-12-07, local branch `feature/e3-synergy-engine`, awaiting the owner's review)
+
+- **WP1–WP5** (commit 05d0040):
+  - `SynergyShape` and `PartnershipMap` in `game.v3.model`;
+  - `ShapedSynergy`, `SynergyCatalog`, `SynergySelection`, `SynergyEngine` and `SynergyPreview` in
+    `game.v3.synergy`;
+  - the optional `synergy` object in the content format;
+  - development and complete validation in `ContentValidator`;
+  - "when" sentences in `RulesText`.
+
+  `DuelEngineV3` is unchanged.
+- **WP6** (commit 894289e): simulation harness v2 in test scope (`V3QuickDuel`, `V3Strategies`,
+  `V3Invariants`, `V3Collector`, `V3SimulationRunner`, `V3SimulationReport`, opt-in
+  `ExpansionSimulation`, `V3SimulationTest`). It runs on `SyntheticExpansion`, a complete synthetic
+  expansion that `validateComplete` accepts without errors. The prototype harness and its results
+  are untouched.
+- **WP7:** ADR-0008; notes in ADR-0006 and ADR-0007; `docs/content-format.md`, `docs/simulation.md`,
+  STATUS, roadmap, master design and `CLAUDE.md`.
+- **Deviation from the roadmap text:** previews stay in the domain (`SynergyPreview`); the owner
+  excluded API changes from E3, so views get them with v3 matches in E4.
+- **Verification:** see `docs/STATUS.md` (test counts, coverage, frontend and Playwright runs). Golden
+  files, snapshot fixtures, migrations, the v2 engine, the v3 engine, match orchestration, the API and
+  the frontend are unchanged; new matches still pin `prototype-2`.
+- **Limitations:**
+  - no real synergy content or values;
+  - synthetic simulation numbers say nothing about the balance of the final game;
+  - the chain-strength warning compares printed amounts only;
+  - counterfactuals that would need a different random draw are left out.
