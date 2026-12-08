@@ -324,6 +324,31 @@ class DuelEngineV3InteractionTest {
             assertThat(result.playerTwo().finalStats().getSpeed()).isEqualTo(6);
         }
 
+        /**
+         * Which effects are redirected depends on the other fighter's protection, which in turn could
+         * depend on effects redirected to it: interception therefore meets every original effect of the
+         * phase first and the redirected effects afterwards (the redirected effect still applies in its
+         * source's place). Here the redirected hex would apply before the curse, yet the shield's one
+         * charge goes to the curse, the original effect.
+         */
+        @Test
+        void protectionMeetsTheOriginalEffectsOfAPhaseBeforeRedirectedOnes() {
+            var ward = ability("ward", always(shield()));
+            var hex = magic("a-hex", always(stat(Target.OPPONENT, Stat.ATTACK, -1)));
+            var zCurse = magic("z-curse", always(stat(Target.OPPONENT, Stat.DEFENSE, -2)));
+
+            ResolutionV3 result = resolve(side(withAbility(NINJA, ward), Stance.DEFENSE, hex),
+                    side(withAbility(KNIGHT, mirror), Stance.DEFENSE, zCurse));
+
+            assertThat(steps(result, StepV3.EffectNegated.class)).singleElement()
+                    .extracting(step -> step.source().id()).isEqualTo("z-curse");
+            assertThat(result.playerOne().finalStats()).isEqualTo(new com.arcclash.backend.game.duel.CharacterStats(7, 3, 7));
+            List<StepV3.StatModified> applied = steps(result, StepV3.StatModified.class);
+            assertThat(applied).singleElement().extracting(step -> step.source().id()).isEqualTo("a-hex");
+            DuelEngineV3InvariantTest.assertMirrored(engine, duel(side(withAbility(NINJA, ward), Stance.DEFENSE, hex),
+                    side(withAbility(KNIGHT, mirror), Stance.DEFENSE, zCurse)), result, 0);
+        }
+
         @Test
         void eventsAndOwnEffectsAreNeverIntercepted() {
             var frost = event("frost", always(stat(Target.ALL_FIGHTERS, Stat.SPEED, -1)));
