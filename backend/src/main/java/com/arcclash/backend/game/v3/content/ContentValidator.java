@@ -9,8 +9,10 @@ import com.arcclash.backend.game.v3.model.Clause;
 import com.arcclash.backend.game.v3.model.Condition;
 import com.arcclash.backend.game.v3.model.ConditionInput;
 import com.arcclash.backend.game.v3.model.EffectSpec;
+import com.arcclash.backend.game.v3.model.PartnershipMap;
 import com.arcclash.backend.game.v3.model.SourceDefinition;
 import com.arcclash.backend.game.v3.model.SourceKind;
+import com.arcclash.backend.game.v3.model.SynergyShape;
 import com.arcclash.backend.game.v3.model.Target;
 
 import java.util.ArrayList;
@@ -21,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
@@ -32,8 +36,17 @@ import java.util.regex.Pattern;
  *
  * <p>Conditions that read the opponent's private information or a random outcome cannot be
  * expressed in the model at all; the content loader rejects their names with a specific message.
- * Synergy structure (tiers, cross-faction pairs, the partner graph, chains) is validated by the
- * synergy engine of milestone E3; here a synergy is checked as a source.
+ *
+ * <p>Synergy structure (specification 9 and 10) is checked in two modes. {@link #validate} is for any
+ * ruleset, including intentionally incomplete development content: every structured synergy must fit
+ * its kind and name known factions, no two synergies may claim the same place (a tier of a faction,
+ * a side of a partnership, a pair, a chain), and departures from the approved partnership map are
+ * warnings. {@link #validateComplete} adds what a complete expansion needs: the twelve factions of the
+ * map, all 36 tiers, exactly the 24 approved partnerships with both sides (four reciprocal partners
+ * per faction), the 12 same-faction and 48 directed cross-faction pairs, exactly 24 chains, and no
+ * unstructured synergy; departures from the map become errors. Chain warnings (a chain not worth more
+ * than the pair it replaces, or repeating it) are authoring heuristics on printed amounts; they prove
+ * nothing about balance, which is measured by simulation (specification 17).
  */
 public final class ContentValidator {
 
@@ -51,14 +64,32 @@ public final class ContentValidator {
             ConditionInput.DUEL);
     /** Cards offered per set and cards in a deck (rules 1 and 2): for the chance in a deck warning. */
     private static final int OFFERED = 15;
+    /** Chains of a complete expansion (Q-8). */
+    public static final int CHAINS = 24;
 
     private ContentValidator() {
     }
 
     // ---------------------------------------------------------------- ruleset
 
-    /** Validates a complete ruleset; references are resolved against the ruleset itself. */
+    /**
+     * Validates a ruleset, complete or intentionally incomplete (development content); references are
+     * resolved against the ruleset itself, synergy structure is compared with the approved map of
+     * specification 9.3 (departures are warnings).
+     */
     public static ValidationReport validate(ContentRuleset ruleset) {
+        return validate(ruleset, PartnershipMap.EXPANSION_1, false);
+    }
+
+    /**
+     * Validates a ruleset that claims to be a complete expansion against its partnership map: in
+     * addition to {@link #validate}, the synergy structure must be complete and match the map exactly.
+     */
+    public static ValidationReport validateComplete(ContentRuleset ruleset, PartnershipMap map) {
+        return validate(ruleset, map, true);
+    }
+
+    private static ValidationReport validate(ContentRuleset ruleset, PartnershipMap map, boolean complete) {
         Problems problems = new Problems();
         Set<String> factions = new HashSet<>();
         ruleset.characters().forEach(card -> factions.add(card.faction()));
@@ -101,7 +132,259 @@ public final class ContentValidator {
                 unsuppressible.add(card.ability().id());
             }
         }
+        synergyStructure(problems, ruleset, references, map, complete);
+        if (complete) {
+            completeStructure(problems, ruleset, factions, map);
+        }
         return new ValidationReport(problems.list, unsuppressible);
+    }
+
+    // ---------------------------------------------------------------- synergy structure
+
+    private static void synergyStructure(Problems problems, ContentRuleset ruleset, References references,
+                                         PartnershipMap map, boolean complete) {
+        Map<SynergyShape, String> places = new HashMap<>();
+        Map<SynergyShape, SourceDefinition> pairs = new HashMap<>();
+        for (SourceDefinition synergy : ruleset.synergies()) {
+            ruleset.shapeOf(synergy.id()).filter(SynergyShape.Pair.class::isInstance)
+                    .ifPresent(shape -> pairs.putIfAbsent(shape, synergy));
+        }
+        for (int i = 0; i < ruleset.synergies().size(); i++) {
+            SourceDefinition synergy = ruleset.synergies().get(i);
+            String path = "synergies[" + i + "]";
+            SynergyShape shape = ruleset.shapeOf(synergy.id()).orElse(null);
+            if (shape == null) {
+                structure(problems, complete, "SYNERGY_UNSTRUCTURED", path, "the synergy has no 'synergy' structure,"
+                        + " so the synergy rules never select it");
+                continue;
+            }
+            String shapePath = path + ".synergy";
+            if (synergy.kind() != shape.sourceKind()) {
+                problems.error("SYNERGY_KIND", path + ".kind", "a " + shape.type() + " synergy is a "
+                        + shape.sourceKind() + ", not a " + synergy.kind());
+            }
+            shape.factions().stream().distinct().forEach(faction -> references.faction(problems, faction, shapePath));
+            String first = places.putIfAbsent(shape, path);
+            if (first != null) {
+                problems.error("SYNERGY_PLACE", shapePath, describe(shape) + " is already defined at " + first
+                        + "; only one synergy can hold a place");
+            }
+            switch (shape) {
+                case SynergyShape.Partnership partnership -> {
+                    if (!map.arePartners(partnership.first(), partnership.second())) {
+                        structure(problems, complete, "PARTNERSHIP_NOT_APPROVED", shapePath, partnership.first() + " and "
+                                + partnership.second() + " are not partners in the approved partnership map");
+                    }
+                }
+                case SynergyShape.Pair pair -> {
+                    if (!pair.sameFaction() && !map.arePartners(pair.from(), pair.to())) {
+                        structure(problems, complete, "PAIR_NOT_PARTNERS", shapePath, "a cross-faction pair follows a"
+                                + " partnership of the approved map; " + pair.from() + " and " + pair.to() + " are not partners");
+                    }
+                }
+                case SynergyShape.Chain chain -> {
+                    SourceDefinition pair = pairs.get(chain.replacedPair());
+                    if (pair != null) {
+                        chainAgainstPair(problems, synergy, pair, shapePath, chain);
+                    }
+                }
+                case SynergyShape.FactionTier ignored -> {
+                }
+            }
+        }
+    }
+
+    /** An error for a complete expansion, a warning for development content. */
+    private static void structure(Problems problems, boolean complete, String code, String path, String message) {
+        if (complete) {
+            problems.error(code, path, message);
+        } else {
+            problems.warning(code, path, message);
+        }
+    }
+
+    /**
+     * Authoring warnings for a chain that replaces a pair (specification 10: a chain should be worth
+     * more than the pair it replaces). Heuristic: the sum of the printed amounts that help the
+     * controller, conditions ignored; not a balance measurement.
+     */
+    private static void chainAgainstPair(Problems problems, SourceDefinition chain, SourceDefinition pair, String path,
+                                         SynergyShape.Chain shape) {
+        if (chain.clauses().equals(pair.clauses())) {
+            problems.warning("CHAIN_REPEATS_PAIR", path, "the chain " + describe(shape) + " has exactly the effects of"
+                    + " the pair it replaces (" + pair.id() + "), so completing it adds nothing");
+            return;
+        }
+        Integer chainValue = nominalValue(chain);
+        Integer pairValue = nominalValue(pair);
+        if (chainValue != null && pairValue != null && chainValue <= pairValue) {
+            problems.warning("CHAIN_NOT_STRONGER", path, "the chain " + describe(shape) + " prints " + chainValue
+                    + " in helpful amounts against " + pairValue + " for the pair it replaces (" + pair.id()
+                    + "); a chain should be worth more (a heuristic on printed amounts, not a balance result)");
+        }
+    }
+
+    /** The printed amounts that help the controller, minus drawbacks; {@code null} without any amount. */
+    static Integer nominalValue(SourceDefinition source) {
+        int value = 0;
+        boolean any = false;
+        for (Clause clause : source.clauses()) {
+            for (EffectSpec effect : clause.effects()) {
+                Integer amount = nominalValue(effect);
+                if (amount != null) {
+                    value += amount;
+                    any = true;
+                }
+            }
+        }
+        return any ? value : null;
+    }
+
+    private static Integer nominalValue(EffectSpec effect) {
+        return switch (effect) {
+            case EffectSpec.StatChange e -> helpful(e.target(), nominal(e.amount()));
+            case EffectSpec.PowerChange e -> helpful(e.target(), nominal(e.amount()));
+            case EffectSpec.CounterBonusChange e -> helpful(e.target(), nominal(e.amount()));
+            case EffectSpec.MultiStatChange e -> e.amounts().values().stream()
+                    .mapToInt(amount -> helpful(e.target(), nominal(amount))).sum();
+            case EffectSpec.Steal e -> nominal(e.amount());
+            default -> null;
+        };
+    }
+
+    private static int nominal(Amount amount) {
+        return amount.base() + amount.perUnit();
+    }
+
+    private static int helpful(Target target, int amount) {
+        return target.kind() == Target.Kind.OPPONENT ? -amount : amount;
+    }
+
+    private static String describe(SynergyShape shape) {
+        return switch (shape) {
+            case SynergyShape.FactionTier t -> t.faction() + " tier " + t.tier();
+            case SynergyShape.Partnership p -> "the " + p.first() + "–" + p.second() + " partnership for "
+                    + p.beneficiary();
+            case SynergyShape.Pair p -> "the pair " + p.from() + " → " + p.to();
+            case SynergyShape.Chain c -> c.first() + " → " + c.second() + " → " + c.third();
+        };
+    }
+
+    /** Counts and consistency of a complete expansion (specification 9.1–9.3 and 10). */
+    private static void completeStructure(Problems problems, ContentRuleset ruleset, Set<String> factions,
+                                          PartnershipMap map) {
+        Set<String> expected = new TreeSet<>(map.factions());
+        if (!expected.equals(new TreeSet<>(factions))) {
+            Set<String> missing = new TreeSet<>(expected);
+            missing.removeAll(factions);
+            Set<String> extra = new TreeSet<>(factions);
+            extra.removeAll(expected);
+            problems.error("COMPLETE_FACTIONS", "characters", "a complete expansion has the " + expected.size()
+                    + " factions of its map; missing " + missing + ", not in the map " + extra);
+        }
+        Set<SynergyShape> shapes = new HashSet<>();
+        ruleset.synergies().forEach(s -> ruleset.shapeOf(s.id()).ifPresent(shapes::add));
+
+        List<String> missingTiers = new ArrayList<>();
+        for (String faction : map.factions()) {
+            for (SynergyShape.Tier tier : SynergyShape.Tier.values()) {
+                if (!shapes.contains(new SynergyShape.FactionTier(faction, tier))) {
+                    missingTiers.add(faction + " " + tier);
+                }
+            }
+        }
+        if (!missingTiers.isEmpty()) {
+            problems.error("MISSING_TIER", "synergies", "every faction has tiers I, II and III ("
+                    + map.factions().size() * SynergyShape.Tier.values().length + " in all); missing " + missingTiers);
+        }
+
+        Set<String> partnerships = new TreeSet<>();
+        Map<String, Set<String>> partners = new TreeMap<>();
+        List<String> missingSides = new ArrayList<>();
+        for (SynergyShape shape : shapes) {
+            if (shape instanceof SynergyShape.Partnership p) {
+                partnerships.add(p.key());
+                partners.computeIfAbsent(p.first(), f -> new TreeSet<>()).add(p.second());
+                partners.computeIfAbsent(p.second(), f -> new TreeSet<>()).add(p.first());
+            }
+        }
+        for (List<String> pair : map.partnerships()) {
+            for (String beneficiary : pair) {
+                if (!shapes.contains(new SynergyShape.Partnership(pair.get(0), pair.get(1), beneficiary))) {
+                    missingSides.add(pair.get(0) + "–" + pair.get(1) + " for " + beneficiary);
+                }
+            }
+        }
+        if (partnerships.size() != map.partnerships().size()) {
+            problems.error("PARTNERSHIP_COUNT", "synergies", "a complete expansion has exactly "
+                    + map.partnerships().size() + " partnerships, not " + partnerships.size());
+        }
+        if (!missingSides.isEmpty()) {
+            problems.error("MISSING_PARTNERSHIP", "synergies", "each partnership of the map gives effects to both of its"
+                    + " factions; missing " + missingSides);
+        }
+        for (String faction : map.factions()) {
+            int count = partners.getOrDefault(faction, Set.of()).size();
+            if (count != PartnershipMap.PARTNERS_PER_FACTION) {
+                problems.error("PARTNER_COUNT", "synergies", faction + " has " + count + " partners, not "
+                        + PartnershipMap.PARTNERS_PER_FACTION);
+            }
+        }
+
+        List<String> missingPairs = new ArrayList<>();
+        int same = 0;
+        int cross = 0;
+        for (SynergyShape shape : shapes) {
+            if (shape instanceof SynergyShape.Pair p) {
+                if (p.sameFaction()) {
+                    same++;
+                } else {
+                    cross++;
+                }
+            }
+        }
+        for (String faction : map.factions()) {
+            if (!shapes.contains(new SynergyShape.Pair(faction, faction))) {
+                missingPairs.add(faction + " → " + faction);
+            }
+        }
+        for (List<String> pair : map.partnerships()) {
+            for (int direction = 0; direction < 2; direction++) {
+                String from = pair.get(direction);
+                String to = pair.get(1 - direction);
+                if (!shapes.contains(new SynergyShape.Pair(from, to))) {
+                    missingPairs.add(from + " → " + to);
+                }
+            }
+        }
+        int expectedSame = map.factions().size();
+        int expectedCross = 2 * map.partnerships().size();
+        if (same != expectedSame || cross != expectedCross || !missingPairs.isEmpty()) {
+            problems.error("PAIR_COUNT", "synergies", "a complete expansion has " + expectedSame + " same-faction and "
+                    + expectedCross + " directed cross-faction pairs, not " + same + " and " + cross
+                    + (missingPairs.isEmpty() ? "" : "; missing " + missingPairs));
+        }
+
+        Map<String, Integer> chainsPerFaction = new TreeMap<>();
+        map.factions().forEach(faction -> chainsPerFaction.put(faction, 0));
+        int chains = 0;
+        for (SynergyShape shape : shapes) {
+            if (shape instanceof SynergyShape.Chain c) {
+                chains++;
+                c.factions().stream().distinct().forEach(f -> chainsPerFaction.merge(f, 1, Integer::sum));
+            }
+        }
+        if (chains != CHAINS) {
+            problems.error("CHAIN_COUNT", "synergies", "a complete expansion has exactly " + CHAINS + " chains, not "
+                    + chains);
+        }
+        chainsPerFaction.forEach((faction, count) -> {
+            if (count < 2 && expected.contains(faction)) {
+                problems.warning("CHAIN_COVERAGE", "synergies", faction + " takes part in " + count + " chain"
+                        + (count == 1 ? "" : "s") + "; the chains of a complete expansion aim at every faction taking"
+                        + " part in several (specification 10)");
+            }
+        });
     }
 
     private static void sources(Problems problems, String section, List<SourceDefinition> sources, Set<SourceKind> kinds,

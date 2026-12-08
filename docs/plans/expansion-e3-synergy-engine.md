@@ -1,0 +1,66 @@
+# ArcClash Plan: E3 — Expanded roster and battle-order synergy engine
+
+**Status:** authorized by the owner on 2026-12-07 (implementation without a further approval
+checkpoint unless a product decision or an architectural blocker appears).
+**Specification:** `docs/expansion/specification.md` v1.0, sections 5.3, 6, 7, 9, 10, 16.3, 17.3 and 18.
+**Builds on:** E2 (contract v3 engine, content as data, stored format 3; merged in PR #11).
+
+## 1. Scope
+
+| WP | Work package | Result |
+|---|---|---|
+| WP1 | Synergy structure as data | A synergy definition declares its structure: a faction tier, one side of a cross-faction partnership, a two-fighter pair or a three-fighter chain. The structure is an optional `synergy` object of a synergy entry in the content format, so E2 documents (and the committed format-3 fixture) keep reading and keep their content hash |
+| WP2 | Synergy selection (pure domain, `game.v3.synergy`) | `SynergyEngine.select` decides which synergy sources apply to one side's committed fighter, from that side's own drafted roster, its own history of the current set and the fighter's faction, and returns them with their provenance. The sources go to `DuelEngineV3` unchanged: every effect, condition, suppression, amplification and interception is resolved by the v3 engine only |
+| WP3 | Approved partnership map | The 24 partnerships of specification 9.3 as a checked constant |
+| WP4 | Validation | Structural checks for every ruleset (development content) and completeness checks for a complete expansion, against the approved map; heuristic authoring warnings for chains |
+| WP5 | Previews | An owner-only preview in the domain: own active roster synergies and, per remaining own fighter, the pair or chain it would complete. Exposed in views when v3 matches exist (E4); no API change in E3 |
+| WP6 | Simulation harness v2 | A v3 Quick Duel loop with synthetic content, configurable decks and strategies, mirrored seeds and the metrics of specification 17.3; the existing harness and its results stay as they are |
+| WP7 | Documentation | ADR-0008, content format, STATUS, roadmap, simulation guide |
+
+## 2. Rules implemented (all APPROVED in the specification)
+
+- **Faction tiers (9.1):** tier I with exactly 2 drafted fighters of the faction, tier II with 3 or 4, tier
+  III with 5. Only the highest qualifying tier applies. Consumed fighters count (the complete
+  drafted roster). A tier applies only to the owner's committed fighter of that faction.
+- **Partnerships (9.2, 9.3):** 24 unordered partnerships, four reciprocal partners per faction.
+  A partnership is active when the drafted roster holds at least two fighters of each of its two
+  factions; its bonus goes only to a committed fighter of one of the two factions, each faction with
+  its own effect list. It stacks with the tier. A legal roster of five can qualify for at most one.
+- **Pairs and chains (10):** 12 same-faction pairs, 48 directed cross-faction pairs (the 24
+  partnerships in both directions), 24 explicitly authored chains of one, two or three distinct
+  factions. Order matters; previous fighters count whatever their result; history is the current
+  set's. A matching chain replaces the pair of its last two factions; if that pair does not exist
+  the chain simply applies. Effects last the current duel only.
+
+## 3. Design decisions (ENGINEERING)
+
+1. **Selection before resolution.** Synergy selection is a pure pre-pass; the selected sources are
+   the `synergies` of `SideSetup`. The v3 engine is not changed.
+2. **One source per partnership side.** A partnership is written as two synergy sources sharing the
+   two factions, each naming the faction it benefits. Each side keeps its own effects, name and log
+   provenance; the validator checks that both sides exist in a complete expansion.
+3. **Tier thresholds are rules, not content.** Content names the tier (`I`, `II`, `III`); the counts
+   2, 3–4 and 5 are constants of the domain, so content cannot misstate them.
+4. **Unstructured synergies** (E2 test content) remain readable; development validation warns that
+   the synergy rules never select them, complete validation rejects them.
+5. **Information boundary.** Selection and previews take one side's own data only. The duel log names
+   an applied synergy (its source) and nothing about the roster behind it.
+
+## 4. Acceptance
+
+- Every tier threshold, highest tier only, consumed fighters counted, partnership activation and
+  eligibility, unrelated factions without a bonus, at most one partnership over every legal
+  five-fighter faction composition (exhaustive: 4,368 compositions).
+- Directional pairs, same-faction and mixed chains, chain replacement, insufficient history, results
+  ignored, set-scoped history; every sequence of up to three factions checked exhaustively.
+- Stacking with abilities and magic, suppression (roster, battle-order, all synergies), amplification,
+  protection; determinism; seat symmetry; hidden-information tests.
+- Validator: invalid and duplicate definitions, complete-expansion counts and consistency with the
+  approved map; a complete synthetic expansion validates without errors.
+- Harness: reproducible runs (same seeds, same report), a smoke run in `./mvnw verify`.
+- Golden fixtures unchanged; `./mvnw verify`, frontend checks and Playwright green.
+
+## 5. Not in E3
+
+Public API, frontend, database migrations, Practice mode, real content, deck building, Championship,
+Draft Arena, advanced CPU, accounts and multiplayer. `prototype-2` stays the default ruleset.

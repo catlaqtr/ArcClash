@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *         only a full tie (decided by the marker) may differ, and then the marker holder wins.</li>
  * </ul>
  */
-class DuelEngineV3InvariantTest {
+public class DuelEngineV3InvariantTest {
 
     private static final int DUELS = 5_000;
     private final DuelEngineV3 engine = new DuelEngineV3();
@@ -66,7 +66,7 @@ class DuelEngineV3InvariantTest {
         assertThat(randomDraws).isPositive();
     }
 
-    static void assertBounded(ResolutionV3 result) {
+    public static void assertBounded(ResolutionV3 result) {
         for (FighterResultV3 fighter : List.of(result.playerOne(), result.playerTwo())) {
             for (Stat stat : Stat.values()) {
                 assertThat(fighter.finalStats().get(stat)).isNotNegative();
@@ -83,7 +83,7 @@ class DuelEngineV3InvariantTest {
     }
 
     /** Every effect has exactly one outcome, and the log has the step for it. */
-    static void assertAccounted(ResolutionV3 result) {
+    public static void assertAccounted(ResolutionV3 result) {
         Map<Integer, EffectRecord> byId = result.effects().stream()
                 .collect(Collectors.toMap(EffectRecord::effectId, record -> record));
         assertThat(byId).hasSameSizeAs(result.effects());
@@ -135,7 +135,7 @@ class DuelEngineV3InvariantTest {
 
     // ---------------------------------------------------------------- seat symmetry
 
-    static void assertMirrored(DuelEngineV3 engine, DuelSetupV3 setup, ResolutionV3 result, int index) {
+    public static void assertMirrored(DuelEngineV3 engine, DuelSetupV3 setup, ResolutionV3 result, int index) {
         // The marker follows its player: an exact mirror.
         ResolutionV3 swapped = engine.resolve(setup.seatsSwapped(), mirroredDraws(result));
         assertMirror(result, swapped, index);

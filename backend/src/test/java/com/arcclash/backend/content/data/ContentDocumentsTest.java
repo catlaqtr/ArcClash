@@ -55,12 +55,19 @@ class ContentDocumentsTest {
 
     // ---------------------------------------------------------------- the synthetic ruleset
 
+    /**
+     * The E2 synthetic ruleset predates synergy structure (E3): its three synergies are free-form
+     * sources, which development validation reports as never selected by the synergy rules.
+     */
     @Test
-    void theSyntheticRulesetIsValidWithoutAnyWarning() {
+    void theSyntheticRulesetIsValidWithOnlyTheUnstructuredSynergyWarnings() {
         ContentRuleset ruleset = syntheticRuleset();
         ValidationReport report = ContentValidator.validate(ruleset);
 
-        assertThat(report.problems()).isEmpty();
+        assertThat(report.problems()).extracting(p -> p.severity() + " " + p.code() + " " + p.path()).containsExactly(
+                "WARNING SYNERGY_UNSTRUCTURED synergies[0]", "WARNING SYNERGY_UNSTRUCTURED synergies[1]",
+                "WARNING SYNERGY_UNSTRUCTURED synergies[2]");
+        assertThat(report.isValid()).isTrue();
         assertThat(report.unsuppressible()).containsExactly("test-nullify");
         assertThat(ruleset.version()).isEqualTo("test-v3-synthetic");
         assertThat(ruleset.characters()).hasSize(21);
