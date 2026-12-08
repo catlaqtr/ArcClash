@@ -32,6 +32,14 @@ final class V3SimulationReport {
             + " engine and the harness. They are not evidence about the balance of the real expansion, whose"
             + " cards and values are not written yet (specification 19).";
 
+    static final String READING = "**Reading the numbers.** A set is one Quick Duel. Synergy measures count side-duels"
+            + " (one side's fighter in one duel). *Decisive* means the winner changes when that side's own synergies"
+            + " (all of them together) or its committed magic are removed, everything else equal: the same commitments"
+            + " (nobody re-decides) and the duel's own random outcomes. A counterfactual that would need a random"
+            + " outcome the duel never drew is not replayable; it is counted separately and left out of the decisive"
+            + " rate, which therefore describes the replayable duels only. Win rates *when committed* or *with a"
+            + " synergy* are associations shaped by when the strategies choose to play them, not causal effects.";
+
     private final Config config;
     private final Map<Pairing, Metrics> results;
 
@@ -115,6 +123,7 @@ final class V3SimulationReport {
         row(md, "Rotation", "self-play 2 games per seed (worlds swapped), cross-play 4 (each strategy in each seat with"
                 + " each world); a seed is one cluster of the 95% intervals");
         md.append('\n');
+        md.append(READING).append("\n\n");
 
         md.append("## Strategy head-to-head\n\n| Pairing | Games | First strategy wins the set |\n|---|---|---|\n");
         results.forEach((pairing, m) -> {
@@ -165,20 +174,23 @@ final class V3SimulationReport {
 
         md.append("### Synergy activation\n\nPer side-duel (one side's fighter in one duel; ").append(sideDuels)
                 .append(" side-duels). *Selected*: chosen by the synergy rules. *Applied*: at least one of its effects"
-                        + " applied. *Suppressed*: suppressed in the duel. Win rate: of the side that had it.\n\n"
-                        + "| Type | Selected | Rate | Applied | Suppressed | Win rate |\n|---|---|---|---|---|---|\n");
+                        + " applied. *Suppressed*: suppressed in the duel. *Not applied*: neither (a condition that did"
+                        + " not hold, or every effect negated or without effect). Win rate: of the side that had it."
+                        + "\n\n| Type | Selected | Rate | Applied | Suppressed | Not applied | Win rate |\n"
+                        + "|---|---|---|---|---|---|---|\n");
         for (String type : SYNERGY_TYPES) {
-            long selected = m.counts.getOrDefault(SYNERGY_SELECTED, Map.of()).getOrDefault(type, 0L);
-            row(md, type, String.valueOf(selected), pct(selected, sideDuels),
-                    String.valueOf(m.counts.getOrDefault(SYNERGY_APPLIED, Map.of()).getOrDefault(type, 0L)),
-                    String.valueOf(m.counts.getOrDefault(SYNERGY_SUPPRESSED, Map.of()).getOrDefault(type, 0L)),
+            long selected = selected(m, type);
+            long applied = m.counts.getOrDefault(SYNERGY_APPLIED, Map.of()).getOrDefault(type, 0L);
+            long suppressed = m.counts.getOrDefault(SYNERGY_SUPPRESSED, Map.of()).getOrDefault(type, 0L);
+            row(md, type, String.valueOf(selected), pct(selected, sideDuels), String.valueOf(applied),
+                    String.valueOf(suppressed), String.valueOf(selected - applied - suppressed),
                     ci(m.estimate(SYNERGY_WIN + type)));
         }
         md.append("\n| Two-fighter pairs versus three-fighter chains | Value |\n|---|---|\n");
         long pairs = selected(m, "pair same-faction") + selected(m, "pair cross-faction");
         long chains = selected(m, "chain 1-faction") + selected(m, "chain 2-faction") + selected(m, "chain 3-faction");
         row(md, "Pairs / chains selected", pairs + " / " + chains);
-        row(md, "Chains that replaced an authored pair", counts(m, CHAIN_REPLACED_PAIR, chains));
+        row(md, "Chains that replaced an authored pair (share of chains)", counts(m, CHAIN_REPLACED_PAIR, chains));
         row(md, "Most selected synergies", top(m, SYNERGY_ID, 8));
         md.append('\n');
 
@@ -190,6 +202,8 @@ final class V3SimulationReport {
         row(md, "Applied effects on a fighter", moments(m, M_EFFECTS_ON_FIGHTER));
         row(md, "Own sources with an applied effect", moments(m, M_SOURCES_APPLIED));
         row(md, "Own synergies decided the duel (winner flips without them)", ci(m.estimate(DECISIVE_SYNERGIES)));
+        row(md, "Counterfactuals not replayable (excluded from the decisive rates)",
+                counts(m, COUNTERFACTUAL_NOT_REPLAYABLE, -1));
         md.append('\n');
 
         md.append("### Counters\n\n| Measure | Value |\n|---|---|\n");

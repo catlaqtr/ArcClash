@@ -71,6 +71,7 @@ final class V3Collector {
     static final String EVENT_OFFERED = "event offered";
     static final String POWER_FINAL = "final power";
     static final String POWER_MARGIN = "power margin";
+    static final String COUNTERFACTUAL_NOT_REPLAYABLE = "counterfactual not replayable";
 
     // Moments and maxima.
     static final String M_POWER_WINNER = "power: winner";
@@ -247,15 +248,21 @@ final class V3Collector {
             }
         }
 
-        PlayerSide withoutSynergies = side == PlayerSide.PLAYER_ONE ? duel.withoutSynergiesWinner().playerOne()
-                : duel.withoutSynergiesWinner().playerTwo();
-        if (withoutSynergies != null) {
-            tally.hit(DECISIVE_SYNERGIES, withoutSynergies != resolution.winner());
+        counterfactual(tally, DECISIVE_SYNERGIES, "own synergies", duel.withoutSynergies().get(side),
+                resolution.winner());
+        counterfactual(tally, DECISIVE_MAGIC, "own magic", duel.withoutMagic().get(side), resolution.winner());
+    }
+
+    /** Replayable counterfactuals count towards the decisive rate; the others are counted apart. */
+    private static void counterfactual(ClusterTally tally, String decisive, String label,
+                                       V3Counterfactual.Outcome outcome, PlayerSide winner) {
+        if (outcome == null) {
+            return;
         }
-        PlayerSide withoutMagic = side == PlayerSide.PLAYER_ONE ? duel.withoutMagicWinner().playerOne()
-                : duel.withoutMagicWinner().playerTwo();
-        if (withoutMagic != null) {
-            tally.hit(DECISIVE_MAGIC, withoutMagic != resolution.winner());
+        if (outcome.replayable()) {
+            tally.hit(decisive, outcome.winner() != winner);
+        } else {
+            tally.count(COUNTERFACTUAL_NOT_REPLAYABLE, label);
         }
     }
 }

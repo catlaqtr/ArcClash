@@ -68,16 +68,16 @@ final class V3QuickDuel {
      * @param offered                 the two offered events ({@code null} for the first duel)
      * @param sides                   both sides as resolved, their selected synergies included
      * @param selections              the synergy selection of each side
-     * @param withoutSynergiesWinner  per side: the winner had that side's synergies been absent, or
-     *                                {@code null} if it selected none or the duel could not be replayed
-     * @param withoutMagicWinner      per side: the winner without that side's committed magic, or
-     *                                {@code null} likewise
+     * @param withoutSynergies        per side: the duel without that side's synergies
+     *                                ({@link V3Counterfactual}), {@code null} if it had none
+     * @param withoutMagic            per side: the duel without that side's committed magic, {@code null}
+     *                                if it committed none
      */
     record DuelRecord(int number, SourceDefinition event, PlayerSide chooser, List<SourceDefinition> offered,
                       PlayerSide priorityHolder, BySide<Integer> winsBefore, BySide<SideSetup> sides,
                       BySide<SynergySelection> selections, ResolutionV3 resolution,
-                      BySideNullable<PlayerSide> withoutSynergiesWinner,
-                      BySideNullable<PlayerSide> withoutMagicWinner) {
+                      BySideNullable<V3Counterfactual.Outcome> withoutSynergies,
+                      BySideNullable<V3Counterfactual.Outcome> withoutMagic) {
     }
 
     /** One complete simulated set. */
@@ -146,10 +146,12 @@ final class V3QuickDuel {
             duels.add(new DuelRecord(number, event, chooser, offered, holder, winsBefore,
                     new BySide<>(duel.playerOne(), duel.playerTwo()), new BySide<>(selectionOne, selectionTwo),
                     resolution,
-                    new BySideNullable<>(without(duel, PlayerSide.PLAYER_ONE, true, draws),
-                            without(duel, PlayerSide.PLAYER_TWO, true, draws)),
-                    new BySideNullable<>(without(duel, PlayerSide.PLAYER_ONE, false, draws),
-                            without(duel, PlayerSide.PLAYER_TWO, false, draws))));
+                    new BySideNullable<>(
+                            V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_ONE, true),
+                            V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_TWO, true)),
+                    new BySideNullable<>(
+                            V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_ONE, false),
+                            V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_TWO, false))));
 
             set.recordWin(resolution.winner());
             one.resolved(commitOne, resolution, two, commitTwo, number, event);
@@ -184,31 +186,6 @@ final class V3QuickDuel {
         return new Game(new BySide<>(one.strategy.id(), two.strategy.id()),
                 new BySide<>(setup.worlds().playerOne().name(), setup.worlds().playerTwo().name()), setup.decks(),
                 initialHolder, new BySide<>(one.record(), two.record()), duels, set.getWinner());
-    }
-
-    /**
-     * The winner had one side's synergies (or committed magic) been absent, all else equal and with
-     * the duel's own random draws; {@code null} if there was nothing to remove or the counterfactual
-     * would need a draw the duel did not make.
-     */
-    private PlayerSide without(DuelSetupV3 duel, PlayerSide side, boolean synergies, List<int[]> draws) {
-        SideSetup s = duel.side(side);
-        if (synergies ? s.synergies().isEmpty() : s.magic() == null) {
-            return null;
-        }
-        SideSetup reduced = synergies
-                ? new SideSetup(s.fighter(), s.stance(), s.magic(), List.of(), s.rosterFactions(), s.history(), s.wins())
-                : new SideSetup(s.fighter(), s.stance(), null, s.synergies(), s.rosterFactions(), s.history(), s.wins());
-        DuelSetupV3 counterfactual = side == PlayerSide.PLAYER_ONE
-                ? new DuelSetupV3(duel.counterBonus(), duel.event(), reduced, duel.playerTwo(), duel.duelNumber(),
-                duel.priorityHolder())
-                : new DuelSetupV3(duel.counterBonus(), duel.event(), duel.playerOne(), reduced, duel.duelNumber(),
-                duel.priorityHolder());
-        try {
-            return engine.resolve(counterfactual, RecordingRandomSource.replay(draws)).winner();
-        } catch (IllegalStateException notReplayable) {
-            return null;
-        }
     }
 
     /** One seat's private state. Only this seat's decisions ever read it. */
