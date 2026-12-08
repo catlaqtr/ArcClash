@@ -49,6 +49,14 @@ public record Ruleset(String version, DuelRules duelRules, List<BattlefieldEvent
         this(version, duelRules, events, SynergyRules.NONE);
     }
 
+    /**
+     * The resolution contract of this ruleset: always {@link ResolutionContract#V2}. This type can
+     * only express v2 content; contract-v3 rulesets are {@code game.v3.content.ContentRuleset}s.
+     */
+    public ResolutionContract contract() {
+        return ResolutionContract.V2;
+    }
+
     public EventRules eventRules() {
         return new EventRules(events);
     }

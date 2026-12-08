@@ -1,0 +1,7 @@
+{
+  "formatVersion" : 3,
+  "rulesetVersion" : "test-v3-synthetic",
+  "rulesetHash" : "c6fcb4de5495932b92bed174f19e55a5e5c90f31c4dd9417cd16f5bb1b7a130f",
+  "characterIds" : [ "test-ninja-01", "test-ninja-02", "test-ninja-03", "test-ninja-04", "test-ninja-05", "test-ninja-06", "test-pirate-01", "test-pirate-02", "test-pirate-03", "test-pirate-04", "test-pirate-05", "test-knight-01", "test-knight-02", "test-knight-03", "test-knight-04", "test-knight-05", "test-mage-01", "test-mage-02", "test-mage-03", "test-mage-04", "test-mage-05" ],
+  "magicIds" : [ "test-flame", "test-fortress", "test-hex", "test-ward", "test-snare", "test-shadow-rush", "test-nullify", "test-rally" ]
+}

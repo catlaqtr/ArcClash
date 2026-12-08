@@ -1,0 +1,42 @@
+test-ninja-01 | Opening Strike: If you chose Attack stance: your fighter gets ATK +2.
+test-ninja-02 | Second Wind: If you lost the previous duel this set: your fighter gets ATK +1, SPD +1 per duel you lost this set.
+test-ninja-03 | Momentum: If you are behind in the set: your fighter gets Duel Power +1 per duel you won this set.
+test-ninja-04 | Topsy Turvy: If the opponent chose Defense stance: the opposing fighter swaps ATK and DEF.
+test-ninja-05 | All In: If your final stance was Attack in at least 2 duels in a row just before this one: your fighter converts all DEF into ATK.
+test-ninja-06 | Late Bloom: If the duel number is at least 4: your fighter gets SPD ×2 (rounded down).
+test-pirate-01 | Plunder: If the opposing fighter is a Knight: your fighter steals up to 2 ATK from the opposing fighter.
+test-pirate-02 | Catch Up: If your fighter's printed SPD is less than the opposing fighter's: your fighter's SPD becomes the opposing fighter's.
+test-pirate-03 | Feint: If the opponent played a magic card: the opposing fighter changes to Speed stance.
+test-pirate-04 | Confusion: If the opponent's previous fighter this set was a Mage: the opposing fighter changes to one of the two other stances at random.
+test-pirate-05 | Steadfast: Opposing effects cannot change your fighter's stance; your fighter is protected from the next harmful opposing effect of kind stance.
+test-knight-01 | Spoiler: After stances are final, if the opposing fighter counters your fighter: the opposing fighter gets no counter bonus.
+test-knight-02 | Perfect Counter: After stances are final, if your fighter counters the opposing fighter: your fighter gets counter bonus +2 (never below 0).
+test-knight-03 | Riposte: If you drafted at least 3 fighters of your fighter's faction: the next harmful opposing effect of kind stat or power on your fighter is turned on the opposing fighter.
+test-knight-04 | Dispel: If you drafted fighters of at most 2 factions: the opposing magic card is suppressed.
+test-knight-05 | Arcane Focus: If you played a curse magic card: the beneficial amounts of your magic card get +1.
+test-mage-01 | Gamble: If the event is tagged storm: one at random of: your fighter gets ATK +2 / the opposing fighter gets Duel Power -2.
+test-mage-02 | Overdrive: After stats are set, if your fighter's current ATK is at least 8: your fighter gets Duel Power +2.
+test-mage-03 | Read The Flow: After stances are final, if your fighter's final stance is Speed or the opposing fighter's final stance is Attack: your fighter gets Duel Power +1.
+test-mage-04 | Weatherproof: If the event is a weather event: the event's effects on your fighter are removed.
+test-mage-05 | Veteran: Unless your previous fighter this set was a Pirate: the opposing fighter gets DEF -1. If your previous final stance this set was Defense and you won at least 1 duel in a row just before this one: your fighter gets Duel Power +1.
+test-flame | Your fighter gets ATK +3.
+test-fortress | Your fighter gets DEF +3.
+test-hex | The opposing fighter gets SPD -2.
+test-ward | Your fighter is protected from the next harmful opposing effect.
+test-snare | The opposing fighter changes to Defense stance.
+test-shadow-rush | If you have at most 1 duel win this set: your fighter gets Duel Power +3. Only Ninja fighters can use this card.
+test-nullify | The opposing fighter's ability is suppressed. Cannot be suppressed.
+test-rally | If the opponent has at least 1 duel win this set: the beneficial amounts of your synergies get +1; your fighter gets SPD +1 and +1 per duel the opponent won this set.
+test-banner | The opposing roster synergies are suppressed; the opposing battle-order synergy is suppressed. Only Knight fighters can use this card.
+test-clear-sky | If the event is test-storm: the event has no effect in this duel.
+test-calm | Each fighter gets Duel Power +1 per faction among the fighters its player drafted.
+test-storm | For each fighter, if its player chose Speed stance: it changes to one of the two other stances at random. For each fighter: one at random of: it gets ATK +1 / it gets DEF +1 / it swaps ATK and SPD.
+test-mirror | The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack).
+test-hall | Each Knight fighter gets DEF +2; each Mage fighter gets SPD -1. For each fighter, if it is a Knight: it gets ATK +1 per Knight fighter its player drafted.
+test-silence | All magic cards are suppressed.
+test-quiet | If the duel number is at least 3: all abilities are suppressed.
+test-lone | All synergies are suppressed.
+test-twist | If the event is test-twist and the duel number is at least 2: the counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack). For each fighter, if the other fighter's printed DEF is more than 6: it gets ATK ×0.5 (rounded down).
+test-ninja-pack | If your fighter is a Ninja and you drafted at least 2 Ninja fighters: your fighter gets SPD +1.
+test-knight-line | If your previous fighter this set was a Knight: your fighter gets DEF +1 and +1 per duel already played this set.
+test-mentors | If you drafted fighters of exactly 2 factions: the beneficial amounts of your fighter's ability get +1.

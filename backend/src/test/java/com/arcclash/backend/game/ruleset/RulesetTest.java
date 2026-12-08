@@ -27,4 +27,13 @@ class RulesetTest {
         assertThatThrownBy(() -> new Ruleset("v", DuelRules.PROTOTYPE, List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    /** ADR-0007: the published prototypes resolve under contract v2, whatever else is added. */
+    @Test
+    void thePrototypeRulesetsResolveUnderContractV2() {
+        assertThat(Ruleset.PROTOTYPE_1.contract()).isEqualTo(ResolutionContract.V2);
+        assertThat(Ruleset.PROTOTYPE_2.contract()).isEqualTo(ResolutionContract.V2);
+        assertThat(StarterContent.FOR_NEW_MATCHES.ruleset().contract()).isEqualTo(ResolutionContract.V2);
+        assertThat(StarterContent.FOR_NEW_MATCHES).isSameAs(StarterContent.PROTOTYPE_2);
+    }
 }

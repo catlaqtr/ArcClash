@@ -1,0 +1,1026 @@
+{
+  "formatVersion" : 3,
+  "contract" : "V3",
+  "rulesetVersion" : "test-v3-synthetic",
+  "contentHash" : "c6fcb4de5495932b92bed174f19e55a5e5c90f31c4dd9417cd16f5bb1b7a130f",
+  "content" : {
+    "contentFormat" : 1,
+    "version" : "test-v3-synthetic",
+    "counterBonus" : 4,
+    "characters" : [ {
+      "id" : "test-ninja-01",
+      "name" : "Test Ninja 1",
+      "faction" : "Ninja",
+      "stats" : {
+        "attack" : 8,
+        "defense" : 7,
+        "speed" : 6
+      },
+      "strength" : "WEAK",
+      "ability" : {
+        "name" : "Opening Strike",
+        "tags" : [ "stat-enhancement" ],
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "OWN_SUBMITTED_STANCE",
+            "stance" : "ATTACK"
+          },
+          "effects" : [ {
+            "kind" : "STAT_CHANGE",
+            "target" : "SELF",
+            "stat" : "ATTACK",
+            "amount" : 2
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-ninja-02",
+      "name" : "Test Ninja 2",
+      "faction" : "Ninja",
+      "stats" : {
+        "attack" : 7,
+        "defense" : 6,
+        "speed" : 6
+      },
+      "strength" : "MODERATE",
+      "ability" : {
+        "name" : "Second Wind",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "PREVIOUS_OWN_RESULT",
+            "result" : "LOST"
+          },
+          "effects" : [ {
+            "kind" : "MULTI_STAT_CHANGE",
+            "target" : "SELF",
+            "amounts" : {
+              "ATTACK" : 1,
+              "SPEED" : {
+                "base" : 0,
+                "perUnit" : 1,
+                "scale" : "OWN_DEFEATS"
+              }
+            }
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-ninja-03",
+      "name" : "Test Ninja 3",
+      "faction" : "Ninja",
+      "stats" : {
+        "attack" : 6,
+        "defense" : 6,
+        "speed" : 5
+      },
+      "strength" : "STRONG",
+      "ability" : {
+        "name" : "Momentum",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "SCORE_STATE",
+            "standing" : "BEHIND"
+          },
+          "effects" : [ {
+            "kind" : "POWER_CHANGE",
+            "target" : "SELF",
+            "amount" : {
+              "base" : 0,
+              "perUnit" : 1,
+              "scale" : "OWN_WINS"
+            }
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-ninja-04",
+      "name" : "Test Ninja 4",
+      "faction" : "Ninja",
+      "stats" : {
+        "attack" : 5,
+        "defense" : 5,
+        "speed" : 5
+      },
+      "strength" : "EXCEPTIONAL",
+      "ability" : {
+        "name" : "Topsy Turvy",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "OPPONENT_SUBMITTED_STANCE",
+            "stance" : "DEFENSE"
+          },
+          "effects" : [ {
+            "kind" : "SWAP",
+            "target" : "OPPONENT",
+            "first" : "ATTACK",
+            "second" : "DEFENSE"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-ninja-05",
+      "name" : "Test Ninja 5",
+      "faction" : "Ninja",
+      "stats" : {
+        "attack" : 8,
+        "defense" : 7,
+        "speed" : 6
+      },
+      "strength" : "WEAK",
+      "ability" : {
+        "name" : "All In",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "OWN_CONSECUTIVE_STANCES",
+            "stance" : "ATTACK",
+            "comparison" : "AT_LEAST",
+            "count" : 2
+          },
+          "effects" : [ {
+            "kind" : "STAT_CONVERT",
+            "target" : "SELF",
+            "from" : "DEFENSE",
+            "to" : "ATTACK",
+            "amount" : "ALL"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-ninja-06",
+      "name" : "Test Ninja 6",
+      "faction" : "Ninja",
+      "stats" : {
+        "attack" : 7,
+        "defense" : 6,
+        "speed" : 6
+      },
+      "strength" : "MODERATE",
+      "ability" : {
+        "name" : "Late Bloom",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "DUEL_NUMBER",
+            "comparison" : "AT_LEAST",
+            "number" : 4
+          },
+          "effects" : [ {
+            "kind" : "STAT_MULTIPLY",
+            "target" : "SELF",
+            "stat" : "SPEED",
+            "factor" : "DOUBLE"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-pirate-01",
+      "name" : "Test Pirate 1",
+      "faction" : "Pirate",
+      "stats" : {
+        "attack" : 6,
+        "defense" : 6,
+        "speed" : 5
+      },
+      "strength" : "STRONG",
+      "ability" : {
+        "name" : "Plunder",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "OPPONENT_FACTION",
+            "faction" : "Knight"
+          },
+          "effects" : [ {
+            "kind" : "STAT_STEAL",
+            "stat" : "ATTACK",
+            "amount" : 2
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-pirate-02",
+      "name" : "Test Pirate 2",
+      "faction" : "Pirate",
+      "stats" : {
+        "attack" : 5,
+        "defense" : 5,
+        "speed" : 5
+      },
+      "strength" : "EXCEPTIONAL",
+      "ability" : {
+        "name" : "Catch Up",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "STAT_COMPARE",
+            "subject" : "OWN",
+            "stat" : "SPEED",
+            "basis" : "BASE",
+            "comparison" : "LESS_THAN",
+            "otherFighter" : true
+          },
+          "effects" : [ {
+            "kind" : "STAT_EQUALIZE",
+            "stat" : "SPEED",
+            "mode" : "OWN_TO_OPPONENT"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-pirate-03",
+      "name" : "Test Pirate 3",
+      "faction" : "Pirate",
+      "stats" : {
+        "attack" : 8,
+        "defense" : 7,
+        "speed" : 6
+      },
+      "strength" : "WEAK",
+      "ability" : {
+        "name" : "Feint",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "OPPONENT_MAGIC_COMMITTED"
+          },
+          "effects" : [ {
+            "kind" : "FORCE_STANCE",
+            "target" : "OPPONENT",
+            "stance" : "SPEED"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-pirate-04",
+      "name" : "Test Pirate 4",
+      "faction" : "Pirate",
+      "stats" : {
+        "attack" : 7,
+        "defense" : 6,
+        "speed" : 6
+      },
+      "strength" : "MODERATE",
+      "ability" : {
+        "name" : "Confusion",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "OPPONENT_PREVIOUS_FIGHTER_FACTION",
+            "faction" : "Mage"
+          },
+          "effects" : [ {
+            "kind" : "RANDOMIZE_STANCE",
+            "target" : "OPPONENT"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-pirate-05",
+      "name" : "Test Pirate 5",
+      "faction" : "Pirate",
+      "stats" : {
+        "attack" : 6,
+        "defense" : 6,
+        "speed" : 5
+      },
+      "strength" : "STRONG",
+      "ability" : {
+        "name" : "Steadfast",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "ALWAYS"
+          },
+          "effects" : [ {
+            "kind" : "STANCE_LOCK"
+          }, {
+            "kind" : "SHIELD",
+            "charges" : 1,
+            "kinds" : [ "STANCE" ]
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-knight-01",
+      "name" : "Test Knight 1",
+      "faction" : "Knight",
+      "stats" : {
+        "attack" : 5,
+        "defense" : 5,
+        "speed" : 5
+      },
+      "strength" : "EXCEPTIONAL",
+      "ability" : {
+        "name" : "Spoiler",
+        "clauses" : [ {
+          "checkpoint" : "AFTER_STANCES",
+          "condition" : {
+            "kind" : "COUNTERED_BY_OPPONENT"
+          },
+          "effects" : [ {
+            "kind" : "CANCEL_COUNTER_BONUS",
+            "target" : "OPPONENT"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-knight-02",
+      "name" : "Test Knight 2",
+      "faction" : "Knight",
+      "stats" : {
+        "attack" : 8,
+        "defense" : 7,
+        "speed" : 6
+      },
+      "strength" : "WEAK",
+      "ability" : {
+        "name" : "Perfect Counter",
+        "clauses" : [ {
+          "checkpoint" : "AFTER_STANCES",
+          "condition" : {
+            "kind" : "COUNTERS_OPPONENT"
+          },
+          "effects" : [ {
+            "kind" : "COUNTER_BONUS_CHANGE",
+            "target" : "SELF",
+            "amount" : 2
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-knight-03",
+      "name" : "Test Knight 3",
+      "faction" : "Knight",
+      "stats" : {
+        "attack" : 7,
+        "defense" : 6,
+        "speed" : 6
+      },
+      "strength" : "MODERATE",
+      "ability" : {
+        "name" : "Riposte",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "ROSTER_FACTION_COUNT",
+            "faction" : "OWN_FACTION",
+            "comparison" : "AT_LEAST",
+            "count" : 3
+          },
+          "effects" : [ {
+            "kind" : "REDIRECT",
+            "charges" : 1,
+            "kinds" : [ "STAT", "POWER" ]
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-knight-04",
+      "name" : "Test Knight 4",
+      "faction" : "Knight",
+      "stats" : {
+        "attack" : 6,
+        "defense" : 6,
+        "speed" : 5
+      },
+      "strength" : "STRONG",
+      "ability" : {
+        "name" : "Dispel",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "ROSTER_DISTINCT_FACTIONS",
+            "comparison" : "AT_MOST",
+            "count" : 2
+          },
+          "effects" : [ {
+            "kind" : "SUPPRESS",
+            "scope" : "OPPONENT_MAGIC"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-knight-05",
+      "name" : "Test Knight 5",
+      "faction" : "Knight",
+      "stats" : {
+        "attack" : 5,
+        "defense" : 5,
+        "speed" : 5
+      },
+      "strength" : "EXCEPTIONAL",
+      "ability" : {
+        "name" : "Arcane Focus",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "OWN_MAGIC_COMMITTED",
+            "category" : "curse"
+          },
+          "effects" : [ {
+            "kind" : "AMPLIFY",
+            "scope" : "OWN_MAGIC",
+            "amount" : 1
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-mage-01",
+      "name" : "Test Mage 1",
+      "faction" : "Mage",
+      "stats" : {
+        "attack" : 8,
+        "defense" : 7,
+        "speed" : 6
+      },
+      "strength" : "WEAK",
+      "ability" : {
+        "name" : "Gamble",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "EVENT_TAG",
+            "tag" : "storm"
+          },
+          "effects" : [ {
+            "kind" : "RANDOM_ONE_OF",
+            "outcomes" : [ {
+              "kind" : "STAT_CHANGE",
+              "target" : "SELF",
+              "stat" : "ATTACK",
+              "amount" : 2
+            }, {
+              "kind" : "POWER_CHANGE",
+              "target" : "OPPONENT",
+              "amount" : -2
+            } ]
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-mage-02",
+      "name" : "Test Mage 2",
+      "faction" : "Mage",
+      "stats" : {
+        "attack" : 7,
+        "defense" : 6,
+        "speed" : 6
+      },
+      "strength" : "MODERATE",
+      "ability" : {
+        "name" : "Overdrive",
+        "clauses" : [ {
+          "checkpoint" : "AFTER_STATS",
+          "condition" : {
+            "kind" : "STAT_COMPARE",
+            "subject" : "OWN",
+            "stat" : "ATTACK",
+            "basis" : "CURRENT",
+            "comparison" : "AT_LEAST",
+            "value" : 8
+          },
+          "effects" : [ {
+            "kind" : "POWER_CHANGE",
+            "target" : "SELF",
+            "amount" : 2
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-mage-03",
+      "name" : "Test Mage 3",
+      "faction" : "Mage",
+      "stats" : {
+        "attack" : 6,
+        "defense" : 6,
+        "speed" : 5
+      },
+      "strength" : "STRONG",
+      "ability" : {
+        "name" : "Read The Flow",
+        "clauses" : [ {
+          "checkpoint" : "AFTER_STANCES",
+          "condition" : {
+            "kind" : "ANY_OF",
+            "conditions" : [ {
+              "kind" : "OWN_FINAL_STANCE",
+              "stance" : "SPEED"
+            }, {
+              "kind" : "OPPONENT_FINAL_STANCE",
+              "stance" : "ATTACK"
+            } ]
+          },
+          "effects" : [ {
+            "kind" : "POWER_CHANGE",
+            "target" : "SELF",
+            "amount" : 1
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-mage-04",
+      "name" : "Test Mage 4",
+      "faction" : "Mage",
+      "stats" : {
+        "attack" : 5,
+        "defense" : 5,
+        "speed" : 5
+      },
+      "strength" : "EXCEPTIONAL",
+      "ability" : {
+        "name" : "Weatherproof",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "EVENT_CATEGORY",
+            "category" : "weather"
+          },
+          "effects" : [ {
+            "kind" : "SUPPRESS",
+            "scope" : "EVENT",
+            "reach" : "OWN_FIGHTER"
+          } ]
+        } ]
+      }
+    }, {
+      "id" : "test-mage-05",
+      "name" : "Test Mage 5",
+      "faction" : "Mage",
+      "stats" : {
+        "attack" : 8,
+        "defense" : 7,
+        "speed" : 6
+      },
+      "strength" : "WEAK",
+      "ability" : {
+        "name" : "Veteran",
+        "clauses" : [ {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "NOT",
+            "condition" : {
+              "kind" : "PREVIOUS_OWN_FIGHTER_FACTION",
+              "faction" : "Pirate"
+            }
+          },
+          "effects" : [ {
+            "kind" : "STAT_CHANGE",
+            "target" : "OPPONENT",
+            "stat" : "DEFENSE",
+            "amount" : -1
+          } ]
+        }, {
+          "checkpoint" : "REVEAL",
+          "condition" : {
+            "kind" : "ALL_OF",
+            "conditions" : [ {
+              "kind" : "PREVIOUS_OWN_STANCE",
+              "stance" : "DEFENSE"
+            }, {
+              "kind" : "OWN_CONSECUTIVE_RESULTS",
+              "result" : "WON",
+              "comparison" : "AT_LEAST",
+              "count" : 1
+            } ]
+          },
+          "effects" : [ {
+            "kind" : "POWER_CHANGE",
+            "target" : "SELF",
+            "amount" : 1
+          } ]
+        } ]
+      }
+    } ],
+    "magic" : [ {
+      "id" : "test-flame",
+      "name" : "Test Flame",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 3
+        } ]
+      } ]
+    }, {
+      "id" : "test-fortress",
+      "name" : "Test Fortress",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : 3
+        } ]
+      } ]
+    }, {
+      "id" : "test-hex",
+      "name" : "Test Hex",
+      "category" : "curse",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "OPPONENT",
+          "stat" : "SPEED",
+          "amount" : -2
+        } ]
+      } ]
+    }, {
+      "id" : "test-ward",
+      "name" : "Test Ward",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "SHIELD",
+          "charges" : 1,
+          "kinds" : [ "STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER" ]
+        } ]
+      } ]
+    }, {
+      "id" : "test-snare",
+      "name" : "Test Snare",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "FORCE_STANCE",
+          "target" : "OPPONENT",
+          "stance" : "DEFENSE"
+        } ]
+      } ]
+    }, {
+      "id" : "test-shadow-rush",
+      "name" : "Test Shadow Rush",
+      "faction" : "Ninja",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "OWN_WINS",
+          "comparison" : "AT_MOST",
+          "count" : 1
+        },
+        "effects" : [ {
+          "kind" : "POWER_CHANGE",
+          "target" : "SELF",
+          "amount" : 3
+        } ]
+      } ]
+    }, {
+      "id" : "test-nullify",
+      "name" : "Test Nullify",
+      "unsuppressible" : true,
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_ABILITY"
+        } ]
+      } ]
+    }, {
+      "id" : "test-rally",
+      "name" : "Test Rally",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "OPPONENT_WINS",
+          "comparison" : "AT_LEAST",
+          "count" : 1
+        },
+        "effects" : [ {
+          "kind" : "AMPLIFY",
+          "scope" : "OWN_SYNERGIES",
+          "amount" : 1
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "SPEED",
+          "amount" : {
+            "base" : 1,
+            "perUnit" : 1,
+            "scale" : "OPPONENT_WINS"
+          }
+        } ]
+      } ]
+    }, {
+      "id" : "test-banner",
+      "name" : "Test Banner",
+      "faction" : "Knight",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_ROSTER_SYNERGIES"
+        }, {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_BATTLE_ORDER_SYNERGY"
+        } ]
+      } ]
+    }, {
+      "id" : "test-clear-sky",
+      "name" : "Test Clear Sky",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "EVENT_IS",
+          "event" : "test-storm"
+        },
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "EVENT",
+          "reach" : "DUEL"
+        } ]
+      } ]
+    } ],
+    "events" : [ {
+      "id" : "test-calm",
+      "name" : "Test Calm",
+      "category" : "weather",
+      "tags" : [ "calm" ],
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "POWER_CHANGE",
+          "target" : "ALL_FIGHTERS",
+          "amount" : {
+            "base" : 0,
+            "perUnit" : 1,
+            "scale" : "OWN_DISTINCT_FACTIONS"
+          }
+        } ]
+      } ]
+    }, {
+      "id" : "test-storm",
+      "name" : "Test Storm",
+      "category" : "weather",
+      "tags" : [ "storm" ],
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "OWN_SUBMITTED_STANCE",
+          "stance" : "SPEED"
+        },
+        "effects" : [ {
+          "kind" : "RANDOMIZE_STANCE",
+          "target" : "ALL_FIGHTERS"
+        } ]
+      }, {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "RANDOM_ONE_OF",
+          "outcomes" : [ {
+            "kind" : "STAT_CHANGE",
+            "target" : "ALL_FIGHTERS",
+            "stat" : "ATTACK",
+            "amount" : 1
+          }, {
+            "kind" : "STAT_CHANGE",
+            "target" : "ALL_FIGHTERS",
+            "stat" : "DEFENSE",
+            "amount" : 1
+          }, {
+            "kind" : "SWAP",
+            "target" : "ALL_FIGHTERS",
+            "first" : "ATTACK",
+            "second" : "SPEED"
+          } ]
+        } ]
+      } ]
+    }, {
+      "id" : "test-mirror",
+      "name" : "Test Mirror",
+      "category" : "special",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "COUNTER_CYCLE_REVERSE"
+        } ]
+      } ]
+    }, {
+      "id" : "test-hall",
+      "name" : "Test Hall",
+      "category" : "faction",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : {
+            "kind" : "FACTION_FIGHTERS",
+            "faction" : "Knight"
+          },
+          "stat" : "DEFENSE",
+          "amount" : 2
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : {
+            "kind" : "FACTION_FIGHTERS",
+            "faction" : "Mage"
+          },
+          "stat" : "SPEED",
+          "amount" : -1
+        } ]
+      }, {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "OWN_FIGHTER_FACTION",
+          "faction" : "Knight"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "ALL_FIGHTERS",
+          "stat" : "ATTACK",
+          "amount" : {
+            "base" : 0,
+            "perUnit" : 1,
+            "scale" : "OWN_ROSTER_FACTION_COUNT",
+            "faction" : "Knight"
+          }
+        } ]
+      } ]
+    }, {
+      "id" : "test-silence",
+      "name" : "Test Silence",
+      "category" : "special",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "ALL_MAGIC"
+        } ]
+      } ]
+    }, {
+      "id" : "test-quiet",
+      "name" : "Test Quiet",
+      "category" : "special",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "DUEL_NUMBER",
+          "comparison" : "AT_LEAST",
+          "number" : 3
+        },
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "ALL_ABILITIES"
+        } ]
+      } ]
+    }, {
+      "id" : "test-lone",
+      "name" : "Test Lone",
+      "category" : "special",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALWAYS"
+        },
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "ALL_SYNERGIES"
+        } ]
+      } ]
+    }, {
+      "id" : "test-twist",
+      "name" : "Test Twist",
+      "category" : "special",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALL_OF",
+          "conditions" : [ {
+            "kind" : "EVENT_IS",
+            "event" : "test-twist"
+          }, {
+            "kind" : "DUEL_NUMBER",
+            "comparison" : "AT_LEAST",
+            "number" : 2
+          } ]
+        },
+        "effects" : [ {
+          "kind" : "COUNTER_CYCLE_REVERSE"
+        } ]
+      }, {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "STAT_COMPARE",
+          "subject" : "OPPONENT",
+          "stat" : "DEFENSE",
+          "basis" : "BASE",
+          "comparison" : "MORE_THAN",
+          "value" : 6
+        },
+        "effects" : [ {
+          "kind" : "STAT_MULTIPLY",
+          "target" : "ALL_FIGHTERS",
+          "stat" : "ATTACK",
+          "factor" : "HALF"
+        } ]
+      } ]
+    } ],
+    "synergies" : [ {
+      "id" : "test-ninja-pack",
+      "name" : "Test Ninja Pack",
+      "kind" : "ROSTER_SYNERGY",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ALL_OF",
+          "conditions" : [ {
+            "kind" : "OWN_FIGHTER_FACTION",
+            "faction" : "Ninja"
+          }, {
+            "kind" : "ROSTER_FACTION_COUNT",
+            "faction" : "Ninja",
+            "comparison" : "AT_LEAST",
+            "count" : 2
+          } ]
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "SPEED",
+          "amount" : 1
+        } ]
+      } ]
+    }, {
+      "id" : "test-knight-line",
+      "name" : "Test Knight Line",
+      "kind" : "BATTLE_ORDER_SYNERGY",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_FIGHTER_FACTION",
+          "faction" : "Knight"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : {
+            "base" : 1,
+            "perUnit" : 1,
+            "scale" : "DUELS_PLAYED"
+          }
+        } ]
+      } ]
+    }, {
+      "id" : "test-mentors",
+      "name" : "Test Mentors",
+      "kind" : "ROSTER_SYNERGY",
+      "clauses" : [ {
+        "checkpoint" : "REVEAL",
+        "condition" : {
+          "kind" : "ROSTER_DISTINCT_FACTIONS",
+          "comparison" : "EXACTLY",
+          "count" : 2
+        },
+        "effects" : [ {
+          "kind" : "AMPLIFY",
+          "scope" : "OWN_ABILITY",
+          "amount" : 1
+        } ]
+      } ]
+    } ]
+  }
+}
