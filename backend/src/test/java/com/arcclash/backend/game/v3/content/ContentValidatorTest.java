@@ -288,8 +288,9 @@ class ContentValidatorTest {
     }
 
     /**
-     * Specification 8.3. Exactly 1 − C(21−k, 15) / C(21, 15); for k = 4 that is 1 − 136/54264 =
-     * 99.75 %, printed as 99.7 % here (the specification's table shows 99.8 %, rounded up).
+     * Specification 8.3. Exactly 1 − C(21−k, 15) / C(21, 15); for k = 4 that is 1 − 136/54264 ≈
+     * 99.749 %, printed as 99.7 % (the specification's table printed 99.8 % until its correction of
+     * 2026-12-07).
      */
     @Test
     void theOfferChanceMatchesTheSpecificationTable() {

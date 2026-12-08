@@ -133,18 +133,25 @@ All on a new local branch from the then-current base; nothing pushed or merged w
 Acceptance criteria 1–11 are covered by `DuelEngineV3ReferenceTest`, `DuelEngineV3EffectsTest`,
 `DuelEngineV3InteractionTest`, `DuelEngineV3InteractionMatrixTest`, `DuelEngineV3InvariantTest`,
 `MagicSuppressionCheckTest`, `SyntheticRulesetDuelTest`, `ContentValidatorTest`,
-`ContentDocumentsTest`, `RulesTextTest` and `ContractV3CodecTest` (146 new tests; 481 in all).
+`ContentDocumentsTest`, `RulesTextTest` and `ContractV3CodecTest`; the final review added
+`CategoryTraceabilityTest` (the 16 ability and 20 magic categories of specification 5.3 and 8.4),
+an event-side matrix covering `COUNTER_CYCLE_REVERSE` and an interception-order test (184 new tests;
+519 in all).
 
 Deviations and decisions made during implementation (no approved rule changed):
 
 - Order within one fighter's effects adds a last tie-break before the effect id: an original effect
   comes before a redirected one, so that two players using the same card never depend on the seat.
+- Interception meets every original effect of a phase before the effects redirected in it, so a
+  protection charge goes to an original effect first (this breaks the circular dependency between
+  the two fighters' protection and redirection; recorded in ADR-0007).
 - An event clause is evaluated fighter by fighter; its random choice is drawn separately for each
   fighter. Only the order of draws follows the seats; seat-swap tests replay the same draws in the
   swapped order.
 - The validator also refuses content that would resolve but mean nothing (an amount that is always 0,
   a scaled amount without a per-unit value, a card amplifying only itself) and requires at least three
   events per ruleset (the loser's choice of two events other than the one just active).
-- The chance table of specification 8.3 shows 99.8 % for four characters; the exact value is
-  1 − 136/54264 = 99.75 %, which the validator's warning prints as 99.7 %.
+- The chance table of specification 8.3 showed 99.8 % for four characters; the exact value is
+  1 − 136/54264 ≈ 99.749 %, which the validator's warning prints as 99.7 %. The specification's
+  table was corrected to 99.7 % on 2026-12-07 (numerical correction only, authorized by the owner).
 - Synergy structure (tiers, partner graph, pairs, chains) is validated with the synergy engine in E3.

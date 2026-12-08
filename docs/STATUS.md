@@ -1,12 +1,12 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-06 on `feature/e2-effect-engine` with `./mvnw clean verify`: 481 tests, all
+**Last verified:** 2026-12-07 on `feature/e2-effect-engine` with `./mvnw clean verify`: 519 tests, all
 passing (including the balance-simulation smoke and unit tests; the large baseline run is opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.6% of instructions, 89.3% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.6% of instructions, 89.5% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-06 on `feature/e2-effect-engine` (no frontend change; the 19
+**Frontend last verified:** 2026-12-07 on `feature/e2-effect-engine` (no frontend change; the 19
 full-stack tests ran against a backend built from that branch): format, lint, typecheck, 173 unit and
 component tests, production build, 12 preview and 19 full-stack Playwright tests, all passing. The full-stack tests run against the real
 backend and PostgreSQL, locally and in CI (`fullstack-e2e.yml`). 13 of them play complete Quick

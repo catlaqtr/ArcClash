@@ -648,7 +648,11 @@ set):
 
 | *k* characters of the faction | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| chance at least one is offered | 71.4 % | 92.9 % | 98.5 % | 99.8 % |
+| chance at least one is offered | 71.4 % | 92.9 % | 98.5 % | 99.7 % |
+
+The chance is 1 − C(21 − *k*, 15) / C(21, 15), rounded to one decimal. (Corrected 2026-12-07: the
+value for *k* = 4 was printed as 99.8 %; the exact value is 1 − 136/54264 ≈ 99.749 %. A numerical
+correction only; no rule changed.)
 
 Alternatives considered: (B) a deck rule of at least two universal magic cards: safe, but a deck
 restriction the brief did not ask for; keep it in reserve if playtests show frequent dead
