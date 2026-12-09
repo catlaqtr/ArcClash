@@ -72,7 +72,7 @@ frontend.
 - **Owner decisions:** none (Q-10 to Q-13, Q-24 and Q-25 approved); implementation authorized on
   2026-12-06.
 
-### E3 — Expanded roster and battle-order synergy engine · M · **done** (2026-12-07, awaiting review)
+### E3 — Expanded roster and battle-order synergy engine · M · **done** (2026-12-07; approved and merged 2026-12-09, PR #12)
 
 - **Scope:** three faction tiers; cross-faction roster synergies; same-faction and directed pairs;
   chains replacing pairs; the per-set history (fighters, final stances, results) that history
@@ -87,7 +87,7 @@ frontend.
   in the domain (`SynergyPreview`) and reaches views together with v3 matches in E4. Hidden-information
   tests for E3 cover the selection, previews and duel logs.
 
-### E4 — Practice mode: Duel Lab · M (moved up from position 6)
+### E4 — Practice mode: Duel Lab · M (moved up from position 6) · **done** (2026-12-08, local branch `feature/e4-practice-mode`, awaiting the owner's review)
 
 - **Scope:** the stateless Duel Lab request and its screen; the frontend's explanation timeline for
   every v3 step kind (reused by every later screen); content-addressed ruleset storage (the
@@ -99,6 +99,14 @@ frontend.
   counted; development matches pinned and marked; `prototype-2` unchanged; preview and full-stack
   Playwright.
 - **Owner decisions:** none (Q-15 and Q-17 approved).
+- **Result:** ADR-0009.
+  - Migration V7 adds the immutable `ruleset_documents` table and pins contract-v3 matches by hash.
+  - Development packs (`dev-*`) are loaded only when switched on locally.
+  - Contract-v3 development matches run through `ExpansionMatchFlow` with the CPU `dev-basic-v3`,
+    with submission-time magic refusals and the own synergy preview in views.
+  - The Duel Lab endpoint and screen; the v3 explanation timeline for all 35 step types.
+  - `prototype-2` stays the default, and `expansion-1` is not playable.
+  - Statistics read `statistics_matches`, which excludes development matches.
 
 ### E5 — Expanded content collection · XL, in waves
 
