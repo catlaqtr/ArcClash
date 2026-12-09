@@ -318,3 +318,14 @@ button.consumed,
 button.disabled {
   cursor: not-allowed;
 }
+
+/* Contract v3 (E4): the ability name; the full rules text is in the title and for screen readers. */
+.ability {
+  display: block;
+  font-size: 0.62em;
+  font-style: italic;
+  color: var(--mist-300);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

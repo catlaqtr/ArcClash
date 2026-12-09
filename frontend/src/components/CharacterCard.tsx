@@ -76,6 +76,12 @@ export function CharacterCard({
             <FactionEmblem faction={faction} size="1.35em" />
             {card.factions.join(' · ') || style.label}
           </span>
+          {card.ability != null && size !== 'sm' && (
+            <span className={styles.ability} title={card.ability.rulesText}>
+              {card.ability.name}
+              <span className="visually-hidden">: {card.ability.rulesText}</span>
+            </span>
+          )}
         </span>
         <span className={styles.stats}>
           {STAT_ORDER.map((stat) => (

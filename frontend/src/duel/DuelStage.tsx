@@ -22,7 +22,8 @@ import { STANCE_LABEL } from '../components/stances';
 import type { MagicLook } from '../art/magicTone';
 import { usePresentation, type ReplaySpeed } from '../settings/presentationSettings';
 import { stageAt, type Chip, type SideStage } from './stage';
-import { stepTimeline, type Beat } from './stepTimeline';
+import type { Beat } from './stepTimeline';
+import { timelineFor } from './stepTimelineV3';
 import { useReplay } from './useReplay';
 import styles from './DuelStage.module.css';
 
@@ -65,7 +66,7 @@ export function DuelStage({
 
   const beats = useMemo(
     () =>
-      stepTimeline(duel.steps, {
+      timelineFor(duel, {
         fighterName: (id) =>
           [duel.playerOne.fighter, duel.playerTwo.fighter].find((f) => f.id === id)?.name ?? id,
         sideLabel: (side) => (side === you ? 'You' : opponentLabel),
@@ -330,6 +331,10 @@ function ChipIcon({ chip }: { chip: Chip }) {
       return <DiceIcon className={styles.chipIcon} />;
     case 'counter':
       return <ArcSigil className={styles.chipIcon} size="1em" />;
+    case 'random':
+      return <DiceIcon className={styles.chipIcon} />;
+    case 'redirect':
+      return <SwapIcon className={styles.chipIcon} />;
     default:
       return <span className={styles.chipDot} />;
   }
@@ -471,6 +476,32 @@ function Spotlight({
         );
         break;
       }
+      case 'suppressed':
+        tone = 'shield';
+        content = <span className={styles.spotTitle}>Suppressed</span>;
+        break;
+      case 'random':
+        tone = 'stance';
+        content = (
+          <>
+            <DiceIcon className={styles.spotIcon} />
+            <span className={styles.spotTitle}>Random</span>
+          </>
+        );
+        break;
+      case 'redirect':
+        tone = 'swap';
+        content = (
+          <>
+            <SwapIcon className={styles.spotIcon} />
+            <span className={styles.spotTitle}>Redirect</span>
+          </>
+        );
+        break;
+      case 'transform':
+        tone = 'swap';
+        content = <span className={styles.spotTitle}>Transform</span>;
+        break;
       case 'base-power':
       case 'final-power':
         tone = 'power';

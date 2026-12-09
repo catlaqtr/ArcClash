@@ -6,24 +6,14 @@ import {
   type Stat,
   type Stats,
 } from '../api/schemas';
-import { STAT_NAME, STANCE_NAME, type Beat } from './stepTimeline';
+import { STAT_NAME, STANCE_NAME, type Beat, type ChipToneName } from './stepTimeline';
 
 /*
  * The presentation state after the first n beats: what each side shows at that moment. A pure
  * fold over the server's steps; every value is copied from a step, never derived from game rules.
  */
 
-export type ChipTone =
-  | 'up'
-  | 'down'
-  | 'swap'
-  | 'blocked'
-  | 'stance'
-  | 'cancel'
-  | 'shield'
-  | 'counter'
-  | 'power'
-  | 'floor';
+export type ChipTone = ChipToneName;
 
 export interface Chip {
   readonly key: string;
@@ -128,7 +118,12 @@ export function applyBeat(stage: Stage, beat: Beat, index: number): Stage {
   let winner = stage.winner;
   let tie = stage.tie;
   const fresh: Chip[] = [];
-  const chip = (side: PlayerSide, tone: ChipTone, text: string, source: Source | null) => {
+  const chip = (
+    side: PlayerSide,
+    tone: ChipTone,
+    text: string,
+    source: Pick<Source, 'name' | 'type'> | null,
+  ) => {
     const c: Chip = {
       key: `${index}-${fresh.length}`,
       side,
@@ -261,6 +256,43 @@ export function applyBeat(stage: Stage, beat: Beat, index: number): Stage {
         break;
       case 'WINNER_DECLARED':
         winner = step.winner;
+        break;
+    }
+  });
+
+  (beat.effects ?? []).forEach((effect) => {
+    switch (effect.kind) {
+      case 'chip':
+        chip(effect.side, effect.tone, effect.text, effect.source);
+        break;
+      case 'stat-set': {
+        const stats = sides[effect.side].stats;
+        const before = stats === null ? null : stats[KEY[effect.stat]];
+        update(effect.side, {
+          stats: stats === null ? null : { ...stats, [KEY[effect.stat]]: effect.value },
+          changes: {
+            ...sides[effect.side].changes,
+            [effect.stat]: before !== null && effect.value < before ? 'down' : 'up',
+          },
+        });
+        break;
+      }
+      case 'stat-delta': {
+        const stats = sides[effect.side].stats;
+        update(effect.side, {
+          stats:
+            stats === null
+              ? null
+              : { ...stats, [KEY[effect.stat]]: stats[KEY[effect.stat]] + effect.delta },
+          changes: {
+            ...sides[effect.side].changes,
+            [effect.stat]: effect.delta < 0 ? 'down' : 'up',
+          },
+        });
+        break;
+      }
+      case 'counter-withheld':
+        update(effect.side, { counterWithheld: true });
         break;
     }
   });

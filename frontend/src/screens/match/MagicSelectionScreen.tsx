@@ -10,6 +10,7 @@ import { PlaqueButton } from '../../components/Plaque';
 import { MAGIC_PICKS } from '../../draft/constants';
 import draft from '../../draft/Draft.module.css';
 import { RosterSynergies } from '../../draft/RosterSynergies';
+import { SynergyPreviewPanel } from '../../draft/SynergyPreviewPanel';
 import { RosterTray } from '../../draft/RosterTray';
 import { useMatchCommand } from '../../match/useMatchCommand';
 import page from '../page.module.css';
@@ -135,7 +136,16 @@ export function MagicSelectionScreen({ view }: { view: MatchView }) {
 
       <div className={draft.lower}>
         <RosterTray roster={view.roster.map((entry) => entry.character)} />
-        <RosterSynergies synergies={view.yourSynergies?.roster ?? []} />
+        {view.contract === 'V3' ? (
+          <SynergyPreviewPanel
+            preview={view.synergyPreview}
+            fighterName={(id) =>
+              view.roster.find((r) => r.character.id === id)?.character.name ?? id
+            }
+          />
+        ) : (
+          <RosterSynergies synergies={view.yourSynergies?.roster ?? []} />
+        )}
       </div>
     </div>
   );

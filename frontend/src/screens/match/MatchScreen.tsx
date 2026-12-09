@@ -92,6 +92,12 @@ function MatchLoader({
   const reconnecting = query.isError || (query.isFetching && query.failureCount > 0);
   return (
     <div className={styles.match}>
+      {query.data.development === true && (
+        <p className={styles.development} role="note" data-testid="development-badge">
+          <strong>Development match</strong> · ruleset {query.data.rulesetVersion} · provisional
+          test content, not final cards or balance · not counted in any statistics
+        </p>
+      )}
       {reconnecting && (
         <Notice
           tone="warning"

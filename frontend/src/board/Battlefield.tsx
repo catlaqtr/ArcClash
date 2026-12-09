@@ -69,6 +69,17 @@ export interface BattlefieldProps {
   readonly actions: ReactNode;
   /** Shown under the board: the demonstration note, the duels fought so far. */
   readonly footer?: ReactNode;
+  /**
+   * Contract v3: why the server would refuse a magic card with the current fighter and stance
+   * (from the server's own checks), or null when it is allowed. A refused card cannot be chosen.
+   */
+  readonly magicRefusal?: (magicId: string) => string | null;
+  /** Contract v3: the synergy preview, shown in place of the contract-v2 synergy pills. */
+  readonly synergyPanel?: ReactNode;
+  /** Contract v3: the synergies the server would select for a remaining fighter. */
+  readonly fighterSynergies?: (
+    characterId: string,
+  ) => readonly { id: string; name: string; text: string; type: string }[];
 }
 
 /**
@@ -95,6 +106,9 @@ export function Battlefield({
   locked,
   actions,
   footer,
+  magicRefusal,
+  synergyPanel,
+  fighterSynergies,
 }: BattlefieldProps) {
   // The event is announced when the board opens (once per duel: callers key the board by duel).
   const [banner, setBanner] = useState(event !== null);
@@ -116,7 +130,14 @@ export function Battlefield({
   const chosen = roster.find((entry) => entry.card.id === choice.fighter)?.card ?? null;
   const chosenMagic = magic.find((entry) => entry.card.id === choice.magic)?.card ?? null;
   const synergiesOf = (id: string) =>
-    synergies?.fighters.find((f) => f.characterId === id)?.synergies ?? [];
+    fighterSynergies !== undefined
+      ? fighterSynergies(id).map((s) => ({ id: s.id, name: s.name, type: s.type, text: s.text }))
+      : (synergies?.fighters.find((f) => f.characterId === id)?.synergies ?? []).map((s) => ({
+          id: s.id,
+          name: s.name,
+          type: s.type,
+          text: effectsText(s.effects),
+        }));
   const previous =
     synergies?.previousFighterId == null
       ? null
@@ -320,6 +341,7 @@ export function Battlefield({
             ))}
           </p>
         )}
+        {synergyPanel}
         <ul className={styles.roster}>
           {roster.map(({ card, played }) => {
             const applied = played ? [] : synergiesOf(card.id);
@@ -351,8 +373,9 @@ export function Battlefield({
                 {applied.length > 0 && (
                   <ul className={styles.chips} aria-label={`${card.name} synergies`}>
                     {applied.map((s) => (
-                      <li key={s.id} className={styles.chip} data-type={s.type}>
-                        <span className={styles.chipName}>{s.name}</span> {effectsText(s.effects)}
+                      <li key={s.id} className={styles.chip} data-type={s.type} title={s.text}>
+                        <span className={styles.chipName}>{s.name}</span>
+                        {fighterSynergies === undefined ? ` ${s.text}` : null}
                       </li>
                     ))}
                   </ul>
@@ -389,34 +412,43 @@ export function Battlefield({
             <p className={styles.previous}>No magic selected for this set.</p>
           ) : (
             <ul className={styles.magicHand}>
-              {magic.map(({ card, used }) => (
-                <li key={card.id}>
-                  <MagicCard
-                    card={card}
-                    {...magicLook(card.id)}
-                    size="sm"
-                    state={
-                      used
-                        ? 'used'
-                        : choice.magic === card.id
-                          ? 'selected'
-                          : locked
-                            ? 'disabled'
-                            : 'idle'
-                    }
-                    onSelect={
-                      used || locked
-                        ? undefined
-                        : () => {
-                            onChoice({
-                              ...choice,
-                              magic: choice.magic === card.id ? null : card.id,
-                            });
-                          }
-                    }
-                  />
-                </li>
-              ))}
+              {magic.map(({ card, used }) => {
+                const refusal = used ? null : (magicRefusal?.(card.id) ?? null);
+                const selected = choice.magic === card.id;
+                return (
+                  <li key={card.id}>
+                    <MagicCard
+                      card={card}
+                      {...magicLook(card.id)}
+                      size="sm"
+                      state={
+                        used
+                          ? 'used'
+                          : selected
+                            ? 'selected'
+                            : locked || refusal !== null
+                              ? 'disabled'
+                              : 'idle'
+                      }
+                      onSelect={
+                        used || locked || (refusal !== null && !selected)
+                          ? undefined
+                          : () => {
+                              onChoice({
+                                ...choice,
+                                magic: selected ? null : card.id,
+                              });
+                            }
+                      }
+                    />
+                    {refusal !== null && (
+                      <p className={styles.refusal} role={selected ? 'alert' : undefined}>
+                        {refusal}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

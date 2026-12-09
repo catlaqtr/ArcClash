@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import type { DevelopmentContent } from '../api/practiceSchemas';
 import type { Content } from '../api/schemas';
 import { useServices } from './servicesContext';
 
@@ -27,4 +28,20 @@ export function useContent() {
 export function useCounterBonus(rulesetVersion: string): number | null {
   const content = useContent();
   return content.data?.rulesetVersion === rulesetVersion ? content.data.counterBonus : null;
+}
+
+export const DEVELOPMENT_CONTENT_QUERY_KEY = ['development-content'] as const;
+
+/**
+ * E4: the local development packs, or null when the server has development content switched off
+ * (the default, and always in production). Any failure counts as unavailable.
+ */
+export function useDevelopmentContent() {
+  const services = useServices();
+  return useQuery<DevelopmentContent | null>({
+    queryKey: DEVELOPMENT_CONTENT_QUERY_KEY,
+    queryFn: async () => (await services.api.getDevelopmentContent?.()) ?? null,
+    staleTime: 60_000,
+    retry: false,
+  });
 }

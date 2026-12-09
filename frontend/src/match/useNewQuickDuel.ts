@@ -14,20 +14,24 @@ export function useNewQuickDuel() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const start = useCallback(async () => {
-    setCreating(true);
-    setError(null);
-    try {
-      const result = await createMatch(services.creation);
-      services.acceptView(result.view);
-      await navigate(`/match/${result.matchId}`);
-    } catch (failure) {
-      setError(
-        failure instanceof CreationError ? failure.message : 'The match could not be created.',
-      );
-      setCreating(false);
-    }
-  }, [services, navigate]);
+  /** @param developmentPack E4: a local development pack; absent for Standard content */
+  const start = useCallback(
+    async (developmentPack?: string) => {
+      setCreating(true);
+      setError(null);
+      try {
+        const result = await createMatch(services.creation, 'QUICK_DUEL', developmentPack);
+        services.acceptView(result.view);
+        await navigate(`/match/${result.matchId}`);
+      } catch (failure) {
+        setError(
+          failure instanceof CreationError ? failure.message : 'The match could not be created.',
+        );
+        setCreating(false);
+      }
+    },
+    [services, navigate],
+  );
 
   return { creating, error, start };
 }

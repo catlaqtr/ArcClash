@@ -90,3 +90,52 @@ describe('main menu', () => {
     expect(backend.matches.size).toBe(1);
   });
 });
+
+describe('main menu development entries', () => {
+  it('hides them when the server has development content off', async () => {
+    renderApp('/', services);
+    await screen.findByText('Server online · ruleset prototype-2');
+    expect(screen.queryByRole('button', { name: 'New development match' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Duel Lab' })).toBeNull();
+  });
+
+  it('creates a development match with the pack when it is on', async () => {
+    server.use(
+      http.get('*/api/development/content', () =>
+        HttpResponse.json({
+          packs: [
+            {
+              id: 'dev-e4-lab',
+              label: 'E4 lab fixtures',
+              description: 'Synthetic.',
+              rulesetVersion: 'dev-e4-lab',
+              contentHash: 'c'.repeat(64),
+              counterBonus: 4,
+              factions: [],
+              characters: [],
+              magic: [],
+              events: [],
+              synergies: [],
+              deck: { characterIds: [], magicIds: [] },
+              warnings: 0,
+            },
+          ],
+        }),
+      ),
+    );
+    const { router } = renderApp('/', services);
+
+    expect(await screen.findByRole('link', { name: 'Duel Lab' })).toHaveAttribute(
+      'href',
+      '/practice/duel-lab',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'New development match' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/match\//);
+    });
+    expect(JSON.parse(backend.creationRequests[0]!.body)).toEqual({
+      mode: 'QUICK_DUEL',
+      developmentPack: 'dev-e4-lab',
+    });
+  });
+});

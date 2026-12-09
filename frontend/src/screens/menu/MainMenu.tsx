@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import type { Card } from '../../api/schemas';
 import { useServices } from '../../app/servicesContext';
-import { useContent } from '../../app/useContent';
+import { useContent, useDevelopmentContent } from '../../app/useContent';
 import { FACTION_ORDER } from '../../art/factions';
 import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
 import { useNewQuickDuel } from '../../match/useNewQuickDuel';
@@ -35,6 +35,8 @@ function showcase(characters: readonly Card[]): Card[] {
 export function MainMenu() {
   const services = useServices();
   const content = useContent();
+  const development = useDevelopmentContent();
+  const developmentPack = development.data?.packs[0] ?? null;
   const creation = useNewQuickDuel();
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
@@ -127,6 +129,26 @@ export function MainMenu() {
       >
         {creation.creating ? 'Creating the match…' : 'New Quick Duel'}
       </PlaqueButton>
+      {developmentPack !== null && (
+        <section className={styles.development} aria-labelledby="development-title">
+          <h2 id="development-title" className={styles.developmentTitle}>
+            Development content
+          </h2>
+          <p className={styles.developmentNote}>
+            {developmentPack.label}: provisional test cards for local testing, not final game
+            content. Development matches never count in statistics.
+          </p>
+          <PlaqueButton
+            disabled={creation.creating || recovering}
+            onClick={() => {
+              void creation.start(developmentPack.id);
+            }}
+          >
+            New development match
+          </PlaqueButton>
+          <PlaqueLink to="/practice/duel-lab">Duel Lab</PlaqueLink>
+        </section>
+      )}
       {resumable !== null && (
         <PlaqueLink to={`/match/${resumable.matchId}`} size="lg">
           Continue

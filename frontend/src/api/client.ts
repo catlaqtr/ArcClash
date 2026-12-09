@@ -2,6 +2,13 @@ import type { z } from 'zod';
 
 import { ApiError } from './errors';
 import {
+  DevelopmentContentSchema,
+  DuelLabResultSchema,
+  type DevelopmentContent,
+  type DuelLabRequest,
+  type DuelLabResult,
+} from './practiceSchemas';
+import {
   ContentSchema,
   CreateMatchResponseSchema,
   MatchViewSchema,
@@ -42,9 +49,19 @@ export interface CreatedMatch {
   readonly response: CreateMatchResponse;
 }
 
+/** The body of POST /api/matches: Standard content, or a local development pack (E4). */
+export interface CreateMatchBody {
+  readonly mode: MatchMode;
+  readonly developmentPack?: string;
+}
+
 export interface ApiClient {
   getContent(): Promise<Content>;
-  createMatch(body: { mode: MatchMode }, idempotencyKey: string): Promise<CreatedMatch>;
+  createMatch(body: CreateMatchBody, idempotencyKey: string): Promise<CreatedMatch>;
+  /** E4: the enabled development packs, or null when development content is switched off. */
+  getDevelopmentContent?(): Promise<DevelopmentContent | null>;
+  /** E4: resolves one configured duel on the real engine; stores nothing. */
+  duelLab?(request: DuelLabRequest): Promise<DuelLabResult>;
   getView(matchId: string, token: string): Promise<MatchView>;
   sendCommand(matchId: string, token: string, command: MatchCommand): Promise<MatchView>;
 }
@@ -163,6 +180,23 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
         idempotencyKey,
       });
       return { status: status === 201 ? 201 : 200, response: data };
+    },
+    async getDevelopmentContent() {
+      try {
+        return (await request('GET', '/api/development/content', DevelopmentContentSchema)).data;
+      } catch (error) {
+        if (
+          error instanceof ApiError &&
+          error.failure.kind === 'problem' &&
+          error.failure.status === 404
+        ) {
+          return null;
+        }
+        throw error;
+      }
+    },
+    async duelLab(body) {
+      return (await request('POST', '/api/practice/duel-lab', DuelLabResultSchema, { body })).data;
     },
     async getView(matchId, token) {
       return (await request('GET', matchPath(matchId), MatchViewSchema, { token })).data;
