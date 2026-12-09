@@ -14,6 +14,7 @@ import com.arcclash.backend.game.v3.model.SourceDefinition;
 import com.arcclash.backend.game.v3.model.SourceKind;
 import com.arcclash.backend.game.v3.model.StatBasis;
 import com.arcclash.backend.game.v3.model.Subject;
+import com.arcclash.backend.game.v3.model.SynergyShape;
 import com.arcclash.backend.game.v3.model.Target;
 
 import java.util.ArrayList;
@@ -53,6 +54,42 @@ public final class RulesText {
             sentences.add("Cannot be suppressed.");
         }
         return String.join(" ", sentences);
+    }
+
+    /**
+     * The rules text of a synergy of a ruleset: when the synergy rules select it (specification 9 and
+     * 10), then the text of its clauses. A chain names the pair it replaces only if the ruleset has
+     * that pair; otherwise nothing is replaced and the chain simply applies, as the synergy rules
+     * select it. A synergy without structure gets the text of its clauses only.
+     */
+    public static String of(ContentRuleset ruleset, SourceDefinition synergy) {
+        SynergyShape shape = ruleset.shapeOf(synergy.id()).orElse(null);
+        if (shape == null) {
+            return of(synergy);
+        }
+        String when = switch (shape) {
+            case SynergyShape.FactionTier t -> t.faction() + " tier " + t.tier() + ": with "
+                    + (t.tier().minimumCount() == t.tier().maximumCount() ? (t.tier() == SynergyShape.Tier.I ? "exactly " : "")
+                    + t.tier().minimumCount() : t.tier().minimumCount() + " or " + t.tier().maximumCount())
+                    + " " + t.faction() + " fighters drafted this set (played ones included), for your " + t.faction()
+                    + " fighter.";
+            case SynergyShape.Partnership p -> p.first() + " and " + p.second()
+                    + " partnership: with at least two of each drafted this set (played ones included), for your "
+                    + p.beneficiary() + " fighter.";
+            case SynergyShape.Pair p -> "Battle order " + p.from() + " → " + p.to() + ": when your fighter of the"
+                    + " previous duel of this set was " + article(p.from()) + " and this one is "
+                    + article(p.to()) + ", whatever the result.";
+            case SynergyShape.Chain c -> "Chain " + c.first() + " → " + c.second() + " → " + c.third()
+                    + ": when your fighters of the two previous duels of this set and this one follow this order,"
+                    + " whatever the results."
+                    + (ruleset.synergyShapes().containsValue(c.replacedPair())
+                    ? " Replaces the " + c.second() + " → " + c.third() + " pair." : "");
+        };
+        return when + " " + of(synergy);
+    }
+
+    private static String article(String faction) {
+        return ("AEIOU".indexOf(faction.charAt(0)) >= 0 ? "an " : "a ") + faction;
     }
 
     /** The rules text of a character: its ability's name and text. */

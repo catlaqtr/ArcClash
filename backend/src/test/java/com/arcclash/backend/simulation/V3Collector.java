@@ -1,0 +1,268 @@
+package com.arcclash.backend.simulation;
+
+import com.arcclash.backend.game.duel.PlayerSide;
+import com.arcclash.backend.game.v3.content.CharacterCard;
+import com.arcclash.backend.game.v3.engine.EffectOutcome;
+import com.arcclash.backend.game.v3.engine.EffectRecord;
+import com.arcclash.backend.game.v3.engine.FighterResultV3;
+import com.arcclash.backend.game.v3.engine.ResolutionV3;
+import com.arcclash.backend.game.v3.engine.SideSetup;
+import com.arcclash.backend.game.v3.engine.StepV3;
+import com.arcclash.backend.game.v3.model.PartnershipMap;
+import com.arcclash.backend.game.v3.model.SourceKind;
+import com.arcclash.backend.game.v3.model.SynergyShape;
+import com.arcclash.backend.game.v3.synergy.ShapedSynergy;
+import com.arcclash.backend.game.v3.synergy.SynergySelection;
+import com.arcclash.backend.simulation.Metrics.ClusterTally;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Turns one simulated contract-v3 set into metric observations. Keys are plain strings (the
+ * {@link Metrics} store is shared with the prototype harness); the report reads them back by the
+ * same constants. Synergy observations are per <em>side-duel</em>: one side's committed fighter in
+ * one duel.
+ */
+final class V3Collector {
+
+    // Ratios (cluster-robust estimates).
+    static final String SET_SEAT_ONE = "set: seat 1 wins";
+    static final String SET_INITIAL_MARKER = "set: initial marker holder wins";
+    static final String SET_STRATEGY = "set: strategy ";
+    static final String SET_DECK = "set: deck ";
+    static final String SET_PROFILE = "set: roster ";
+    static final String DUEL_SEAT_ONE = "duel: seat 1 wins";
+    static final String DUEL_MARKER = "duel: marker holder wins";
+    static final String DUEL_FACTION = "duel: faction ";
+    static final String DUEL_SYNERGY_COUNT = "duel: synergies ";
+    static final String DUEL_COUNTER_WIN = "duel: sole counter bonus wins";
+    static final String DUEL_MAGIC_USED = "duel: magic committed";
+    static final String DUEL_WITH_MAGIC_WINS = "duel: side with magic wins";
+    static final String DUEL_CHOOSER_WINS = "duel: event chooser wins";
+    static final String SYNERGY_WIN = "synergy wins: ";
+    static final String MAGIC_WIN = "magic wins: ";
+    static final String DECISIVE_SYNERGIES = "decisive: own synergies";
+    static final String DECISIVE_MAGIC = "decisive: own magic";
+
+    // Counts.
+    static final String DUELS_PER_SET = "duels per set";
+    static final String FACTION_OFFERED = "faction offered";
+    static final String FACTION_DRAFTED = "faction drafted";
+    static final String FACTION_PLAYED = "faction played";
+    static final String ROSTER_PROFILE = "roster profile";
+    static final String ROSTER_PARTNERSHIP = "roster partnership";
+    static final String SYNERGY_SELECTED = "synergy selected";
+    static final String SYNERGY_APPLIED = "synergy applied";
+    static final String SYNERGY_SUPPRESSED = "synergy suppressed";
+    static final String SYNERGY_ID = "synergy id";
+    static final String CHAIN_REPLACED_PAIR = "chain replaced its pair";
+    static final String STACK_SYNERGIES = "synergies per fighter";
+    static final String TIE_BREAK = "tie-break";
+    static final String COUNTER = "counter";
+    static final String CYCLE = "counter cycle";
+    static final String MAGIC_COMMITTED = "magic committed";
+    static final String MAGIC_SUPPRESSED = "magic suppressed";
+    static final String EVENT_ACTIVE = "event active";
+    static final String EVENT_CHOSEN = "event chosen";
+    static final String EVENT_OFFERED = "event offered";
+    static final String POWER_FINAL = "final power";
+    static final String POWER_MARGIN = "power margin";
+    static final String COUNTERFACTUAL_NOT_REPLAYABLE = "counterfactual not replayable";
+
+    // Moments and maxima.
+    static final String M_POWER_WINNER = "power: winner";
+    static final String M_POWER_LOSER = "power: loser";
+    static final String M_POWER_MARGIN = "power: margin";
+    static final String M_EFFECTS_ON_FIGHTER = "applied effects on a fighter";
+    static final String M_SOURCES_APPLIED = "own sources with an applied effect";
+    static final String M_DUELS = "duels per set";
+
+    /** The synergy types, in report order. */
+    static final List<String> SYNERGY_TYPES = List.of("tier I", "tier II", "tier III", "partnership",
+            "pair same-faction", "pair cross-faction", "chain 1-faction", "chain 2-faction", "chain 3-faction");
+
+    private V3Collector() {
+    }
+
+    static String type(SynergyShape shape) {
+        return switch (shape) {
+            case SynergyShape.FactionTier tier -> "tier " + tier.tier().name();
+            case SynergyShape.Partnership ignored -> "partnership";
+            case SynergyShape.Pair pair -> pair.sameFaction() ? "pair same-faction" : "pair cross-faction";
+            case SynergyShape.Chain chain -> "chain " + chain.distinctFactions() + "-faction";
+        };
+    }
+
+    /** The faction counts of a roster, largest first: {@code 2+2+1}. */
+    static String profile(List<String> factions) {
+        Map<String, Integer> counts = new TreeMap<>();
+        factions.forEach(faction -> counts.merge(faction, 1, Integer::sum));
+        List<Integer> sizes = new ArrayList<>(counts.values());
+        sizes.sort((a, b) -> b - a);
+        return String.join("+", sizes.stream().map(String::valueOf).toList());
+    }
+
+    static void collect(V3QuickDuel.Game game, V3SimulationRunner.Pairing pairing, ClusterTally tally) {
+        tally.games++;
+        PlayerSide winner = game.winner();
+        tally.hit(SET_SEAT_ONE, winner == PlayerSide.PLAYER_ONE);
+        tally.hit(SET_INITIAL_MARKER, winner == game.initialPriorityHolder());
+        tally.count(DUELS_PER_SET, String.valueOf(game.duels().size()));
+        tally.observe(M_DUELS, game.duels().size());
+        if (!pairing.selfPlay()) {
+            String first = pairing.first().id();
+            PlayerSide firstSeat = game.strategies().playerOne().equals(first) ? PlayerSide.PLAYER_ONE
+                    : PlayerSide.PLAYER_TWO;
+            tally.hit(SET_STRATEGY + first, winner == firstSeat);
+        }
+
+        for (PlayerSide side : PlayerSide.values()) {
+            boolean won = winner == side;
+            V3QuickDuel.SeatRecord seat = game.seat(game.seats(), side);
+            tally.hit(SET_DECK + game.seat(game.decks(), side).archetype(), won);
+            List<String> factions = seat.roster().stream().map(CharacterCard::faction).toList();
+            String profile = profile(factions);
+            tally.count(ROSTER_PROFILE, profile);
+            tally.hit(SET_PROFILE + profile, won);
+            tally.count(ROSTER_PARTNERSHIP, partnership(factions));
+            seat.offers().forEach(offer -> offer.forEach(card -> tally.count(FACTION_OFFERED, card.faction())));
+            factions.forEach(faction -> tally.count(FACTION_DRAFTED, faction));
+        }
+
+        for (V3QuickDuel.DuelRecord duel : game.duels()) {
+            duel(duel, tally);
+        }
+    }
+
+    /** Whether the roster's two factions with two or more fighters are partners (only then one qualifies). */
+    private static String partnership(List<String> factions) {
+        Map<String, Integer> counts = new TreeMap<>();
+        factions.forEach(faction -> counts.merge(faction, 1, Integer::sum));
+        List<String> twoOrMore = counts.entrySet().stream().filter(e -> e.getValue() >= 2).map(Map.Entry::getKey)
+                .toList();
+        if (twoOrMore.size() < 2) {
+            return "fewer than two factions with two fighters";
+        }
+        PartnershipMap map = PartnershipMap.EXPANSION_1;
+        return map.arePartners(twoOrMore.get(0), twoOrMore.get(1)) ? "partnership qualifies"
+                : "two factions with two fighters, not partners";
+    }
+
+    private static void duel(V3QuickDuel.DuelRecord duel, ClusterTally tally) {
+        ResolutionV3 resolution = duel.resolution();
+        PlayerSide winner = resolution.winner();
+        tally.hit(DUEL_SEAT_ONE, winner == PlayerSide.PLAYER_ONE);
+        tally.hit(DUEL_MARKER, winner == duel.priorityHolder());
+        tally.count(TIE_BREAK, resolution.tieBreak().name());
+        tally.count(CYCLE, resolution.counterCycleReversed() ? "reversed" : "normal");
+        tally.count(EVENT_ACTIVE, duel.event().id());
+        if (duel.chooser() != null) {
+            tally.hit(DUEL_CHOOSER_WINS, winner == duel.chooser());
+            tally.count(EVENT_CHOSEN, duel.event().id());
+            duel.offered().forEach(event -> tally.count(EVENT_OFFERED, event.id()));
+        }
+
+        List<PlayerSide> bonus = resolution.steps().stream().filter(StepV3.CounterBonusApplied.class::isInstance)
+                .map(step -> ((StepV3.CounterBonusApplied) step).side()).toList();
+        long withheld = resolution.steps().stream().filter(StepV3.CounterBonusWithheld.class::isInstance).count();
+        if (bonus.size() == 1) {
+            tally.count(COUNTER, withheld > 0 ? "one bonus applied, one withheld" : "one side's counter bonus applied");
+            tally.hit(DUEL_COUNTER_WIN, bonus.getFirst() == winner);
+        } else if (bonus.size() > 1) {
+            tally.count(COUNTER, "both sides' counter bonuses applied");
+        } else {
+            tally.count(COUNTER, withheld > 0 ? "counter bonus withheld (cancelled)" : "no counter");
+        }
+
+        FighterResultV3 won = resolution.side(winner);
+        FighterResultV3 lost = resolution.side(winner.opponent());
+        tally.observe(M_POWER_WINNER, won.power());
+        tally.observe(M_POWER_LOSER, lost.power());
+        tally.observe(M_POWER_MARGIN, won.power() - lost.power());
+        tally.max(M_POWER_WINNER, won.power());
+        tally.max(M_POWER_MARGIN, won.power() - lost.power());
+        for (FighterResultV3 fighter : List.of(won, lost)) {
+            tally.count(POWER_FINAL, String.format(Locale.ROOT, "%03d", fighter.power()));
+        }
+        tally.count(POWER_MARGIN, String.format(Locale.ROOT, "%03d", won.power() - lost.power()));
+
+        for (PlayerSide side : PlayerSide.values()) {
+            side(duel, side, tally);
+        }
+    }
+
+    private static void side(V3QuickDuel.DuelRecord duel, PlayerSide side, ClusterTally tally) {
+        ResolutionV3 resolution = duel.resolution();
+        boolean won = resolution.winner() == side;
+        SideSetup setup = side == PlayerSide.PLAYER_ONE ? duel.sides().playerOne() : duel.sides().playerTwo();
+        SynergySelection selection = side == PlayerSide.PLAYER_ONE ? duel.selections().playerOne()
+                : duel.selections().playerTwo();
+        String faction = setup.fighter().faction();
+        tally.count(FACTION_PLAYED, faction);
+        tally.hit(DUEL_FACTION + faction, won);
+
+        List<ShapedSynergy> active = selection.active();
+        tally.count(STACK_SYNERGIES, String.valueOf(active.size()));
+        tally.hit(DUEL_SYNERGY_COUNT + active.size(), won);
+        for (ShapedSynergy synergy : active) {
+            String type = type(synergy.shape());
+            tally.count(SYNERGY_SELECTED, type);
+            tally.count(SYNERGY_ID, synergy.id());
+            tally.hit(SYNERGY_WIN + type, won);
+            boolean applied = resolution.effects().stream().anyMatch(record -> record.source().id().equals(synergy.id())
+                    && record.source().controller() == side && record.outcome() == EffectOutcome.APPLIED);
+            boolean suppressed = resolution.steps().stream().anyMatch(step -> step instanceof StepV3.SourceSuppressed s
+                    && s.target().id().equals(synergy.id()) && s.target().controller() == side);
+            if (applied) {
+                tally.count(SYNERGY_APPLIED, type);
+            }
+            if (suppressed) {
+                tally.count(SYNERGY_SUPPRESSED, type);
+            }
+        }
+        selection.replacedPair().ifPresent(pair -> tally.count(CHAIN_REPLACED_PAIR, type(pair.shape())));
+
+        long onFighter = resolution.effects().stream().filter(record -> record.target() == side
+                && record.outcome() == EffectOutcome.APPLIED).count();
+        long sources = resolution.effects().stream().filter(record -> record.controller() == side
+                && record.outcome() == EffectOutcome.APPLIED).map(EffectRecord::source).distinct().count();
+        tally.observe(M_EFFECTS_ON_FIGHTER, onFighter);
+        tally.observe(M_SOURCES_APPLIED, sources);
+        tally.max(M_EFFECTS_ON_FIGHTER, onFighter);
+        tally.max(M_SOURCES_APPLIED, sources);
+
+        tally.hit(DUEL_MAGIC_USED, setup.magic() != null);
+        if (setup.magic() != null) {
+            String id = setup.magic().id();
+            tally.count(MAGIC_COMMITTED, id);
+            tally.hit(MAGIC_WIN + id, won);
+            tally.hit(DUEL_WITH_MAGIC_WINS, won);
+            boolean suppressed = resolution.steps().stream().anyMatch(step -> step instanceof StepV3.SourceSuppressed s
+                    && s.target().kind() == SourceKind.MAGIC && s.target().controller() == side);
+            if (suppressed) {
+                tally.count(MAGIC_SUPPRESSED, id);
+            }
+        }
+
+        counterfactual(tally, DECISIVE_SYNERGIES, "own synergies", duel.withoutSynergies().get(side),
+                resolution.winner());
+        counterfactual(tally, DECISIVE_MAGIC, "own magic", duel.withoutMagic().get(side), resolution.winner());
+    }
+
+    /** Replayable counterfactuals count towards the decisive rate; the others are counted apart. */
+    private static void counterfactual(ClusterTally tally, String decisive, String label,
+                                       V3Counterfactual.Outcome outcome, PlayerSide winner) {
+        if (outcome == null) {
+            return;
+        }
+        if (outcome.replayable()) {
+            tally.hit(decisive, outcome.winner() != winner);
+        } else {
+            tally.count(COUNTERFACTUAL_NOT_REPLAYABLE, label);
+        }
+    }
+}

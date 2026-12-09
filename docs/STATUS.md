@@ -1,12 +1,12 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-07 on `feature/e2-effect-engine` with `./mvnw clean verify`: 519 tests, all
-passing (including the balance-simulation smoke and unit tests; the large baseline run is opt-in).
+**Last verified:** 2026-12-07 on `feature/e3-synergy-engine` with `./mvnw clean verify`: 591 tests, all
+passing (including the smoke and unit tests of both simulation harnesses; large runs are opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.6% of instructions, 89.5% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.6% of instructions, 89.3% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-07 on `feature/e2-effect-engine` (no frontend change; the 19
+**Frontend last verified:** 2026-12-07 on `feature/e3-synergy-engine` (no frontend change; the 19
 full-stack tests ran against a backend built from that branch): format, lint, typecheck, 173 unit and
 component tests, production build, 12 preview and 19 full-stack Playwright tests, all passing. The full-stack tests run against the real
 backend and PostgreSQL, locally and in CI (`fullstack-e2e.yml`). 13 of them play complete Quick
@@ -80,7 +80,7 @@ on demonstration data.
 | Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests |
 | Full-stack end-to-end CI | Done | `.github/workflows/fullstack-e2e.yml`, same triggers: PostgreSQL from `compose.yaml` (throwaway password per run), the backend jar on :8081 as run from source, and every `fullstack` Playwright test through the dev server: match creation and complete Quick Duels, so a change to either side cannot silently break browser gameplay |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
-| Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md` |
+| Balance simulation | Done (measurement only) | Test-scope CPU-vs-CPU harness on the real domain with mirrored seeds and cluster-robust intervals; opt-in large runs; smoke run in CI (`docs/simulation.md`). Baseline: `docs/balance/prototype-2-baseline.md`. **Harness v2** (E3): contract v3 and the expansion synergy rules on synthetic content, opt-in `ExpansionSimulation`, smoke run `V3SimulationTest`; synthetic results are never balance evidence |
 | Local Docker stack | Done (local development only) | `docker compose --profile app up --build`: PostgreSQL, the backend image and the frontend production build (`vite preview`, strict CSP, `/api` proxied), every port on `127.0.0.1` only (PostgreSQL included, since 2026-12-05), non-root containers, restarted with Docker unless stopped on purpose. Verified 2026-12-05: images build (also from a simulated Git for Windows checkout), Flyway migrates, 12 preview Playwright tests pass against the frontend container, and 6 full-stack tests pass against the backend container (through the dev server, whose harness page the production build omits). Rebuilt and verified again 2026-12-05 with F3–F8: the existing database volume and its matches were kept; 11 complete-game and 12 preview Playwright tests pass against the frontend and backend containers; a complete Quick Duel was played in the browser, with a backend container restart mid-match |
 | Deployment | Not started | |
 
@@ -172,5 +172,6 @@ stay PROVISIONAL until their content wave is approved.
 |---|---|
 | E0 Merge PR #10, playtesting | Done (merged 2026-12-06); human playtesting continues |
 | E1 Specification and architecture review | Done (2026-12-06) |
-| E2 Expanded effect engine (contract v3), content as data, format 3 | Done at engine level (2026-12-06, local branch `feature/e2-effect-engine`, awaiting the owner's review): `DuelEngineV3` with every effect kind and condition of specification 6 and the rules of section 7; the content format, `ContentValidator`, generated rules text and content hash; stored format 3 (`ContractV3Codec`); a synthetic test ruleset. `prototype-1` and `prototype-2` unchanged and pinned by golden files (the `prototype-2` file captured before any engine change). **Nothing playable uses it:** no ruleset, API, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0006, ADR-0007 and `docs/content-format.md` |
-| E3–E16 | Not started; each starts only on the owner's authorization |
+| E2 Expanded effect engine (contract v3), content as data, format 3 | Done at engine level (2026-12-06; approved and merged into `main` 2026-12-07, PR #11): `DuelEngineV3` with every effect kind and condition of specification 6 and the rules of section 7; the content format, `ContentValidator`, generated rules text and content hash; stored format 3 (`ContractV3Codec`); a synthetic test ruleset. `prototype-1` and `prototype-2` unchanged and pinned by golden files (the `prototype-2` file captured before any engine change). **Nothing playable uses it:** no ruleset, API, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0006, ADR-0007 and `docs/content-format.md` |
+| E3 Expanded roster and battle-order synergy engine | Done at engine level (2026-12-07, local branch `feature/e3-synergy-engine`, awaiting the owner's review): synergy structure as data (tiers I–III, partnership sides, directed pairs, chains); `SynergyEngine` selects each side's synergies from its own roster and set history, a chain replacing its pair, and `DuelEngineV3` resolves them unchanged; the approved 24-partnership map as a checked constant; development and complete-expansion validation; owner-only previews in the domain; simulation harness v2. Final review done 2026-12-07 (chain rules text and counterfactual replay fixed; E3 plan, section 7). **Nothing playable uses it:** no API, view, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0008, `docs/content-format.md`, `docs/simulation.md` |
+| E4–E16 | Not started; each starts only on the owner's authorization |

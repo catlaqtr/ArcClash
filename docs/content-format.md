@@ -61,6 +61,7 @@ no id of its own: it takes its character's id. An id is never reused for a diffe
   "tags": ["weather"],             // optional; read only by EVENT_TAG
   "unsuppressible": true,          // optional, rare; listed in every validation report
   "kind": "ROSTER_SYNERGY",        // synergies only: ROSTER_SYNERGY or BATTLE_ORDER_SYNERGY
+  "synergy": { ... },              // synergies only, optional: the structure (see "Synergy structure")
   "clauses": [ ... ]               // at least one
 }
 ```
@@ -156,10 +157,66 @@ conditions above. They read the resolved duels of the current set; nothing persi
 No condition can read the opponent's unrevealed roster, draft, magic selection or deck, or any random
 outcome; such names are refused with that reason.
 
+## Synergy structure
+
+A synergy's `synergy` object says where it belongs; the synergy rules (`game.v3.synergy.SynergyEngine`,
+ADR-0008) select by it, and `DuelEngineV3` resolves the selected sources like any other. A synergy
+without it is never selected (E2 test content); it is a warning in development content and an error
+in a complete expansion.
+
+```jsonc
+{"type": "FACTION_TIER", "faction": "Ninja", "tier": "II"}                          // ROSTER_SYNERGY
+{"type": "PARTNERSHIP", "factions": ["Ninja", "Pirate"], "beneficiary": "Pirate"}   // ROSTER_SYNERGY
+{"type": "PAIR", "order": ["Ninja", "Pirate"]}                                      // BATTLE_ORDER_SYNERGY
+{"type": "CHAIN", "order": ["Ninja", "Pirate", "Ninja"]}                            // BATTLE_ORDER_SYNERGY
+```
+
+- **Tiers:** content names the tier; the thresholds are rules, not content: tier I with exactly 2
+  drafted fighters of the faction, II with 3 or 4, III with 5. Only that one tier applies, to the
+  owner's committed fighter of that faction; consumed fighters count. Any other field (for example a
+  `minimum`) is refused.
+- **Partnerships:** one entry per side. The two factions are written in alphabetical order whatever
+  the author wrote; `beneficiary` is one of them and the only faction that gets this entry's effects.
+  It applies when the drafted roster holds at least two fighters of each faction, and stacks with the
+  tier.
+- **Pairs:** directed, from the own fighter of the previous duel of the set to the committed one,
+  whatever the previous result. A cross-faction pair follows a partnership of the approved map.
+- **Chains:** the own fighters of the two previous duels of the set and the committed one, in order;
+  one, two or three distinct factions. A chain replaces the pair of its last two factions (if that pair
+  exists). Battle-order effects last the current duel only.
+- **One synergy per place:** two synergies with the same structure are an error.
+- **Counting:** a complete expansion has 144 logical synergies in 168 entries, because each of the 24
+  partnerships is written as two entries, one per beneficiary (ADR-0008).
+- **Rules text:** `RulesText.of(ruleset, synergy)` states when the synergy is selected; a chain names
+  the pair it replaces only if the ruleset has that pair.
+
 ## Checking content
 
 - `ContentValidator.validate(ruleset)` — errors make the content unusable, warnings never block; the
-  report also lists every unsuppressible source.
+  report also lists every unsuppressible source. It treats the ruleset as **development content**:
+  synergy gaps are allowed.
+- `ContentValidator.validateComplete(ruleset, PartnershipMap.EXPANSION_1)` — the same checks for a
+  **complete expansion**: missing structure and anything outside the approved map become errors,
+  and the counts below are required.
+
+| Code | Development | Complete | Meaning |
+|---|---|---|---|
+| `SYNERGY_KIND` | error | error | the structure's kind (roster or battle order) differs from the entry's `kind` |
+| `UNKNOWN_FACTION` | error | error | a structure names a faction no character has |
+| `SYNERGY_PLACE` | error | error | two synergies with the same structure |
+| `SYNERGY_UNSTRUCTURED` | warning | error | no `synergy` object, so it is never selected |
+| `PARTNERSHIP_NOT_APPROVED` | warning | error | the two factions are not partners in the approved map |
+| `PAIR_NOT_PARTNERS` | warning | error | a cross-faction pair between factions that are not partners |
+| `CHAIN_REPEATS_PAIR` | warning | warning | a chain with exactly the clauses of the pair it replaces |
+| `CHAIN_NOT_STRONGER` | warning | warning | a chain whose printed helpful amounts do not exceed its pair's (a heuristic, never a balance result) |
+| `COMPLETE_FACTIONS` | – | error | not exactly the twelve factions of the map |
+| `MISSING_TIER` | – | error | a faction without all of tiers I, II and III |
+| `PARTNERSHIP_COUNT`, `MISSING_PARTNERSHIP`, `PARTNER_COUNT` | – | error | not the 24 partnerships with both sides, four partners per faction |
+| `PAIR_COUNT` | – | error | not 12 same-faction and 48 directed cross-faction pairs |
+| `CHAIN_COUNT` | – | error | not exactly 24 chains |
+| `CHAIN_COVERAGE` | – | warning | a faction takes part in fewer than two chains |
+
+  Static validation proves structure, never balance.
 - `ContentValidator.validateDeck(ruleset, deck)` — 21 characters and 8 magic cards, no repeats, every
   id in the ruleset; warnings for faction magic without or with few characters of its faction and for
   fewer than two universal magic cards.

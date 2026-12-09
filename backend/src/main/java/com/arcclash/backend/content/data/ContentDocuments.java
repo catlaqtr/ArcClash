@@ -16,6 +16,7 @@ import com.arcclash.backend.game.v3.model.EffectSpec;
 import com.arcclash.backend.game.v3.model.InterceptKind;
 import com.arcclash.backend.game.v3.model.SourceDefinition;
 import com.arcclash.backend.game.v3.model.SourceKind;
+import com.arcclash.backend.game.v3.model.SynergyShape;
 import com.arcclash.backend.game.v3.model.StatBasis;
 import com.arcclash.backend.game.v3.model.Subject;
 import com.arcclash.backend.game.v3.model.Target;
@@ -35,6 +36,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -105,11 +107,23 @@ public final class ContentDocuments {
             throw new ContentFormatException("$.contentFormat", "unsupported content format " + format
                     + " (this build reads " + CONTENT_FORMAT + ")");
         }
+        List<CharacterCard> characters = document.list("characters", ContentDocuments::character);
+        List<SourceDefinition> magic = document.list("magic", node -> source(node, SourceKind.MAGIC));
+        List<SourceDefinition> events = document.list("events", node -> source(node, SourceKind.EVENT));
+        List<SynergyEntry> entries = document.list("synergies", ContentDocuments::synergy);
+        List<SourceDefinition> synergies = new ArrayList<>();
+        Map<String, SynergyShape> shapes = new LinkedHashMap<>();
+        for (SynergyEntry entry : entries) {
+            synergies.add(entry.source());
+            if (entry.shape() != null) {
+                shapes.put(entry.source().id(), entry.shape());
+            }
+        }
         return document.build(() -> new ContentRuleset(document.text("version"), document.integer("counterBonus"),
-                document.list("characters", ContentDocuments::character),
-                document.list("magic", node -> source(node, SourceKind.MAGIC)),
-                document.list("events", node -> source(node, SourceKind.EVENT)),
-                document.list("synergies", ContentDocuments::synergy)));
+                characters, magic, events, synergies, shapes));
+    }
+
+    private record SynergyEntry(SourceDefinition source, SynergyShape shape) {
     }
 
     private static CharacterCard character(Node node) {
@@ -130,13 +144,65 @@ public final class ContentDocuments {
         return sourceBody(node, characterId, SourceKind.CHARACTER_ABILITY, null);
     }
 
-    private static SourceDefinition synergy(Node node) {
-        node.fields("id", "name", "kind", "category", "tags", "unsuppressible", "clauses");
+    private static SynergyEntry synergy(Node node) {
+        node.fields("id", "name", "kind", "synergy", "category", "tags", "unsuppressible", "clauses");
         SourceKind kind = node.enumeration("kind", SourceKind.class);
         if (kind != SourceKind.ROSTER_SYNERGY && kind != SourceKind.BATTLE_ORDER_SYNERGY) {
             throw new ContentFormatException(node.path + ".kind", "a synergy is ROSTER_SYNERGY or BATTLE_ORDER_SYNERGY");
         }
-        return sourceBody(node, node.text("id"), kind, null);
+        SynergyShape shape = node.has("synergy") ? shape(node.object("synergy")) : null;
+        return new SynergyEntry(sourceBody(node, node.text("id"), kind, null), shape);
+    }
+
+    /** The optional structure of a synergy (specification 9 and 10). */
+    private static SynergyShape shape(Node node) {
+        String type = node.text("type");
+        return switch (type) {
+            case "FACTION_TIER" -> {
+                node.fields("type", "faction", "tier");
+                yield node.build(() -> new SynergyShape.FactionTier(node.text("faction"),
+                        node.enumeration("tier", SynergyShape.Tier.class)));
+            }
+            case "PARTNERSHIP" -> {
+                node.fields("type", "factions", "beneficiary");
+                List<String> factions = factions(node, 2);
+                yield node.build(() -> new SynergyShape.Partnership(factions.get(0), factions.get(1),
+                        node.text("beneficiary")));
+            }
+            case "PAIR" -> {
+                node.fields("type", "order");
+                List<String> order = order(node, 2);
+                yield node.build(() -> new SynergyShape.Pair(order.get(0), order.get(1)));
+            }
+            case "CHAIN" -> {
+                node.fields("type", "order");
+                List<String> order = order(node, 3);
+                yield node.build(() -> new SynergyShape.Chain(order.get(0), order.get(1), order.get(2)));
+            }
+            default -> throw new ContentFormatException(node.path + ".type", "'" + type
+                    + "' is not one of [FACTION_TIER, PARTNERSHIP, PAIR, CHAIN]");
+        };
+    }
+
+    private static List<String> factions(Node node, int size) {
+        return names(node, "factions", size);
+    }
+
+    private static List<String> order(Node node, int size) {
+        return names(node, "order", size);
+    }
+
+    private static List<String> names(Node node, String field, int size) {
+        Node list = node.child(field);
+        list.requireArray();
+        if (list.json.size() != size) {
+            throw new ContentFormatException(list.path, "expected exactly " + size + " factions");
+        }
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            names.add(list.element(i).asText());
+        }
+        return names;
     }
 
     private static SourceDefinition source(Node node, SourceKind kind) {
@@ -502,8 +568,36 @@ public final class ContentDocuments {
         }
         writeSources(root.putArray("magic"), ruleset.magic(), false);
         writeSources(root.putArray("events"), ruleset.events(), false);
-        writeSources(root.putArray("synergies"), ruleset.synergies(), true);
+        ArrayNode synergies = root.putArray("synergies");
+        for (SourceDefinition synergy : ruleset.synergies()) {
+            writeSource(synergies.addObject(), synergy, true, true, ruleset.shapeOf(synergy.id()).orElse(null));
+        }
         return root;
+    }
+
+    private static ObjectNode writeShape(SynergyShape shape) {
+        ObjectNode node = NODES.objectNode();
+        node.put("type", shape.type());
+        switch (shape) {
+            case SynergyShape.FactionTier tier -> {
+                node.put("faction", tier.faction());
+                node.put("tier", tier.tier().name());
+            }
+            case SynergyShape.Partnership partnership -> {
+                ArrayNode factions = node.putArray("factions");
+                partnership.factions().forEach(factions::add);
+                node.put("beneficiary", partnership.beneficiary());
+            }
+            case SynergyShape.Pair pair -> {
+                ArrayNode order = node.putArray("order");
+                pair.factions().forEach(order::add);
+            }
+            case SynergyShape.Chain chain -> {
+                ArrayNode order = node.putArray("order");
+                chain.factions().forEach(order::add);
+            }
+        }
+        return node;
     }
 
     private static void writeSources(ArrayNode array, List<SourceDefinition> sources, boolean withKind) {
@@ -513,12 +607,20 @@ public final class ContentDocuments {
     }
 
     private static void writeSource(ObjectNode node, SourceDefinition source, boolean withId, boolean withKind) {
+        writeSource(node, source, withId, withKind, null);
+    }
+
+    private static void writeSource(ObjectNode node, SourceDefinition source, boolean withId, boolean withKind,
+                                    SynergyShape shape) {
         if (withId) {
             node.put("id", source.id());
         }
         node.put("name", source.name());
         if (withKind) {
             node.put("kind", source.kind().name());
+        }
+        if (shape != null) {
+            node.set("synergy", writeShape(shape));
         }
         if (source.faction() != null) {
             node.put("faction", source.faction());
