@@ -59,6 +59,12 @@ class ContentApiAcceptanceTest {
     @Autowired
     private TransactionTemplate transactions;
     @Autowired
+    private com.arcclash.backend.ruleset.development.DevelopmentContent development;
+    @Autowired
+    private com.arcclash.backend.ruleset.RulesetDocumentStore rulesets;
+    @Autowired
+    private com.arcclash.backend.match.snapshot.ContractV3Codec v3Codec;
+    @Autowired
     private Clock clock;
 
     private HttpApiClient api;
@@ -117,7 +123,7 @@ class ContentApiAcceptanceTest {
     @Test
     void anExistingMatchKeepsItsPinnedContentAfterTheCurrentContentChanged() {
         MatchCreationService olderContent = new MatchCreationService(matches, participants, store, progression, modes,
-                tokens, codec, transactions, clock, StarterContent.PROTOTYPE_1);
+                tokens, codec, transactions, clock, StarterContent.PROTOTYPE_1, development, rulesets, v3Codec);
         CreatedMatch created = olderContent.create(MatchMode.QUICK_DUEL, null);
         Player player = new Player(created.matchId(), created.participantToken());
 

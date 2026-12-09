@@ -1,6 +1,7 @@
 package com.arcclash.backend.match.view;
 
 import com.arcclash.backend.content.ContentView.BattleOrderSynergyView;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.arcclash.backend.content.ContentView.EffectView;
 import com.arcclash.backend.content.ContentView.TierView;
 import com.arcclash.backend.game.duel.PlayerSide;
@@ -31,6 +32,13 @@ import java.util.UUID;
  * @param duels       revealed results of every resolved duel, oldest first
  * @param winner      match winner once complete
  * @param version     increases on every change; useful to detect stale views
+ * @param contract    resolution contract of the pinned ruleset: {@code V2} or {@code V3}
+ * @param development played with local development content (never counted in statistics)
+ * @param rulesetHash content hash of the pinned ruleset document (contract v3), else {@code null}
+ * @param synergyPreview contract v3: the caller's own synergy preview, from the caller's own roster
+ *                    and own history only; {@code null} for contract v2 (see {@code yourSynergies})
+ * @param magicChecks contract v3, while the caller must submit: for each own unused magic card, own
+ *                    remaining fighter and stance, whether the submission rules would refuse it
  */
 public record MatchView(
         UUID matchId,
@@ -52,7 +60,12 @@ public record MatchView(
         OpponentView opponent,
         List<DuelResultView> duels,
         PlayerSide winner,
-        long version
+        long version,
+        String contract,
+        boolean development,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String rulesetHash,
+        @JsonInclude(JsonInclude.Include.NON_NULL) SynergyPreviewView synergyPreview,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<MagicCheckView> magicChecks
 ) {
 
     public enum AwaitingAction {
@@ -62,10 +75,27 @@ public record MatchView(
     public record ScoreView(int yourDuelWins, int opponentDuelWins, int yourSetWins, int opponentSetWins) {
     }
 
-    public record CardView(String id, String name, List<String> factions, int attack, int defense, int speed) {
+    /** @param ability contract v3: the character's ability (name and generated rules text), else {@code null} */
+    public record CardView(String id, String name, List<String> factions, int attack, int defense, int speed,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) AbilityView ability) {
+        public CardView(String id, String name, List<String> factions, int attack, int defense, int speed) {
+            this(id, name, factions, attack, defense, speed, null);
+        }
     }
 
-    public record MagicCardView(String id, String name, String description) {
+    public record AbilityView(String name, String rulesText) {
+    }
+
+    /**
+     * @param faction        contract v3: faction magic only fighters of this faction may use, else {@code null}
+     * @param unsuppressible contract v3: the card cannot be suppressed
+     */
+    public record MagicCardView(String id, String name, String description,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String faction,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) Boolean unsuppressible) {
+        public MagicCardView(String id, String name, String description) {
+            this(id, name, description, null, null);
+        }
     }
 
     public record EventView(String id, String name, String description) {
@@ -139,8 +169,82 @@ public record MatchView(
                                StatsView finalStats, int finalPower, int counterBonus, int directPowerModifier) {
     }
 
-    /** @param steps the ordered explanation log stored at resolution */
+    /**
+     * @param steps    the ordered explanation log stored at resolution, in the step vocabulary of
+     *                 {@code contract} (docs/api.md)
+     * @param contract {@code V3}; omitted for contract v2, so v2 results keep their shape
+     */
     public record DuelResultView(int setNumber, int duelNumber, EventView event, PlayerSide winner, TieBreak tieBreak,
-                                 DuelSideView playerOne, DuelSideView playerTwo, JsonNode steps) {
+                                 DuelSideView playerOne, DuelSideView playerTwo, JsonNode steps,
+                                 @JsonInclude(JsonInclude.Include.NON_NULL) String contract) {
+    }
+
+    // --- contract v3 (E4) -----------------------------------------------------------------------
+
+    /**
+     * One synergy of the pinned ruleset as the preview shows it.
+     *
+     * @param structure {@code FACTION_TIER}, {@code PARTNERSHIP}, {@code PAIR} or {@code CHAIN}
+     * @param factions  the factions the structure names, in its order
+     * @param tier      tiers only: {@code I}, {@code II} or {@code III}
+     * @param beneficiary partnership sides only: the faction that gets this side's effects
+     * @param rulesText when it is selected and what it does (generated from the structure)
+     */
+    public record SynergyInfoView(String id, String name, String kind, String structure, List<String> factions,
+                                  String tier, String beneficiary, String rulesText) {
+    }
+
+    /**
+     * @param count         drafted fighters of the faction this set (played ones included)
+     * @param activeTier    the one tier reached ({@code I}, {@code II}, {@code III}) or {@code null}
+     * @param nextTierAt    the drafted count of the next tier, or {@code null}
+     * @param activeSynergy the ruleset's synergy for the reached tier, if it has one
+     */
+    public record FactionTierView(String faction, int count, String activeTier, Integer nextTierAt,
+                                  SynergyInfoView activeSynergy) {
+    }
+
+    /**
+     * A partnership side of the ruleset that involves a faction of the caller's roster.
+     *
+     * @param counts drafted fighters of each of the two factions, in {@code synergy.factions} order
+     * @param active the roster holds at least two of each: the side applies to its beneficiary's fighters
+     */
+    public record PartnershipOptionView(SynergyInfoView synergy, List<Integer> counts, boolean active) {
+    }
+
+    /**
+     * What one remaining own fighter would get if committed in the next duel (the synergy rules the
+     * server resolves with), before conditions, suppression or amplification of that duel.
+     */
+    public record FighterPreviewView(String characterId, SynergyInfoView tier, SynergyInfoView partnership,
+                                     SynergyInfoView battleOrder, SynergyInfoView replacedPair) {
+    }
+
+    /**
+     * A pair or chain still reachable this set with the caller's remaining fighters.
+     *
+     * @param matched      how many of its factions the caller's latest duels of this set already
+     *                     played, in order (0, 1 or 2)
+     * @param replacesPair chains only: the pair it replaces when it applies, if the ruleset has it
+     */
+    public record BattleOrderOptionView(SynergyInfoView synergy, int matched, SynergyInfoView replacesPair) {
+    }
+
+    /**
+     * The caller's own synergy preview (expansion specification 9.4 and 10). Built only from the
+     * caller's own drafted roster, own history and own remaining fighters; the opponent's synergies
+     * appear only in resolved duels, where they applied.
+     */
+    public record SynergyPreviewView(List<FactionTierView> factions, List<SynergyInfoView> rosterSynergies,
+                                     List<PartnershipOptionView> partnerships, List<String> previousFactions,
+                                     List<FighterPreviewView> nextDuel, List<BattleOrderOptionView> battleOrder) {
+    }
+
+    /**
+     * @param refusal the rule violation code the server would answer with
+     *                ({@code magic-faction-mismatch}, {@code magic-suppressed-by-event}), or {@code null}
+     */
+    public record MagicCheckView(String magicId, String characterId, Stance stance, String refusal) {
     }
 }

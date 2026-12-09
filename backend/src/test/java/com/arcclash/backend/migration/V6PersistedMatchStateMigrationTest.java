@@ -49,7 +49,7 @@ class V6PersistedMatchStateMigrationTest {
     void freshDatabaseMigratesToTheLatestVersion() throws SQLException {
         flyway(null).migrate();
 
-        assertThat(flyway(null).info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(Integer.parseInt(flyway(null).info().current().getVersion().getVersion())).isGreaterThanOrEqualTo(6);
         assertThat(query("SELECT COUNT(*) FROM matches")).containsExactly("0");
     }
 

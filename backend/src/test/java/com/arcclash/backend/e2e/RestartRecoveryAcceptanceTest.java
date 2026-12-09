@@ -45,7 +45,7 @@ class RestartRecoveryAcceptanceTest {
      *                        Test-only: replaces the {@code newMatchContent} bean definition, so no
      *                        property or runtime flag is involved.
      */
-    private static ConfigurableApplicationContext startApplication(StarterContent newMatchContent) {
+    private static ConfigurableApplicationContext startApplication(StarterContent newMatchContent, String... arguments) {
         SpringApplicationBuilder builder = new SpringApplicationBuilder(BackendApplication.class);
         if (newMatchContent != null) {
             builder.initializers(context -> context.addBeanFactoryPostProcessor(beanFactory -> {
@@ -56,11 +56,13 @@ class RestartRecoveryAcceptanceTest {
             }));
         }
         // Command-line arguments outrank application.properties (builder properties would not).
-        return builder.run(
+        List<String> all = new ArrayList<>(List.of(
                 "--server.port=0",
                 "--spring.datasource.url=" + POSTGRES.getJdbcUrl(),
                 "--spring.datasource.username=" + POSTGRES.getUsername(),
-                "--spring.datasource.password=" + POSTGRES.getPassword());
+                "--spring.datasource.password=" + POSTGRES.getPassword()));
+        all.addAll(List.of(arguments));
+        return builder.run(all.toArray(String[]::new));
     }
 
     private static HttpApiClient client(ConfigurableApplicationContext application) {
@@ -91,6 +93,56 @@ class RestartRecoveryAcceptanceTest {
                         "armor-shatter", "time-snare", "winters-grasp");
         assertThat(query("SELECT resolution::text FROM match_duels WHERE match_id = ?", player.matchId()))
                 .noneMatch(json -> json.contains("SYNERGY"));
+    }
+
+    /**
+     * A development match (contract v3) continues from its stored, hash-verified ruleset document
+     * after a restart, even when the restarted instance has development content switched off: the
+     * pack on disk only matters when a match is created.
+     */
+    @Test
+    void aDevelopmentMatchContinuesFromItsStoredDocumentAfterARestart() {
+        Random random = new Random(13);
+        Player player;
+        JsonNode beforeRestart;
+        try (ConfigurableApplicationContext first = startApplication(null, "--arcclash.development-content.enabled=true")) {
+            HttpApiClient api = client(first);
+            var created = api.send("POST", "/api/matches", null,
+                    java.util.Map.of("mode", "QUICK_DUEL", "developmentPack", "dev-e4-lab"), java.util.Map.of());
+            assertThat(created.status()).as(created.raw()).isEqualTo(201);
+            player = new Player(UUID.fromString(created.body().get("matchId").asString()),
+                    created.body().get("participantToken").asString());
+            JsonNode view = api.view(player).body();
+            while (view.get("duels").isEmpty() || view.get("awaiting").asString().equals("YOUR_DRAFT_PICK")) {
+                Command command = ExpansionDevelopmentAcceptanceTest.nextCommand(view, random);
+                view = api.command(player, command.action(), command.body()).body();
+            }
+            beforeRestart = api.view(player).body();
+        }
+
+        try (ConfigurableApplicationContext second = startApplication()) {
+            HttpApiClient api = client(second);
+            assertThat(api.send("GET", "/api/development/content", null, null, java.util.Map.of()).status())
+                    .as("development content is off on this instance").isEqualTo(404);
+            JsonNode view = api.view(player).body();
+            assertThat(view).as("identical state after restart").isEqualTo(beforeRestart);
+            while (!view.get("awaiting").asString().equals("NOTHING")) {
+                Command command = ExpansionDevelopmentAcceptanceTest.nextCommand(view, random);
+                var response = api.command(player, command.action(), command.body());
+                assertThat(response.status()).as(response.raw()).isEqualTo(200);
+                view = response.body();
+            }
+            assertThat(view.get("status").asString()).isEqualTo("MATCH_COMPLETE");
+            assertThat(view.get("contract").asString()).isEqualTo("V3");
+        }
+        List<String> versions = new ArrayList<>();
+        versions.addAll(query("SELECT deck_snapshot ->> 'formatVersion' FROM match_participants WHERE match_id = ?",
+                player.matchId()));
+        versions.addAll(query("SELECT resolution ->> 'formatVersion' FROM match_duels WHERE match_id = ?",
+                player.matchId()));
+        assertThat(versions).hasSizeGreaterThan(4).containsOnly("3");
+        assertThat(query("SELECT ruleset_snapshot::text FROM matches WHERE id = ?", player.matchId()))
+                .containsExactly((String) null);
     }
 
     /** Every stored document of the match (ruleset, both decks, every resolution) has this format version. */

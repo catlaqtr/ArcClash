@@ -33,6 +33,8 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/arcclash
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Local play offers development content (expansion specification 13.5); never in a deployment.
+      ARCCLASH_DEVELOPMENT_CONTENT_ENABLED: "true"
     ports:
       - "127.0.0.1:8081:8081"
     depends_on:

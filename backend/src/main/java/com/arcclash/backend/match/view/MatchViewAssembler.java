@@ -51,12 +51,17 @@ import java.util.List;
 @Component
 public class MatchViewAssembler {
     private final GameSnapshotCodec codec;
+    private final ExpansionViewAssembler expansion;
 
-    public MatchViewAssembler(GameSnapshotCodec codec) {
+    public MatchViewAssembler(GameSnapshotCodec codec, ExpansionViewAssembler expansion) {
         this.codec = codec;
+        this.expansion = expansion;
     }
 
     public MatchView assemble(MatchState state, PlayerSide viewer) {
+        if (state.isExpansion()) {
+            return expansion.assemble(state, viewer);
+        }
         PlayerSide opponent = viewer.opponent();
         MatchStatus status = state.match().getStatus();
         int set = state.currentSetNumber();
@@ -90,7 +95,12 @@ public class MatchViewAssembler {
                 opponent(state, opponent, set, status),
                 duelResults(state),
                 state.match().getWinnerSide(),
-                state.match().getVersion());
+                state.match().getVersion(),
+                "V2",
+                false,
+                null,
+                null,
+                List.of());
     }
 
     private static AwaitingAction awaiting(MatchStatus status) {
@@ -220,7 +230,7 @@ public class MatchViewAssembler {
                     duel.getTieBreak(),
                     side(state, PlayerSide.PLAYER_ONE, document.playerOne()),
                     side(state, PlayerSide.PLAYER_TWO, document.playerTwo()),
-                    codec.readTree(duel.getResolution()).get("steps")));
+                    codec.readTree(duel.getResolution()).get("steps"), null));
         }
         return results;
     }

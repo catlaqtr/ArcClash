@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
@@ -19,7 +20,14 @@ public final class MatchRequests {
     private MatchRequests() {
     }
 
-    public record CreateMatchRequest(@NotNull MatchMode mode) {
+    /**
+     * @param developmentPack absent for Standard content; the id of a local development pack
+     *                        ({@code GET /api/development/content}) for a development match
+     */
+    public record CreateMatchRequest(@NotNull MatchMode mode, @Size(max = 40) String developmentPack) {
+        public CreateMatchRequest(MatchMode mode) {
+            this(mode, null);
+        }
     }
 
     public record DraftPickRequest(@Min(1) int setNumber, @Min(1) @Max(5) int pickNumber,

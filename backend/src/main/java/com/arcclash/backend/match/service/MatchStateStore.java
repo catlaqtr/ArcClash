@@ -21,7 +21,13 @@ import com.arcclash.backend.match.repository.MatchMagicSelectionRepository;
 import com.arcclash.backend.match.repository.MatchParticipantRepository;
 import com.arcclash.backend.match.repository.MatchRepository;
 import com.arcclash.backend.match.repository.MatchSetRepository;
+import com.arcclash.backend.match.snapshot.ContractV3Codec;
 import com.arcclash.backend.match.snapshot.GameSnapshotCodec;
+import com.arcclash.backend.ruleset.RulesetDocumentStore;
+import com.arcclash.backend.game.ruleset.Ruleset;
+import com.arcclash.backend.game.v3.content.ContentDeck;
+import com.arcclash.backend.game.v3.content.ContentRuleset;
+import com.arcclash.backend.game.v3.synergy.SynergyCatalog;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -42,12 +48,14 @@ public class MatchStateStore {
     private final MatchDuelRepository duels;
     private final MatchDuelSubmissionRepository submissions;
     private final GameSnapshotCodec codec;
+    private final ContractV3Codec v3Codec;
+    private final RulesetDocumentStore rulesets;
 
     public MatchStateStore(MatchRepository matches, MatchParticipantRepository participants, MatchSetRepository sets,
                            MatchDraftOfferRepository offers, MatchDraftPickRepository picks,
                            MatchMagicSelectionRepository magic, MatchEventOfferRepository eventOffers,
                            MatchDuelRepository duels, MatchDuelSubmissionRepository submissions,
-                           GameSnapshotCodec codec) {
+                           GameSnapshotCodec codec, ContractV3Codec v3Codec, RulesetDocumentStore rulesets) {
         this.matches = matches;
         this.participants = participants;
         this.sets = sets;
@@ -58,19 +66,28 @@ public class MatchStateStore {
         this.duels = duels;
         this.submissions = submissions;
         this.codec = codec;
+        this.v3Codec = v3Codec;
+        this.rulesets = rulesets;
     }
 
     /** Loads every row of the match. The caller already holds the match row (locked for commands). */
     public MatchState load(MatchEntity match) {
         Map<PlayerSide, MatchParticipantEntity> bySeat = new EnumMap<>(PlayerSide.class);
-        Map<PlayerSide, Deck> decks = new EnumMap<>(PlayerSide.class);
         for (MatchParticipantEntity participant : participants.findAllByMatchId(match.getId())) {
             if (bySeat.put(participant.getSeat(), participant) != null) {
                 throw new MatchDataCorruptionException("duplicate seat in match " + match.getId());
             }
-            decks.put(participant.getSeat(), codec.readDeck(participant.getDeckSnapshot()));
         }
-        return new MatchState(match, codec.readRuleset(match.getRulesetSnapshot()), bySeat, decks,
+        Ruleset ruleset = null;
+        ExpansionContent expansion = null;
+        Map<PlayerSide, Deck> decks = new EnumMap<>(PlayerSide.class);
+        if (match.getRulesetHash() == null) {
+            ruleset = codec.readRuleset(match.getRulesetSnapshot());
+            bySeat.forEach((seat, participant) -> decks.put(seat, codec.readDeck(participant.getDeckSnapshot())));
+        } else {
+            expansion = expansionContent(match, bySeat);
+        }
+        return new MatchState(match, ruleset, expansion, bySeat, decks,
                 sets.findAllByMatchIdOrderBySetNumberAsc(match.getId()),
                 offers.findAllByMatchIdOrderBySetNumberAscPickNumberAscOptionNumberAsc(match.getId()),
                 picks.findAllByMatchIdOrderBySetNumberAscPickNumberAsc(match.getId()),
@@ -78,6 +95,30 @@ public class MatchStateStore {
                 eventOffers.findAllByMatchIdOrderBySetNumberAscDuelNumberAscOptionNumberAsc(match.getId()),
                 duels.findAllByMatchIdOrderBySetNumberAscDuelNumberAsc(match.getId()),
                 submissions.findAllByMatchId(match.getId()));
+    }
+
+    /**
+     * The verified ruleset document a contract-v3 match pins and both format-3 decks, each of which
+     * must name exactly that ruleset version and content hash.
+     */
+    private ExpansionContent expansionContent(MatchEntity match, Map<PlayerSide, MatchParticipantEntity> bySeat) {
+        String hash = match.getRulesetHash();
+        ContentRuleset ruleset = rulesets.load(hash);
+        if (!ruleset.version().equals(match.getRulesetVersion())) {
+            throw new MatchDataCorruptionException("match " + match.getId() + " names another ruleset version than its document");
+        }
+        Map<PlayerSide, ContentDeck> decks = new EnumMap<>(PlayerSide.class);
+        bySeat.forEach((seat, participant) -> {
+            if (ContractV3Codec.formatVersionOf(participant.getDeckSnapshot()) != ContractV3Codec.FORMAT_VERSION_3) {
+                throw new MatchDataCorruptionException("match " + match.getId() + " has a deck of another format");
+            }
+            ContractV3Codec.StoredDeck deck = v3Codec.readDeck(participant.getDeckSnapshot());
+            if (!deck.rulesetHash().equals(hash) || !deck.rulesetVersion().equals(ruleset.version())) {
+                throw new MatchDataCorruptionException("a deck of match " + match.getId() + " names another ruleset");
+            }
+            decks.put(seat, deck.deck());
+        });
+        return new ExpansionContent(hash, ruleset, SynergyCatalog.from(ruleset), decks);
     }
 
     public void addSet(MatchState state, MatchSetEntity set) {

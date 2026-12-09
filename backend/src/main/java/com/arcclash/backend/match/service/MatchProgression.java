@@ -49,12 +49,15 @@ public class MatchProgression {
     private final CpuTurns cpu;
     private final RandomSource random;
     private final Clock clock;
+    private final ExpansionMatchFlow expansion;
 
-    public MatchProgression(MatchStateStore store, CpuTurns cpu, RandomSource random, Clock clock) {
+    public MatchProgression(MatchStateStore store, CpuTurns cpu, RandomSource random, Clock clock,
+                            ExpansionMatchFlow expansion) {
         this.store = store;
         this.cpu = cpu;
         this.random = random;
         this.clock = clock;
+        this.expansion = expansion;
     }
 
     private OffsetDateTime now() {
@@ -63,6 +66,10 @@ public class MatchProgression {
 
     /** Starts a set: random initial priority holder, full CPU draft, the human's first offer. */
     public void startSet(MatchState state, int setNumber) {
+        if (state.isExpansion()) { // contract v3: same states, expansion content (E4)
+            expansion.startSet(state, setNumber);
+            return;
+        }
         PlayerSide initialHolder = DuelSet.withRandomPriority(random).getPriorityHolder();
         store.addSet(state, new MatchSetEntity(state.matchId(), setNumber, initialHolder));
         if (setNumber > 1) {
@@ -79,6 +86,10 @@ public class MatchProgression {
 
     /** After a human pick: next offer, or (after the 5th) CPU magic selection and magic phase. */
     public void afterHumanDraftPick(MatchState state, PlayerSide human) {
+        if (state.isExpansion()) { // contract v3: same states, expansion content (E4)
+            expansion.afterHumanDraftPick(state, human);
+            return;
+        }
         int set = state.currentSetNumber();
         int picks = state.picks(human, set).size();
         if (picks < DraftSystem.PICKS_PER_SET) {
@@ -93,6 +104,10 @@ public class MatchProgression {
 
     /** After the human's magic selection: the random public event for duel 1, then the duel. */
     public void afterHumanMagicSelection(MatchState state) {
+        if (state.isExpansion()) { // contract v3: same states, expansion content (E4)
+            expansion.afterHumanMagicSelection(state);
+            return;
+        }
         BattlefieldEventDefinition first = state.ruleset().eventRules().firstEvent(random);
         store.addEventOffers(state, List.of(
                 new MatchEventOfferEntity(state.matchId(), state.currentSetNumber(), 1, null, 1, first.getId())));
@@ -113,6 +128,10 @@ public class MatchProgression {
 
     /** After a resolved duel whose score is already recorded: complete set/match or offer events. */
     public void afterDuelResolved(MatchState state, MatchDuelEntity duel, GameMatch game) {
+        if (state.isExpansion()) { // contract v3: same states, expansion content (E4)
+            expansion.afterDuelResolved(state, duel, game);
+            return;
+        }
         MatchSetEntity set = state.currentSet();
         if (set.getWinnerSide() != null) {
             if (game.isFinished()) {

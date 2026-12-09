@@ -6,6 +6,7 @@ import com.arcclash.backend.game.cpu.RevealedAction;
 import com.arcclash.backend.game.deck.Deck;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.match.GameMatch;
+import com.arcclash.backend.game.magic.MagicCardDefinition;
 import com.arcclash.backend.game.magic.MagicHand;
 import com.arcclash.backend.game.random.RandomSource;
 import com.arcclash.backend.game.ruleset.Ruleset;
@@ -40,6 +41,7 @@ public final class MatchState {
     private final Ruleset ruleset;
     private final Map<PlayerSide, MatchParticipantEntity> participants;
     private final Map<PlayerSide, Deck> decks;
+    private final ExpansionContent expansion;
     final List<MatchSetEntity> sets;
     final List<MatchDraftOfferEntity> offers;
     final List<MatchDraftPickEntity> picks;
@@ -53,6 +55,19 @@ public final class MatchState {
                List<MatchDraftPickEntity> picks, List<MatchMagicSelectionEntity> magicSelections,
                List<MatchEventOfferEntity> eventOffers, List<MatchDuelEntity> duels,
                List<MatchDuelSubmissionEntity> submissions) {
+        this(match, ruleset, null, participants, decks, sets, offers, picks, magicSelections, eventOffers, duels,
+                submissions);
+    }
+
+    MatchState(MatchEntity match, Ruleset ruleset, ExpansionContent expansion,
+               Map<PlayerSide, MatchParticipantEntity> participants, Map<PlayerSide, Deck> decks,
+               List<MatchSetEntity> sets, List<MatchDraftOfferEntity> offers, List<MatchDraftPickEntity> picks,
+               List<MatchMagicSelectionEntity> magicSelections, List<MatchEventOfferEntity> eventOffers,
+               List<MatchDuelEntity> duels, List<MatchDuelSubmissionEntity> submissions) {
+        if ((ruleset == null) == (expansion == null)) {
+            throw new IllegalArgumentException("a match has either an inline ruleset or pinned expansion content");
+        }
+        this.expansion = expansion;
         this.match = match;
         this.ruleset = ruleset;
         this.participants = new EnumMap<>(participants);
@@ -79,8 +94,37 @@ public final class MatchState {
         return match.getId();
     }
 
+    /** The inline ruleset of a contract-v2 match ({@code prototype-1}, {@code prototype-2}). */
     public Ruleset ruleset() {
+        if (ruleset == null) {
+            throw new IllegalStateException("match " + matchId() + " resolves under contract v3");
+        }
         return ruleset;
+    }
+
+    /** True for a match of contract v3, pinned by content hash. */
+    public boolean isExpansion() {
+        return expansion != null;
+    }
+
+    /** The pinned content of a contract-v3 match. */
+    public ExpansionContent expansion() {
+        if (expansion == null) {
+            throw new IllegalStateException("match " + matchId() + " resolves under contract v2");
+        }
+        return expansion;
+    }
+
+    /** The character ids of the side's deck, for either contract. */
+    public List<String> deckCharacterIds(PlayerSide side) {
+        return isExpansion() ? expansion.deck(side).characterIds()
+                : deck(side).characters().stream().map(CharacterDefinition::getId).toList();
+    }
+
+    /** The magic ids of the side's deck, for either contract. */
+    public List<String> deckMagicIds(PlayerSide side) {
+        return isExpansion() ? expansion.deck(side).magicIds()
+                : deck(side).magic().stream().map(MagicCardDefinition::getId).toList();
     }
 
     public MatchParticipantEntity participant(PlayerSide side) {
@@ -88,6 +132,9 @@ public final class MatchState {
     }
 
     public Deck deck(PlayerSide side) {
+        if (expansion != null) {
+            throw new IllegalStateException("match " + matchId() + " resolves under contract v3");
+        }
         return decks.get(side);
     }
 

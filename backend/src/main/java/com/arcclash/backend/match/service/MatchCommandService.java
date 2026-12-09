@@ -16,6 +16,7 @@ import com.arcclash.backend.game.match.GameMatch;
 import com.arcclash.backend.game.match.MatchDuelCoordinator;
 import com.arcclash.backend.game.random.RandomSource;
 import com.arcclash.backend.game.ruleset.Ruleset;
+import com.arcclash.backend.game.v3.match.QuickDuelRulesV3;
 import com.arcclash.backend.match.access.MatchAccessService;
 import com.arcclash.backend.match.access.ParticipantAccess;
 import com.arcclash.backend.match.entity.MatchDraftPickEntity;
@@ -69,10 +70,13 @@ public class MatchCommandService {
     private final RandomSource random;
     private final Clock clock;
     private final TransactionTemplate transactions;
+    private final ExpansionMatchFlow expansion;
 
     public MatchCommandService(MatchAccessService access, MatchRepository matches, MatchStateStore store,
                                MatchProgression progression, MatchDuelCoordinator coordinator, GameSnapshotCodec codec,
-                               RandomSource random, Clock clock, TransactionTemplate transactions) {
+                               RandomSource random, Clock clock, TransactionTemplate transactions,
+                               ExpansionMatchFlow expansion) {
+        this.expansion = expansion;
         this.access = access;
         this.matches = matches;
         this.store = store;
@@ -114,15 +118,19 @@ public class MatchCommandService {
         if (command.setNumber() != set || command.pickNumber() != nextPick) {
             throw new MatchProblemException(MatchProblem.STALE_POSITION);
         }
-        CharacterRoster roster = CharacterRoster.restore(state.draftedCharacters(human, set), List.of());
         List<String> offered = state.offeredIds(human, set);
         List<String> pending = state.offerIds(human, set, nextPick);
         if (pending.size() != DraftSystem.OFFER_SIZE) {
             throw new MatchDataCorruptionException("match " + matchId + " has no stored offer for the current pick");
         }
-        DraftSystem draft = DraftSystem.resumeWithPendingOffer(state.deck(human).characters(), roster,
-                offered.subList(0, offered.size() - pending.size()), pending, random);
-        draft.choice(command.characterId()); // throws character-not-offered
+        if (state.isExpansion()) {
+            QuickDuelRulesV3.requireOffered(pending, command.characterId()); // throws character-not-offered
+        } else {
+            CharacterRoster roster = CharacterRoster.restore(state.draftedCharacters(human, set), List.of());
+            DraftSystem draft = DraftSystem.resumeWithPendingOffer(state.deck(human).characters(), roster,
+                    offered.subList(0, offered.size() - pending.size()), pending, random);
+            draft.choice(command.characterId()); // throws character-not-offered
+        }
         store.addPick(state, new MatchDraftPickEntity(matchId, human, set, nextPick, command.characterId()));
         progression.afterHumanDraftPick(state, human);
         return caller;
@@ -146,8 +154,14 @@ public class MatchCommandService {
         if (command.setNumber() != set) {
             throw new MatchProblemException(MatchProblem.STALE_POSITION);
         }
-        MagicHand hand = new MagicSelection(state.deck(human).magic()).select(requested); // invalid-magic-selection
-        store.addMagicSelection(state, set, human, hand.getMagicCards().stream().map(MagicCardDefinition::getId).toList());
+        List<String> selected;
+        if (state.isExpansion()) {
+            selected = QuickDuelRulesV3.selectMagic(state.deckMagicIds(human), requested); // invalid-magic-selection
+        } else {
+            MagicHand hand = new MagicSelection(state.deck(human).magic()).select(requested); // invalid-magic-selection
+            selected = hand.getMagicCards().stream().map(MagicCardDefinition::getId).toList();
+        }
+        store.addMagicSelection(state, set, human, selected);
         progression.afterHumanMagicSelection(state);
         return caller;
     }
@@ -175,8 +189,13 @@ public class MatchCommandService {
         if (pending.isEmpty() || pending.getFirst().getChooserSide() != human) {
             throw new MatchDataCorruptionException("match " + matchId + " awaits an event choice without an offer");
         }
+        List<String> offeredEvents = pending.stream().map(MatchEventOfferEntity::getEventId).toList();
+        if (state.isExpansion()) {
+            expansion.startDuel(state, nextDuel, QuickDuelRulesV3.chooseEvent(offeredEvents, command.eventId()));
+            return caller;
+        }
         BattlefieldEventDefinition event = state.ruleset().eventRules().choose(
-                pending.stream().map(MatchEventOfferEntity::getEventId).toList(), command.eventId()); // event-not-offered
+                offeredEvents, command.eventId()); // event-not-offered
         progression.startDuel(state, nextDuel, event);
         return caller;
     }
@@ -207,6 +226,12 @@ public class MatchCommandService {
         }
         MatchDuelSubmissionEntity cpuSubmission = state.submission(duel, cpuSeat)
                 .orElseThrow(() -> new MatchDataCorruptionException("CPU has not committed in match " + matchId));
+
+        if (state.isExpansion()) { // contract v3 (E4): validated, resolved and stored by the expansion flow
+            expansion.resolveDuel(state, duel, human, command.characterId(), command.stance(), command.magicId(),
+                    cpuSubmission);
+            return caller;
+        }
 
         GameMatch game = state.gameMatch(random);
         // Keep the set object: completing a set in a multi-set format replaces game.getCurrentSet().

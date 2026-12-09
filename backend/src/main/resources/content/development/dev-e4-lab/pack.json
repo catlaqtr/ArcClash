@@ -1,0 +1,39 @@
+{
+  "label": "E4 Lab (development fixture)",
+  "description": "Provisional test cards for trying development matches and the Duel Lab locally. Not game content, not balanced.",
+  "deck": {
+    "characterIds": [
+      "lab-ninja-alpha",
+      "lab-ninja-beta",
+      "lab-ninja-gamma",
+      "lab-ninja-delta",
+      "lab-ninja-epsilon",
+      "lab-ninja-zeta",
+      "lab-pirate-alpha",
+      "lab-pirate-beta",
+      "lab-pirate-gamma",
+      "lab-pirate-delta",
+      "lab-pirate-epsilon",
+      "lab-knight-alpha",
+      "lab-knight-beta",
+      "lab-knight-gamma",
+      "lab-knight-delta",
+      "lab-knight-epsilon",
+      "lab-mage-alpha",
+      "lab-mage-beta",
+      "lab-mage-gamma",
+      "lab-mage-delta",
+      "lab-mage-epsilon"
+    ],
+    "magicIds": [
+      "lab-flame-edge",
+      "lab-hex",
+      "lab-ward",
+      "lab-sealed-scroll",
+      "lab-smoke-bomb",
+      "lab-cannonade",
+      "lab-oath",
+      "lab-surge"
+    ]
+  }
+}
