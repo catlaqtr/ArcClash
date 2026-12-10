@@ -36,7 +36,10 @@ export function MainMenu() {
   const services = useServices();
   const content = useContent();
   const development = useDevelopmentContent();
-  const developmentPack = development.data?.packs[0] ?? null;
+  const developmentPacks = development.data?.packs ?? [];
+  const [chosenPackId, setChosenPackId] = useState<string | null>(null);
+  const developmentPack =
+    developmentPacks.find((p) => p.id === chosenPackId) ?? developmentPacks[0] ?? null;
   const creation = useNewQuickDuel();
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
@@ -134,6 +137,23 @@ export function MainMenu() {
           <h2 id="development-title" className={styles.developmentTitle}>
             Development content
           </h2>
+          {developmentPacks.length > 1 && (
+            <label className={styles.developmentField}>
+              Development pack
+              <select
+                value={developmentPack.id}
+                onChange={(e) => {
+                  setChosenPackId(e.target.value);
+                }}
+              >
+                {developmentPacks.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <p className={styles.developmentNote}>
             {developmentPack.label}: provisional test cards for local testing, not final game
             content. Development matches never count in statistics.
