@@ -48,12 +48,19 @@ Duel Lab on the real engine.
      carries `development`, and the UI marks them.
    - All statistics read `statistics_matches`, which excludes legacy and development matches.
    - A running development match continues after a restart even with development content switched
-     off, because its ruleset document is in the database.
+     off, because its ruleset document is in the database; no new development match can be
+     created. Under the `production` profile every stored development match is refused with 404
+     `development-content-unavailable` (E4 review): a production environment never serves
+     development content, even when a database copied from a local or staging environment contains
+     some.
+   - Loading a v3 match verifies its ruleset document (hash, version and `ContentValidator.validate`)
+     and both decks (`ContentValidator.validateDeck`) against the pinned ruleset; a failure is
+     `MatchDataCorruptionException` (500), never a partial game.
 4. **One orchestration, two engines.** `ExpansionMatchFlow` follows the v2 state machine at its
    existing seams (`MatchProgression`, `MatchCommandService`) and resolves with `DuelEngineV3` and
    `SynergyEngine`. Each side's synergies come from that side's own roster and set history only.
    - The CPU (`dev-basic-v3`, development only) commits before the human and sees only its own
-     rows and public data (ADR-0003).
+     rows and public data (ADR-0003). Its decisions, like the v2 CPU's, are made only in `CpuTurns`.
    - Random outcomes are drawn once inside the locked transaction and stored in the resolution, so
      replays and retries never reroll.
    - Prototype matches keep `DuelEngine` and contract v2.
@@ -77,6 +84,8 @@ Duel Lab on the real engine.
 - Expansion-1 is not playable yet: only development packs reach the v3 path, and new standard
   matches still pin `prototype-2` (`StarterContent.FOR_NEW_MATCHES`).
 - Code from before V7 cannot load v3 matches. Rolling back leaves them unreadable until the new
-  version returns; prototype matches are unaffected.
+  version returns; prototype matches are unaffected. V7 has no down migration, by design: undoing
+  it would delete v3 matches and their documents. The limits and the verified rollback behaviour
+  are in `docs/upgrades/V7-ruleset-documents.md`.
 - E5 waves can be tried locally as `dev-*` packs, without publishing, until the owner approves a
   published version.

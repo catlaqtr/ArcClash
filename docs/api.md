@@ -153,6 +153,9 @@ ruleset under resolution contract v3. Without it, matches use the Standard rules
 as before.
 - **404 `development-content-unavailable`:** development content is switched off on this server
   (the default, and always in production), or the pack is unknown.
+- An existing development match stays playable when development content is later switched off
+  locally (its ruleset is stored), but every request for it is 404
+  `development-content-unavailable` on a server running the `production` profile.
 - The pack is part of the request body, so a creation retry must repeat it. A different pack with
   the same `Idempotency-Key` is 422 `idempotency-key-reused`.
 
@@ -191,7 +194,10 @@ needs development content to be switched on, needs no token, and stores and coun
 
 - `history` holds up to four earlier duels of the set, in order. They give the score, the fighters
   already used and the battle-order history.
-- `seed` (0 to 2^52 − 1) is optional. The server chooses one if it is missing and returns it. The
+- Bounded input: exactly five roster ids per side, at most four history duels, ids of at most 80
+  characters (the ruleset id at most 40); anything else is 400 `invalid-request` before any rule
+  runs. One request resolves exactly one duel.
+- `seed` (0 to 2^53 − 1) is optional. If it is missing, the server chooses one below 2^52 and returns it. The
   same request and seed always give the same result.
 - **200:** `{ruleset, contentHash, seed, duelNumber, playerOneWins, playerTwoWins, priorityHolder,
   duel, playerOneSynergies, playerTwoSynergies, playerOne, playerTwo}`.

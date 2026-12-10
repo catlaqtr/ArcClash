@@ -87,7 +87,7 @@ frontend.
   in the domain (`SynergyPreview`) and reaches views together with v3 matches in E4. Hidden-information
   tests for E3 cover the selection, previews and duel logs.
 
-### E4 — Practice mode: Duel Lab · M (moved up from position 6) · **done** (2026-12-08, local branch `feature/e4-practice-mode`, awaiting the owner's review)
+### E4 — Practice mode: Duel Lab · M (moved up from position 6) · **done** (2026-12-09, branch `feature/e4-practice-mode`, final review complete, pull request awaiting the owner's approval)
 
 - **Scope:** the stateless Duel Lab request and its screen; the frontend's explanation timeline for
   every v3 step kind (reused by every later screen); content-addressed ruleset storage (the

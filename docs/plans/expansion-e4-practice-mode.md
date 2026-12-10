@@ -93,3 +93,65 @@ accounts, online play, ranked, publishing `expansion-1`. `prototype-2` stays the
     opponent rather than the CPU ladder of specification 12.
   - The Duel Lab offers development rulesets only, since no v3 ruleset is published.
   - The `dev-e4-lab` pack is a provisional fixture for E4, not E5 content.
+
+## 6. Final review (2026-12-08, before the pull request)
+
+The owner asked for a targeted review against specification v1.0 and this plan before pushing.
+Defects found and fixed, each with a regression test:
+
+- **F1. A stored document's content was not validated on load.**
+  - `RulesetDocumentStore` checked only the hash and version, so a document that hashed correctly
+    but broke the content rules (for example a synergy naming an unknown faction) would have
+    loaded.
+  - Loading now also runs `ContentValidator.validate`; a failure is corruption (500).
+- **F2. Stored decks were not checked against their pinned ruleset.**
+  - Loading a v3 match now runs `ContentValidator.validateDeck` on both decks.
+  - A deck with a duplicate or foreign card is corruption, and the error text names no card.
+- **F3. The development CPU decided outside `CpuTurns`.**
+  - `ExpansionMatchFlow` built the CPU's choices itself, against the convention that CPU
+    decisions are made only in `CpuTurns` (ADR-0003).
+  - The four v3 decisions moved to `CpuTurns`, from the same inputs as before, so behaviour is
+    unchanged.
+- **F4. Deployment safety of existing development matches.**
+  - With development content off, stored development matches stayed playable everywhere,
+    including under the `production` profile, for example after copying a local database.
+  - Decision (the smallest reversible one): they stay recoverable locally, and the `production`
+    profile refuses them with 404 `development-content-unavailable`.
+  - Restart recovery covers both cases, and also that no new development match can be created
+    while development content is off.
+
+Strengthened without a defect:
+
+- **Magic refusals.** A test shows that every refusal for certain suppression (every event, magic
+  card, fighter and stance of the lab pack, six duels each with varied seats, rosters, opponents
+  and seeds) is suppressed by the real engine. The refusal therefore never rejects a card that
+  would have worked.
+- **Step vocabulary.** `V3StepVocabularyExportTest` writes all 35 v3 step types and every
+  combination of their optional fields (52 examples), as the server's engine and codec serialize
+  them, to `frontend/src/test/fixtures/v3-steps-backend.json`. The test fails if the codec changes
+  without the fixture being regenerated.
+  - The frontend parses every example without losing a field and explains each in words.
+  - Three step types (`EVENT_EFFECTS_REMOVED`, `EFFECT_WITHOUT_EFFECT`, `STAT_FLOORED`) previously
+    had only hand-written samples.
+- **Displayed results.** The frontend contract test now also checks that the end of every captured
+  reveal shows exactly the server's winner, final stats, final stance and Duel Power: the frontend
+  only presents and never recalculates.
+- **Duel Lab bounds.** Every id is at most 80 characters, and the request is bounded overall
+  (5 roster ids, 4 history duels, one duel per request). Oversized, malformed and inconsistent
+  requests have tests (400 or 422, nothing stored, no echo of the input).
+- **Phone, keyboard and reduced motion.** New full-stack Playwright tests:
+  - a development match and the Duel Lab on a phone, without sideways scrolling;
+  - the Duel Lab driven by keyboard alone with reduced motion.
+- **Migration and rollback.**
+  - The opt-in, read-only `LocalDatabaseRecoveryCheck` loaded every non-legacy match of the local
+    database through the production store.
+  - The pre-V7 `main` build was run against a scratch copy of that database. The limits are
+    recorded in `docs/upgrades/V7-ruleset-documents.md`; no down migration is provided.
+
+Final verification (2026-12-09):
+- **Backend:** `./mvnw clean verify` ran 638 tests (633 before the review), all passing, with
+  96.3% instruction and 88.8% branch coverage.
+- **Frontend:** format, lint, typecheck, 190 unit and component tests and the build pass.
+- **Playwright:** 12 preview and 23 full-stack tests pass against the final backend with
+  development content switched on.
+- Golden files and committed snapshot fixtures are unchanged.
