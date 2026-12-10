@@ -1,6 +1,6 @@
 # Mage — Wave 1 design sheet (proposal)
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
+> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
 
 **Identity.** Magic amplification, transformations, stat manipulation and negation. Mages amplify their own magic, multiply, convert, swap and equalise stats, and suppress opposing magic and abilities (P1: Mage was the weakest prototype faction; its Wave 1 abilities and synergies are meant to lift it).
 
@@ -109,14 +109,14 @@
 | | |
 |---|---|
 | Faction | Mage |
-| ATK / DEF / SPD | 8 / 7 / 7 (total 22) |
+| ATK / DEF / SPD | 8 / 6 / 7 (total 21) |
 | Strength | WEAK |
 | Ability | Studied Casting |
 | Category | magic-amplification |
 | Activation | You commit magic this duel |
 | Rules text | Studied Casting: If you played a magic card: your fighter gets ATK +1, DEF +1. |
 | Role | Magic user |
-| Stat budget | Total 22 (weak): +1 ATK and +1 DEF when it commits magic. |
+| Stat budget | Total 21 (weak): +1 ATK and +1 DEF when it commits magic. Balance iteration 1 (approved 2026-12-10): 8/7/7 → 8/6/7 (weak cards at 21). |
 | Synergy combinations | Any magic; Mage → Mage pair. |
 
 ## Null Weaver `mage_null_weaver` — new

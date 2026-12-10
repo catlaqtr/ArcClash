@@ -1,6 +1,6 @@
 # E5 Wave 1 catalog (proposal)
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
+> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
 
 Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters keep their ids, names and factions; 39 are new), 12 faction magic cards beside the 8 retained universal cards, the 5 retained events, and the Wave 1 synergies. Stats are ATK / DEF / SPD. Design reasoning per card: the faction sheets ([Ninja](ninja.md), [Pirate](pirate.md), [Knight](knight.md), [Mage](mage.md)) and [magic and synergies](magic-and-synergies.md).
 
@@ -8,8 +8,8 @@ Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters 
 |---|---|---|---|---|---|---|---|
 | Ninja | 15 | 5 | 5 | 3 | 2 | 19.1 | 7.5 |
 | Pirate | 15 | 5 | 5 | 3 | 2 | 19.1 | 6.3 |
-| Knight | 15 | 5 | 6 | 2 | 2 | 19.2 | 4.7 |
-| Mage | 15 | 4 | 6 | 3 | 2 | 19.0 | 5.8 |
+| Knight | 15 | 4 | 7 | 2 | 2 | 19.0 | 4.7 |
+| Mage | 15 | 4 | 6 | 3 | 2 | 18.9 | 5.8 |
 
 ## Ninja
 
@@ -40,7 +40,7 @@ Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters 
 | **Tide Raider** `pirate_tide_raider` (retained) | 8 / 5 / 7 | 20 | MODERATE | Tide Raid | Tide Raid: If your previous fighter this set was a Ninja: your fighter steals up to 2 ATK from the opposing fighter. |
 | **Blackwake** `pirate_blackwake` (retained) | 9 / 5 / 4 | 18 | STRONG | Bloodied Wake | Bloodied Wake: If you won the previous duel this set: your fighter gets ATK +4. |
 | **Salt Scout** `pirate_salt_scout` (retained) | 6 / 6 / 9 | 21 | WEAK | Spyglass | Spyglass: If the opponent chose Defense stance: your fighter gets SPD +2. |
-| **Cutlass Brawler** `pirate_cutlass_brawler` (new) | 9 / 7 / 6 | 22 | WEAK | Brawl | Brawl: If you chose Attack stance: your fighter gets ATK +1. |
+| **Cutlass Brawler** `pirate_cutlass_brawler` (new) | 8 / 7 / 6 | 21 | WEAK | Brawl | Brawl: If you chose Attack stance: your fighter gets ATK +1. |
 | **Powder Monkey** `pirate_powder_monkey` (new) | 6 / 5 / 6 | 17 | STRONG | Powder Keg | Powder Keg: The opposing fighter gets DEF -3; your fighter gets DEF -1. |
 | **Gold Tooth** `pirate_gold_tooth` (new) | 7 / 5 / 6 | 18 | STRONG | Plunder | Plunder: Your fighter steals up to 2 ATK from the opposing fighter. |
 | **Kraken Caller** `pirate_kraken_caller` (new) | 6 / 4 / 6 | 16 | EXCEPTIONAL | Call of the Deep | Call of the Deep: One at random of: the opposing fighter gets ATK -4 / the opposing fighter gets DEF -4 / the opposing fighter gets SPD -4. |
@@ -57,17 +57,17 @@ Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters 
 |---|---|---|---|---|---|
 | **Iron Guard** `knight_iron_guard` (retained) | 5 / 10 / 4 | 19 | MODERATE | Iron Formation | Iron Formation: If you drafted at least 3 Knight fighters: your fighter gets DEF +2. |
 | **Sun Lancer** `knight_sun_lancer` (retained) | 8 / 7 / 5 | 20 | MODERATE | Lance Charge | Lance Charge: If your previous fighter this set was a Knight: your fighter gets ATK +2. |
-| **Stone Wall** `knight_stone_wall` (retained) | 5 / 10 / 6 | 21 | WEAK | Unmoving | Unmoving: Opposing effects cannot change your fighter's stance; your fighter gets DEF +1. |
+| **Stone Wall** `knight_stone_wall` (retained) | 4 / 10 / 5 | 19 | MODERATE | Unmoving | Unmoving: Opposing effects cannot change your fighter's stance; your fighter gets DEF +1. |
 | **Dawn Sentinel** `knight_dawn_sentinel` (retained) | 7 / 8 / 5 | 20 | MODERATE | Dawn Ward | Dawn Ward: Your fighter is protected from the next harmful opposing effect; your fighter gets DEF +1. |
 | **Ash Paladin** `knight_ash_paladin` (retained) | 7 / 8 / 4 | 19 | MODERATE | Ashen Resolve | Ashen Resolve: If you lost the previous duel this set: your fighter gets ATK +2, DEF +2. |
 | **Bastion Warden** `knight_bastion_warden` (new) | 5 / 9 / 4 | 18 | STRONG | Bastion | Bastion: If you chose Defense stance: your fighter gets DEF +3. |
-| **Shield Maiden** `knight_shield_maiden` (new) | 6 / 9 / 6 | 21 | WEAK | Steadfast | Steadfast: After stances are final, if the opposing fighter counters your fighter: the opposing fighter gets no counter bonus. |
+| **Shield Maiden** `knight_shield_maiden` (new) | 6 / 8 / 7 | 21 | WEAK | Steadfast | Steadfast: After stances are final, if the opposing fighter counters your fighter: the opposing fighter gets no counter bonus. |
 | **Banner Bearer** `knight_banner_bearer` (new) | 6 / 7 / 4 | 17 | STRONG | Rally | Rally: Your fighter gets DEF +1 per Knight fighter you drafted. |
 | **Oathkeeper** `knight_oathkeeper` (new) | 7 / 8 / 6 | 21 | WEAK | Last Stand | Last Stand: If the opponent has exactly 2 duel wins this set: your fighter gets ATK +2, DEF +2. |
 | **Grail Seeker** `knight_grail_seeker` (new) | 8 / 7 / 6 | 21 | WEAK | Kingdom's Champion | Kingdom's Champion: If the event is knights-kingdom or the event is blood-moon: your fighter gets ATK +2. |
 | **Gate Breaker** `knight_gate_breaker` (new) | 8 / 7 / 4 | 19 | MODERATE | Breach | Breach: If you chose Attack stance: the opposing fighter gets DEF -2. |
 | **Silver Templar** `knight_silver_templar` (new) | 7 / 8 / 4 | 19 | MODERATE | Silver Ward | Silver Ward: The opposing magic card is suppressed. |
-| **Iron Charger** `knight_iron_charger` (new) | 7 / 8 / 7 | 22 | WEAK | Arcane Gallop | Arcane Gallop: If your previous fighter this set was a Mage: your fighter gets ATK +1, SPD +1. |
+| **Iron Charger** `knight_iron_charger` (new) | 7 / 8 / 6 | 21 | WEAK | Arcane Gallop | Arcane Gallop: If your previous fighter this set was a Mage: your fighter gets ATK +1, SPD +1. |
 | **Lionheart** `knight_lionheart` (new) | 6 / 7 / 3 | 16 | EXCEPTIONAL | Lion's Oath | Lion's Oath: Your fighter gets DEF ×1.5 (rounded down); your fighter gets ATK +2. |
 | **Vow Keeper** `knight_vow_keeper` (new) | 5 / 7 / 3 | 15 | EXCEPTIONAL | Holy Bulwark | Holy Bulwark: Your fighter is protected from the next 2 harmful opposing effects; your fighter gets DEF +3. |
 
@@ -80,7 +80,7 @@ Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters 
 | **Rune Keeper** `mage_rune_keeper` (retained) | 7 / 9 / 5 | 21 | WEAK | Runic Ward | Runic Ward: Your fighter is protected from the next harmful opposing effect. |
 | **Star Sage** `mage_star_sage` (retained) | 8 / 5 / 7 | 20 | MODERATE | Starfall | Starfall: If you lost the previous duel this set: your fighter gets ATK +3. |
 | **Storm Caller** `mage_storm_caller` (retained) | 8 / 4 / 6 | 18 | STRONG | Storm Surge | Storm Surge: Your fighter gets ATK ×1.5 (rounded down). |
-| **Arcane Scholar** `mage_arcane_scholar` (new) | 8 / 7 / 7 | 22 | WEAK | Studied Casting | Studied Casting: If you played a magic card: your fighter gets ATK +1, DEF +1. |
+| **Arcane Scholar** `mage_arcane_scholar` (new) | 8 / 6 / 7 | 21 | WEAK | Studied Casting | Studied Casting: If you played a magic card: your fighter gets ATK +1, DEF +1. |
 | **Null Weaver** `mage_null_weaver` (new) | 7 / 6 / 6 | 19 | MODERATE | Nullify | Nullify: The opposing magic card is suppressed. |
 | **Hex Binder** `mage_hex_binder` (new) | 6 / 6 / 7 | 19 | MODERATE | Binding Hex | Binding Hex: The opposing fighter's ability is suppressed. |
 | **Mirror Mage** `mage_mirror_mage` (new) | 7 / 7 / 6 | 20 | MODERATE | Mirror Image | Mirror Image: The opposing fighter swaps ATK and DEF. |
@@ -98,7 +98,7 @@ Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters 
 | **Shadow Feint** `ninja-shadow-feint` | Ninja fighters | stance | The opposing fighter changes to one of the two other stances at random; your fighter gets SPD +1. Only Ninja fighters can use this card. |
 | **Smoke Screen** `ninja-smoke-screen` | Ninja fighters | protection | The opposing fighter gets no counter bonus; your fighter gets DEF +2. Only Ninja fighters can use this card. |
 | **Assassin's Mark** `ninja-assassins-mark` | Ninja fighters | strike | After stats are set, if your fighter's current SPD is more than the opposing fighter's: your fighter gets Duel Power +5. Only Ninja fighters can use this card. |
-| **Plunder** `pirate-plunder` | Pirate fighters | theft | Your fighter steals up to 3 ATK from the opposing fighter. Only Pirate fighters can use this card. |
+| **Plunder** `pirate-plunder` | Pirate fighters | theft | Your fighter steals up to 2 ATK from the opposing fighter. Only Pirate fighters can use this card. |
 | **Broadside** `pirate-broadside` | Pirate fighters | curse | The opposing fighter gets Duel Power -4. Only Pirate fighters can use this card. |
 | **Victory Rum** `pirate-victory-rum` | Pirate fighters | enhancement | Your fighter gets ATK +2. If you won the previous duel this set: your fighter gets ATK +2. Only Pirate fighters can use this card. |
 | **Aegis** `knight-aegis` | Knight fighters | protection | Your fighter is protected from the next 2 harmful opposing effects; your fighter gets DEF +1. Only Knight fighters can use this card. |
@@ -156,7 +156,7 @@ Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters 
 | **Shielded Casting** `shielded-casting` | pair Knight → Mage | Battle order Knight → Mage: when your fighter of the previous duel of this set was a Knight and this one is a Mage, whatever the result. Your fighter gets ATK +2. |
 | **Hundred Shadows** `hundred-shadows` | chain Ninja → Ninja → Ninja | Chain Ninja → Ninja → Ninja: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Ninja → Ninja pair. Your fighter gets ATK +2, SPD +1. |
 | **Full Broadside** `full-broadside` | chain Pirate → Pirate → Pirate | Chain Pirate → Pirate → Pirate: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Pirate → Pirate pair. Your fighter gets ATK +2; the opposing fighter gets DEF -2. |
-| **Unbroken Line** `unbroken-line` | chain Knight → Knight → Knight | Chain Knight → Knight → Knight: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Knight → Knight pair. Your fighter gets DEF +3; your fighter is protected from the next harmful opposing effect. |
+| **Unbroken Line** `unbroken-line` | chain Knight → Knight → Knight | Chain Knight → Knight → Knight: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Knight → Knight pair. Your fighter gets DEF +3. |
 | **Grand Ritual** `grand-ritual` | chain Mage → Mage → Mage | Chain Mage → Mage → Mage: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Mage → Mage pair. Your fighter gets ATK +2, DEF +1; the beneficial amounts of your magic card get +1. |
 | **Hit and Run** `hit-and-run` | chain Ninja → Pirate → Ninja | Chain Ninja → Pirate → Ninja: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Pirate → Ninja pair. Your fighter gets ATK +2, SPD +1. |
 | **Spellguard Formation** `spellguard-formation` | chain Knight → Mage → Knight | Chain Knight → Mage → Knight: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Mage → Knight pair. Your fighter gets ATK +1, DEF +3. |

@@ -1,6 +1,6 @@
 {
-  "label": "E5 Wave 1 (provisional proposal)",
-  "description": "The proposed Wave 1 content of Ninja, Pirate, Knight and Mage: 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs and chains. Provisional values for local playtesting; not approved, not balanced.",
+  "label": "E5 Wave 1, balance iteration 1 (provisional)",
+  "description": "The proposed Wave 1 content of Ninja, Pirate, Knight and Mage with the approved first balance iteration (Stone Wall, Iron Charger, Shield Maiden, Unbroken Line, Cutlass Brawler, Arcane Scholar, Plunder): 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs and chains. Provisional values for local playtesting; not approved, not balanced.",
   "deck": {
     "characterIds": [
       "ninja_shadow_blade",

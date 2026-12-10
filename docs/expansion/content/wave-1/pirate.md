@@ -1,6 +1,6 @@
 # Pirate — Wave 1 design sheet (proposal)
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
+> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
 
 **Identity.** Aggression, high attack, stealing and disruption. Pirates take ATK and SPD from the opponent, punish defenders, snowball after a won duel and suppress magic; their tiers and pairs add ATK.
 
@@ -112,14 +112,14 @@
 | | |
 |---|---|
 | Faction | Pirate |
-| ATK / DEF / SPD | 9 / 7 / 6 (total 22) |
+| ATK / DEF / SPD | 8 / 7 / 6 (total 21) |
 | Strength | WEAK |
 | Ability | Brawl |
 | Category | stance-based |
 | Activation | You submit Attack stance |
 | Rules text | Brawl: If you chose Attack stance: your fighter gets ATK +1. |
 | Role | Brawler |
-| Stat budget | Total 22 (weak): high stats; +1 ATK in Attack stance (+2 Duel Power). |
+| Stat budget | Total 21 (weak): high stats; +1 ATK in Attack stance (+2 Duel Power). Balance iteration 1 (approved 2026-12-10): 9/7/6 → 8/7/6 (weak cards at 21). |
 | Synergy combinations | Blood Moon; Pirate tiers. |
 
 ## Powder Monkey `pirate_powder_monkey` — new
@@ -261,7 +261,7 @@
 
 | Card | Rules text | Role | Balance note |
 |---|---|---|---|
-| **Plunder** `pirate-plunder` | Your fighter steals up to 3 ATK from the opposing fighter. Only Pirate fighters can use this card. | Stat stealing: 3 ATK from the opponent. | A 6-point swing; the strongest faction card, limited to Pirates. |
+| **Plunder** `pirate-plunder` | Your fighter steals up to 2 ATK from the opposing fighter. Only Pirate fighters can use this card. | Stat stealing: 2 ATK from the opponent. | A 4-point swing, more in Attack stance; the strongest faction card at 3 (decisive in 32% of its duels), reduced to 2 in balance iteration 1 (approved 2026-12-10). |
 | **Broadside** `pirate-broadside` | The opposing fighter gets Duel Power -4. Only Pirate fighters can use this card. | Direct power reduction. | Flat −4, independent of stances; shieldable. |
 | **Victory Rum** `pirate-victory-rum` | Your fighter gets ATK +2. If you won the previous duel this set: your fighter gets ATK +2. Only Pirate fighters can use this card. | Momentum: +2 ATK, +4 ATK after a won duel. | Rewards the Pirate momentum plan. |
 

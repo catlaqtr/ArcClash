@@ -330,7 +330,7 @@
     },
     "pirate_cutlass_brawler": {
       "role": "Brawler",
-      "budget": "Total 22 (weak): high stats; +1 ATK in Attack stance (+2 Duel Power).",
+      "budget": "Total 21 (weak): high stats; +1 ATK in Attack stance (+2 Duel Power). Balance iteration 1 (approved 2026-12-10): 9/7/6 → 8/7/6 (weak cards at 21).",
       "combos": "Blood Moon; Pirate tiers.",
       "activation": "You submit Attack stance",
       "retained": false
@@ -414,7 +414,7 @@
     },
     "knight_stone_wall": {
       "role": "Immovable wall",
-      "budget": "Total 21 (weak): its stance cannot be changed by the opponent, and +1 DEF.",
+      "budget": "Total 19 (moderate): its stance cannot be changed by the opponent, and +1 DEF. Balance iteration 1 (approved 2026-12-10): 5/10/6 weak → 4/10/5 moderate; the stance lock is judged a moderate ability, and the first proposal won 72% of its duels (64% even under random play).",
       "combos": "The answer to Ninja and Mage stance tricks; Defense stance.",
       "activation": "Every duel",
       "retained": true
@@ -442,7 +442,7 @@
     },
     "knight_shield_maiden": {
       "role": "Anti-counter defender",
-      "budget": "Total 21 (weak): cancels the opponent's counter bonus when countered.",
+      "budget": "Total 21 (weak): cancels the opponent's counter bonus when countered. Balance iteration 1 (approved 2026-12-10): 6/9/6 → 6/8/7, so Speed punishes it a little more.",
       "combos": "Knight tiers; a safe pick into uncertainty.",
       "activation": "The opponent's final stance counters yours",
       "retained": false
@@ -484,7 +484,7 @@
     },
     "knight_iron_charger": {
       "role": "Fast knight",
-      "budget": "Total 22 (weak): +1 ATK and +1 SPD after a Mage.",
+      "budget": "Total 21 (weak): +1 ATK and +1 SPD after a Mage. Balance iteration 1 (approved 2026-12-10): 7/8/7 → 7/8/6; DEF stays its highest stat.",
       "combos": "Mage → Knight pair (Warded Charge) and the Knight → Mage → Knight chain.",
       "activation": "Your previous fighter this set was a Mage",
       "retained": false
@@ -540,7 +540,7 @@
     },
     "mage_arcane_scholar": {
       "role": "Magic user",
-      "budget": "Total 22 (weak): +1 ATK and +1 DEF when it commits magic.",
+      "budget": "Total 21 (weak): +1 ATK and +1 DEF when it commits magic. Balance iteration 1 (approved 2026-12-10): 8/7/7 → 8/6/7 (weak cards at 21).",
       "combos": "Any magic; Mage → Mage pair.",
       "activation": "You commit magic this duel",
       "retained": false
@@ -629,9 +629,9 @@
       "retained": false
     },
     "pirate-plunder": {
-      "role": "Stat stealing: 3 ATK from the opponent.",
+      "role": "Stat stealing: 2 ATK from the opponent.",
       "eligibility": "Pirate fighters only.",
-      "balance": "A 6-point swing; the strongest faction card, limited to Pirates.",
+      "balance": "A 4-point swing, more in Attack stance; the strongest faction card at 3 (decisive in 32% of its duels), reduced to 2 in balance iteration 1 (approved 2026-12-10).",
       "retained": false
     },
     "pirate-broadside": {
@@ -758,7 +758,7 @@
     "shielded-casting": "as prototype-2",
     "hundred-shadows": "same faction",
     "full-broadside": "same faction",
-    "unbroken-line": "same faction",
+    "unbroken-line": "same faction; balance iteration 1 (approved 2026-12-10) removed its shield: DEF +3 stays one point above Shield Wall (DEF +2), the margin of most Wave 1 chains",
     "grand-ritual": "same faction",
     "hit-and-run": "two factions",
     "spellguard-formation": "two factions",

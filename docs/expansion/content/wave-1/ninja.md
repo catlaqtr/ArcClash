@@ -1,6 +1,6 @@
 # Ninja — Wave 1 design sheet (proposal)
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
+> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
 
 **Identity.** Speed, deception, ambushes and stance manipulation. Ninjas are the fastest faction (average printed SPD about 7.5) but Wave 1 keeps SPD gains small (P3): their power comes from forcing, randomising and escaping stances, from ambush follow-ups after another Ninja, and from SPD theft.
 

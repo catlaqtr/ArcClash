@@ -1,15 +1,15 @@
 # E5 Wave 1 prebuilt decks (proposal)
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
+> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
 
 Five legal decks of the pack: 21 characters and 8 magic each, no duplicates (`ContentValidator.validateDeck`, checked by `Wave1CatalogExportTest`). Development matches use the pack's ready deck (Four Banners) for both players: a pack has one deck, and choosing a deck belongs to the E6 deck builder. The other four are Duel Lab rosters and playtest plans. Stats are ATK / DEF / SPD.
 
 | Deck | Ninja | Pirate | Knight | Mage | WEAK | MODERATE | STRONG | EXCEPTIONAL | Average total |
 |---|---|---|---|---|---|---|---|---|---|
 | Four Banners (the pack's ready deck) | 6 | 5 | 5 | 5 | 0 | 15 | 6 | 0 | 19.1 |
-| Raiders | 11 | 10 | 0 | 0 | 7 | 8 | 4 | 2 | 19.4 |
-| Arcane Bastion | 0 | 0 | 11 | 10 | 5 | 10 | 4 | 2 | 19.2 |
-| Iron Tide | 0 | 11 | 10 | 0 | 7 | 8 | 4 | 2 | 19.2 |
+| Raiders | 11 | 10 | 0 | 0 | 7 | 8 | 4 | 2 | 19.3 |
+| Arcane Bastion | 0 | 0 | 11 | 10 | 4 | 11 | 4 | 2 | 19.0 |
+| Iron Tide | 0 | 11 | 10 | 0 | 6 | 9 | 4 | 2 | 19.1 |
 | Tricksters | 11 | 0 | 0 | 10 | 8 | 6 | 3 | 4 | 19.0 |
 
 ## Four Banners (the pack's ready deck)
@@ -73,7 +73,7 @@ Ninja 11 + Pirate 10, the Raiders' Accord partnership: tiers, pairs and the Hit 
 | 14 | Tide Raider | `pirate_tide_raider` | Pirate | 8 / 5 / 7 | MODERATE | Tide Raid |
 | 15 | Blackwake | `pirate_blackwake` | Pirate | 9 / 5 / 4 | STRONG | Bloodied Wake |
 | 16 | Salt Scout | `pirate_salt_scout` | Pirate | 6 / 6 / 9 | WEAK | Spyglass |
-| 17 | Cutlass Brawler | `pirate_cutlass_brawler` | Pirate | 9 / 7 / 6 | WEAK | Brawl |
+| 17 | Cutlass Brawler | `pirate_cutlass_brawler` | Pirate | 8 / 7 / 6 | WEAK | Brawl |
 | 18 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Plunder |
 | 19 | Mutineer | `pirate_mutineer` | Pirate | 7 / 5 / 7 | MODERATE | Mutiny |
 | 20 | Corsair Duelist | `pirate_corsair_duelist` | Pirate | 8 / 6 / 7 | WEAK | Riposte |
@@ -98,21 +98,21 @@ Knight 11 + Mage 10, the Warded Arcanum partnership: formations, shields and amp
 |---|---|---|---|---|---|---|
 | 1 | Iron Guard | `knight_iron_guard` | Knight | 5 / 10 / 4 | MODERATE | Iron Formation |
 | 2 | Sun Lancer | `knight_sun_lancer` | Knight | 8 / 7 / 5 | MODERATE | Lance Charge |
-| 3 | Stone Wall | `knight_stone_wall` | Knight | 5 / 10 / 6 | WEAK | Unmoving |
+| 3 | Stone Wall | `knight_stone_wall` | Knight | 4 / 10 / 5 | MODERATE | Unmoving |
 | 4 | Dawn Sentinel | `knight_dawn_sentinel` | Knight | 7 / 8 / 5 | MODERATE | Dawn Ward |
 | 5 | Ash Paladin | `knight_ash_paladin` | Knight | 7 / 8 / 4 | MODERATE | Ashen Resolve |
 | 6 | Bastion Warden | `knight_bastion_warden` | Knight | 5 / 9 / 4 | STRONG | Bastion |
-| 7 | Shield Maiden | `knight_shield_maiden` | Knight | 6 / 9 / 6 | WEAK | Steadfast |
+| 7 | Shield Maiden | `knight_shield_maiden` | Knight | 6 / 8 / 7 | WEAK | Steadfast |
 | 8 | Banner Bearer | `knight_banner_bearer` | Knight | 6 / 7 / 4 | STRONG | Rally |
 | 9 | Gate Breaker | `knight_gate_breaker` | Knight | 8 / 7 / 4 | MODERATE | Breach |
-| 10 | Iron Charger | `knight_iron_charger` | Knight | 7 / 8 / 7 | WEAK | Arcane Gallop |
+| 10 | Iron Charger | `knight_iron_charger` | Knight | 7 / 8 / 6 | WEAK | Arcane Gallop |
 | 11 | Lionheart | `knight_lionheart` | Knight | 6 / 7 / 3 | EXCEPTIONAL | Lion's Oath |
 | 12 | Flame Weaver | `mage_flame_weaver` | Mage | 9 / 4 / 6 | MODERATE | Kindled Spell |
 | 13 | Frost Seer | `mage_frost_seer` | Mage | 7 / 8 / 4 | MODERATE | Glacial Gaze |
 | 14 | Rune Keeper | `mage_rune_keeper` | Mage | 7 / 9 / 5 | WEAK | Runic Ward |
 | 15 | Star Sage | `mage_star_sage` | Mage | 8 / 5 / 7 | MODERATE | Starfall |
 | 16 | Storm Caller | `mage_storm_caller` | Mage | 8 / 4 / 6 | STRONG | Storm Surge |
-| 17 | Arcane Scholar | `mage_arcane_scholar` | Mage | 8 / 7 / 7 | WEAK | Studied Casting |
+| 17 | Arcane Scholar | `mage_arcane_scholar` | Mage | 8 / 6 / 7 | WEAK | Studied Casting |
 | 18 | Null Weaver | `mage_null_weaver` | Mage | 7 / 6 / 6 | MODERATE | Nullify |
 | 19 | Mirror Mage | `mage_mirror_mage` | Mage | 7 / 7 / 6 | MODERATE | Mirror Image |
 | 20 | Alchemist | `mage_alchemist` | Mage | 7 / 6 / 5 | STRONG | Transmute |
@@ -143,7 +143,7 @@ Pirate 11 + Knight 10, two factions that are not partners: theft and sabotage ag
 | 6 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Plunder |
 | 7 | Blackwake | `pirate_blackwake` | Pirate | 9 / 5 / 4 | STRONG | Bloodied Wake |
 | 8 | Mutineer | `pirate_mutineer` | Pirate | 7 / 5 / 7 | MODERATE | Mutiny |
-| 9 | Cutlass Brawler | `pirate_cutlass_brawler` | Pirate | 9 / 7 / 6 | WEAK | Brawl |
+| 9 | Cutlass Brawler | `pirate_cutlass_brawler` | Pirate | 8 / 7 / 6 | WEAK | Brawl |
 | 10 | Corsair Duelist | `pirate_corsair_duelist` | Pirate | 8 / 6 / 7 | WEAK | Riposte |
 | 11 | Storm Captain | `pirate_storm_captain` | Pirate | 8 / 6 / 6 | MODERATE | Captain's Command |
 | 12 | Oathkeeper | `knight_oathkeeper` | Knight | 7 / 8 / 6 | WEAK | Last Stand |
@@ -151,8 +151,8 @@ Pirate 11 + Knight 10, two factions that are not partners: theft and sabotage ag
 | 14 | Silver Templar | `knight_silver_templar` | Knight | 7 / 8 / 4 | MODERATE | Silver Ward |
 | 15 | Vow Keeper | `knight_vow_keeper` | Knight | 5 / 7 / 3 | EXCEPTIONAL | Holy Bulwark |
 | 16 | Iron Guard | `knight_iron_guard` | Knight | 5 / 10 / 4 | MODERATE | Iron Formation |
-| 17 | Stone Wall | `knight_stone_wall` | Knight | 5 / 10 / 6 | WEAK | Unmoving |
-| 18 | Shield Maiden | `knight_shield_maiden` | Knight | 6 / 9 / 6 | WEAK | Steadfast |
+| 17 | Stone Wall | `knight_stone_wall` | Knight | 4 / 10 / 5 | MODERATE | Unmoving |
+| 18 | Shield Maiden | `knight_shield_maiden` | Knight | 6 / 8 / 7 | WEAK | Steadfast |
 | 19 | Sun Lancer | `knight_sun_lancer` | Knight | 8 / 7 / 5 | MODERATE | Lance Charge |
 | 20 | Gate Breaker | `knight_gate_breaker` | Knight | 8 / 7 / 4 | MODERATE | Breach |
 | 21 | Bastion Warden | `knight_bastion_warden` | Knight | 5 / 9 / 4 | STRONG | Bastion |
@@ -191,7 +191,7 @@ Ninja 11 + Mage 10, not partners: stance tricks, transformations and negation.
 | 15 | Ley Walker | `mage_ley_walker` | Mage | 6 / 7 / 8 | WEAK | Ley Surge |
 | 16 | Chronomancer | `mage_chronomancer` | Mage | 6 / 5 / 6 | STRONG | Time Twist |
 | 17 | Battle Mage | `mage_battle_mage` | Mage | 8 / 7 / 6 | WEAK | Spellblade |
-| 18 | Arcane Scholar | `mage_arcane_scholar` | Mage | 8 / 7 / 7 | WEAK | Studied Casting |
+| 18 | Arcane Scholar | `mage_arcane_scholar` | Mage | 8 / 6 / 7 | WEAK | Studied Casting |
 | 19 | Archmage | `mage_archmage` | Mage | 7 / 5 / 4 | EXCEPTIONAL | Archmage's Focus |
 | 20 | Null Weaver | `mage_null_weaver` | Mage | 7 / 6 / 6 | MODERATE | Nullify |
 | 21 | Frost Seer | `mage_frost_seer` | Mage | 7 / 8 / 4 | MODERATE | Glacial Gaze |

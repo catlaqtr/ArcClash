@@ -1,6 +1,6 @@
 # Knight — Wave 1 design sheet (proposal)
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
+> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
 
 **Identity.** Defense, protection, resistance and formations. Knights have the highest DEF, shields and stance locks against tricks, and grow with the number of Knights in the roster (formations).
 
@@ -8,8 +8,8 @@
 
 | Strength | Characters |
 |---|---|
-| WEAK | Stone Wall, Shield Maiden, Oathkeeper, Grail Seeker, Iron Charger |
-| MODERATE | Iron Guard, Sun Lancer, Dawn Sentinel, Ash Paladin, Gate Breaker, Silver Templar |
+| WEAK | Shield Maiden, Oathkeeper, Grail Seeker, Iron Charger |
+| MODERATE | Iron Guard, Sun Lancer, Stone Wall, Dawn Sentinel, Ash Paladin, Gate Breaker, Silver Templar |
 | STRONG | Bastion Warden, Banner Bearer |
 | EXCEPTIONAL | Lionheart, Vow Keeper |
 
@@ -64,15 +64,15 @@
 | | |
 |---|---|
 | Faction | Knight |
-| ATK / DEF / SPD | 5 / 10 / 6 (total 21) |
+| ATK / DEF / SPD | 4 / 10 / 5 (total 19) |
 | Prototype-2 stats | 4 / 10 / 4 (total 18, no ability) |
-| Strength | WEAK |
+| Strength | MODERATE |
 | Ability | Unmoving |
 | Category | stance-manipulation |
 | Activation | Every duel |
 | Rules text | Unmoving: Opposing effects cannot change your fighter's stance; your fighter gets DEF +1. |
 | Role | Immovable wall |
-| Stat budget | Total 21 (weak): its stance cannot be changed by the opponent, and +1 DEF. |
+| Stat budget | Total 19 (moderate): its stance cannot be changed by the opponent, and +1 DEF. Balance iteration 1 (approved 2026-12-10): 5/10/6 weak → 4/10/5 moderate; the stance lock is judged a moderate ability, and the first proposal won 72% of its duels (64% even under random play). |
 | Synergy combinations | The answer to Ninja and Mage stance tricks; Defense stance. |
 
 ## Dawn Sentinel `knight_dawn_sentinel` — retained
@@ -127,14 +127,14 @@
 | | |
 |---|---|
 | Faction | Knight |
-| ATK / DEF / SPD | 6 / 9 / 6 (total 21) |
+| ATK / DEF / SPD | 6 / 8 / 7 (total 21) |
 | Strength | WEAK |
 | Ability | Steadfast |
 | Category | anti-counter |
 | Activation | The opponent's final stance counters yours |
 | Rules text | Steadfast: After stances are final, if the opposing fighter counters your fighter: the opposing fighter gets no counter bonus. |
 | Role | Anti-counter defender |
-| Stat budget | Total 21 (weak): cancels the opponent's counter bonus when countered. |
+| Stat budget | Total 21 (weak): cancels the opponent's counter bonus when countered. Balance iteration 1 (approved 2026-12-10): 6/9/6 → 6/8/7, so Speed punishes it a little more. |
 | Synergy combinations | Knight tiers; a safe pick into uncertainty. |
 
 ## Banner Bearer `knight_banner_bearer` — new
@@ -217,14 +217,14 @@
 | | |
 |---|---|
 | Faction | Knight |
-| ATK / DEF / SPD | 7 / 8 / 7 (total 22) |
+| ATK / DEF / SPD | 7 / 8 / 6 (total 21) |
 | Strength | WEAK |
 | Ability | Arcane Gallop |
 | Category | battle-order |
 | Activation | Your previous fighter this set was a Mage |
 | Rules text | Arcane Gallop: If your previous fighter this set was a Mage: your fighter gets ATK +1, SPD +1. |
 | Role | Fast knight |
-| Stat budget | Total 22 (weak): +1 ATK and +1 SPD after a Mage. |
+| Stat budget | Total 21 (weak): +1 ATK and +1 SPD after a Mage. Balance iteration 1 (approved 2026-12-10): 7/8/7 → 7/8/6; DEF stays its highest stat. |
 | Synergy combinations | Mage → Knight pair (Warded Charge) and the Knight → Mage → Knight chain. |
 
 ## Lionheart `knight_lionheart` — new
@@ -277,6 +277,6 @@
 | **Shield Wall** `shield-wall` | pair Knight → Knight | Battle order Knight → Knight: when your fighter of the previous duel of this set was a Knight and this one is a Knight, whatever the result. Your fighter gets DEF +2. |
 | **Warded Charge** `warded-charge` | pair Mage → Knight | Battle order Mage → Knight: when your fighter of the previous duel of this set was a Mage and this one is a Knight, whatever the result. Your fighter gets DEF +2. |
 | **Shielded Casting** `shielded-casting` | pair Knight → Mage | Battle order Knight → Mage: when your fighter of the previous duel of this set was a Knight and this one is a Mage, whatever the result. Your fighter gets ATK +2. |
-| **Unbroken Line** `unbroken-line` | chain Knight → Knight → Knight | Chain Knight → Knight → Knight: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Knight → Knight pair. Your fighter gets DEF +3; your fighter is protected from the next harmful opposing effect. |
+| **Unbroken Line** `unbroken-line` | chain Knight → Knight → Knight | Chain Knight → Knight → Knight: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Knight → Knight pair. Your fighter gets DEF +3. |
 | **Spellguard Formation** `spellguard-formation` | chain Knight → Mage → Knight | Chain Knight → Mage → Knight: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Mage → Knight pair. Your fighter gets ATK +1, DEF +3. |
 | **Silent Vanguard** `silent-vanguard` | chain Ninja → Knight → Mage | Chain Ninja → Knight → Mage: when your fighters of the two previous duels of this set and this one follow this order, whatever the results. Replaces the Knight → Mage pair. Your fighter gets ATK +2, DEF +1. |

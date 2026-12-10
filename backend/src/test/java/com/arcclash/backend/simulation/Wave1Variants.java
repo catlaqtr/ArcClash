@@ -130,6 +130,37 @@ final class Wave1Variants {
         // The candidate package for the next iteration (order matters: later variants win).
         ALL.put("PKG", r -> List.of("T3", "SF", "CF2", "R1b", "R2b", "R4", "R5b", "R6", "R8")
                 .forEach(name -> ALL.get(name).accept(r)));
+        // ---------------------------------------------------- balance iteration 1 (owner, 2026-12-10)
+        ALL.put("R6p", r -> magic(r, "pirate-plunder", "{\"kind\":\"STAT_STEAL\",\"stat\":\"ATTACK\",\"amount\":2}"));
+        // The approved first iteration: R1b, R2b and the Plunder part of R6. dev-e5-wave1 is exactly this.
+        ALL.put("I1", r -> List.of("R1b", "R2b", "R6p").forEach(name -> ALL.get(name).accept(r)));
+        // R3 B: tier III keeps exactly one point (Mage: one point and amplify) over tier II, so it stays
+        // stronger than tier II (T3 above made them equal), but the point above tier II moves off the
+        // faction's main attacking stat. Knight's extra point (ATK) is already off its main stat.
+        ALL.put("T3b", r -> {
+            synergy(r, "ninja-pack-iii", "{\"kind\":\"MULTI_STAT_CHANGE\",\"target\":\"SELF\",\"amounts\":"
+                    + "{\"ATTACK\":1,\"DEFENSE\":1,\"SPEED\":1}}");
+            synergy(r, "pirate-crew-iii", multi(A, 2, S, 1));
+            synergy(r, "mage-circle-iii", multi(A, 1, D, 2), "{\"kind\":\"AMPLIFY\",\"scope\":\"OWN_MAGIC\",\"amount\":1}");
+        });
+        // R3 C: cross-faction pairs one point higher; partnerships unchanged; a chain rises only where it
+        // would otherwise not be worth more than the pair it replaces (specification 10): Hit and Run
+        // replaces Tide Ambush, Arcane Ambush Surprise Raid, Silent Vanguard Shielded Casting.
+        // Spellguard Formation (ATK +1 DEF +3) stays above Warded Charge (DEF +3) unchanged.
+        ALL.put("CP", r -> {
+            synergy(r, "surprise-raid", stat(A, 3));
+            synergy(r, "tide-ambush", multi(A, 2, S, 1));
+            synergy(r, "warded-charge", stat(D, 3));
+            synergy(r, "shielded-casting", stat(A, 3));
+            synergy(r, "hit-and-run", multi(A, 3, S, 1));
+            synergy(r, "arcane-ambush", stat(A, 4));
+            synergy(r, "silent-vanguard", multi(A, 3, D, 1));
+        });
+        // Void Oracle probes: its double negation stays; only the stat budget changes.
+        ALL.put("VOa", r -> stats(r, "mage_void_oracle", 5, 6, 5, "EXCEPTIONAL"));
+        ALL.put("VOb", r -> stats(r, "mage_void_oracle", 5, 7, 4, "EXCEPTIONAL"));
+        ALL.put("VOc", r -> stats(r, "mage_void_oracle", 6, 6, 4, "EXCEPTIONAL"));
+        ALL.put("VOd", r -> stats(r, "mage_void_oracle", 5, 7, 5, "STRONG"));
         // R7 — Ninja tier I (measured only; the recommendation is to wait for human playtests).
         ALL.put("R7", r -> synergy(r, "ninja-pack-i", stat(A, 1)));
         // R8 — Aegis.

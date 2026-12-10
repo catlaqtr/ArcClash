@@ -33,7 +33,8 @@ class Wave1CatalogExportTest {
     static final List<String> FACTIONS = Wave1PackTest.FACTIONS;
     static final String PROVISIONAL = "> **Provisional proposal, not approved.** Every card, value and synergy here is"
             + " PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the"
-            + " development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.\n\n";
+            + " development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by"
+            + " `Wave1CatalogExportTest`; do not edit by hand.\n\n";
 
     @Test
     void theCommittedSheetsMatchThePack() throws IOException {

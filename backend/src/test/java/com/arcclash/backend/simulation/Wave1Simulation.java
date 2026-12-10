@@ -71,7 +71,7 @@ class Wave1Simulation {
                 resource(base + "pack.json"));
     }
 
-    private static String resource(String path) throws IOException {
+    static String resource(String path) throws IOException {
         try (InputStream in = Wave1Simulation.class.getResourceAsStream(path)) {
             if (in == null) {
                 throw new IOException("missing resource " + path);
