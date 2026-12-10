@@ -4,6 +4,38 @@
 > combinations for **human playtesting**; they are not balance decisions, and no content was changed
 > because of them (CLAUDE.md). The recommendations below wait for the owner's decision.
 
+## Decisions of 2026-12-10 and the state after balance iteration 1
+
+The sections from **Run** onwards describe the first proposal, now frozen as `wave1-baseline-1`.
+The owner decided on R1–R8 as follows; [balance experiments](balance-experiments.md) part 2 has
+the measurements.
+
+| # | Decision | State |
+|---|---|---|
+| R1 | R1b approved | applied: Stone Wall 4/10/5 MODERATE, Iron Charger 7/8/6, Shield Maiden 6/8/7, Unbroken Line DEF +3 without the shield |
+| R2 | R2b approved; Night Hawk unchanged | applied: Cutlass Brawler 8/7/6, Arcane Scholar 8/6/7 |
+| R3 | investigate separately | experiments B (`T3b`) and C (`T3b+CP`), playable as `dev-e5-wave1-r3b` and `-r3c`; not applied |
+| R4 | held; keep Void Oracle's double negation | stat-budget probes measured (VOa–VOd); not applied |
+| R5 | R5b held as a playtest candidate; Kage Master unchanged until a better proposal exists | not applied |
+| R6 | Plunder approved; Rally Banner unchanged | applied: Plunder steals up to 2 ATK |
+| R7 | rejected for now; Ninja identity and Speed stance mechanics kept | — |
+| R8 | held as a playtest candidate; Spell Shield unchanged until wave 4 | not applied |
+| — | under observation: Paper Crane, Kraken Caller, Alchemist, Ember Step | unchanged |
+
+After iteration 1 (`dev-e5-wave1`, same seeds, decks and strategies as the baseline):
+
+- The faction spread falls from 11.4 to 8.9 points pooled and from 22.8 to 17.8 in synergy self-play.
+  Knights win 55.4% of duels pooled (57.8% before), 52.1% under random play and 62.1% in synergy
+  self-play; the remaining lead comes mostly from the bots' stance rule.
+- Stone Wall 72.4% → 55.5%, Iron Charger 67.8% → 60.6%, Shield Maiden 67.0% → 64.7%, Cutlass
+  Brawler 64.3% → 55.6%, Arcane Scholar 60.6% → 51.6%; Plunder decisive 31.9% → 23.6%.
+- Unchanged cards move with the field: Night Hawk 51.8% → 57.8%, Reef Warden 64.5% → 67.2%, Dawn
+  Sentinel 63.0% → 64.8%.
+- Five-of-one rosters still win 75.2% of sets in synergy self-play; R3 experiment C lowers that to
+  72.4% and lifts 2+2+1 rosters from 25.5% to 30.3% (intervals in the experiments document).
+- The 40–60% band is a reading aid, not a target: specialised cards (negation, protection,
+  conditional abilities) are expected to sit outside it in bot play.
+
 ## Run
 
 | Setting | Value |

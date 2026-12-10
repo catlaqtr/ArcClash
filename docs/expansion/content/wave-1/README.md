@@ -5,6 +5,27 @@
 > It exists only as the local development pack `dev-e5-wave1`. Nothing is published, `expansion-1`
 > does not exist yet, and `prototype-2` stays the default for new matches.
 
+## Balance iteration 1 (approved 2026-12-10)
+
+`dev-e5-wave1` is the first proposal with the owner's first balance iteration, and nothing else:
+
+| Card | First proposal | Iteration 1 |
+|---|---|---|
+| Stone Wall | 5 / 10 / 6, WEAK | 4 / 10 / 5, MODERATE |
+| Iron Charger | 7 / 8 / 7 | 7 / 8 / 6 |
+| Shield Maiden | 6 / 9 / 6 | 6 / 8 / 7 |
+| Unbroken Line (Knight chain) | DEF +3 and one shield charge | DEF +3 (Shield Wall pair: DEF +2) |
+| Cutlass Brawler | 9 / 7 / 6 | 8 / 7 / 6 |
+| Arcane Scholar | 8 / 7 / 7 | 8 / 6 / 7 |
+| Plunder (Pirate magic) | steals up to 3 ATK | steals up to 2 ATK |
+
+The first proposal is frozen as `wave1-baseline-1` (`backend/src/test/resources/content/wave1-baseline-1/`,
+content hash `4ea886fb9fbf…` pinned by `Wave1BaselineTest`), and `Wave1BaselineTest` checks that
+`dev-e5-wave1` equals the baseline with exactly these changes (variant `I1`). The R3 experiments B
+and C, the frozen baseline and the comparison results are in [balance experiments](balance-experiments.md);
+the baseline and both experiments are also playable as the comparison packs `dev-e5-wave1-baseline-1`,
+`dev-e5-wave1-r3b` and `dev-e5-wave1-r3c` (experimental, not proposals).
+
 ## What the wave contains
 
 | Part | Count | Where |
@@ -23,19 +44,22 @@ the server's own rules text, its strategic role, the reasoning for its stat budg
 combinations. Retained cards also show their prototype-2 stats.
 
 Testing: [simulation findings](simulation-findings.md) (with recommended adjustments), the
+[Duel Lab scenarios](duel-lab-scenarios.md), the
 [balance experiments](balance-experiments.md) that measure R1–R8 against the frozen baseline
 `wave1-baseline-1`, and the [playtesting guide](playtesting.md).
 
 ## Design rules followed
 
 - **Stats** 1–10 each; totals by strength class (specification 5.2): WEAK 21–22, MODERATE 19–20,
-  STRONG 17–18, EXCEPTIONAL 15–16. Each faction has all four classes (WEAK 4–5, MODERATE 5–6, STRONG 2–3, EXCEPTIONAL 2).
+  STRONG 17–18, EXCEPTIONAL 15–16. Each faction has all four classes (WEAK 4–5, MODERATE 5–7, STRONG 2–3, EXCEPTIONAL 2).
 - **Abilities** have at most two effect components, use only the checkpoints their effects allow, and
   act on one duel only; momentum, victory and defeat conditions read the set's battle history and
   never persist between duels.
 - **No strictly superior card:** a higher total always comes with a weaker or narrower ability;
-  seven stat lines are shared, each time by cards with different abilities and roles (for example
-  Ash Paladin, Silver Templar and Frost Seer at 7 / 8 / 4).
+  nine stat lines are shared, each time by cards with different abilities and roles (for example
+  Ash Paladin, Silver Templar and Frost Seer at 7 / 8 / 4). Iteration 1 added two shared lines inside
+  one faction and class: Cutlass Brawler and Iron Hook (8 / 7 / 6), Iron Charger and Oathkeeper
+  (7 / 8 / 6).
 - **Balance findings of the prototype** (specification 17.1): SPD gains stay small (P3: the Ninja tier
   II and the Tide Ambush pair trade +2 SPD for ATK and SPD); Mage gets amplification, negation and
   transformation tools (P1); flat amounts stay at +4 or below, only amounts that scale with the
@@ -58,6 +82,8 @@ Testing: [simulation findings](simulation-findings.md) (with recommended adjustm
 |---|---|
 | `ContentValidator.validate` (development) | 0 errors, 0 warnings (no strength mismatch, no chain weaker than its pair) |
 | Ready deck (`validateDeck`) and the four other decks | legal |
+| `Wave1BaselineTest` | the baseline hash is unchanged; the pack is the baseline plus iteration 1; every experiment is valid content with no chain weaker than its pair, and the compared variants keep each tier above the one below |
+| `Wave1ExperimentPacksTest`, `Wave1DuelLabScenariosTest` | the comparison packs match the baseline and their variants; the [Duel Lab scenarios](duel-lab-scenarios.md) match the real Duel Lab on all four packs |
 | `Wave1PackTest` (71 tests) | counts per faction and class, totals inside their bands, the 21 retained ids, names and factions, ≥ 5 categories per faction, 3 faction magic per faction, the synergy structure, **one interaction test per ability** (each of the 60 changes some legal duel), exact values for Paper Crane, Lionheart, Dread Admiral, Kraken Caller and Stone Wall's lock |
 | `Wave1CatalogExportTest` | the sheets match the pack; every card and magic card has design notes; every documented deck is legal |
 | `Wave1DeckPlanTest` | every deck the simulation builds is legal |

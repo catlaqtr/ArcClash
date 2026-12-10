@@ -70,7 +70,11 @@ cd backend
   one run per experiment: `Wave1Variants` rewrites content values in memory (variants joined by `+`
   apply left to right), and every run uses the same decks, seeds and strategies. Output per run in
   `target/simulation/wave1/experiments/<run>/` and the side-by-side `comparison.md`
-  (`Wave1Comparison`). Results: `docs/expansion/content/wave-1/balance-experiments.md`.
+  (`Wave1Comparison`: pooled and per-strategy faction, roster-profile, deck, synergy, chain-activation,
+  character and magic measures, each with a 95% interval and its sample size). Results:
+  `docs/expansion/content/wave-1/balance-experiments.md`. `I1` is the approved balance iteration 1,
+  so `-Dsimulation.wave1.base=baseline -Dsimulation.wave1.experiments=I1` reproduces the current
+  pack; `Wave1BaselineTest` checks that the pack equals the baseline with `I1`.
 
 ## How it works
 
