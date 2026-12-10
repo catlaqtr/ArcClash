@@ -45,6 +45,8 @@ final class V3Collector {
     static final String DUEL_WITH_MAGIC_WINS = "duel: side with magic wins";
     static final String DUEL_CHOOSER_WINS = "duel: event chooser wins";
     static final String SYNERGY_WIN = "synergy wins: ";
+    static final String SYNERGY_ID_WIN = "synergy id wins: ";
+    static final String CHAIN_ACTIVE = "duel: chain active ";
     static final String MAGIC_WIN = "magic wins: ";
     static final String DECISIVE_SYNERGIES = "decisive: own synergies";
     static final String DECISIVE_MAGIC = "decisive: own magic";
@@ -247,6 +249,7 @@ final class V3Collector {
             tally.count(SYNERGY_SELECTED, type);
             tally.count(SYNERGY_ID, synergy.id());
             tally.hit(SYNERGY_WIN + type, won);
+            tally.hit(SYNERGY_ID_WIN + synergy.id(), won);
             boolean applied = resolution.effects().stream().anyMatch(record -> record.source().id().equals(synergy.id())
                     && record.source().controller() == side && record.outcome() == EffectOutcome.APPLIED);
             boolean suppressed = resolution.steps().stream().anyMatch(step -> step instanceof StepV3.SourceSuppressed s
@@ -259,6 +262,9 @@ final class V3Collector {
             }
         }
         selection.replacedPair().ifPresent(pair -> tally.count(CHAIN_REPLACED_PAIR, type(pair.shape())));
+        for (String chain : List.of("chain 1-faction", "chain 2-faction", "chain 3-faction")) {
+            tally.hit(CHAIN_ACTIVE + chain, active.stream().anyMatch(s -> type(s.shape()).equals(chain)));
+        }
 
         long onFighter = resolution.effects().stream().filter(record -> record.target() == side
                 && record.outcome() == EffectOutcome.APPLIED).count();

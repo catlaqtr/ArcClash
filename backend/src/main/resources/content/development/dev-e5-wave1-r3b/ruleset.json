@@ -1,0 +1,2476 @@
+{
+  "contentFormat" : 1,
+  "version" : "dev-e5-wave1-r3b",
+  "counterBonus" : 4,
+  "characters" : [ {
+    "id" : "ninja_shadow_blade",
+    "name" : "Shadow Blade",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 4,
+      "speed" : 8
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Ambush Strike",
+      "tags" : [ "battle-order" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_FIGHTER_FACTION",
+          "faction" : "Ninja"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_mist_runner",
+    "name" : "Mist Runner",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 7,
+      "speed" : 9
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Fade",
+      "tags" : [ "anti-counter" ],
+      "clauses" : [ {
+        "checkpoint" : "AFTER_STANCES",
+        "condition" : {
+          "kind" : "COUNTERED_BY_OPPONENT"
+        },
+        "effects" : [ {
+          "kind" : "POWER_CHANGE",
+          "target" : "SELF",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_silent_fang",
+    "name" : "Silent Fang",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 9,
+      "defense" : 2,
+      "speed" : 7
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Silent Kill",
+      "tags" : [ "stat-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "STAT_COMPARE",
+          "subject" : "OWN",
+          "stat" : "SPEED",
+          "basis" : "BASE",
+          "comparison" : "MORE_THAN",
+          "otherFighter" : true
+        },
+        "effects" : [ {
+          "kind" : "POWER_CHANGE",
+          "target" : "SELF",
+          "amount" : 4
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_ember_step",
+    "name" : "Ember Step",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 6,
+      "speed" : 7
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Flicker",
+      "tags" : [ "stance-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OWN_SUBMITTED_STANCE",
+          "stance" : "SPEED"
+        },
+        "effects" : [ {
+          "kind" : "MULTI_STAT_CHANGE",
+          "target" : "SELF",
+          "amounts" : {
+            "ATTACK" : 1,
+            "SPEED" : 1
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_moon_veil",
+    "name" : "Moon Veil",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 8,
+      "speed" : 8
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Moonlit Escape",
+      "tags" : [ "anti-counter" ],
+      "clauses" : [ {
+        "checkpoint" : "AFTER_STANCES",
+        "condition" : {
+          "kind" : "COUNTERED_BY_OPPONENT"
+        },
+        "effects" : [ {
+          "kind" : "CANCEL_COUNTER_BONUS",
+          "target" : "OPPONENT"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_steel_leaf",
+    "name" : "Steel Leaf",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 7,
+      "speed" : 7
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Leaf Guard",
+      "tags" : [ "opponent-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OPPONENT_SUBMITTED_STANCE",
+          "stance" : "ATTACK"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_twin_kunai",
+    "name" : "Twin Kunai",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 4,
+      "speed" : 7
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Second Strike",
+      "tags" : [ "previous-victory" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_RESULT",
+          "result" : "WON"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_paper_crane",
+    "name" : "Paper Crane",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 4,
+      "speed" : 7
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Crane Feint",
+      "tags" : [ "stance-manipulation" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OWN_SUBMITTED_STANCE",
+          "stance" : "SPEED"
+        },
+        "effects" : [ {
+          "kind" : "FORCE_STANCE",
+          "target" : "OPPONENT",
+          "stance" : "DEFENSE"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_smoke_dancer",
+    "name" : "Smoke Dancer",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 5,
+      "speed" : 8
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Smoke Dance",
+      "tags" : [ "stance-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "RANDOMIZE_STANCE",
+          "target" : "OPPONENT"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_night_hawk",
+    "name" : "Night Hawk",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 6,
+      "speed" : 8
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Hawk Dive",
+      "tags" : [ "counter-based" ],
+      "clauses" : [ {
+        "checkpoint" : "AFTER_STANCES",
+        "condition" : {
+          "kind" : "COUNTERS_OPPONENT"
+        },
+        "effects" : [ {
+          "kind" : "POWER_CHANGE",
+          "target" : "SELF",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_venom_needle",
+    "name" : "Venom Needle",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 5,
+      "speed" : 8
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Paralytic Dart",
+      "tags" : [ "passive" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "OPPONENT",
+          "stat" : "SPEED",
+          "amount" : -2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_storm_shuriken",
+    "name" : "Storm Shuriken",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 6,
+      "speed" : 8
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Wind Rider",
+      "tags" : [ "battlefield-event-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "ANY_OF",
+          "conditions" : [ {
+            "kind" : "EVENT_IS",
+            "event" : "wind-festival"
+          }, {
+            "kind" : "EVENT_IS",
+            "event" : "heavy-fog"
+          } ]
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_jade_viper",
+    "name" : "Jade Viper",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 4,
+      "speed" : 7
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Venom Bite",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_STEAL",
+          "stat" : "SPEED",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_hollow_mask",
+    "name" : "Hollow Mask",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 4,
+      "defense" : 6,
+      "speed" : 7
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Borrowed Face",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_EQUALIZE",
+          "stat" : "ATTACK",
+          "mode" : "OWN_TO_OPPONENT"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "ninja_kage_master",
+    "name" : "Kage Master",
+    "faction" : "Ninja",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 3,
+      "speed" : 6
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Shadow Army",
+      "tags" : [ "roster-based", "battle-order" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "SPEED",
+          "amount" : {
+            "base" : 0,
+            "perUnit" : 1,
+            "scale" : "OWN_ROSTER_FACTION_COUNT",
+            "faction" : "Ninja"
+          }
+        } ]
+      }, {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_FIGHTER_FACTION",
+          "faction" : "Ninja"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_storm_captain",
+    "name" : "Storm Captain",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 6,
+      "speed" : 6
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Captain's Command",
+      "tags" : [ "roster-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "ROSTER_FACTION_COUNT",
+          "faction" : "Pirate",
+          "comparison" : "AT_LEAST",
+          "count" : 3
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_reef_warden",
+    "name" : "Reef Warden",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 9,
+      "speed" : 7
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Undertow",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_STEAL",
+          "stat" : "SPEED",
+          "amount" : 1
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_tide_raider",
+    "name" : "Tide Raider",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 5,
+      "speed" : 7
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Tide Raid",
+      "tags" : [ "battle-order" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_FIGHTER_FACTION",
+          "faction" : "Ninja"
+        },
+        "effects" : [ {
+          "kind" : "STAT_STEAL",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_blackwake",
+    "name" : "Blackwake",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 9,
+      "defense" : 5,
+      "speed" : 4
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Bloodied Wake",
+      "tags" : [ "previous-victory" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_RESULT",
+          "result" : "WON"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 4
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_salt_scout",
+    "name" : "Salt Scout",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 6,
+      "speed" : 9
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Spyglass",
+      "tags" : [ "opponent-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OPPONENT_SUBMITTED_STANCE",
+          "stance" : "DEFENSE"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "SPEED",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_cutlass_brawler",
+    "name" : "Cutlass Brawler",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 6
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Brawl",
+      "tags" : [ "stance-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OWN_SUBMITTED_STANCE",
+          "stance" : "ATTACK"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 1
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_powder_monkey",
+    "name" : "Powder Monkey",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 5,
+      "speed" : 6
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Powder Keg",
+      "tags" : [ "passive" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "OPPONENT",
+          "stat" : "DEFENSE",
+          "amount" : -3
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : -1
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_gold_tooth",
+    "name" : "Gold Tooth",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 5,
+      "speed" : 6
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Plunder",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_STEAL",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_kraken_caller",
+    "name" : "Kraken Caller",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 4,
+      "speed" : 6
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Call of the Deep",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "RANDOM_ONE_OF",
+          "outcomes" : [ {
+            "kind" : "STAT_CHANGE",
+            "target" : "OPPONENT",
+            "stat" : "ATTACK",
+            "amount" : -4
+          }, {
+            "kind" : "STAT_CHANGE",
+            "target" : "OPPONENT",
+            "stat" : "DEFENSE",
+            "amount" : -4
+          }, {
+            "kind" : "STAT_CHANGE",
+            "target" : "OPPONENT",
+            "stat" : "SPEED",
+            "amount" : -4
+          } ]
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_mutineer",
+    "name" : "Mutineer",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 5,
+      "speed" : 7
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Mutiny",
+      "tags" : [ "score-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "SCORE_STATE",
+          "standing" : "BEHIND"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_corsair_duelist",
+    "name" : "Corsair Duelist",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 6,
+      "speed" : 7
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Riposte",
+      "tags" : [ "counter-based" ],
+      "clauses" : [ {
+        "checkpoint" : "AFTER_STANCES",
+        "condition" : {
+          "kind" : "COUNTERS_OPPONENT"
+        },
+        "effects" : [ {
+          "kind" : "COUNTER_BONUS_CHANGE",
+          "target" : "SELF",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_harpoon_hunter",
+    "name" : "Harpoon Hunter",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 6,
+      "speed" : 6
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Harpoon",
+      "tags" : [ "stat-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "STAT_COMPARE",
+          "subject" : "OPPONENT",
+          "stat" : "SPEED",
+          "basis" : "BASE",
+          "comparison" : "AT_LEAST",
+          "value" : 8
+        },
+        "effects" : [ {
+          "kind" : "STAT_STEAL",
+          "stat" : "SPEED",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_sea_witch",
+    "name" : "Sea Witch",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 6,
+      "speed" : 7
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Hex of the Tides",
+      "tags" : [ "magic-negation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_MAGIC"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_iron_hook",
+    "name" : "Iron Hook",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 6
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Hooked",
+      "tags" : [ "opponent-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OPPONENT_SUBMITTED_STANCE",
+          "stance" : "DEFENSE"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "OPPONENT",
+          "stat" : "DEFENSE",
+          "amount" : -2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "pirate_dread_admiral",
+    "name" : "Dread Admiral",
+    "faction" : "Pirate",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 5,
+      "speed" : 5
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Dread Command",
+      "tags" : [ "stat-manipulation", "roster-based" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_STEAL",
+          "stat" : "ATTACK",
+          "amount" : 2
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : {
+            "base" : 0,
+            "perUnit" : 1,
+            "scale" : "OWN_ROSTER_FACTION_COUNT",
+            "faction" : "Pirate"
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_iron_guard",
+    "name" : "Iron Guard",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 10,
+      "speed" : 4
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Iron Formation",
+      "tags" : [ "roster-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "ROSTER_FACTION_COUNT",
+          "faction" : "Knight",
+          "comparison" : "AT_LEAST",
+          "count" : 3
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_sun_lancer",
+    "name" : "Sun Lancer",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 5
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Lance Charge",
+      "tags" : [ "battle-order" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_FIGHTER_FACTION",
+          "faction" : "Knight"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_stone_wall",
+    "name" : "Stone Wall",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 4,
+      "defense" : 10,
+      "speed" : 5
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Unmoving",
+      "tags" : [ "stance-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STANCE_LOCK"
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : 1
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_dawn_sentinel",
+    "name" : "Dawn Sentinel",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 8,
+      "speed" : 5
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Dawn Ward",
+      "tags" : [ "passive" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SHIELD",
+          "charges" : 1
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : 1
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_ash_paladin",
+    "name" : "Ash Paladin",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 8,
+      "speed" : 4
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Ashen Resolve",
+      "tags" : [ "previous-defeat" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_RESULT",
+          "result" : "LOST"
+        },
+        "effects" : [ {
+          "kind" : "MULTI_STAT_CHANGE",
+          "target" : "SELF",
+          "amounts" : {
+            "ATTACK" : 2,
+            "DEFENSE" : 2
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_bastion_warden",
+    "name" : "Bastion Warden",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 9,
+      "speed" : 4
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Bastion",
+      "tags" : [ "stance-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OWN_SUBMITTED_STANCE",
+          "stance" : "DEFENSE"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_shield_maiden",
+    "name" : "Shield Maiden",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 8,
+      "speed" : 7
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Steadfast",
+      "tags" : [ "anti-counter" ],
+      "clauses" : [ {
+        "checkpoint" : "AFTER_STANCES",
+        "condition" : {
+          "kind" : "COUNTERED_BY_OPPONENT"
+        },
+        "effects" : [ {
+          "kind" : "CANCEL_COUNTER_BONUS",
+          "target" : "OPPONENT"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_banner_bearer",
+    "name" : "Banner Bearer",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 7,
+      "speed" : 4
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Rally",
+      "tags" : [ "roster-based" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : {
+            "base" : 0,
+            "perUnit" : 1,
+            "scale" : "OWN_ROSTER_FACTION_COUNT",
+            "faction" : "Knight"
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_oathkeeper",
+    "name" : "Oathkeeper",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 8,
+      "speed" : 6
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Last Stand",
+      "tags" : [ "score-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OPPONENT_WINS",
+          "comparison" : "EXACTLY",
+          "count" : 2
+        },
+        "effects" : [ {
+          "kind" : "MULTI_STAT_CHANGE",
+          "target" : "SELF",
+          "amounts" : {
+            "ATTACK" : 2,
+            "DEFENSE" : 2
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_grail_seeker",
+    "name" : "Grail Seeker",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 6
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Kingdom's Champion",
+      "tags" : [ "battlefield-event-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "ANY_OF",
+          "conditions" : [ {
+            "kind" : "EVENT_IS",
+            "event" : "knights-kingdom"
+          }, {
+            "kind" : "EVENT_IS",
+            "event" : "blood-moon"
+          } ]
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_gate_breaker",
+    "name" : "Gate Breaker",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 4
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Breach",
+      "tags" : [ "stance-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OWN_SUBMITTED_STANCE",
+          "stance" : "ATTACK"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "OPPONENT",
+          "stat" : "DEFENSE",
+          "amount" : -2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_silver_templar",
+    "name" : "Silver Templar",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 8,
+      "speed" : 4
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Silver Ward",
+      "tags" : [ "magic-negation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_MAGIC"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_iron_charger",
+    "name" : "Iron Charger",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 8,
+      "speed" : 6
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Arcane Gallop",
+      "tags" : [ "battle-order" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_FIGHTER_FACTION",
+          "faction" : "Mage"
+        },
+        "effects" : [ {
+          "kind" : "MULTI_STAT_CHANGE",
+          "target" : "SELF",
+          "amounts" : {
+            "ATTACK" : 1,
+            "SPEED" : 1
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_lionheart",
+    "name" : "Lionheart",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 7,
+      "speed" : 3
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Lion's Oath",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_MULTIPLY",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "factor" : "ONE_AND_A_HALF"
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "knight_vow_keeper",
+    "name" : "Vow Keeper",
+    "faction" : "Knight",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 7,
+      "speed" : 3
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Holy Bulwark",
+      "tags" : [ "passive" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SHIELD",
+          "charges" : 2
+        }, {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "DEFENSE",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_flame_weaver",
+    "name" : "Flame Weaver",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 9,
+      "defense" : 4,
+      "speed" : 6
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Kindled Spell",
+      "tags" : [ "magic-amplification" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "AMPLIFY",
+          "scope" : "OWN_MAGIC",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_frost_seer",
+    "name" : "Frost Seer",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 8,
+      "speed" : 4
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Glacial Gaze",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_EQUALIZE",
+          "stat" : "SPEED",
+          "mode" : "BOTH_TO_LOWER"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_rune_keeper",
+    "name" : "Rune Keeper",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 9,
+      "speed" : 5
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Runic Ward",
+      "tags" : [ "passive" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SHIELD",
+          "charges" : 1
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_star_sage",
+    "name" : "Star Sage",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 5,
+      "speed" : 7
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Starfall",
+      "tags" : [ "previous-defeat" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "PREVIOUS_OWN_RESULT",
+          "result" : "LOST"
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_storm_caller",
+    "name" : "Storm Caller",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 4,
+      "speed" : 6
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Storm Surge",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_MULTIPLY",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "factor" : "ONE_AND_A_HALF"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_arcane_scholar",
+    "name" : "Arcane Scholar",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 6,
+      "speed" : 7
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Studied Casting",
+      "tags" : [ "magic-amplification" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "OWN_MAGIC_COMMITTED"
+        },
+        "effects" : [ {
+          "kind" : "MULTI_STAT_CHANGE",
+          "target" : "SELF",
+          "amounts" : {
+            "ATTACK" : 1,
+            "DEFENSE" : 1
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_null_weaver",
+    "name" : "Null Weaver",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 6,
+      "speed" : 6
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Nullify",
+      "tags" : [ "magic-negation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_MAGIC"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_hex_binder",
+    "name" : "Hex Binder",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 6,
+      "speed" : 7
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Binding Hex",
+      "tags" : [ "magic-negation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_ABILITY"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_mirror_mage",
+    "name" : "Mirror Mage",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 7,
+      "speed" : 6
+    },
+    "strength" : "MODERATE",
+    "ability" : {
+      "name" : "Mirror Image",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SWAP",
+          "target" : "OPPONENT",
+          "first" : "ATTACK",
+          "second" : "DEFENSE"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_alchemist",
+    "name" : "Alchemist",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 6,
+      "speed" : 5
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Transmute",
+      "tags" : [ "stat-manipulation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_CONVERT",
+          "target" : "SELF",
+          "from" : "SPEED",
+          "to" : "ATTACK",
+          "amount" : "ALL"
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_battle_mage",
+    "name" : "Battle Mage",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 8,
+      "defense" : 7,
+      "speed" : 6
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Spellblade",
+      "tags" : [ "counter-based" ],
+      "clauses" : [ {
+        "checkpoint" : "AFTER_STANCES",
+        "condition" : {
+          "kind" : "COUNTERS_OPPONENT"
+        },
+        "effects" : [ {
+          "kind" : "POWER_CHANGE",
+          "target" : "SELF",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_ley_walker",
+    "name" : "Ley Walker",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 7,
+      "speed" : 8
+    },
+    "strength" : "WEAK",
+    "ability" : {
+      "name" : "Ley Surge",
+      "tags" : [ "battlefield-event-based" ],
+      "clauses" : [ {
+        "condition" : {
+          "kind" : "ANY_OF",
+          "conditions" : [ {
+            "kind" : "EVENT_IS",
+            "event" : "chaotic-battlefield"
+          }, {
+            "kind" : "EVENT_IS",
+            "event" : "heavy-fog"
+          } ]
+        },
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : 3
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_archmage",
+    "name" : "Archmage",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 7,
+      "defense" : 5,
+      "speed" : 4
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Archmage's Focus",
+      "tags" : [ "magic-amplification", "passive" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "MULTI_STAT_CHANGE",
+          "target" : "SELF",
+          "amounts" : {
+            "ATTACK" : 2,
+            "DEFENSE" : 2
+          }
+        }, {
+          "kind" : "AMPLIFY",
+          "scope" : "OWN_MAGIC",
+          "amount" : 2
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_chronomancer",
+    "name" : "Chronomancer",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 6,
+      "defense" : 5,
+      "speed" : 6
+    },
+    "strength" : "STRONG",
+    "ability" : {
+      "name" : "Time Twist",
+      "tags" : [ "score-based" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "STAT_CHANGE",
+          "target" : "SELF",
+          "stat" : "ATTACK",
+          "amount" : {
+            "base" : 1,
+            "perUnit" : 1,
+            "scale" : "DUELS_PLAYED"
+          }
+        } ]
+      } ]
+    }
+  }, {
+    "id" : "mage_void_oracle",
+    "name" : "Void Oracle",
+    "faction" : "Mage",
+    "stats" : {
+      "attack" : 5,
+      "defense" : 6,
+      "speed" : 4
+    },
+    "strength" : "EXCEPTIONAL",
+    "ability" : {
+      "name" : "Void Sight",
+      "tags" : [ "magic-negation" ],
+      "clauses" : [ {
+        "effects" : [ {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_ABILITY"
+        }, {
+          "kind" : "SUPPRESS",
+          "scope" : "OPPONENT_MAGIC"
+        } ]
+      } ]
+    }
+  } ],
+  "magic" : [ {
+    "id" : "ninja-shadow-feint",
+    "name" : "Shadow Feint",
+    "faction" : "Ninja",
+    "category" : "stance",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "RANDOMIZE_STANCE",
+        "target" : "OPPONENT"
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "SPEED",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "ninja-smoke-screen",
+    "name" : "Smoke Screen",
+    "faction" : "Ninja",
+    "category" : "protection",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "CANCEL_COUNTER_BONUS",
+        "target" : "OPPONENT"
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "ninja-assassins-mark",
+    "name" : "Assassin's Mark",
+    "faction" : "Ninja",
+    "category" : "strike",
+    "clauses" : [ {
+      "checkpoint" : "AFTER_STATS",
+      "condition" : {
+        "kind" : "STAT_COMPARE",
+        "subject" : "OWN",
+        "stat" : "SPEED",
+        "basis" : "CURRENT",
+        "comparison" : "MORE_THAN",
+        "otherFighter" : true
+      },
+      "effects" : [ {
+        "kind" : "POWER_CHANGE",
+        "target" : "SELF",
+        "amount" : 5
+      } ]
+    } ]
+  }, {
+    "id" : "pirate-plunder",
+    "name" : "Plunder",
+    "faction" : "Pirate",
+    "category" : "theft",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_STEAL",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "pirate-broadside",
+    "name" : "Broadside",
+    "faction" : "Pirate",
+    "category" : "curse",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "POWER_CHANGE",
+        "target" : "OPPONENT",
+        "amount" : -4
+      } ]
+    } ]
+  }, {
+    "id" : "pirate-victory-rum",
+    "name" : "Victory Rum",
+    "faction" : "Pirate",
+    "category" : "enhancement",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    }, {
+      "condition" : {
+        "kind" : "PREVIOUS_OWN_RESULT",
+        "result" : "WON"
+      },
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "knight-aegis",
+    "name" : "Aegis",
+    "faction" : "Knight",
+    "category" : "protection",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "SHIELD",
+        "charges" : 2
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "knight-hold-the-line",
+    "name" : "Hold the Line",
+    "faction" : "Knight",
+    "category" : "protection",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STANCE_LOCK"
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 3
+      } ]
+    } ]
+  }, {
+    "id" : "knight-rally-banner",
+    "name" : "Rally Banner",
+    "faction" : "Knight",
+    "category" : "enhancement",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : {
+          "base" : 1,
+          "perUnit" : 1,
+          "scale" : "OWN_ROSTER_FACTION_COUNT",
+          "faction" : "Knight"
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "mage-arcane-surge",
+    "name" : "Arcane Surge",
+    "faction" : "Mage",
+    "category" : "enhancement",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_MULTIPLY",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "factor" : "ONE_AND_A_HALF"
+      } ]
+    } ]
+  }, {
+    "id" : "mage-counterspell",
+    "name" : "Counterspell",
+    "faction" : "Mage",
+    "category" : "negation",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "SUPPRESS",
+        "scope" : "OPPONENT_MAGIC"
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "mage-transmutation",
+    "name" : "Transmutation",
+    "faction" : "Mage",
+    "category" : "curse",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CONVERT",
+        "target" : "OPPONENT",
+        "from" : "ATTACK",
+        "to" : "DEFENSE",
+        "amount" : 3
+      } ]
+    } ]
+  }, {
+    "id" : "flame-blade",
+    "name" : "Flame Blade",
+    "category" : "enhancement",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 3
+      } ]
+    } ]
+  }, {
+    "id" : "iron-fortress",
+    "name" : "Iron Fortress",
+    "category" : "enhancement",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 3
+      } ]
+    } ]
+  }, {
+    "id" : "lightning-dash",
+    "name" : "Lightning Dash",
+    "category" : "enhancement",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "SPEED",
+        "amount" : 3
+      } ]
+    } ]
+  }, {
+    "id" : "mirror-curse",
+    "name" : "Mirror Curse",
+    "category" : "curse",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "SWAP",
+        "target" : "OPPONENT",
+        "first" : "ATTACK",
+        "second" : "DEFENSE"
+      } ]
+    } ]
+  }, {
+    "id" : "weakening-curse",
+    "name" : "Weakening Curse",
+    "category" : "curse",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "OPPONENT",
+        "stat" : "ATTACK",
+        "amount" : -3
+      } ]
+    } ]
+  }, {
+    "id" : "armor-shatter",
+    "name" : "Armor Shatter",
+    "category" : "curse",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "OPPONENT",
+        "stat" : "DEFENSE",
+        "amount" : -3
+      } ]
+    } ]
+  }, {
+    "id" : "time-snare",
+    "name" : "Time Snare",
+    "category" : "curse",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "OPPONENT",
+        "stat" : "SPEED",
+        "amount" : -3
+      } ]
+    } ]
+  }, {
+    "id" : "spell-shield",
+    "name" : "Spell Shield",
+    "category" : "protection",
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "SHIELD",
+        "charges" : 1
+      } ]
+    } ]
+  } ],
+  "events" : [ {
+    "id" : "blood-moon",
+    "name" : "Blood Moon",
+    "category" : "universal-stat",
+    "tags" : [ "night" ],
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "ALL_FIGHTERS",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "heavy-fog",
+    "name" : "Heavy Fog",
+    "category" : "universal-stat",
+    "tags" : [ "weather" ],
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "ALL_FIGHTERS",
+        "stat" : "SPEED",
+        "amount" : -2
+      } ]
+    } ]
+  }, {
+    "id" : "knights-kingdom",
+    "name" : "Knight's Kingdom",
+    "category" : "faction",
+    "tags" : [ "knight" ],
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : {
+          "kind" : "FACTION_FIGHTERS",
+          "faction" : "Knight"
+        },
+        "stat" : "DEFENSE",
+        "amount" : 3
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : {
+          "kind" : "FACTION_FIGHTERS",
+          "faction" : "Pirate"
+        },
+        "stat" : "ATTACK",
+        "amount" : -1
+      } ]
+    } ]
+  }, {
+    "id" : "wind-festival",
+    "name" : "Wind Festival",
+    "category" : "faction",
+    "tags" : [ "ninja", "weather" ],
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : {
+          "kind" : "FACTION_FIGHTERS",
+          "faction" : "Ninja"
+        },
+        "stat" : "SPEED",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "chaotic-battlefield",
+    "name" : "Chaotic Battlefield",
+    "category" : "special-mechanic",
+    "tags" : [ "chaos" ],
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "SWAP",
+        "target" : "ALL_FIGHTERS",
+        "first" : "ATTACK",
+        "second" : "DEFENSE"
+      } ]
+    } ]
+  } ],
+  "synergies" : [ {
+    "id" : "ninja-pack-i",
+    "name" : "Ninja Pack I",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Ninja",
+      "tier" : "I"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "SPEED",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "ninja-pack-ii",
+    "name" : "Ninja Pack II",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Ninja",
+      "tier" : "II"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "SPEED" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "ninja-pack-iii",
+    "name" : "Ninja Pack III",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Ninja",
+      "tier" : "III"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "DEFENSE" : 1,
+          "SPEED" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "pirate-crew-i",
+    "name" : "Pirate Crew I",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Pirate",
+      "tier" : "I"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "pirate-crew-ii",
+    "name" : "Pirate Crew II",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Pirate",
+      "tier" : "II"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "pirate-crew-iii",
+    "name" : "Pirate Crew III",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Pirate",
+      "tier" : "III"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 2,
+          "SPEED" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "knight-guard-i",
+    "name" : "Knight Guard I",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Knight",
+      "tier" : "I"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "knight-guard-ii",
+    "name" : "Knight Guard II",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Knight",
+      "tier" : "II"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "knight-guard-iii",
+    "name" : "Knight Guard III",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Knight",
+      "tier" : "III"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "DEFENSE" : 2
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "mage-circle-i",
+    "name" : "Mage Circle I",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Mage",
+      "tier" : "I"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "mage-circle-ii",
+    "name" : "Mage Circle II",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Mage",
+      "tier" : "II"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "DEFENSE" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "mage-circle-iii",
+    "name" : "Mage Circle III",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "FACTION_TIER",
+      "faction" : "Mage",
+      "tier" : "III"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "DEFENSE" : 2
+        }
+      }, {
+        "kind" : "AMPLIFY",
+        "scope" : "OWN_MAGIC",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "raiders-accord-ninja",
+    "name" : "Raiders' Accord (Ninja)",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "PARTNERSHIP",
+      "factions" : [ "Ninja", "Pirate" ],
+      "beneficiary" : "Ninja"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "raiders-accord-pirate",
+    "name" : "Raiders' Accord (Pirate)",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "PARTNERSHIP",
+      "factions" : [ "Ninja", "Pirate" ],
+      "beneficiary" : "Pirate"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "SPEED",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "warded-arcanum-knight",
+    "name" : "Warded Arcanum (Knight)",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "PARTNERSHIP",
+      "factions" : [ "Knight", "Mage" ],
+      "beneficiary" : "Knight"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "warded-arcanum-mage",
+    "name" : "Warded Arcanum (Mage)",
+    "kind" : "ROSTER_SYNERGY",
+    "synergy" : {
+      "type" : "PARTNERSHIP",
+      "factions" : [ "Knight", "Mage" ],
+      "beneficiary" : "Mage"
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "shadow-relay",
+    "name" : "Shadow Relay",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Ninja", "Ninja" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "SPEED" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "boarding-wave",
+    "name" : "Boarding Wave",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Pirate", "Pirate" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "shield-wall",
+    "name" : "Shield Wall",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Knight", "Knight" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "arcane-resonance",
+    "name" : "Arcane Resonance",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Mage", "Mage" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "DEFENSE" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "surprise-raid",
+    "name" : "Surprise Raid",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Ninja", "Pirate" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "tide-ambush",
+    "name" : "Tide Ambush",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Pirate", "Ninja" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "SPEED" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "warded-charge",
+    "name" : "Warded Charge",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Mage", "Knight" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "shielded-casting",
+    "name" : "Shielded Casting",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "PAIR",
+      "order" : [ "Knight", "Mage" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 2
+      } ]
+    } ]
+  }, {
+    "id" : "hundred-shadows",
+    "name" : "Hundred Shadows",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Ninja", "Ninja", "Ninja" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 2,
+          "SPEED" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "full-broadside",
+    "name" : "Full Broadside",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Pirate", "Pirate", "Pirate" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 2
+      }, {
+        "kind" : "STAT_CHANGE",
+        "target" : "OPPONENT",
+        "stat" : "DEFENSE",
+        "amount" : -2
+      } ]
+    } ]
+  }, {
+    "id" : "unbroken-line",
+    "name" : "Unbroken Line",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Knight", "Knight", "Knight" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "DEFENSE",
+        "amount" : 3
+      } ]
+    } ]
+  }, {
+    "id" : "grand-ritual",
+    "name" : "Grand Ritual",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Mage", "Mage", "Mage" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 2,
+          "DEFENSE" : 1
+        }
+      }, {
+        "kind" : "AMPLIFY",
+        "scope" : "OWN_MAGIC",
+        "amount" : 1
+      } ]
+    } ]
+  }, {
+    "id" : "hit-and-run",
+    "name" : "Hit and Run",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Ninja", "Pirate", "Ninja" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 2,
+          "SPEED" : 1
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "spellguard-formation",
+    "name" : "Spellguard Formation",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Knight", "Mage", "Knight" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 1,
+          "DEFENSE" : 3
+        }
+      } ]
+    } ]
+  }, {
+    "id" : "arcane-ambush",
+    "name" : "Arcane Ambush",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Mage", "Ninja", "Pirate" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "STAT_CHANGE",
+        "target" : "SELF",
+        "stat" : "ATTACK",
+        "amount" : 3
+      } ]
+    } ]
+  }, {
+    "id" : "silent-vanguard",
+    "name" : "Silent Vanguard",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "synergy" : {
+      "type" : "CHAIN",
+      "order" : [ "Ninja", "Knight", "Mage" ]
+    },
+    "clauses" : [ {
+      "effects" : [ {
+        "kind" : "MULTI_STAT_CHANGE",
+        "target" : "SELF",
+        "amounts" : {
+          "ATTACK" : 2,
+          "DEFENSE" : 1
+        }
+      } ]
+    } ]
+  } ]
+}
