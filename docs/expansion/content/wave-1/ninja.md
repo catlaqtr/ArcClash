@@ -43,6 +43,7 @@
 | Role | Attacker (ambush follow-up) |
 | Stat budget | Total 20 (moderate): +2 ATK only from duel 2 and only after a Ninja, about half of its duels in a Ninja roster. |
 | Synergy combinations | Ninja → Ninja pair (Shadow Relay) and the Ninja chain; Ninja tiers. |
+| Intended counter-play | Its bonus needs a Ninja before it, so it is predictable from the battle order; Defense stance beats its Attack, or ability suppression (Hex Binder, Void Oracle). |
 
 ## Mist Runner `ninja_mist_runner` — retained
 
@@ -59,6 +60,7 @@
 | Role | Speedster (evasive) |
 | Stat budget | Total 21 (weak): +3 Duel Power only when countered (about one duel in three), never enough to turn a counter on its own. SPD 9 is the faction's ceiling (P3). |
 | Synergy combinations | Pirate → Ninja pair (Tide Ambush); a safe follow-up after a lost duel. |
+| Intended counter-play | Its Duel Power +3 only comes when countered, so countering it still nets you only +1 (+4 against its +3): play for stats instead, or cancel it with ability suppression (Hex Binder, Void Oracle). |
 
 ## Silent Fang `ninja_silent_fang` — retained
 
@@ -75,6 +77,7 @@
 | Role | Glass-cannon assassin |
 | Stat budget | Total 18 (strong): +4 Duel Power against slower fighters (printed SPD 7 beats about half the collection); DEF 2 is the price. |
 | Synergy combinations | Strong against Knights and Mages (low SPD); Ninja tier II for SPD. |
+| Intended counter-play | Field a fighter with printed SPD 7 or more to switch Silent Kill off; against its likely Attack line (ATK 9, DEF 2) Defense stance wins the counter (Defense beats Attack); ability suppression (Hex Binder, Void Oracle). |
 
 ## Ember Step `ninja_ember_step` — retained
 
@@ -91,6 +94,7 @@
 | Role | Tempo all-rounder |
 | Stat budget | Total 20 (moderate): in Speed stance +1 ATK and +1 SPD (worth +3 with SPD doubled); predictable, which the opponent can answer with Attack. |
 | Synergy combinations | Wind Festival; Ninja tiers; after a Pirate (Tide Ambush). |
+| Intended counter-play | Only gains in Speed stance: Attack stance (Attack beats Speed) punishes the obvious choice. |
 
 ## Moon Veil `ninja_moon_veil` — retained
 
@@ -107,6 +111,7 @@
 | Role | Defensive deceiver |
 | Stat budget | Total 21 (weak): cancels the opponent's counter bonus when countered (about a third of duels; worth 4). |
 | Synergy combinations | A safe pick into a predicted counter; Ninja tiers. |
+| Intended counter-play | It cancels only your counter bonus: win on stats with a high-total fighter instead of relying on the counter, or stop the cancellation with protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield). |
 
 ## Steel Leaf `ninja_steel_leaf` — retained
 
@@ -123,6 +128,7 @@
 | Role | Balanced all-rounder |
 | Stat budget | Total 21 (weak): even 7/7/7; +2 DEF only against an attacking opponent. |
 | Synergy combinations | Fits any roster; Ninja–Pirate partnership. |
+| Intended counter-play | Only reacts to Attack stance: choose Defense or Speed against it. |
 
 ## Twin Kunai `ninja_twin_kunai` — new
 
@@ -138,6 +144,7 @@
 | Role | Momentum attacker |
 | Stat budget | Total 19 (moderate): +3 ATK after a won duel (never in duel 1); rewards pressing an advantage. |
 | Synergy combinations | After a strong opener; Ninja → Ninja pair. |
+| Intended counter-play | Needs a won previous duel: after you win, it is just 8/4/7; after you lose, expect it and play Defense stance or ability suppression (Hex Binder, Void Oracle). |
 
 ## Paper Crane `ninja_paper_crane` — new
 
@@ -153,6 +160,7 @@
 | Role | Trickster (stance control) |
 | Stat budget | Total 16 (exceptional): in Speed stance it forces the opponent into Defense, which Speed counters (+4) and usually costs the opponent its doubled stat. Low stats, a Spell Shield or a stance lock answer it. |
 | Synergy combinations | Ninja tier II; Speed magic; strong against attackers. |
+| Intended counter-play | Its forced Defense is blocked by Stone Wall's lock, Hold the Line and any protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); a high-DEF fighter loses little when forced into Defense; Attack stance beats its Speed. |
 
 ## Smoke Dancer `ninja_smoke_dancer` — new
 
@@ -168,6 +176,7 @@
 | Role | Chaos disruptor |
 | Stat budget | Total 19 (moderate): the opponent's stance becomes one of its two other stances at random; it denies prediction and usually the opponent's doubled stat. |
 | Synergy combinations | Pairs with counter-based cards on later duels; Ninja–Pirate partnership. |
+| Intended counter-play | The random stance is blocked by Stone Wall's lock, Hold the Line and any protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); balanced fighters lose least from a random stance. |
 
 ## Night Hawk `ninja_night_hawk` — new
 
@@ -183,6 +192,7 @@
 | Role | Stat-heavy striker |
 | Stat budget | Total 22 (weak): high stats, a small bonus when it counters. |
 | Synergy combinations | Blood Moon; Ninja → Pirate pair. |
+| Intended counter-play | Its bonus needs a successful counter: avoid the stance it is likely to counter. Moon Veil, Shield Maiden or Smoke Screen cancel its counter bonus but not its own Duel Power +2; ability suppression (Hex Binder, Void Oracle) does. |
 
 ## Venom Needle `ninja_venom_needle` — new
 
@@ -198,6 +208,7 @@
 | Role | Debuffer |
 | Stat budget | Total 19 (moderate): opponent −2 SPD every duel (−4 against Speed stance, and it often decides the tie-break). |
 | Synergy combinations | With Silent Fang and Assassin's Mark (SPD comparisons). |
+| Intended counter-play | SPD -2 is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); fighters that do not rely on SPD (Defense or Attack stance) lose little. |
 
 ## Storm Shuriken `ninja_storm_shuriken` — new
 
@@ -213,6 +224,7 @@
 | Role | Event specialist |
 | Stat budget | Total 21 (weak): +3 ATK under two of the five events; otherwise a plain 7/6/8. |
 | Synergy combinations | Wind Festival, Heavy Fog; the loser's event choice. |
+| Intended counter-play | Only active under Wind Festival or Heavy Fog: the loser choosing the event can avoid offering it. |
 
 ## Jade Viper `ninja_jade_viper` — new
 
@@ -228,6 +240,7 @@
 | Role | Tempo thief |
 | Stat budget | Total 18 (strong): steals 2 SPD every duel, a 4-point swing that also wins tie-breaks. |
 | Synergy combinations | Ninja tiers; a Ninja steal to complement the Pirate ATK steals. |
+| Intended counter-play | The steal is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); low-SPD fighters lose little. |
 
 ## Hollow Mask `ninja_hollow_mask` — new
 
@@ -243,6 +256,7 @@
 | Role | Mimic (anti-attacker) |
 | Stat budget | Total 17 (strong): its ATK becomes the opponent's ATK; printed ATK 4 makes that a gain against almost everyone, most against attackers. |
 | Synergy combinations | Attack stance against Pirates; Ninja tiers. |
+| Intended counter-play | Borrows your ATK: send a low-ATK, high-DEF fighter and play Defense stance, or use ability suppression (Hex Binder, Void Oracle). |
 
 ## Kage Master `ninja_kage_master` — new
 
@@ -258,6 +272,7 @@
 | Role | Ninja commander |
 | Stat budget | Total 15 (exceptional): +1 SPD per Ninja in the roster (1–5) and +2 ATK after a Ninja; weak outside a Ninja roster. |
 | Synergy combinations | Ninja tier II/III, the Ninja pair and chain. |
+| Intended counter-play | Strong only in Ninja-heavy rosters after a Ninja; its DEF 3 is weak against Speed stance; ability suppression (Hex Binder, Void Oracle) removes both bonuses. |
 
 ## Faction magic
 

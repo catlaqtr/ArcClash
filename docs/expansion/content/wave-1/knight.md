@@ -42,6 +42,7 @@
 | Role | Wall (formation) |
 | Stat budget | Total 19 (moderate): +2 DEF with three or more Knights in the roster. |
 | Synergy combinations | Knight tier II; Defense stance. |
+| Intended counter-play | Needs three drafted Knights; its SPD 4 loses to Speed stance (Speed beats Defense). |
 
 ## Sun Lancer `knight_sun_lancer` — retained
 
@@ -58,6 +59,7 @@
 | Role | Attacking knight |
 | Stat budget | Total 20 (moderate): +2 ATK after a Knight. |
 | Synergy combinations | Knight → Knight pair (Shield Wall) and Knight chains. |
+| Intended counter-play | Only after a Knight: the battle order warns you; Defense stance beats its Attack. |
 
 ## Stone Wall `knight_stone_wall` — retained
 
@@ -74,6 +76,7 @@
 | Role | Immovable wall |
 | Stat budget | Total 19 (moderate): its stance cannot be changed by the opponent, and +1 DEF. Balance iteration 1 (approved 2026-12-10): 5/10/6 weak → 4/10/5 moderate; the stance lock is judged a moderate ability, and the first proposal won 72% of its duels (64% even under random play). |
 | Synergy combinations | The answer to Ninja and Mage stance tricks; Defense stance. |
+| Intended counter-play | Its lock stops only stance changes: Speed stance beats its Defense, and stat curses or steals still work. |
 
 ## Dawn Sentinel `knight_dawn_sentinel` — retained
 
@@ -90,6 +93,7 @@
 | Role | Protector |
 | Stat budget | Total 20 (moderate): a one-charge shield against the first harmful opposing effect, and +1 DEF. |
 | Synergy combinations | Against Pirate thieves and curses; Knight–Mage partnership. |
+| Intended counter-play | Its one protection charge absorbs only the first harmful opposing effect: lead with a cheap one, or win on stats; Speed stance beats its Defense line. |
 
 ## Ash Paladin `knight_ash_paladin` — retained
 
@@ -106,6 +110,7 @@
 | Role | Comeback defender |
 | Stat budget | Total 19 (moderate): +2 ATK and +2 DEF after a lost duel. |
 | Synergy combinations | Late in a set; Knight tiers. |
+| Intended counter-play | Needs a lost previous duel: after it loses, expect ATK +2 DEF +2; ability suppression (Hex Binder, Void Oracle); its SPD 4 loses tie-breaks. |
 
 ## Bastion Warden `knight_bastion_warden` — new
 
@@ -121,6 +126,7 @@
 | Role | Defense specialist |
 | Stat budget | Total 18 (strong): +3 DEF in Defense stance (+6 Duel Power); predictable, so Speed answers it. |
 | Synergy combinations | Knight tiers; Iron Fortress. |
+| Intended counter-play | Only gains in Defense stance: Speed stance beats it. |
 
 ## Shield Maiden `knight_shield_maiden` — new
 
@@ -136,6 +142,7 @@
 | Role | Anti-counter defender |
 | Stat budget | Total 21 (weak): cancels the opponent's counter bonus when countered. Balance iteration 1 (approved 2026-12-10): 6/9/6 → 6/8/7, so Speed punishes it a little more. |
 | Synergy combinations | Knight tiers; a safe pick into uncertainty. |
+| Intended counter-play | Cancels only your counter bonus: win on stats with a high-total fighter, or stop the cancellation with protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield). |
 
 ## Banner Bearer `knight_banner_bearer` — new
 
@@ -151,6 +158,7 @@
 | Role | Formation anchor |
 | Stat budget | Total 17 (strong): +1 DEF per Knight in the roster (1–5). |
 | Synergy combinations | Knight tier II/III; Rally Banner. |
+| Intended counter-play | Scales with drafted Knights; its SPD 4 loses to Speed stance; ability suppression (Hex Binder, Void Oracle). |
 
 ## Oathkeeper `knight_oathkeeper` — new
 
@@ -166,6 +174,7 @@
 | Role | Last line |
 | Stat budget | Total 21 (weak): +2 ATK and +2 DEF when the opponent is one win from the set. |
 | Synergy combinations | Kept for the decisive duels. |
+| Intended counter-play | Only when its opponent has exactly 2 duel wins: expect it at 2–x and plan Speed stance or ability suppression (Hex Binder, Void Oracle). |
 
 ## Grail Seeker `knight_grail_seeker` — new
 
@@ -181,6 +190,7 @@
 | Role | Event specialist |
 | Stat budget | Total 21 (weak): +2 ATK under Knight's Kingdom or Blood Moon. |
 | Synergy combinations | The loser's event choice. |
+| Intended counter-play | Only active under Knight's Kingdom or Blood Moon: the loser choosing the event can avoid offering them. |
 
 ## Gate Breaker `knight_gate_breaker` — new
 
@@ -196,6 +206,7 @@
 | Role | Siege knight |
 | Stat budget | Total 19 (moderate): in Attack stance the opponent loses 2 DEF. |
 | Synergy combinations | Knight → Knight pair; against defenders. |
+| Intended counter-play | Only in Attack stance: Defense stance beats it, and protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) stops the DEF -2. |
 
 ## Silver Templar `knight_silver_templar` — new
 
@@ -211,6 +222,7 @@
 | Role | Spell breaker |
 | Stat budget | Total 19 (moderate): suppresses the opponent's committed magic. |
 | Synergy combinations | Against Mages and magic-heavy finishes; Knight–Mage partnership. |
+| Intended counter-play | Suppresses only magic: commit no magic against it, or win on stats; ability suppression (Hex Binder, Void Oracle) removes its ability. |
 
 ## Iron Charger `knight_iron_charger` — new
 
@@ -226,6 +238,7 @@
 | Role | Fast knight |
 | Stat budget | Total 21 (weak): +1 ATK and +1 SPD after a Mage. Balance iteration 1 (approved 2026-12-10): 7/8/7 → 7/8/6; DEF stays its highest stat. |
 | Synergy combinations | Mage → Knight pair (Warded Charge) and the Knight → Mage → Knight chain. |
+| Intended counter-play | Only after a Mage: the battle order warns you; Speed stance beats its Defense line. |
 
 ## Lionheart `knight_lionheart` — new
 
@@ -241,6 +254,7 @@
 | Role | Champion |
 | Stat budget | Total 16 (exceptional): DEF ×1.5 (after additive changes) and +2 ATK. |
 | Synergy combinations | Knight tiers and Iron Fortress (multiplied). |
+| Intended counter-play | Multiplies DEF, so it wants Defense stance: Speed stance beats it; ability suppression (Hex Binder, Void Oracle) removes the multiplication (Duel Lab N1, N3). |
 
 ## Vow Keeper `knight_vow_keeper` — new
 
@@ -256,6 +270,7 @@
 | Role | Guardian |
 | Stat budget | Total 15 (exceptional): a two-charge shield and +3 DEF. |
 | Synergy combinations | Against effect-heavy Pirate and Mage decks. |
+| Intended counter-play | Its two protection charges absorb harmful effects but not stats: win on stats, and Speed stance beats its Defense line (SPD 3). |
 
 ## Faction magic
 

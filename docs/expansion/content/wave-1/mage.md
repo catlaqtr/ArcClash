@@ -39,6 +39,7 @@
 | Role | Spell amplifier |
 | Stat budget | Total 19 (moderate): own magic gains +2 on every helpful amount; nothing without magic. |
 | Synergy combinations | Flame Blade, Arcane Surge, Plunder-style cards; save magic for it. |
+| Intended counter-play | Only amplifies its magic: magic suppression (Sea Witch, Silver Templar, Null Weaver, Counterspell, Void Oracle) leaves it a plain 9/4/6. |
 
 ## Frost Seer `mage_frost_seer` — retained
 
@@ -55,6 +56,7 @@
 | Role | Slower (anti-speed) |
 | Stat budget | Total 19 (moderate): both fighters' SPD becomes the lower of the two; with printed SPD 4 that almost always slows the opponent. |
 | Synergy combinations | Against Ninjas and Speed stance. |
+| Intended counter-play | Lowers your SPD only if yours is higher: stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); a slow fighter loses nothing. |
 
 ## Rune Keeper `mage_rune_keeper` — retained
 
@@ -71,6 +73,7 @@
 | Role | Warded defender |
 | Stat budget | Total 21 (weak): a one-charge shield. |
 | Synergy combinations | Knight–Mage partnership; against curses. |
+| Intended counter-play | Its one protection charge absorbs only the first harmful opposing effect: win on stats; Speed stance beats its high DEF. |
 
 ## Star Sage `mage_star_sage` — retained
 
@@ -87,6 +90,7 @@
 | Role | Comeback caster |
 | Stat budget | Total 20 (moderate): +3 ATK after a lost duel. |
 | Synergy combinations | After a lost duel; Mage tiers. |
+| Intended counter-play | Needs a lost previous duel: after it loses, expect ATK +3 and play Defense stance or ability suppression (Hex Binder, Void Oracle). |
 
 ## Storm Caller `mage_storm_caller` — retained
 
@@ -103,6 +107,7 @@
 | Role | Burst attacker |
 | Stat budget | Total 18 (strong): ATK ×1.5 after additive changes (8 becomes 12, more with boosts). |
 | Synergy combinations | Flame Blade and Blood Moon before the multiplication; Mage tiers. |
+| Intended counter-play | Multiplies ATK, so it wants Attack stance: Defense stance beats it; ability suppression (Hex Binder, Void Oracle). |
 
 ## Arcane Scholar `mage_arcane_scholar` — new
 
@@ -118,6 +123,7 @@
 | Role | Magic user |
 | Stat budget | Total 21 (weak): +1 ATK and +1 DEF when it commits magic. Balance iteration 1 (approved 2026-12-10): 8/7/7 → 8/6/7 (weak cards at 21). |
 | Synergy combinations | Any magic; Mage → Mage pair. |
+| Intended counter-play | Only with committed magic: magic suppression switches the magic and its bonus off. |
 
 ## Null Weaver `mage_null_weaver` — new
 
@@ -133,6 +139,7 @@
 | Role | Counter-caster |
 | Stat budget | Total 19 (moderate): suppresses the opponent's committed magic. |
 | Synergy combinations | Decisive duels; Counterspell for a second answer. |
+| Intended counter-play | Suppresses only magic: commit no magic against it, or win on stats; ability suppression (Hex Binder, Void Oracle). |
 
 ## Hex Binder `mage_hex_binder` — new
 
@@ -148,6 +155,7 @@
 | Role | Ability breaker |
 | Stat budget | Total 19 (moderate): suppresses the opposing fighter's ability. |
 | Synergy combinations | Against exceptional abilities (Paper Crane, Dread Admiral, Lionheart). |
+| Intended counter-play | Suppresses only abilities: rely on stats, stance and magic with it on the other side. |
 
 ## Mirror Mage `mage_mirror_mage` — new
 
@@ -163,6 +171,7 @@
 | Role | Transformer |
 | Stat budget | Total 20 (moderate): swaps the opponent's ATK and DEF; strong against lopsided fighters, risky against balanced ones. |
 | Synergy combinations | Against Pirate brutes and Knight walls. |
+| Intended counter-play | The swap is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); fighters with equal ATK and DEF lose nothing. |
 
 ## Alchemist `mage_alchemist` — new
 
@@ -178,6 +187,7 @@
 | Role | Converter |
 | Stat budget | Total 18 (strong): converts all its SPD into ATK (7 becomes 12 ATK, SPD 0): +5 in Attack stance, but tie-breaks are lost. |
 | Synergy combinations | Attack stance; Arcane Surge after the conversion is not possible (one multiplication, transformations in order). |
+| Intended counter-play | Converts SPD into ATK and plays Attack: Defense stance beats it; ability suppression (Hex Binder, Void Oracle). |
 
 ## Battle Mage `mage_battle_mage` — new
 
@@ -193,6 +203,7 @@
 | Role | Spellblade |
 | Stat budget | Total 21 (weak): +3 Duel Power when it counters. |
 | Synergy combinations | Prediction play; Mage tiers. |
+| Intended counter-play | Its bonus needs a successful counter: avoid the stance it is likely to counter. Moon Veil, Shield Maiden or Smoke Screen cancel its counter bonus but not its own Duel Power +3; ability suppression (Hex Binder, Void Oracle) does. |
 
 ## Ley Walker `mage_ley_walker` — new
 
@@ -208,6 +219,7 @@
 | Role | Event specialist (fast mage) |
 | Stat budget | Total 21 (weak): +3 ATK under Chaotic Battlefield or Heavy Fog. |
 | Synergy combinations | The loser's event choice. |
+| Intended counter-play | Only active under Chaotic Battlefield or Heavy Fog: the loser choosing the event can avoid offering them. |
 
 ## Archmage `mage_archmage` — new
 
@@ -223,6 +235,7 @@
 | Role | Master caster |
 | Stat budget | Total 16 (exceptional): +2 ATK and +2 DEF always, and own magic +2. |
 | Synergy combinations | Every magic card; Mage tier II/III. |
+| Intended counter-play | Its magic amplification is switched off by magic suppression; its SPD 4 loses tie-breaks and Speed stance pressures its DEF line. |
 
 ## Chronomancer `mage_chronomancer` — new
 
@@ -238,6 +251,7 @@
 | Role | Late-set caster |
 | Stat budget | Total 17 (strong): +1 ATK plus 1 per duel already played this set (+1 in duel 1, +5 in duel 5). |
 | Synergy combinations | Kept for late duels. |
+| Intended counter-play | Grows with the duels played: meet it early in a set, or play Defense stance against its Attack line. |
 
 ## Void Oracle `mage_void_oracle` — new
 
@@ -253,6 +267,7 @@
 | Role | Null zone |
 | Stat budget | Total 15 (exceptional): suppresses both the opposing ability and the opposing magic. |
 | Synergy combinations | Against exceptional abilities and decisive magic. |
+| Intended counter-play | Its own stats are low (5/6/4): send a high-total fighter whose ability does not matter, and commit no magic into it. |
 
 ## Faction magic
 

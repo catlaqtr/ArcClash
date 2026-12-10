@@ -43,6 +43,9 @@ class Wave1CatalogExportTest {
                 .readTree(Files.readString(DIR.resolve("design-notes.json"), StandardCharsets.UTF_8));
         for (CharacterCard card : wave.characters()) {
             assertThat(notes.get("characters").has(card.id())).as("design notes for " + card.id()).isTrue();
+            // Specification 19, step 1: every design sheet states the intended counter-play.
+            assertThat(notes.get("characters").get(card.id()).path("counter").asString(""))
+                    .as("intended counter-play for " + card.id()).isNotBlank();
         }
         for (SourceDefinition magic : wave.magic()) {
             assertThat(notes.get("magic").has(magic.id())).as("design notes for " + magic.id()).isTrue();
@@ -234,7 +237,8 @@ class Wave1CatalogExportTest {
                     .append("| Rules text | ").append(cell(RulesText.of(card))).append(" |\n")
                     .append("| Role | ").append(cell(note.get("role").asString())).append(" |\n")
                     .append("| Stat budget | ").append(cell(note.get("budget").asString())).append(" |\n")
-                    .append("| Synergy combinations | ").append(cell(note.get("combos").asString())).append(" |\n\n");
+                    .append("| Synergy combinations | ").append(cell(note.get("combos").asString())).append(" |\n")
+                    .append("| Intended counter-play | ").append(cell(note.get("counter").asString())).append(" |\n\n");
         }
         md.append("## Faction magic\n\n| Card | Rules text | Role | Balance note |\n|---|---|---|---|\n");
         for (SourceDefinition magic : wave.magic()) {

@@ -42,6 +42,7 @@
 | Role | Crew leader |
 | Stat budget | Total 20 (moderate): +2 ATK when the roster holds three or more Pirates. |
 | Synergy combinations | Pirate tier II; Pirate → Pirate pair. |
+| Intended counter-play | Needs three drafted Pirates; Defense stance beats its Attack line, or ability suppression (Hex Binder, Void Oracle). |
 
 ## Reef Warden `pirate_reef_warden` — retained
 
@@ -58,6 +59,7 @@
 | Role | Defensive pirate |
 | Stat budget | Total 21 (weak): steals 1 SPD, a 2-point swing and a tie-break edge. |
 | Synergy combinations | Defense stance; Ninja–Pirate partnership (Pirate side +1 SPD). |
+| Intended counter-play | Steals only 1 SPD (stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield)); its DEF 9 invites Speed stance (Speed beats Defense). |
 
 ## Tide Raider `pirate_tide_raider` — retained
 
@@ -74,6 +76,7 @@
 | Role | Raider (follows a Ninja) |
 | Stat budget | Total 20 (moderate): steals 2 ATK after a Ninja; stacks with Surprise Raid. |
 | Synergy combinations | Ninja → Pirate pair (Surprise Raid) and the Mage → Ninja → Pirate chain. |
+| Intended counter-play | Only after a Ninja: the battle order warns you; protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) stops the steal. |
 
 ## Blackwake `pirate_blackwake` — retained
 
@@ -90,6 +93,7 @@
 | Role | Brute (momentum) |
 | Stat budget | Total 18 (strong): +4 ATK after a won duel, +8 in Attack stance; slow and plain otherwise. |
 | Synergy combinations | After a winning opener; Victory Rum. |
+| Intended counter-play | Needs a won previous duel and has SPD 4: after it wins, play Defense stance (Defense beats Attack) or a high-SPD fighter for the tie-break. |
 
 ## Salt Scout `pirate_salt_scout` — retained
 
@@ -106,6 +110,7 @@
 | Role | Scout |
 | Stat budget | Total 21 (weak): +2 SPD against a defending opponent. |
 | Synergy combinations | Pirate → Ninja pair; Speed stance against Knights. |
+| Intended counter-play | Only reacts to Defense stance: choose Attack (Attack beats Speed) or Speed. |
 
 ## Cutlass Brawler `pirate_cutlass_brawler` — new
 
@@ -121,6 +126,7 @@
 | Role | Brawler |
 | Stat budget | Total 21 (weak): high stats; +1 ATK in Attack stance (+2 Duel Power). Balance iteration 1 (approved 2026-12-10): 9/7/6 → 8/7/6 (weak cards at 21). |
 | Synergy combinations | Blood Moon; Pirate tiers. |
+| Intended counter-play | Only gains in Attack stance: Defense stance beats it. |
 
 ## Powder Monkey `pirate_powder_monkey` — new
 
@@ -136,6 +142,7 @@
 | Role | Saboteur |
 | Stat budget | Total 17 (strong): opponent −3 DEF every duel at the cost of −1 own DEF. |
 | Synergy combinations | Strong against Knights; Armor Shatter for a second blow. |
+| Intended counter-play | DEF -3 is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); fighters that do not rely on DEF lose little, and Powder Keg also costs it DEF 1. |
 
 ## Gold Tooth `pirate_gold_tooth` — new
 
@@ -151,6 +158,7 @@
 | Role | Plunderer |
 | Stat budget | Total 18 (strong): steals 2 ATK every duel, a 4-point swing. |
 | Synergy combinations | Pirate tiers; Attack stance. |
+| Intended counter-play | The ATK steal is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); low-ATK, high-DEF fighters lose little. |
 
 ## Kraken Caller `pirate_kraken_caller` — new
 
@@ -166,6 +174,7 @@
 | Role | Gambler |
 | Stat budget | Total 16 (exceptional): the opponent loses 4 of one stat drawn at random during resolution, −8 if it is the stat of its stance. |
 | Synergy combinations | Any roster; a Spell Shield answers it. |
+| Intended counter-play | The random curse is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) or ability suppression (Hex Binder, Void Oracle); balanced fighters lose least to a random stat. |
 
 ## Mutineer `pirate_mutineer` — new
 
@@ -181,6 +190,7 @@
 | Role | Comeback attacker |
 | Stat budget | Total 19 (moderate): +3 ATK while behind in the set. |
 | Synergy combinations | Late in a set after losses; previous-defeat cards of other factions. |
+| Intended counter-play | Only active while its player is behind in the set: keep the score level, or expect it after you lead and play Defense stance. |
 
 ## Corsair Duelist `pirate_corsair_duelist` — new
 
@@ -196,6 +206,7 @@
 | Role | Counter duelist |
 | Stat budget | Total 21 (weak): its counter bonus is 7 instead of 4 when it counters. |
 | Synergy combinations | Prediction play; Pirate tiers. |
+| Intended counter-play | Its bonus needs a successful counter: avoid the stance it is likely to counter. Cancelling the counter bonus (Moon Veil, Shield Maiden, Smoke Screen) removes Riposte too, because cancellation wins over a bonus change (specification 7.7). |
 
 ## Harpoon Hunter `pirate_harpoon_hunter` — new
 
@@ -211,6 +222,7 @@
 | Role | Anti-speed hunter |
 | Stat budget | Total 19 (moderate): steals 2 SPD from fighters with printed SPD 8 or more (most Ninjas). |
 | Synergy combinations | Against Ninja-heavy decks; Pirate tiers. |
+| Intended counter-play | Only works against printed SPD 8 or more: send a slower fighter; protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) stops the steal. |
 
 ## Sea Witch `pirate_sea_witch` — new
 
@@ -226,6 +238,7 @@
 | Role | Magic disruptor |
 | Stat budget | Total 19 (moderate): suppresses the opponent's committed magic (which is still consumed). |
 | Synergy combinations | Against Mages; decisive duels where magic is likely. |
+| Intended counter-play | Suppresses only magic: commit no magic against it (keep the card for a later duel), or win on stats; ability suppression (Hex Binder, Void Oracle) removes its ability. |
 
 ## Iron Hook `pirate_iron_hook` — new
 
@@ -241,6 +254,7 @@
 | Role | Siege fighter |
 | Stat budget | Total 21 (weak): opponent −2 DEF (−4 Duel Power) when the opponent defends. |
 | Synergy combinations | Against Knights; Pirate tiers. |
+| Intended counter-play | Only reacts to Defense stance: choose Attack or Speed, or stop the DEF -2 with protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield). |
 
 ## Dread Admiral `pirate_dread_admiral` — new
 
@@ -256,6 +270,7 @@
 | Role | Pirate flagship |
 | Stat budget | Total 15 (exceptional): steals 2 ATK and gains +1 ATK per Pirate in the roster (1–5). |
 | Synergy combinations | Pirate tier II/III and the Pirate chain. |
+| Intended counter-play | The steal is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); with few drafted Pirates its 5/5/5 is low; ability suppression (Hex Binder, Void Oracle). |
 
 ## Faction magic
 
