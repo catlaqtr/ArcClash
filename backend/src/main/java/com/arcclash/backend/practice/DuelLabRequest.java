@@ -20,24 +20,28 @@ import java.util.List;
  * @param priorityHolder holder of the tie-priority marker for this duel
  * @param history        earlier duels of the set, oldest first (at most four)
  */
-public record DuelLabRequest(@NotBlank @Size(max = 40) String ruleset, @Min(0) @Max(MAX_SEED) Long seed, @NotBlank @Size(max = 40) String eventId,
+public record DuelLabRequest(@NotBlank @Size(max = 40) String ruleset, @Min(0) @Max(MAX_SEED) Long seed, @NotBlank @Size(max = MAX_ID) String eventId,
                              @NotNull PlayerSide priorityHolder, @NotNull @Valid Side playerOne,
                              @NotNull @Valid Side playerTwo, @Size(max = 4) List<@NotNull @Valid HistoryDuel> history) {
 
     /** The largest seed: every seed is a safe integer in JavaScript (2^53 − 1). */
     public static final long MAX_SEED = 9_007_199_254_740_991L;
 
+    /** The longest card or event id accepted: the request stays small and every input bounded. */
+    public static final int MAX_ID = 80;
+
     /**
      * @param roster the side's five drafted characters this set (played ones included)
      */
-    public record Side(@NotNull @Size(min = 5, max = 5) List<@NotBlank String> roster, @NotBlank String fighterId,
-                       @NotNull Stance stance, String magicId) {
+    public record Side(@NotNull @Size(min = 5, max = 5) List<@NotBlank @Size(max = MAX_ID) String> roster,
+                       @NotBlank @Size(max = MAX_ID) String fighterId, @NotNull Stance stance,
+                       @Size(max = MAX_ID) String magicId) {
     }
 
     public record HistoryDuel(@NotNull PlayerSide winner, @NotNull @Valid Played playerOne, @NotNull @Valid Played playerTwo) {
     }
 
-    public record Played(@NotBlank String fighterId, @NotNull Stance finalStance) {
+    public record Played(@NotBlank @Size(max = MAX_ID) String fighterId, @NotNull Stance finalStance) {
     }
 
     public List<HistoryDuel> historyOrEmpty() {

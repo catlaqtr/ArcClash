@@ -134,6 +134,22 @@ class RestartRecoveryAcceptanceTest {
             }
             assertThat(view.get("status").asString()).isEqualTo("MATCH_COMPLETE");
             assertThat(view.get("contract").asString()).isEqualTo("V3");
+            var refused = api.send("POST", "/api/matches", null,
+                    java.util.Map.of("mode", "QUICK_DUEL", "developmentPack", "dev-e4-lab"), java.util.Map.of());
+            assertThat(refused.status()).as("no new development match while it is off").isEqualTo(404);
+            assertThat(refused.body().get("code").asString()).isEqualTo("development-content-unavailable");
+        }
+
+        // Under the production profile a development match is never served, even from a copied database.
+        try (ConfigurableApplicationContext production = startApplication(null, "--spring.profiles.active=production")) {
+            HttpApiClient api = client(production);
+            var view = api.view(player);
+            assertThat(view.status()).isEqualTo(404);
+            assertThat(view.body().get("code").asString()).isEqualTo("development-content-unavailable");
+            assertThat(view.raw()).as("nothing of the match is served").doesNotContain("lab-").doesNotContain("roster");
+            var standard = api.send("POST", "/api/matches", null, java.util.Map.of("mode", "QUICK_DUEL"),
+                    java.util.Map.of());
+            assertThat(standard.status()).as("standard matches are unaffected").isEqualTo(201);
         }
         List<String> versions = new ArrayList<>();
         versions.addAll(query("SELECT deck_snapshot ->> 'formatVersion' FROM match_participants WHERE match_id = ?",

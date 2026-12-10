@@ -129,8 +129,8 @@ public class ExpansionViewAssembler {
     }
 
     private List<RosterEntryView> roster(MatchState state, PlayerSide viewer, int set) {
-        List<String> played = flow.ownSet(state, viewer).played();
-        return flow.roster(state, viewer, set).stream()
+        List<String> played = ExpansionMatchFlow.ownSet(state, viewer).played();
+        return ExpansionMatchFlow.roster(state, viewer, set).stream()
                 .map(card -> new RosterEntryView(ExpansionViews.card(card), played.contains(card.id()))).toList();
     }
 
@@ -139,7 +139,7 @@ public class ExpansionViewAssembler {
         List<MagicCardView> deck = status == MatchStatus.MAGIC_SELECTION
                 ? content.deck(viewer).magicIds().stream().map(id -> ExpansionViews.magic(content.magic(id))).toList()
                 : List.of();
-        List<String> used = flow.ownSet(state, viewer).usedMagic();
+        List<String> used = ExpansionMatchFlow.ownSet(state, viewer).usedMagic();
         List<MagicEntryView> selected = state.magicSelection(viewer, set).stream()
                 .map(id -> new MagicEntryView(ExpansionViews.magic(content.magic(id)), used.contains(id))).toList();
         return new MagicView(deck, selected);
@@ -208,8 +208,8 @@ public class ExpansionViewAssembler {
 
     private SynergyPreviewView synergyPreview(MatchState state, PlayerSide viewer, int set) {
         ExpansionContent content = state.expansion();
-        List<CharacterCard> roster = flow.roster(state, viewer, set);
-        List<String> played = flow.ownSet(state, viewer).played();
+        List<CharacterCard> roster = ExpansionMatchFlow.roster(state, viewer, set);
+        List<String> played = ExpansionMatchFlow.ownSet(state, viewer).played();
         List<CharacterCard> remaining = roster.stream().filter(card -> !played.contains(card.id())).toList();
         List<HistoryEntry> history = flow.history(state, viewer, set);
         return preview(content.ruleset(), content.synergies(), roster, history, remaining);
@@ -326,7 +326,7 @@ public class ExpansionViewAssembler {
             return List.of();
         }
         SourceDefinition event = content.event(open.get().getEventId());
-        QuickDuelRulesV3.OwnSet own = flow.ownSet(state, viewer);
+        QuickDuelRulesV3.OwnSet own = ExpansionMatchFlow.ownSet(state, viewer);
         List<MagicCheckView> checks = new ArrayList<>();
         for (String magicId : own.selectedMagic()) {
             if (own.usedMagic().contains(magicId)) {

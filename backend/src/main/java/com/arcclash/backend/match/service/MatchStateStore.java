@@ -27,6 +27,10 @@ import com.arcclash.backend.ruleset.RulesetDocumentStore;
 import com.arcclash.backend.game.ruleset.Ruleset;
 import com.arcclash.backend.game.v3.content.ContentDeck;
 import com.arcclash.backend.game.v3.content.ContentRuleset;
+import com.arcclash.backend.game.v3.content.ContentValidator;
+import com.arcclash.backend.match.error.MatchProblem;
+import com.arcclash.backend.match.error.MatchProblemException;
+import com.arcclash.backend.ruleset.development.DevelopmentContent;
 import com.arcclash.backend.game.v3.synergy.SynergyCatalog;
 import org.springframework.stereotype.Component;
 
@@ -51,11 +55,15 @@ public class MatchStateStore {
     private final ContractV3Codec v3Codec;
     private final RulesetDocumentStore rulesets;
 
+    private final DevelopmentContent developmentContent;
+
     public MatchStateStore(MatchRepository matches, MatchParticipantRepository participants, MatchSetRepository sets,
                            MatchDraftOfferRepository offers, MatchDraftPickRepository picks,
                            MatchMagicSelectionRepository magic, MatchEventOfferRepository eventOffers,
                            MatchDuelRepository duels, MatchDuelSubmissionRepository submissions,
-                           GameSnapshotCodec codec, ContractV3Codec v3Codec, RulesetDocumentStore rulesets) {
+                           GameSnapshotCodec codec, ContractV3Codec v3Codec, RulesetDocumentStore rulesets,
+                           DevelopmentContent developmentContent) {
+        this.developmentContent = developmentContent;
         this.matches = matches;
         this.participants = participants;
         this.sets = sets;
@@ -72,6 +80,10 @@ public class MatchStateStore {
 
     /** Loads every row of the match. The caller already holds the match row (locked for commands). */
     public MatchState load(MatchEntity match) {
+        if (match.isDevelopment() && !developmentContent.allowsExistingDevelopmentMatches()) {
+            // Fixed, client-safe problem; nothing of the match is read.
+            throw new MatchProblemException(MatchProblem.DEVELOPMENT_CONTENT_UNAVAILABLE);
+        }
         Map<PlayerSide, MatchParticipantEntity> bySeat = new EnumMap<>(PlayerSide.class);
         for (MatchParticipantEntity participant : participants.findAllByMatchId(match.getId())) {
             if (bySeat.put(participant.getSeat(), participant) != null) {
@@ -115,6 +127,9 @@ public class MatchStateStore {
             ContractV3Codec.StoredDeck deck = v3Codec.readDeck(participant.getDeckSnapshot());
             if (!deck.rulesetHash().equals(hash) || !deck.rulesetVersion().equals(ruleset.version())) {
                 throw new MatchDataCorruptionException("a deck of match " + match.getId() + " names another ruleset");
+            }
+            if (!ContentValidator.validateDeck(ruleset, deck.deck()).errors().isEmpty()) {
+                throw new MatchDataCorruptionException("a deck of match " + match.getId() + " is not valid for its ruleset");
             }
             decks.put(seat, deck.deck());
         });

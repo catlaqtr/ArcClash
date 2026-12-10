@@ -205,4 +205,45 @@ class DuelLabAcceptanceTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ruleset_documents", Integer.class)).isEqualTo(documents);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM match_duels", Integer.class)).isEqualTo(duels);
     }
+
+    @Test
+    void malformedOversizedAndInconsistentInputsAreRefusedSafelyAndStoreNothing() throws Exception {
+        int matches = jdbc.queryForObject("SELECT COUNT(*) FROM matches", Integer.class);
+        String huge = "x".repeat(DuelLabRequest.MAX_ID + 1);
+        Map<String, Object> badStance = request(1L, "lab-training-ground", side(ONE, "lab-ninja-beta", "JUMP", null),
+                side(TWO, "lab-knight-beta", "SPEED", null), List.of());
+        Map<String, Object> negativeSeed = request(-1L, "lab-training-ground", side(ONE, "lab-ninja-beta", "SPEED", null),
+                side(TWO, "lab-knight-beta", "SPEED", null), List.of());
+        Map<String, Object> tooLargeSeed = request(DuelLabRequest.MAX_SEED + 1, "lab-training-ground",
+                side(ONE, "lab-ninja-beta", "SPEED", null), side(TWO, "lab-knight-beta", "SPEED", null), List.of());
+        Map<String, Object> fiveEarlier = request(1L, "lab-training-ground", side(ONE, "lab-ninja-beta", "SPEED", null),
+                side(TWO, "lab-knight-beta", "SPEED", null), java.util.Collections.nCopies(5,
+                        earlier("PLAYER_ONE", "lab-ninja-alpha", "lab-knight-alpha")));
+        Map<String, Object> oversizedId = request(1L, "lab-training-ground", side(ONE, huge, "SPEED", null),
+                side(TWO, "lab-knight-beta", "SPEED", null), List.of());
+        Map<String, Object> oversizedEvent = request(1L, huge, side(ONE, "lab-ninja-beta", "SPEED", null),
+                side(TWO, "lab-knight-beta", "SPEED", null), List.of());
+        for (Map<String, Object> body : List.of(badStance, negativeSeed, tooLargeSeed, fiveEarlier, oversizedId,
+                oversizedEvent)) {
+            Reply reply = post(body);
+            assertThat(reply.status()).as(body.toString().substring(0, 60)).isEqualTo(400);
+            assertThat(reply.body().toString()).doesNotContain(huge);
+        }
+
+        Reply duplicateRoster = post(request(1L, "lab-training-ground",
+                side(List.of("lab-ninja-alpha", "lab-ninja-alpha", "lab-ninja-gamma", "lab-pirate-alpha", "lab-pirate-beta"),
+                        "lab-ninja-gamma", "SPEED", null), side(TWO, "lab-knight-beta", "SPEED", null), List.of()));
+        Reply historyTwice = post(request(1L, "lab-training-ground", side(ONE, "lab-ninja-beta", "SPEED", null),
+                side(TWO, "lab-mage-beta", "SPEED", null), List.of(earlier("PLAYER_ONE", "lab-ninja-alpha", "lab-knight-alpha"),
+                        earlier("PLAYER_TWO", "lab-ninja-alpha", "lab-knight-beta"))));
+        Reply historyOutsideRoster = post(request(1L, "lab-training-ground", side(ONE, "lab-ninja-beta", "SPEED", null),
+                side(TWO, "lab-knight-beta", "SPEED", null), List.of(earlier("PLAYER_ONE", "lab-mage-alpha", "lab-knight-alpha"))));
+        Reply unknownMagic = post(request(1L, "lab-training-ground", side(ONE, "lab-ninja-beta", "SPEED", "spell-shield"),
+                side(TWO, "lab-knight-beta", "SPEED", null), List.of()));
+        for (Reply reply : List.of(duplicateRoster, historyTwice, historyOutsideRoster, unknownMagic)) {
+            assertThat(reply.status()).isEqualTo(422);
+            assertThat(reply.body().get("code").asString()).isEqualTo("invalid-practice-setup");
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM matches", Integer.class)).isEqualTo(matches);
+    }
 }

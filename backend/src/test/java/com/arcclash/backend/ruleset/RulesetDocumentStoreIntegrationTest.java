@@ -121,6 +121,25 @@ class RulesetDocumentStoreIntegrationTest {
     }
 
     @Test
+    void aDocumentWhoseContentFailsValidationIsRefusedOnLoad() throws IOException {
+        // Readable and correctly hashed, but invalid content: written past the store, as a broken
+        // migration or manual edit could.
+        String version = "dev-invalid-" + UUID.randomUUID().toString().substring(0, 8);
+        ContentRuleset invalid = ContentDocuments.read(RulesetPublicationTest
+                .resource("/content/development/dev-e4-lab/ruleset.json")
+                .replace("\"version\": \"dev-e4-lab\"", "\"version\": \"" + version + "\"")
+                .replaceFirst("\"FACTION_TIER\",\\s*\"faction\":\\s*\"Ninja\"",
+                        "\"FACTION_TIER\", \"faction\": \"Nobody\""));
+        assertThat(com.arcclash.backend.game.v3.content.ContentValidator.validate(invalid).errors()).isNotEmpty();
+        String hash = ContentDocuments.hash(invalid);
+        jdbc.update("INSERT INTO ruleset_documents (content_hash, ruleset_version, contract, format_version, development,"
+                + " document) VALUES (?, ?, 'V3', 3, true, ?)", hash, version, codec.writeRuleset(invalid));
+
+        assertThatThrownBy(() -> new RulesetDocumentStore(repository, codec).load(hash))
+                .isInstanceOf(MatchDataCorruptionException.class).hasMessageContaining("fails content validation");
+    }
+
+    @Test
     void aMissingDocumentIsCorruption() {
         assertThatThrownBy(() -> store.load("0".repeat(64))).isInstanceOf(MatchDataCorruptionException.class);
     }

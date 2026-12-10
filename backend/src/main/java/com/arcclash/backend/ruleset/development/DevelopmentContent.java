@@ -38,6 +38,7 @@ public class DevelopmentContent {
     private static final Logger log = LoggerFactory.getLogger(DevelopmentContent.class);
 
     private final boolean enabled;
+    private final boolean production;
     private final Map<String, DevelopmentPack> packs;
 
     @Autowired
@@ -47,12 +48,14 @@ public class DevelopmentContent {
                     + "' profile: development content is local only");
         }
         this.enabled = enabled;
+        this.production = environment.acceptsProfiles(Profiles.of(PRODUCTION_PROFILE));
         this.packs = enabled ? load() : Map.of();
     }
 
     /** For tests: the given packs, enabled. */
     public DevelopmentContent(List<DevelopmentPack> packs) {
         this.enabled = true;
+        this.production = false;
         Map<String, DevelopmentPack> byId = new TreeMap<>();
         packs.forEach(pack -> byId.put(pack.id(), pack));
         this.packs = Collections.unmodifiableMap(byId);
@@ -60,6 +63,16 @@ public class DevelopmentContent {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    /**
+     * Whether development matches already in the database may be viewed and continued. Locally they
+     * stay recoverable even with development content switched off (their ruleset document is stored,
+     * so no pack is needed). Under the {@code production} profile they are refused entirely: a
+     * database copied from a development machine must never serve development content in production.
+     */
+    public boolean allowsExistingDevelopmentMatches() {
+        return !production;
     }
 
     /** The available packs, by id. Empty when disabled. */

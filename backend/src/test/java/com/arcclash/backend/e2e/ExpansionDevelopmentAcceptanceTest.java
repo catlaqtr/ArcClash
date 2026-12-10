@@ -300,6 +300,22 @@ class ExpansionDevelopmentAcceptanceTest {
     }
 
     @Test
+    void aStoredDeckThatIsNotValidForItsPinnedRulesetIsRefusedAsCorruption() {
+        Player player = createDevelopmentMatch("QUICK_DUEL", null);
+        assertThat(api.view(player).status()).isEqualTo(200);
+        // Same ruleset version and hash, but a card repeated: the deck no longer fits its ruleset.
+        String first = jdbc.queryForObject("SELECT deck_snapshot -> 'characterIds' ->> 0 FROM match_participants"
+                + " WHERE match_id = ? AND seat = 'PLAYER_ONE'", String.class, player.matchId());
+        jdbc.update("UPDATE match_participants SET deck_snapshot = jsonb_set(deck_snapshot, '{characterIds,1}',"
+                + " deck_snapshot -> 'characterIds' -> 0) WHERE match_id = ? AND seat = 'PLAYER_ONE'", player.matchId());
+
+        Response view = api.view(player);
+        assertThat(view.status()).isEqualTo(500);
+        assertThat(view.body().get("code").asString()).isEqualTo("internal-error");
+        assertThat(view.raw()).doesNotContain(first).doesNotContain("deck");
+    }
+
+    @Test
     void standardMatchesStayOnPrototypeTwoAndContractTwo() {
         Player player = api.createQuickDuel();
         JsonNode view = api.view(player).body();

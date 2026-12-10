@@ -39,8 +39,8 @@ import java.util.Objects;
  * shown), with the expansion's content, synergy selection ({@code SynergyEngine}), submission checks
  * and resolution ({@code DuelEngineV3}). Contract-v2 matches never reach this class.
  *
- * <p><b>CPU information boundary</b> (ADR-0003, ADR-0005): the development CPU's inputs are built
- * here from its own offer, roster, magic and remaining fighters and the public event only.
+ * <p><b>CPU information boundary</b> (ADR-0003, ADR-0005): the development CPU decides through
+ * {@link CpuTurns}, the only place CPU inputs are built (its own data and public information only).
  */
 @Component
 public class ExpansionMatchFlow {
@@ -48,25 +48,20 @@ public class ExpansionMatchFlow {
     private final RandomSource random;
     private final Clock clock;
     private final ContractV3Codec codec;
+    private final CpuTurns cpu;
     private final DuelEngineV3 engine = new DuelEngineV3();
 
-    public ExpansionMatchFlow(MatchStateStore store, RandomSource random, Clock clock, ContractV3Codec codec) {
+    public ExpansionMatchFlow(MatchStateStore store, RandomSource random, Clock clock, ContractV3Codec codec,
+                              CpuTurns cpu) {
         this.store = store;
         this.random = random;
         this.clock = clock;
         this.codec = codec;
+        this.cpu = cpu;
     }
 
     private OffsetDateTime now() {
         return OffsetDateTime.now(clock);
-    }
-
-    private DevelopmentCpu cpu(MatchState state) {
-        String strategy = state.participant(state.cpuSeat()).getCpuStrategy();
-        if (!DevelopmentCpu.ID.equals(strategy)) {
-            throw new MatchDataCorruptionException("unknown CPU strategy " + strategy + " for a contract-v3 match");
-        }
-        return new DevelopmentCpu(random);
     }
 
     // ================================================================ progression
@@ -79,11 +74,10 @@ public class ExpansionMatchFlow {
             state.match().startSet(setNumber, now());
         }
         PlayerSide cpuSeat = state.cpuSeat();
-        ExpansionContent content = state.expansion();
         for (int pick = 1; pick <= QuickDuelRulesV3.PICKS_PER_SET; pick++) {
             List<String> offer = createOffer(state, cpuSeat, setNumber, pick);
-            CharacterCard chosen = cpu(state).draftPick(offer.stream().map(content::character).toList());
-            store.addPick(state, new MatchDraftPickEntity(state.matchId(), cpuSeat, setNumber, pick, chosen.id()));
+            String chosen = cpu.chooseExpansionDraftPick(state, offer, random);
+            store.addPick(state, new MatchDraftPickEntity(state.matchId(), cpuSeat, setNumber, pick, chosen));
         }
         createOffer(state, cpuSeat.opponent(), setNumber, 1);
     }
@@ -98,10 +92,7 @@ public class ExpansionMatchFlow {
             return;
         }
         PlayerSide cpuSeat = state.cpuSeat();
-        ExpansionContent content = state.expansion();
-        List<String> magic = cpu(state).magic(content.deck(cpuSeat).magicIds().stream().map(content::magic).toList(),
-                roster(state, cpuSeat, set));
-        store.addMagicSelection(state, set, cpuSeat, magic);
+        store.addMagicSelection(state, set, cpuSeat, cpu.chooseExpansionMagic(state, set, random));
         state.match().moveTo(MatchStatus.MAGIC_SELECTION, now());
     }
 
@@ -120,13 +111,7 @@ public class ExpansionMatchFlow {
                 set.getPriorityHolder());
         store.addDuel(state, duel);
         PlayerSide cpuSeat = state.cpuSeat();
-        ExpansionContent content = state.expansion();
-        QuickDuelRulesV3.OwnSet own = ownSet(state, cpuSeat);
-        List<CharacterCard> remaining = own.roster().stream().filter(id -> !own.played().contains(id))
-                .map(content::character).toList();
-        List<SourceDefinition> unusedMagic = own.selectedMagic().stream().filter(id -> !own.usedMagic().contains(id))
-                .map(content::magic).toList();
-        DevelopmentCpu.Decision decision = cpu(state).duel(content.event(eventId), remaining, unusedMagic);
+        DevelopmentCpu.Decision decision = cpu.chooseExpansionDuel(state, eventId, random);
         store.addSubmission(state, new MatchDuelSubmissionEntity(duel, cpuSeat, decision.fighterId(), decision.stance(),
                 decision.magicId(), now()));
         state.match().moveTo(MatchStatus.AWAITING_DUEL_SUBMISSION, now());
@@ -152,7 +137,7 @@ public class ExpansionMatchFlow {
         }
         store.addEventOffers(state, rows);
         if (loser == state.cpuSeat()) {
-            startDuel(state, nextDuel, cpu(state).chooseEvent(options));
+            startDuel(state, nextDuel, cpu.chooseExpansionEvent(state, options, random));
         } else {
             state.match().moveTo(MatchStatus.EVENT_SELECTION, now());
         }
@@ -228,7 +213,7 @@ public class ExpansionMatchFlow {
     // ================================================================ one side's own data
 
     /** The side's own state in the current set. */
-    public QuickDuelRulesV3.OwnSet ownSet(MatchState state, PlayerSide side) {
+    public static QuickDuelRulesV3.OwnSet ownSet(MatchState state, PlayerSide side) {
         int set = state.currentSetNumber();
         List<MatchDuelSubmissionEntity> resolved = state.resolvedSubmissions(side, set);
         return new QuickDuelRulesV3.OwnSet(
@@ -239,7 +224,7 @@ public class ExpansionMatchFlow {
     }
 
     /** The side's drafted characters in a set, in pick order (consumed ones included). */
-    public List<CharacterCard> roster(MatchState state, PlayerSide side, int set) {
+    public static List<CharacterCard> roster(MatchState state, PlayerSide side, int set) {
         ExpansionContent content = state.expansion();
         return state.picks(side, set).stream().map(p -> content.character(p.getCharacterId())).toList();
     }

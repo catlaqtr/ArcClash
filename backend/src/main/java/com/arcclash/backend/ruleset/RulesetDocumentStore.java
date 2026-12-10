@@ -2,6 +2,7 @@ package com.arcclash.backend.ruleset;
 
 import com.arcclash.backend.content.data.ContentDocuments;
 import com.arcclash.backend.game.v3.content.ContentRuleset;
+import com.arcclash.backend.game.v3.content.ContentValidator;
 import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.snapshot.ContractV3Codec;
 import org.springframework.stereotype.Component;
@@ -21,8 +22,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *         every update and delete).</li>
  *     <li>A published version has exactly one content: storing different content under a published
  *         version fails (unique index), it never overwrites.</li>
- *     <li>Loading reads the document, recomputes its content hash and requires it to equal the key;
- *         a missing, edited or unreadable document is {@link MatchDataCorruptionException}.</li>
+ *     <li>Loading reads the document, recomputes its content hash and requires it to equal the key,
+ *         and requires the content to pass {@link ContentValidator#validate}; a missing, edited,
+ *         unreadable or invalid document is {@link MatchDataCorruptionException}.</li>
  * </ul>
  * Verified rulesets are kept in memory by hash: they are immutable content, not match state.
  */
@@ -96,6 +98,11 @@ public class RulesetDocumentStore {
                 || !ruleset.version().equals(stored.getRulesetVersion())) {
             throw new MatchDataCorruptionException("ruleset document " + stored.getContentHash()
                     + " does not match its key");
+        }
+        // The content must still be usable by this build (development checks: errors only, gaps allowed).
+        if (!ContentValidator.validate(ruleset).errors().isEmpty()) {
+            throw new MatchDataCorruptionException("ruleset document " + stored.getContentHash()
+                    + " fails content validation");
         }
         return ruleset;
     }
