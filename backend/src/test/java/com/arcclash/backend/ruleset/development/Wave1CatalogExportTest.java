@@ -61,6 +61,7 @@ class Wave1CatalogExportTest {
             files.put(faction.toLowerCase() + ".md", factionSheet(wave, notes, faction));
         }
         files.put("magic-and-synergies.md", magicAndSynergies(wave, notes));
+        files.put("decks.md", decks(wave, notes));
 
         boolean write = Boolean.getBoolean("arcclash.wave1.write");
         for (Map.Entry<String, String> file : files.entrySet()) {
@@ -136,6 +137,57 @@ class Wave1CatalogExportTest {
                             .map(id -> wave.magicCard(id).orElseThrow().name()).toList()))
                     .append("\n\n");
         }
+        return md.toString();
+    }
+
+    private static String decks(ContentRuleset wave, JsonNode notes) {
+        StringBuilder md = new StringBuilder("# E5 Wave 1 prebuilt decks (proposal)\n\n").append(PROVISIONAL);
+        md.append("Five legal decks of the pack: 21 characters and 8 magic each, no duplicates (`ContentValidator"
+                + ".validateDeck`, checked by `Wave1CatalogExportTest`). Development matches use the pack's ready deck"
+                + " (Four Banners) for both players: a pack has one deck, and choosing a deck belongs to the E6 deck"
+                + " builder. The other four are Duel Lab rosters and playtest plans. Stats are ATK / DEF / SPD.\n\n");
+        md.append("| Deck | Ninja | Pirate | Knight | Mage | WEAK | MODERATE | STRONG | EXCEPTIONAL | Average total |\n"
+                + "|---|---|---|---|---|---|---|---|---|---|\n");
+        for (Map.Entry<String, JsonNode> deck : notes.get("decks").properties()) {
+            List<CharacterCard> cards = strings(deck.getValue().get("characterIds")).stream()
+                    .map(id -> wave.character(id).orElseThrow()).toList();
+            md.append("| ").append(deck.getKey());
+            for (String faction : FACTIONS) {
+                md.append(" | ").append(cards.stream().filter(c -> c.faction().equals(faction)).count());
+            }
+            for (String strength : List.of("WEAK", "MODERATE", "STRONG", "EXCEPTIONAL")) {
+                md.append(" | ").append(cards.stream().filter(c -> c.strength().name().equals(strength)).count());
+            }
+            md.append(String.format(java.util.Locale.ROOT, " | %.1f |\n",
+                    cards.stream().mapToInt(Wave1CatalogExportTest::total).average().orElse(0)));
+        }
+        for (Map.Entry<String, JsonNode> deck : notes.get("decks").properties()) {
+            md.append("\n## ").append(deck.getKey()).append("\n\n").append(deck.getValue().get("description").asString())
+                    .append("\n\n| # | Character | Id | Faction | Stats | Strength | Ability |\n|---|---|---|---|---|---|---|\n");
+            int n = 1;
+            for (String id : strings(deck.getValue().get("characterIds"))) {
+                CharacterCard card = wave.character(id).orElseThrow();
+                md.append("| ").append(n++).append(" | ").append(card.name()).append(" | `").append(id).append("` | ")
+                        .append(card.faction()).append(" | ").append(stats(card)).append(" | ")
+                        .append(card.strength().name()).append(" | ").append(card.ability().name()).append(" |\n");
+            }
+            md.append("\n| # | Magic | Id | Eligibility |\n|---|---|---|---|\n");
+            n = 1;
+            for (String id : strings(deck.getValue().get("magicIds"))) {
+                SourceDefinition magic = wave.magicCard(id).orElseThrow();
+                md.append("| ").append(n++).append(" | ").append(magic.name()).append(" | `").append(id).append("` | ")
+                        .append(magic.faction() == null ? "Any fighter" : magic.faction() + " fighters").append(" |\n");
+            }
+        }
+        md.append("\n## Simulation deck archetypes\n\n`Wave1Simulation` does not use only these five decks. Each seat"
+                + " draws one archetype with equal probability from its own seeded deck stream, so every experiment"
+                + " meets identical decks:\n\n"
+                + "| Archetype | Characters | Magic |\n|---|---|---|\n"
+                + "| `ready` | Four Banners | Four Banners |\n"
+                + "| `duo` | a partnership, Ninja–Pirate or Knight–Mage, 11 + 10 random cards | 2 faction cards of each, 4 random universal |\n"
+                + "| `pair-duo` | Ninja or Pirate with Knight or Mage (not partners), 11 + 10 | 2 faction cards of each, 4 random universal |\n"
+                + "| `quad` | 6 + 5 + 5 + 5 random cards of the four factions | 1 faction card of each, 4 random universal |\n"
+                + "| `random` | 21 of the 60 | 1 faction card of each, 4 random universal |\n");
         return md.toString();
     }
 

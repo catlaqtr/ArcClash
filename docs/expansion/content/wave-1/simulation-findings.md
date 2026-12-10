@@ -106,7 +106,9 @@ Kraken Caller and Stone Wall.
 | R8 | Spell Shield and Aegis weak (P5) | Aegis: one charge and DEF +2; Spell Shield is wave-4 content |
 
 If the owner approves any of these, the pack, its sheets and the simulation are regenerated and the
-results compared with this run.
+results compared with this run. [Balance experiments](balance-experiments.md) measures each
+recommendation and the same-faction options on the frozen baseline `wave1-baseline-1` with identical
+seeds, decks and strategies (nothing applied to the pack).
 
 ## Limits
 

@@ -15,15 +15,16 @@
 | Universal magic | the 8 retained cards at prototype-2 values (wave 4 rebalances them) | [magic and synergies](magic-and-synergies.md) |
 | Events | the 5 retained events at prototype-2 values, with categories and tags (wave 4 rebalances them) | [catalog](catalog.md) |
 | Synergies | 12 faction tiers, 2 partnerships (4 entries), 4 same-faction pairs, 4 directed cross pairs, 8 chains | [magic and synergies](magic-and-synergies.md) |
-| Ready-made decks | 5 legal decks; the first is the pack's deck for development matches | [catalog](catalog.md#ready-made-decks) |
+| Ready-made decks | 5 legal decks; the first is the pack's deck for development matches | [decks](decks.md), [catalog](catalog.md#ready-made-decks) |
 
 Faction sheets: [Ninja](ninja.md) · [Pirate](pirate.md) · [Knight](knight.md) · [Mage](mage.md).
 Each card lists its stats and total, strength class, ability and category, activation condition,
 the server's own rules text, its strategic role, the reasoning for its stat budget and its synergy
 combinations. Retained cards also show their prototype-2 stats.
 
-Testing: [simulation findings](simulation-findings.md) (with recommended adjustments) and the
-[playtesting guide](playtesting.md).
+Testing: [simulation findings](simulation-findings.md) (with recommended adjustments), the
+[balance experiments](balance-experiments.md) that measure R1–R8 against the frozen baseline
+`wave1-baseline-1`, and the [playtesting guide](playtesting.md).
 
 ## Design rules followed
 

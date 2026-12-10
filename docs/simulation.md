@@ -64,6 +64,13 @@ cd backend
 - The bots draft and play by simple rules (random, stat-greedy, synergy-seeking). Their results flag
   cards and combinations for **human playtesting**; they never decide content on their own.
 - It also runs unit tests for the estimator, the collector, the strategies and the match loop.
+- **Balance experiments** (measurement only): `-Dsimulation.wave1.base=baseline` runs the frozen
+  first proposal `src/test/resources/content/wave1-baseline-1/` (content hash pinned by
+  `Wave1BaselineTest`) instead of the pack, and `-Dsimulation.wave1.experiments=R1;T3+CF2;...` adds
+  one run per experiment: `Wave1Variants` rewrites content values in memory (variants joined by `+`
+  apply left to right), and every run uses the same decks, seeds and strategies. Output per run in
+  `target/simulation/wave1/experiments/<run>/` and the side-by-side `comparison.md`
+  (`Wave1Comparison`). Results: `docs/expansion/content/wave-1/balance-experiments.md`.
 
 ## How it works
 
