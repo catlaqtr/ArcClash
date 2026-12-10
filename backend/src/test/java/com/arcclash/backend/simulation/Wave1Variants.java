@@ -165,6 +165,16 @@ final class Wave1Variants {
         ALL.put("R7", r -> synergy(r, "ninja-pack-i", stat(A, 1)));
         // R8 — Aegis.
         ALL.put("R8", r -> magic(r, "knight-aegis", "{\"kind\":\"SHIELD\",\"charges\":1}", stat(D, 2)));
+        // R5c — R5b without its Kage Master change: the owner keeps Kage Master unchanged until a
+        // better proposal exists (2026-12-10).
+        ALL.put("R5c", r -> {
+            ability(r, "mage_flame_weaver", "{\"kind\":\"AMPLIFY\",\"scope\":\"OWN_MAGIC\",\"amount\":2}", stat(A, 1));
+            stats(r, "knight_vow_keeper", 5, 7, 4, "EXCEPTIONAL");
+            ability(r, "knight_vow_keeper", "{\"kind\":\"SHIELD\",\"charges\":1}", stat(D, 3));
+            ability(r, "pirate_powder_monkey", stat(D, -3).replace("\"SELF\"", "\"OPPONENT\""));
+        });
+        // The held candidates of 2026-12-10 on top of iteration 1, as one experimental pack.
+        ALL.put("HC", r -> List.of("I1", "VOb", "R5c", "R8").forEach(name -> ALL.get(name).accept(r)));
     }
 
     private Wave1Variants() {

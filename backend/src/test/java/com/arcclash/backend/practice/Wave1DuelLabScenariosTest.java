@@ -36,7 +36,7 @@ class Wave1DuelLabScenariosTest {
     static final Path DEVELOPMENT = Path.of("src", "main", "resources", "content", "development");
     static final Path SHEET = Path.of("..", "docs", "expansion", "content", "wave-1", "duel-lab-scenarios.md");
     static final List<String> PACKS = List.of("dev-e5-wave1-baseline-1", "dev-e5-wave1", "dev-e5-wave1-r3b",
-            "dev-e5-wave1-r3c");
+            "dev-e5-wave1-r3c", "dev-e5-wave1-held");
     static final long SEED = 1;
     private static final JsonMapper JSON = JsonMapper.builder().build();
 

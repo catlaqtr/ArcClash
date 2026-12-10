@@ -1,0 +1,8 @@
+{
+  "label" : "E5 Wave 1, held candidates (Void Oracle, R5b, R8)",
+  "description" : "Balance iteration 1 plus the held candidates: Void Oracle 5/7/4 (its double negation unchanged, still EXCEPTIONAL), R5b without its Kage Master change (Flame Weaver, Vow Keeper, Powder Monkey) and R8 (Aegis one charge and DEF +2). Experimental comparison pack generated from the frozen baseline wave1-baseline-1 by Wave1ExperimentPacksTest: not a proposal, not balanced; every value is provisional.",
+  "deck" : {
+    "characterIds" : [ "ninja_shadow_blade", "ninja_silent_fang", "ninja_ember_step", "ninja_twin_kunai", "ninja_smoke_dancer", "ninja_jade_viper", "pirate_storm_captain", "pirate_tide_raider", "pirate_blackwake", "pirate_gold_tooth", "pirate_mutineer", "knight_iron_guard", "knight_sun_lancer", "knight_dawn_sentinel", "knight_bastion_warden", "knight_gate_breaker", "mage_flame_weaver", "mage_star_sage", "mage_storm_caller", "mage_null_weaver", "mage_mirror_mage" ],
+    "magicIds" : [ "ninja-assassins-mark", "pirate-plunder", "knight-aegis", "mage-arcane-surge", "flame-blade", "iron-fortress", "armor-shatter", "spell-shield" ]
+  }
+}

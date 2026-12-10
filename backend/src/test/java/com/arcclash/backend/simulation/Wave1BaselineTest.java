@@ -22,7 +22,7 @@ class Wave1BaselineTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     /** The variants the owner asked to compare, which must keep tier III above tier II. */
     private static final List<List<String>> LADDER_VARIANTS = List.of(List.of(), List.of("I1"),
-            List.of("I1", "T3b"), List.of("I1", "CP"), List.of("I1", "T3b", "CP"));
+            List.of("I1", "T3b"), List.of("I1", "CP"), List.of("I1", "T3b", "CP"), List.of("HC"));
 
     @Test
     void theBaselineIsFrozenByItsContentHash() throws IOException {
@@ -73,6 +73,21 @@ class Wave1BaselineTest {
             assertThat(pack.report().warnings()).extracting(ValidationProblem::code).as("%s", variants)
                     .doesNotContain("CHAIN_NOT_STRONGER");
         }
+    }
+
+    @Test
+    void theHeldCandidatesKeepVoidOraclesDoubleNegationAndLeaveKageMasterUnchanged() throws IOException {
+        // The owner's conditions of 2026-12-10: Void Oracle keeps its identity; Kage Master is not changed
+        // until a better proposal exists.
+        DevelopmentPack current = Wave1Simulation.read(Wave1Simulation.BASELINE, List.of("I1"));
+        DevelopmentPack held = Wave1Simulation.read(Wave1Simulation.BASELINE, List.of("HC"));
+        assertThat(card(held, "ninja_kage_master")).isEqualTo(card(current, "ninja_kage_master"));
+        assertThat(card(held, "mage_void_oracle").ability()).isEqualTo(card(current, "mage_void_oracle").ability());
+        assertThat(card(held, "mage_void_oracle").strength()).isEqualTo(card(current, "mage_void_oracle").strength());
+    }
+
+    private static CharacterCard card(DevelopmentPack pack, String id) {
+        return pack.ruleset().characters().stream().filter(card -> card.id().equals(id)).findFirst().orElseThrow();
     }
 
     @Test

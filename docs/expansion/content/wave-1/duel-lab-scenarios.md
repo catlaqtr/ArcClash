@@ -20,6 +20,7 @@ Is Stone Wall in Defense still a safe answer to an Attack-stance Pirate after it
 | `dev-e5-wave1` | player one | 38 – 34 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | P1 counter +4 |
 | `dev-e5-wave1-r3b` | player one | 38 – 34 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | P1 counter +4 |
 | `dev-e5-wave1-r3c` | player one | 38 – 34 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | P1 counter +4 |
+| `dev-e5-wave1-held` | player one | 38 – 34 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | P1 counter +4 |
 
 ### K2. Speed answers the wall
 
@@ -35,6 +36,7 @@ Does a predicted Speed stance punish Stone Wall as the counter cycle intends?
 | `dev-e5-wave1` | player two | 34 – 36 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter +4 |
 | `dev-e5-wave1-r3b` | player two | 34 – 36 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter +4 |
 | `dev-e5-wave1-r3c` | player two | 34 – 36 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter +4 |
+| `dev-e5-wave1-held` | player two | 34 – 36 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter +4 |
 
 ### K3. Shield Maiden cancels the counter bonus
 
@@ -50,6 +52,7 @@ With Steadfast, is countering a Knight still worth predicting?
 | `dev-e5-wave1` | player two (tie: higher SPD) | 32 – 32 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter bonus cancelled |
 | `dev-e5-wave1-r3b` | player two (tie: higher SPD) | 32 – 32 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter bonus cancelled |
 | `dev-e5-wave1-r3c` | player two (tie: higher SPD) | 32 – 32 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter bonus cancelled |
+| `dev-e5-wave1-held` | player two (tie: higher SPD) | 32 – 32 | Knight Guard II, Warded Arcanum (Knight) | Ninja Pack II, Raiders' Accord (Ninja) | P2 counter bonus cancelled |
 
 ### K4. Dawn Ward against a random curse
 
@@ -65,6 +68,7 @@ Does Dawn Sentinel's protection feel reliable against Kraken Caller?
 | `dev-e5-wave1` | player one | 37 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Dawn Ward (ability); P1 counter +4 |
 | `dev-e5-wave1-r3b` | player one | 37 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Dawn Ward (ability); P1 counter +4 |
 | `dev-e5-wave1-r3c` | player one | 37 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Dawn Ward (ability); P1 counter +4 |
+| `dev-e5-wave1-held` | player one | 37 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Dawn Ward (ability); P1 counter +4 |
 
 ## Mixed-faction against same-faction rosters
 
@@ -84,6 +88,7 @@ Can a planned Ninja → Pirate → Ninja chain match tier III, the Pirate chain 
 | `dev-e5-wave1` | player one | 46 – 42 | Pirate Crew III, Full Broadside | Ninja Pack II, Raiders' Accord (Ninja), Hit and Run | – |
 | `dev-e5-wave1-r3b` | player one | 45 – 42 | Pirate Crew III, Full Broadside | Ninja Pack II, Raiders' Accord (Ninja), Hit and Run | – |
 | `dev-e5-wave1-r3c` | player one | 45 – 44 | Pirate Crew III, Full Broadside | Ninja Pack II, Raiders' Accord (Ninja), Hit and Run | – |
+| `dev-e5-wave1-held` | player one | 46 – 42 | Pirate Crew III, Full Broadside | Ninja Pack II, Raiders' Accord (Ninja), Hit and Run | – |
 
 ### M2. Same-faction pair against a cross pair, duel 2
 
@@ -100,6 +105,7 @@ Is Surprise Raid with the partnership a fair answer to tier III plus Boarding Wa
 | `dev-e5-wave1` | player one | 40 – 36 | Pirate Crew III, Boarding Wave | Pirate Crew I, Raiders' Accord (Pirate), Surprise Raid | – |
 | `dev-e5-wave1-r3b` | player one | 39 – 36 | Pirate Crew III, Boarding Wave | Pirate Crew I, Raiders' Accord (Pirate), Surprise Raid | – |
 | `dev-e5-wave1-r3c` | player one | 39 – 38 | Pirate Crew III, Boarding Wave | Pirate Crew I, Raiders' Accord (Pirate), Surprise Raid | – |
+| `dev-e5-wave1-held` | player one | 40 – 36 | Pirate Crew III, Boarding Wave | Pirate Crew I, Raiders' Accord (Pirate), Surprise Raid | – |
 
 ## Negation
 
@@ -117,6 +123,7 @@ When the opponent brings a strong ability and magic, is the double negation wort
 | `dev-e5-wave1` | player two | 24 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
 | `dev-e5-wave1-r3b` | player two | 24 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
 | `dev-e5-wave1-r3c` | player two | 24 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
+| `dev-e5-wave1-held` | player one (tie: higher SPD) | 26 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
 
 ### N2. Void Oracle with nothing to negate
 
@@ -132,6 +139,7 @@ How much does Void Oracle lose when the opponent commits no magic and its abilit
 | `dev-e5-wave1` | player two | 28 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
 | `dev-e5-wave1-r3b` | player two | 28 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
 | `dev-e5-wave1-r3c` | player two | 28 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
+| `dev-e5-wave1-held` | player two | 30 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
 
 ### N3. Hex Binder against Lionheart
 
@@ -147,6 +155,7 @@ Is suppressing one big ability enough on a 19-point body?
 | `dev-e5-wave1` | player one | 29 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Binding Hex (ability); P1 counter +4 |
 | `dev-e5-wave1-r3b` | player one | 29 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Binding Hex (ability); P1 counter +4 |
 | `dev-e5-wave1-r3c` | player one | 29 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Binding Hex (ability); P1 counter +4 |
+| `dev-e5-wave1-held` | player one | 29 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Binding Hex (ability); P1 counter +4 |
 
 ## Speed stance
 
@@ -164,6 +173,7 @@ Does Crane Feint's guaranteed counter win against a typical attacker?
 | `dev-e5-wave1` | player two | 27 – 30 | Ninja Pack II, Raiders' Accord (Ninja) | Mage Circle II, Warded Arcanum (Mage) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
 | `dev-e5-wave1-r3b` | player two | 27 – 30 | Ninja Pack II, Raiders' Accord (Ninja) | Mage Circle II, Warded Arcanum (Mage) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
 | `dev-e5-wave1-r3c` | player two | 27 – 30 | Ninja Pack II, Raiders' Accord (Ninja) | Mage Circle II, Warded Arcanum (Mage) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
+| `dev-e5-wave1-held` | player two | 27 – 30 | Ninja Pack II, Raiders' Accord (Ninja) | Mage Circle II, Warded Arcanum (Mage) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
 
 ### S2. Paper Crane forces a Knight into its best stance
 
@@ -179,6 +189,7 @@ Is forcing Defense a trap against high-DEF fighters (observation: Paper Crane)?
 | `dev-e5-wave1` | player two | 27 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
 | `dev-e5-wave1-r3b` | player two | 27 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
 | `dev-e5-wave1-r3c` | player two | 27 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
+| `dev-e5-wave1-held` | player two | 27 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P2 stance ATTACK → DEFENSE; P1 counter +4 |
 
 ### S3. Silent Fang in Speed against a wall
 
@@ -194,6 +205,7 @@ Does a fast Ninja reliably beat a predicted Defense?
 | `dev-e5-wave1` | player one | 39 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P1 counter +4 |
 | `dev-e5-wave1-r3b` | player one | 39 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P1 counter +4 |
 | `dev-e5-wave1-r3c` | player one | 39 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P1 counter +4 |
+| `dev-e5-wave1-held` | player one | 39 – 36 | Ninja Pack II, Raiders' Accord (Ninja) | Knight Guard II, Warded Arcanum (Knight) | P1 counter +4 |
 
 ## Three-fighter chains
 
@@ -213,6 +225,7 @@ Is a three-faction chain worth planning a battle order around?
 | `dev-e5-wave1` | player one | 41 – 40 | Arcane Ambush | Mage Circle I, Warded Arcanum (Mage), Shielded Casting | – |
 | `dev-e5-wave1-r3b` | player one | 41 – 40 | Arcane Ambush | Mage Circle I, Warded Arcanum (Mage), Shielded Casting | – |
 | `dev-e5-wave1-r3c` | player one | 43 – 42 | Arcane Ambush | Mage Circle I, Warded Arcanum (Mage), Shielded Casting | – |
+| `dev-e5-wave1-held` | player one | 41 – 40 | Arcane Ambush | Mage Circle I, Warded Arcanum (Mage), Shielded Casting | – |
 
 ### C2. Spellguard Formation (Knight → Mage → Knight), duel 3
 
@@ -230,6 +243,7 @@ Is the two-faction Knight–Mage chain worth more than simply staying Knight?
 | `dev-e5-wave1` | player two | 32 – 40 | Knight Guard II, Warded Arcanum (Knight), Spellguard Formation | Pirate Crew II, Raiders' Accord (Pirate), Full Broadside | – |
 | `dev-e5-wave1-r3b` | player two | 32 – 40 | Knight Guard II, Warded Arcanum (Knight), Spellguard Formation | Pirate Crew II, Raiders' Accord (Pirate), Full Broadside | – |
 | `dev-e5-wave1-r3c` | player two | 32 – 40 | Knight Guard II, Warded Arcanum (Knight), Spellguard Formation | Pirate Crew II, Raiders' Accord (Pirate), Full Broadside | – |
+| `dev-e5-wave1-held` | player two | 32 – 40 | Knight Guard II, Warded Arcanum (Knight), Spellguard Formation | Pirate Crew II, Raiders' Accord (Pirate), Full Broadside | – |
 
 ## Plunder
 
@@ -247,6 +261,7 @@ Does Plunder at 2 still feel like a strong Pirate card?
 | `dev-e5-wave1` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
 | `dev-e5-wave1-r3b` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
 | `dev-e5-wave1-r3c` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
+| `dev-e5-wave1-held` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
 
 ### P2. Plunder into Aegis
 
@@ -262,6 +277,7 @@ Is Aegis a fair answer to theft?
 | `dev-e5-wave1` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
 | `dev-e5-wave1-r3b` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
 | `dev-e5-wave1-r3c` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
+| `dev-e5-wave1-held` | player one | 32 – 28 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) steals 2 ATTACK |
 
 ## Protection magic
 
@@ -279,6 +295,7 @@ Which harmful effect does Spell Shield stop, and is one charge enough?
 | `dev-e5-wave1` | player two | 28 – 29 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Breach (ability) negated by Spell Shield (magic) |
 | `dev-e5-wave1-r3b` | player two | 28 – 29 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Breach (ability) negated by Spell Shield (magic) |
 | `dev-e5-wave1-r3c` | player two | 28 – 29 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Breach (ability) negated by Spell Shield (magic) |
+| `dev-e5-wave1-held` | player two | 28 – 29 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Breach (ability) negated by Spell Shield (magic) |
 
 ### R2. Aegis against a random curse and Armor Shatter
 
@@ -294,4 +311,5 @@ Do Aegis's two charges matter when the opponent stacks harmful effects?
 | `dev-e5-wave1` | player one | 36 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Aegis (magic); Armor Shatter (magic) negated by Aegis (magic); P1 counter +4 |
 | `dev-e5-wave1-r3b` | player one | 36 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Aegis (magic); Armor Shatter (magic) negated by Aegis (magic); P1 counter +4 |
 | `dev-e5-wave1-r3c` | player one | 36 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Aegis (magic); Armor Shatter (magic) negated by Aegis (magic); P1 counter +4 |
+| `dev-e5-wave1-held` | player one | 32 – 25 | Knight Guard II, Warded Arcanum (Knight) | Pirate Crew II, Raiders' Accord (Pirate) | Call of the Deep (ability) random outcome STAT_CHANGE; Call of the Deep (ability) negated by Aegis (magic); P1 counter +4 |
 
