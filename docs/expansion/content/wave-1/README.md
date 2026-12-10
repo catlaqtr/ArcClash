@@ -24,7 +24,11 @@ content hash `4ea886fb9fbf…` pinned by `Wave1BaselineTest`), and `Wave1Baselin
 `dev-e5-wave1` equals the baseline with exactly these changes (variant `I1`). The R3 experiments B
 and C, the frozen baseline and the comparison results are in [balance experiments](balance-experiments.md);
 the baseline and both experiments are also playable as the comparison packs `dev-e5-wave1-baseline-1`,
-`dev-e5-wave1-r3b` and `dev-e5-wave1-r3c` (experimental, not proposals).
+`dev-e5-wave1-r3b` and `dev-e5-wave1-r3c` (experimental, not proposals), and the held candidates
+(Void Oracle 5/7/4, R5b without its Kage Master change, R8) as `dev-e5-wave1-held`.
+
+The [final content review](final-review.md) checks the pack against the specification and lists the
+remaining balance concerns for later milestones.
 
 ## What the wave contains
 
@@ -62,9 +66,10 @@ Testing: [simulation findings](simulation-findings.md) (with recommended adjustm
   (7 / 8 / 6).
 - **Balance findings of the prototype** (specification 17.1): SPD gains stay small (P3: the Ninja tier
   II and the Tide Ambush pair trade +2 SPD for ATK and SPD); Mage gets amplification, negation and
-  transformation tools (P1); flat amounts stay at +4 or below, only amounts that scale with the
-  roster or the set (up to +5 or +6 in a full formation), multiplication, conversion and theft go
-  further, and stacking is measured (P4).
+  transformation tools (P1); flat stat changes stay at +4 or below, only amounts that scale with
+  the roster or the set (up to +5 or +6 in a full formation), multiplication, conversion and theft
+  go further, and stacking is measured (P4). The one flat Duel Power change above +4 is Assassin's
+  Mark (+5, only when the fighter's current SPD is higher, specification 8.5).
 - **Faction identities:** Ninja speed, deception and stance manipulation; Pirate aggression, theft
   and disruption; Knight defense, protection and formations; Mage magic amplification, stat
   manipulation and negation.
@@ -83,7 +88,8 @@ Testing: [simulation findings](simulation-findings.md) (with recommended adjustm
 | `ContentValidator.validate` (development) | 0 errors, 0 warnings (no strength mismatch, no chain weaker than its pair) |
 | Ready deck (`validateDeck`) and the four other decks | legal |
 | `Wave1BaselineTest` | the baseline hash is unchanged; the pack is the baseline plus iteration 1; every experiment is valid content with no chain weaker than its pair, and the compared variants keep each tier above the one below |
-| `Wave1ExperimentPacksTest`, `Wave1DuelLabScenariosTest` | the comparison packs match the baseline and their variants; the [Duel Lab scenarios](duel-lab-scenarios.md) match the real Duel Lab on all four packs |
+| `Wave1ExperimentPacksTest`, `Wave1DuelLabScenariosTest` | the comparison packs match the baseline and their variants; the [Duel Lab scenarios](duel-lab-scenarios.md) match the real Duel Lab on all five Wave 1 packs |
+| `Wave1SynergyAndMagicTest` (44 tests) | each of the 32 synergies is selected by the real synergy engine for a roster or battle order of its shape and changes some legal duel; every chain replaces its pair; each of the 12 faction magic cards changes some legal duel |
 | `Wave1PackTest` (71 tests) | counts per faction and class, totals inside their bands, the 21 retained ids, names and factions, ≥ 5 categories per faction, 3 faction magic per faction, the synergy structure, **one interaction test per ability** (each of the 60 changes some legal duel), exact values for Paper Crane, Lionheart, Dread Admiral, Kraken Caller and Stone Wall's lock |
 | `Wave1CatalogExportTest` | the sheets match the pack; every card and magic card has design notes; every documented deck is legal |
 | `Wave1DeckPlanTest` | every deck the simulation builds is legal |

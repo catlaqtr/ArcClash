@@ -15,11 +15,11 @@ the measurements.
 | R1 | R1b approved | applied: Stone Wall 4/10/5 MODERATE, Iron Charger 7/8/6, Shield Maiden 6/8/7, Unbroken Line DEF +3 without the shield |
 | R2 | R2b approved; Night Hawk unchanged | applied: Cutlass Brawler 8/7/6, Arcane Scholar 8/6/7 |
 | R3 | investigate separately | experiments B (`T3b`) and C (`T3b+CP`), playable as `dev-e5-wave1-r3b` and `-r3c`; not applied |
-| R4 | held; keep Void Oracle's double negation | stat-budget probes measured (VOa–VOd); not applied |
-| R5 | R5b held as a playtest candidate; Kage Master unchanged until a better proposal exists | not applied |
+| R4 | held; keep Void Oracle's double negation | stat-budget probes measured (VOa–VOd); Void Oracle 5/7/4 playable in `dev-e5-wave1-held`; not applied |
+| R5 | R5b held as a playtest candidate; Kage Master unchanged until a better proposal exists | R5b without its Kage Master change (variant `R5c`) playable in `dev-e5-wave1-held`; not applied |
 | R6 | Plunder approved; Rally Banner unchanged | applied: Plunder steals up to 2 ATK |
 | R7 | rejected for now; Ninja identity and Speed stance mechanics kept | — |
-| R8 | held as a playtest candidate; Spell Shield unchanged until wave 4 | not applied |
+| R8 | held as a playtest candidate; Spell Shield unchanged until wave 4 | playable in `dev-e5-wave1-held`; not applied |
 | — | under observation: Paper Crane, Kraken Caller, Alchemist, Ember Step | unchanged |
 
 After iteration 1 (`dev-e5-wave1`, same seeds, decks and strategies as the baseline):

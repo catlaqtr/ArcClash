@@ -110,9 +110,10 @@ frontend.
 
 ### E5 — Expanded content collection · XL, in waves
 
-**Status:** wave 1 **proposed** on 2026-12-09 (branch `feature/e5-content-wave-1`, local, awaiting the
-owner's review of the complete wave): development pack `dev-e5-wave1`, design sheets, catalog,
-simulation findings and playtesting guide in `docs/expansion/content/wave-1/`. Waves 2–4 not started.
+**Status:** wave 1 **proposed** on 2026-12-09 (branch `feature/e5-content-wave-1`, awaiting the
+owner's review of the complete wave): development pack `dev-e5-wave1` with balance iteration 1
+(approved 2026-12-10), design sheets, catalog, simulation findings, final content review and
+playtesting guide in `docs/expansion/content/wave-1/`. Waves 2–4 not started.
 
 | Wave | Content |
 |---|---|
