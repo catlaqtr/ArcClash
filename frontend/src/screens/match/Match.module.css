@@ -18,3 +18,15 @@
     position: static;
   }
 }
+
+/* E4: a match played with local development content. */
+.development {
+  margin: 0 auto 0.75rem;
+  max-width: 72rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px dashed var(--gold-400);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--mist-300);
+  background: rgb(232 193 90 / 0.08);
+}

@@ -70,6 +70,14 @@ public class MatchEntity {
     @Column(name = "creation_key_hash")
     private String creationKeyHash;
 
+    /** Content hash of the pinned format-3 ruleset document (contract v3); {@code null} for inline snapshots. */
+    @Column(name = "ruleset_hash", updatable = false)
+    private String rulesetHash;
+
+    /** Played with local development content: never counted in any statistic. */
+    @Column(name = "development", nullable = false, updatable = false)
+    private boolean development;
+
     protected MatchEntity() {
     }
 
@@ -82,6 +90,26 @@ public class MatchEntity {
         match.currentSetNumber = 1;
         match.rulesetVersion = Objects.requireNonNull(rulesetVersion, "rulesetVersion");
         match.rulesetSnapshot = Objects.requireNonNull(rulesetSnapshot, "rulesetSnapshot");
+        match.creationKeyHash = creationKeyHash;
+        match.createdAt = now;
+        match.updatedAt = now;
+        return match;
+    }
+
+    /**
+     * A match that pins a stored format-3 ruleset document by its content hash (contract v3)
+     * instead of an inline snapshot.
+     */
+    public static MatchEntity createPinned(UUID id, MatchMode mode, String rulesetVersion, String rulesetHash,
+                                           boolean development, String creationKeyHash, OffsetDateTime now) {
+        MatchEntity match = new MatchEntity();
+        match.id = Objects.requireNonNull(id, "id");
+        match.mode = Objects.requireNonNull(mode, "mode");
+        match.status = MatchStatus.DRAFTING;
+        match.currentSetNumber = 1;
+        match.rulesetVersion = Objects.requireNonNull(rulesetVersion, "rulesetVersion");
+        match.rulesetHash = Objects.requireNonNull(rulesetHash, "rulesetHash");
+        match.development = development;
         match.creationKeyHash = creationKeyHash;
         match.createdAt = now;
         match.updatedAt = now;
@@ -171,5 +199,13 @@ public class MatchEntity {
 
     public String getCreationKeyHash() {
         return creationKeyHash;
+    }
+
+    public String getRulesetHash() {
+        return rulesetHash;
+    }
+
+    public boolean isDevelopment() {
+        return development;
     }
 }

@@ -1,18 +1,21 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-07 on `feature/e3-synergy-engine` with `./mvnw clean verify`: 591 tests, all
+**Last verified:** 2026-12-09 on `feature/e4-practice-mode` with `./mvnw clean verify`: 638 tests, all
 passing (including the smoke and unit tests of both simulation harnesses; large runs are opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.6% of instructions, 89.3% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.3% of instructions, 88.8% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-07 on `feature/e3-synergy-engine` (no frontend change; the 19
-full-stack tests ran against a backend built from that branch): format, lint, typecheck, 173 unit and
-component tests, production build, 12 preview and 19 full-stack Playwright tests, all passing. The full-stack tests run against the real
-backend and PostgreSQL, locally and in CI (`fullstack-e2e.yml`). 13 of them play complete Quick
-Duels through the real screens (they also pass against the Docker frontend and backend
-containers); the other 6 cover match creation and run through the dev server. A backend run from
-source still connects to the PostgreSQL container on `localhost:5434`, now bound to `127.0.0.1`.
+**Frontend last verified:** 2026-12-09 on `feature/e4-practice-mode`: format, lint, typecheck,
+190 unit and component tests, production build, 12 preview and 23 full-stack Playwright tests, all
+passing.
+- The full-stack tests run against the real backend and PostgreSQL, with local development content
+  switched on, both locally and in CI (`fullstack-e2e.yml`).
+- They play complete Quick Duels through the real screens, a complete contract-v3 development
+  match, and the Duel Lab (also on a phone, and by keyboard alone with reduced motion).
+- They also cover match creation through the dev server.
+- A backend run from source still connects to the PostgreSQL container on `localhost:5434`, bound
+  to `127.0.0.1`.
 
 This page records what the code actually does, verified by tests. Game rules live in
 `GAME_DESIGN_AND_SYSTEM_ARCHITECTURE.md` and the API contract in `docs/api.md`. Update this page
@@ -36,7 +39,17 @@ done 2026-12-05):
 - match history, settings and the starter deck overview.
 
 Run it with `docker compose --profile app up --build` (root README) or from source
-(`frontend/README.md`). The visual preview at `/preview` (F2, approved 2026-12-05) stays available
+(`frontend/README.md`).
+
+**Local development content (E4, 2026-12-08; local only, off by default).**
+- With `arcclash.development-content.enabled=true` (the local Docker stack sets it), the menu also
+  offers **"New development match"**: a Quick Duel on the provisional `dev-e4-lab` fixture pack.
+  - It is resolved under contract v3 (`DuelEngineV3` and `SynergyEngine`), with the own synergy
+    preview and submission-time magic refusals.
+  - It is marked as a development match and never counted in statistics.
+- The **Duel Lab** (`/practice/duel-lab`) resolves one configured duel on the real engine and
+  stores nothing.
+- Standard matches still pin `prototype-2`, and `expansion-1` is not playable. The visual preview at `/preview` (F2, approved 2026-12-05) stays available
 on demonstration data.
 
 ## Rules engine (`backend/.../game`, framework-free; enforced by `DomainPurityTest`)
@@ -55,7 +68,8 @@ on demonstration data.
 | CPU opponent | Done | Rule-based weighted strategy (weighted-v1); only its own and public information (ADR-0003) |
 | Roster / battle-order synergies | Done | Approved values in ruleset prototype-2 (D2); highest tier only, full drafted roster (D3); own previous fighter, reset per set (D4) |
 | Character abilities | Infrastructure only | Typed conditions and effects, fully tested; no character has an ability (D5) |
-| Rulesets | Done | prototype-2 for new matches (D11); prototype-1 kept for existing matches |
+| Rulesets | Done | prototype-2 for new matches (D11); prototype-1 kept for existing matches; development rulesets (`dev-*`, contract v3) only when switched on locally (E4) |
+| Contract-v3 set rules (E4) | Done | `QuickDuelRulesV3`: draft, magic selection, event offers and commitment validation with `magic-faction-mismatch` and certain `magic-suppressed-by-event` refusals (nothing consumed; immunity and the unsuppressible bypass honoured); suppression arising in combat still consumes the card |
 
 ## Backend service, API, persistence
 
@@ -64,6 +78,9 @@ on demonstration data.
 | Server-authoritative lifecycle | Done | DRAFTING → MAGIC_SELECTION → (EVENT_SELECTION) → AWAITING_DUEL_SUBMISSION → MATCH_COMPLETE; CPU turns run in the same transaction |
 | Authoritative persistence | Done | V6 normalized tables + JSONB snapshots and resolution logs (ADR-0001); state survives restarts |
 | Pinned rules and cards | Done | Ruleset and deck snapshots per match; duels and CPU evaluation use the pinned rules, so running matches ignore later catalog and balance changes |
+| Ruleset documents (E4, V7) | Done | Immutable content-addressed `ruleset_documents` (trigger refuses updates and deletes; one content per published version; `dev-*` only as development; publication requires `expansion-*` and complete validation); hash, version and validity verified on every load; contract-v3 matches pin by hash with format-3 deck snapshots (ADR-0009) |
+| Development matches (E4) | Done (local only) | `developmentPack` on creation; `ExpansionMatchFlow` at the existing seams; development CPU `dev-basic-v3` (own and public data only); random outcomes drawn once and stored; idempotent replays and concurrency as for v2; continue after a restart even with development content switched off; excluded by the `statistics_matches` view |
+| Duel Lab (E4) | Done (development rulesets) | `POST /api/practice/duel-lab`: stateless single duel on `SynergyEngine` and `DuelEngineV3` with `SeededRandomSource(seed)`; real validation; full log, selected synergies and final calculation; nothing stored |
 | Snapshot format | Done | By the match's ruleset (D10): prototype-1 writes version 1 (byte-identical to Phase 2), prototype-2 writes version 2; both read forever; unknown versions rejected; committed fixtures of both (ADR-0004) |
 | Idempotent retries | Done | Position-based replays (token checked first); creation retries via `Idempotency-Key` only until the token's first use |
 | Concurrency protection | Done | Per-match row lock, `@Version` (increases on every change), database constraints; one resolution and one consumption under parallel requests; token replacement and first use cannot both win |
@@ -77,6 +94,7 @@ on demonstration data.
 | Frontend foundation (F1) | Done (local development only) | React + TypeScript + Vite in `frontend/`: Zod-validated API client, credential store, crash- and race-safe match creation across tabs (Web Locks, best-effort lease fallback), version ordering, single-flight commands. See `frontend/README.md` |
 | Frontend visual preview (F2) | Done, **approved by the owner 2026-12-05** | `/preview`: design system, original procedural art, cards, draft, battlefield, stance controls and duel replay of the stored backend resolutions. Demonstration data only; no backend needed. The owner's preliminary visual decisions (2026-12-04) are recorded in the plan, section 3.1: a dismissible, replayable event announcement (provisional 3.2 s) and phone draft navigation with a comparison of all three offered cards are implemented. The owner approved the visual direction on 2026-12-05 (plan, section 3.2) |
 | Frontend game screens (F3–F8) | Done (local development only), 2026-12-05 | Approved by the owner on 2026-12-05 (`docs/plans/frontend-milestone.md`, section 9.1). PvE Quick Duel only. Menu with Continue; draft; magic selection; event choice after a lost duel; duel board with the event announcement, score, priority marker and only server-revealed opponent data; server-authoritative lock-in; reveal with play, step, skip, speed, reduced motion and the text log; a presentation queue that never interrupts a reveal or replays one by itself; result, duel replays, history, settings, starter deck. Recovery after reloads, browser and backend restarts; retries and stale-tab protection. Playwright plays complete matches against the real backend (desktop, phone, reduced motion, keyboard), locally and in CI |
+| Frontend contract v3 (E4) | Done (local development only) | Development match entry and badge; the own synergy preview (tiers, partnerships, pairs and chains with the pair a chain replaces); magic the server would refuse disabled with a reason naming the event or faction; the reveal and replay explain all 35 v3 step types from the server's values (play, pause, step, skip, replay, speed, reduced motion, keyboard); the Duel Lab screen. V2 matches and replays unchanged |
 | Frontend CI | Done | `.github/workflows/frontend-ci.yml`: format, lint, typecheck, unit tests, build, and the preview end-to-end tests. Runs on pushes to `main` and `feature/**` and on pull requests |
 | Full-stack end-to-end CI | Done | `.github/workflows/fullstack-e2e.yml`, same triggers: PostgreSQL from `compose.yaml` (throwaway password per run), the backend jar on :8081 as run from source, and every `fullstack` Playwright test through the dev server: match creation and complete Quick Duels, so a change to either side cannot silently break browser gameplay |
 | CI | Done | GitHub Actions runs `./mvnw verify` |
@@ -114,13 +132,25 @@ on demonstration data.
 7. **Rollback.** Code from before Phase 3 cannot read version-2 documents. Rolled back, it serves
    prototype-1 matches normally but answers 500 for prototype-2 matches until the new version
    returns. Nothing is lost (ADR-0004). Upgrade all instances together.
-8. **Not yet in content.** Character abilities, random or forced stance changes and counter
-   cancellation exist in the engine but no card uses them yet; Magic Seal is deferred.
-9. **Frontend credentials live in `localStorage`** (local development only). Any script running on
+8. **Development content is local only.**
+   - The `dev-e4-lab` pack is a provisional fixture, not game content or balance.
+   - Development matches are Quick Duel only, against the simple `dev-basic-v3` opponent rather
+     than the CPU ladder.
+   - The Duel Lab offers development rulesets only.
+   - Existing development matches stay playable locally when development content is switched off,
+     but a server with the `production` profile refuses them (404 `development-content-unavailable`).
+   - **Rollback (V7, format 3):** code from before V7 still starts on a V7 database and serves
+     prototype matches, but answers 500 for contract-v3 matches until the new version returns.
+     There is no down migration and stored ruleset documents can never be deleted
+     (`docs/upgrades/V7-ruleset-documents.md`).
+9. **Not yet in content.** Character abilities, random or forced stance changes and counter
+   cancellation exist in the engine but no published card uses them yet (only the local development fixture
+   does); Magic Seal is deferred.
+10. **Frontend credentials live in `localStorage`** (local development only). Any script running on
    the page could read them; the mitigations are no HTML injection, a strict Content Security
    Policy and no third-party scripts. Accounts with httpOnly cookies replace this before any public
    deployment (`frontend/README.md`).
-10. **Frontend scope and gaps** (local development only).
+11. **Frontend scope and gaps** (local development only).
     - The UI offers only the PvE Quick Duel: no Championship, deck building, accounts or PvP.
     - A match can be continued only in the browser that holds its key.
     - Which reveals have been shown is remembered in this browser. A match without that record
@@ -173,5 +203,6 @@ stay PROVISIONAL until their content wave is approved.
 | E0 Merge PR #10, playtesting | Done (merged 2026-12-06); human playtesting continues |
 | E1 Specification and architecture review | Done (2026-12-06) |
 | E2 Expanded effect engine (contract v3), content as data, format 3 | Done at engine level (2026-12-06; approved and merged into `main` 2026-12-07, PR #11): `DuelEngineV3` with every effect kind and condition of specification 6 and the rules of section 7; the content format, `ContentValidator`, generated rules text and content hash; stored format 3 (`ContractV3Codec`); a synthetic test ruleset. `prototype-1` and `prototype-2` unchanged and pinned by golden files (the `prototype-2` file captured before any engine change). **Nothing playable uses it:** no ruleset, API, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0006, ADR-0007 and `docs/content-format.md` |
-| E3 Expanded roster and battle-order synergy engine | Done at engine level (2026-12-07, local branch `feature/e3-synergy-engine`, awaiting the owner's review): synergy structure as data (tiers I–III, partnership sides, directed pairs, chains); `SynergyEngine` selects each side's synergies from its own roster and set history, a chain replacing its pair, and `DuelEngineV3` resolves them unchanged; the approved 24-partnership map as a checked constant; development and complete-expansion validation; owner-only previews in the domain; simulation harness v2. Final review done 2026-12-07 (chain rules text and counterfactual replay fixed; E3 plan, section 7). **Nothing playable uses it:** no API, view, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0008, `docs/content-format.md`, `docs/simulation.md` |
-| E4–E16 | Not started; each starts only on the owner's authorization |
+| E3 Expanded roster and battle-order synergy engine | Done at engine level (2026-12-07; approved and merged into `main` 2026-12-09, PR #12): synergy structure as data (tiers I–III, partnership sides, directed pairs, chains); `SynergyEngine` selects each side's synergies from its own roster and set history, a chain replacing its pair, and `DuelEngineV3` resolves them unchanged; the approved 24-partnership map as a checked constant; development and complete-expansion validation; owner-only previews in the domain; simulation harness v2. Final review done 2026-12-07 (chain rules text and counterfactual replay fixed; E3 plan, section 7). **Nothing playable uses it:** no API, view, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0008, `docs/content-format.md`, `docs/simulation.md` |
+| E4 Practice mode: Duel Lab, development rulesets, contract-v3 matches | Done (2026-12-09, branch `feature/e4-practice-mode`, final review complete, pull request awaiting the owner's approval): ADR-0009, migration V7, development packs, contract-v3 development matches, magic refusals, synergy previews, v3 reveal, Duel Lab. `prototype-2` stays the default; `expansion-1` is not playable. Plan, result and final review: `docs/plans/expansion-e4-practice-mode.md`; upgrade and rollback: `docs/upgrades/V7-ruleset-documents.md` |
+| E5–E16 | Not started; each starts only on the owner's authorization |

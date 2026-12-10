@@ -192,24 +192,25 @@ a JDK: get the branch (step 1), then follow
 
 ## Scripts
 
-| Command                                   | What it does                                                                                               |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                             | Dev server with hot reload on <http://localhost:5173>                                                      |
-| `npm run build`                           | Typecheck and production build into `dist/`                                                                |
-| `npm run preview`                         | Serves `dist/` on <http://localhost:4173> with the production security headers; `/preview` works there too |
-| `npm run typecheck`                       | `tsc -b` over the app, tests and config files                                                              |
-| `npm run lint`                            | ESLint (type-checked rules); warnings fail                                                                 |
-| `npm run format` / `format:check`         | Prettier                                                                                                   |
-| `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                 |
-| `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                             |
-| `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                    |
-| `npx playwright test --project=fullstack` | Match creation and complete Quick Duels against the real backend (see below); also in CI                   |
-| `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                           |
+| Command                                   | What it does                                                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Dev server with hot reload on <http://localhost:5173>                                                           |
+| `npm run build`                           | Typecheck and production build into `dist/`                                                                     |
+| `npm run preview`                         | Serves `dist/` on <http://localhost:4173> with the production security headers; `/preview` works there too      |
+| `npm run typecheck`                       | `tsc -b` over the app, tests and config files                                                                   |
+| `npm run lint`                            | ESLint (type-checked rules); warnings fail                                                                      |
+| `npm run format` / `format:check`         | Prettier                                                                                                        |
+| `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                      |
+| `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                                  |
+| `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                         |
+| `npx playwright test --project=fullstack` | Match creation, complete Quick Duels, a development match and the Duel Lab against the real backend; also in CI |
+| `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                                |
 
 Playwright uses Chromium. Run `npx playwright install chromium` once on a new machine.
 
 The `fullstack` project needs the backend on port 8081 (from source or the Docker backend
-container) and the dev server, which Playwright starts or reuses (the creation tests' harness page
+container) with local development content switched on (`ARCCLASH_DEVELOPMENT_CONTENT_ENABLED=true`;
+the Docker backend has it) and the dev server, which Playwright starts or reuses (the creation tests' harness page
 is not in the production build). GitHub Actions runs it for every push and pull request
 (`.github/workflows/fullstack-e2e.yml`): PostgreSQL from `compose.yaml`, the backend jar started as
 from source, and the dev server, so a change to either side cannot silently break browser

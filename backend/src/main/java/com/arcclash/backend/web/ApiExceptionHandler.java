@@ -4,6 +4,7 @@ import com.arcclash.backend.game.rules.GameRuleException;
 import com.arcclash.backend.match.error.MatchDataCorruptionException;
 import com.arcclash.backend.match.error.MatchProblem;
 import com.arcclash.backend.match.error.MatchProblemException;
+import com.arcclash.backend.practice.PracticeSetupException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,6 +55,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> handleRuleViolation(GameRuleException exception, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problem(HttpStatus.UNPROCESSABLE_CONTENT,
                 exception.violation().code(), "Rule violation", exception.violation().message(), request));
+    }
+
+    /** A Duel Lab configuration that real play cannot produce; the fixed text names only the caller's own input. */
+    @ExceptionHandler(PracticeSetupException.class)
+    public ResponseEntity<ProblemDetail> handlePracticeSetup(PracticeSetupException exception, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problem(HttpStatus.UNPROCESSABLE_CONTENT,
+                "invalid-practice-setup", "Invalid practice setup", exception.getMessage(), request));
     }
 
     /** A concurrent request changed the same match; database constraints or locks rejected this one. */
@@ -137,7 +145,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     static HttpStatus statusOf(MatchProblem problem) {
         return switch (problem) {
-            case MATCH_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case MATCH_NOT_FOUND, DEVELOPMENT_CONTENT_UNAVAILABLE -> HttpStatus.NOT_FOUND;
             case PARTICIPANT_TOKEN_REQUIRED, PARTICIPANT_TOKEN_MALFORMED -> HttpStatus.UNAUTHORIZED;
             case IDEMPOTENCY_KEY_MALFORMED -> HttpStatus.BAD_REQUEST;
             case UNSUPPORTED_MATCH_MODE, IDEMPOTENCY_KEY_REUSED -> HttpStatus.UNPROCESSABLE_CONTENT;

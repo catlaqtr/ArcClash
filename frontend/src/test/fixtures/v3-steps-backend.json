@@ -1,0 +1,639 @@
+[ {
+  "type" : "BASE_POWER_CALCULATED",
+  "side" : "PLAYER_ONE",
+  "finalStats" : {
+    "attack" : 6,
+    "defense" : 3,
+    "speed" : 10
+  },
+  "finalStance" : "SPEED",
+  "baseTotal" : 19,
+  "stanceStatValue" : 10,
+  "power" : 29
+}, {
+  "type" : "CLAUSE_TRIGGERED",
+  "source" : {
+    "id" : "battle_order_synergy-12",
+    "name" : "battle_order_synergy-12",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "clauseIndex" : 1,
+  "checkpoint" : "REVEAL",
+  "subject" : "PLAYER_ONE"
+}, {
+  "type" : "CLAUSE_TRIGGERED",
+  "source" : {
+    "id" : "event-15",
+    "name" : "event-15",
+    "kind" : "EVENT"
+  },
+  "clauseIndex" : 1,
+  "checkpoint" : "AFTER_STATS",
+  "subject" : "PLAYER_ONE"
+}, {
+  "type" : "COUNTER_BONUS_APPLIED",
+  "side" : "PLAYER_ONE",
+  "stance" : "SPEED",
+  "opponentStance" : "DEFENSE",
+  "reversedCycle" : false,
+  "bonus" : 5,
+  "before" : 29,
+  "after" : 34
+}, {
+  "type" : "COUNTER_BONUS_CANCELLED",
+  "effectId" : 4,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "character_ability-8",
+    "name" : "character_ability-8",
+    "kind" : "CHARACTER_ABILITY",
+    "controller" : "PLAYER_ONE"
+  }
+}, {
+  "type" : "COUNTER_BONUS_CANCELLED",
+  "effectId" : 1,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-69",
+    "name" : "event-69",
+    "kind" : "EVENT"
+  }
+}, {
+  "type" : "COUNTER_BONUS_CHANGED",
+  "effectId" : 5,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "battle_order_synergy-58",
+    "name" : "battle_order_synergy-58",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_TWO"
+  },
+  "amount" : -2
+}, {
+  "type" : "COUNTER_BONUS_CHANGED",
+  "effectId" : 3,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-15",
+    "name" : "event-15",
+    "kind" : "EVENT"
+  },
+  "amount" : 1
+}, {
+  "type" : "COUNTER_BONUS_WITHHELD",
+  "side" : "PLAYER_TWO",
+  "stance" : "ATTACK",
+  "opponentStance" : "DEFENSE",
+  "reversedCycle" : true
+}, {
+  "type" : "COUNTER_CYCLE_REVERSED",
+  "source" : {
+    "id" : "event-22",
+    "name" : "event-22",
+    "kind" : "EVENT"
+  }
+}, {
+  "type" : "CROSS_TRANSFORMATION_APPLIED",
+  "side" : "PLAYER_ONE",
+  "stat" : "DEFENSE",
+  "before" : 10,
+  "after" : 6,
+  "capped" : false
+}, {
+  "type" : "EFFECT_NEGATED",
+  "effectId" : 7,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "magic-640",
+    "name" : "magic-640",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_TWO"
+  },
+  "kind" : "MULTI_STAT_CHANGE",
+  "protection" : {
+    "id" : "event-642",
+    "name" : "event-642",
+    "kind" : "EVENT"
+  }
+}, {
+  "type" : "EFFECT_NEGATED",
+  "effectId" : 3,
+  "side" : "PLAYER_TWO",
+  "source" : {
+    "id" : "battle_order_synergy-348",
+    "name" : "battle_order_synergy-348",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "kind" : "MULTI_STAT_CHANGE",
+  "protection" : {
+    "id" : "roster_synergy-352",
+    "name" : "roster_synergy-352",
+    "kind" : "ROSTER_SYNERGY",
+    "controller" : "PLAYER_TWO"
+  }
+}, {
+  "type" : "EFFECT_REDIRECTED",
+  "effectId" : 3,
+  "newEffectId" : 6,
+  "source" : {
+    "id" : "battle_order_synergy-118",
+    "name" : "battle_order_synergy-118",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "kind" : "CANCEL_COUNTER_BONUS",
+  "from" : "PLAYER_TWO",
+  "to" : "PLAYER_ONE",
+  "redirect" : {
+    "id" : "magic-121",
+    "name" : "magic-121",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_TWO"
+  }
+}, {
+  "type" : "EFFECT_WITHOUT_EFFECT",
+  "effectId" : 8,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "magic-421",
+    "name" : "magic-421",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_TWO"
+  },
+  "kind" : "STAT_MULTIPLY",
+  "reason" : "this fighter's DEFENSE was already multiplied in this duel"
+}, {
+  "type" : "EFFECT_WITHOUT_EFFECT",
+  "effectId" : 3,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-8398",
+    "name" : "event-8398",
+    "kind" : "EVENT"
+  },
+  "kind" : "STAT_MULTIPLY",
+  "reason" : "this fighter's SPEED was already multiplied in this duel"
+}, {
+  "type" : "EVENT_EFFECTS_REMOVED",
+  "side" : "PLAYER_ONE",
+  "event" : {
+    "id" : "event-230",
+    "name" : "event-230",
+    "kind" : "EVENT"
+  },
+  "by" : {
+    "id" : "magic-224",
+    "name" : "magic-224",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  }
+}, {
+  "type" : "FIGHTER_REVEALED",
+  "side" : "PLAYER_ONE",
+  "characterId" : "f2",
+  "faction" : "Knight",
+  "baseStats" : {
+    "attack" : 6,
+    "defense" : 3,
+    "speed" : 10
+  },
+  "stance" : "SPEED"
+}, {
+  "type" : "FINAL_POWER",
+  "side" : "PLAYER_ONE",
+  "power" : 34
+}, {
+  "type" : "POWER_MODIFIED",
+  "effectId" : 6,
+  "side" : "PLAYER_TWO",
+  "source" : {
+    "id" : "magic-72",
+    "name" : "magic-72",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  },
+  "amount" : -1,
+  "before" : 28,
+  "after" : 27
+}, {
+  "type" : "POWER_MODIFIED",
+  "effectId" : 1,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-85",
+    "name" : "event-85",
+    "kind" : "EVENT"
+  },
+  "amount" : 1,
+  "before" : 22,
+  "after" : 23
+}, {
+  "type" : "PROTECTION_GRANTED",
+  "side" : "PLAYER_TWO",
+  "source" : {
+    "id" : "magic-35",
+    "name" : "magic-35",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_TWO"
+  },
+  "charges" : 2,
+  "kinds" : [ "STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER" ]
+}, {
+  "type" : "PROTECTION_GRANTED",
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-133",
+    "name" : "event-133",
+    "kind" : "EVENT"
+  },
+  "charges" : 1,
+  "kinds" : [ "STANCE" ]
+}, {
+  "type" : "RANDOM_OUTCOME",
+  "source" : {
+    "id" : "magic-17",
+    "name" : "magic-17",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  },
+  "stage" : "REVEAL_CLAUSES",
+  "side" : "PLAYER_ONE",
+  "bound" : 2,
+  "value" : 1,
+  "outcome" : "CANCEL_COUNTER_BONUS"
+}, {
+  "type" : "RANDOM_OUTCOME",
+  "source" : {
+    "id" : "event-15",
+    "name" : "event-15",
+    "kind" : "EVENT"
+  },
+  "stage" : "STANCE_PHASE",
+  "side" : "PLAYER_ONE",
+  "bound" : 2,
+  "value" : 1,
+  "outcome" : "SPEED"
+}, {
+  "type" : "REDIRECT_GRANTED",
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "battle_order_synergy-102",
+    "name" : "battle_order_synergy-102",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "charges" : 1,
+  "kinds" : [ "STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER" ]
+}, {
+  "type" : "SOURCE_AMPLIFIED",
+  "target" : {
+    "id" : "character_ability-8",
+    "name" : "character_ability-8",
+    "kind" : "CHARACTER_ABILITY",
+    "controller" : "PLAYER_ONE"
+  },
+  "by" : {
+    "id" : "roster_synergy-11",
+    "name" : "roster_synergy-11",
+    "kind" : "ROSTER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "amount" : 1
+}, {
+  "type" : "SOURCE_SUPPRESSED",
+  "target" : {
+    "id" : "magic-3",
+    "name" : "magic-3",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  },
+  "by" : [ {
+    "id" : "event-7",
+    "name" : "event-7",
+    "kind" : "EVENT"
+  }, {
+    "id" : "event-7",
+    "name" : "event-7",
+    "kind" : "EVENT"
+  } ]
+}, {
+  "type" : "SOURCE_SUPPRESSED",
+  "target" : {
+    "id" : "event-37",
+    "name" : "event-37",
+    "kind" : "EVENT"
+  },
+  "by" : [ {
+    "id" : "roster_synergy-36",
+    "name" : "roster_synergy-36",
+    "kind" : "ROSTER_SYNERGY",
+    "controller" : "PLAYER_TWO"
+  } ]
+}, {
+  "type" : "STANCE_CHANGED",
+  "effectId" : 1,
+  "side" : "PLAYER_TWO",
+  "source" : {
+    "id" : "roster_synergy-28",
+    "name" : "roster_synergy-28",
+    "kind" : "ROSTER_SYNERGY",
+    "controller" : "PLAYER_TWO"
+  },
+  "from" : "DEFENSE",
+  "to" : "SPEED",
+  "random" : true
+}, {
+  "type" : "STANCE_CHANGED",
+  "effectId" : 2,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-15",
+    "name" : "event-15",
+    "kind" : "EVENT"
+  },
+  "from" : "ATTACK",
+  "to" : "SPEED",
+  "random" : true
+}, {
+  "type" : "STANCE_CHANGE_BLOCKED",
+  "effectId" : 2,
+  "side" : "PLAYER_TWO",
+  "source" : {
+    "id" : "magic-224",
+    "name" : "magic-224",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  },
+  "lock" : {
+    "id" : "character_ability-226",
+    "name" : "character_ability-226",
+    "kind" : "CHARACTER_ABILITY",
+    "controller" : "PLAYER_TWO"
+  }
+}, {
+  "type" : "STANCE_LOCK_GRANTED",
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "battle_order_synergy-56",
+    "name" : "battle_order_synergy-56",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  }
+}, {
+  "type" : "STATS_EQUALIZED",
+  "effectId" : 2,
+  "source" : {
+    "id" : "roster_synergy-95",
+    "name" : "roster_synergy-95",
+    "kind" : "ROSTER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "stat" : "ATTACK",
+  "mode" : "BOTH_TO_AVERAGE",
+  "playerOneDelta" : -1,
+  "playerTwoDelta" : 1
+}, {
+  "type" : "STATS_SWAPPED",
+  "effectId" : 2,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "character_ability-33",
+    "name" : "character_ability-33",
+    "kind" : "CHARACTER_ABILITY",
+    "controller" : "PLAYER_TWO"
+  },
+  "first" : "SPEED",
+  "second" : "DEFENSE",
+  "before" : {
+    "attack" : 10,
+    "defense" : 7,
+    "speed" : 8
+  },
+  "after" : {
+    "attack" : 10,
+    "defense" : 8,
+    "speed" : 7
+  }
+}, {
+  "type" : "STATS_SWAPPED",
+  "effectId" : 1,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-237",
+    "name" : "event-237",
+    "kind" : "EVENT"
+  },
+  "first" : "SPEED",
+  "second" : "ATTACK",
+  "before" : {
+    "attack" : 5,
+    "defense" : 3,
+    "speed" : 4
+  },
+  "after" : {
+    "attack" : 4,
+    "defense" : 3,
+    "speed" : 5
+  }
+}, {
+  "type" : "STAT_CONVERTED",
+  "effectId" : 9,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "magic-80",
+    "name" : "magic-80",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  },
+  "from" : "ATTACK",
+  "to" : "DEFENSE",
+  "moved" : 1,
+  "before" : {
+    "attack" : 5,
+    "defense" : 5,
+    "speed" : 0
+  },
+  "after" : {
+    "attack" : 4,
+    "defense" : 6,
+    "speed" : 0
+  }
+}, {
+  "type" : "STAT_CONVERTED",
+  "effectId" : 3,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-85",
+    "name" : "event-85",
+    "kind" : "EVENT"
+  },
+  "from" : "SPEED",
+  "to" : "ATTACK",
+  "moved" : 2,
+  "before" : {
+    "attack" : 3,
+    "defense" : 5,
+    "speed" : 2
+  },
+  "after" : {
+    "attack" : 5,
+    "defense" : 5,
+    "speed" : 0
+  }
+}, {
+  "type" : "STAT_FLOORED",
+  "side" : "PLAYER_ONE",
+  "stat" : "SPEED",
+  "summedValue" : -1
+}, {
+  "type" : "STAT_MODIFIED",
+  "effectId" : 1,
+  "side" : "PLAYER_TWO",
+  "source" : {
+    "id" : "battle_order_synergy-12",
+    "name" : "battle_order_synergy-12",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "stat" : "ATTACK",
+  "amount" : -1,
+  "before" : 7,
+  "after" : 6
+}, {
+  "type" : "STAT_MODIFIED",
+  "effectId" : 2,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-237",
+    "name" : "event-237",
+    "kind" : "EVENT"
+  },
+  "stat" : "DEFENSE",
+  "amount" : -3,
+  "before" : 6,
+  "after" : 3
+}, {
+  "type" : "STAT_MULTIPLIED",
+  "effectId" : 2,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "character_ability-108",
+    "name" : "character_ability-108",
+    "kind" : "CHARACTER_ABILITY",
+    "controller" : "PLAYER_ONE"
+  },
+  "stat" : "DEFENSE",
+  "factor" : "ONE_AND_A_HALF",
+  "before" : 2,
+  "after" : 3
+}, {
+  "type" : "STAT_MULTIPLIED",
+  "effectId" : 2,
+  "side" : "PLAYER_ONE",
+  "source" : {
+    "id" : "event-423",
+    "name" : "event-423",
+    "kind" : "EVENT"
+  },
+  "stat" : "DEFENSE",
+  "factor" : "DOUBLE",
+  "before" : 5,
+  "after" : 10
+}, {
+  "type" : "STAT_STOLEN",
+  "effectId" : 3,
+  "from" : "PLAYER_ONE",
+  "to" : "PLAYER_TWO",
+  "source" : {
+    "id" : "battle_order_synergy-51",
+    "name" : "battle_order_synergy-51",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_TWO"
+  },
+  "stat" : "DEFENSE",
+  "requested" : 4,
+  "moved" : 4
+}, {
+  "type" : "SUPPRESSED_MAGIC_CONSUMED",
+  "side" : "PLAYER_ONE",
+  "magic" : {
+    "id" : "magic-3",
+    "name" : "magic-3",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  }
+}, {
+  "type" : "SUPPRESSION_ACTIVATED",
+  "suppressor" : {
+    "id" : "roster_synergy-36",
+    "name" : "roster_synergy-36",
+    "kind" : "ROSTER_SYNERGY",
+    "controller" : "PLAYER_TWO"
+  },
+  "clauseIndex" : 1,
+  "subject" : "PLAYER_TWO",
+  "scope" : "EVENT",
+  "reach" : "DUEL"
+}, {
+  "type" : "SUPPRESSION_ACTIVATED",
+  "suppressor" : {
+    "id" : "roster_synergy-4",
+    "name" : "roster_synergy-4",
+    "kind" : "ROSTER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  },
+  "clauseIndex" : 1,
+  "subject" : "PLAYER_ONE",
+  "scope" : "OPPONENT_BATTLE_ORDER_SYNERGY"
+}, {
+  "type" : "SUPPRESSION_ACTIVATED",
+  "suppressor" : {
+    "id" : "event-7",
+    "name" : "event-7",
+    "kind" : "EVENT"
+  },
+  "clauseIndex" : 0,
+  "subject" : "PLAYER_ONE",
+  "scope" : "ALL_MAGIC"
+}, {
+  "type" : "SUPPRESSION_IGNORED",
+  "target" : {
+    "id" : "magic-25",
+    "name" : "magic-25",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_ONE"
+  },
+  "by" : {
+    "id" : "event-29",
+    "name" : "event-29",
+    "kind" : "EVENT"
+  }
+}, {
+  "type" : "SUPPRESSION_IGNORED",
+  "target" : {
+    "id" : "magic-449",
+    "name" : "magic-449",
+    "kind" : "MAGIC",
+    "controller" : "PLAYER_TWO"
+  },
+  "by" : {
+    "id" : "battle_order_synergy-447",
+    "name" : "battle_order_synergy-447",
+    "kind" : "BATTLE_ORDER_SYNERGY",
+    "controller" : "PLAYER_ONE"
+  }
+}, {
+  "type" : "TIE_BROKEN",
+  "rule" : "FINAL_SPEED",
+  "winner" : "PLAYER_TWO",
+  "playerOneFinalSpeed" : 2,
+  "playerTwoFinalSpeed" : 3,
+  "priorityHolder" : "PLAYER_TWO"
+}, {
+  "type" : "WINNER_DECLARED",
+  "winner" : "PLAYER_ONE",
+  "winnerPower" : 34,
+  "loserPower" : 17
+} ]

@@ -1,0 +1,1349 @@
+{
+  "contentFormat": 1,
+  "version": "dev-e4-lab",
+  "counterBonus": 4,
+  "characters": [
+    {
+      "id": "lab-ninja-alpha",
+      "name": "Lab Ninja Alpha",
+      "faction": "Ninja",
+      "stats": {
+        "attack": 6,
+        "defense": 5,
+        "speed": 9
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Swift Opening",
+        "tags": [
+          "stat-enhancement"
+        ],
+        "clauses": [
+          {
+            "condition": {
+              "kind": "OWN_SUBMITTED_STANCE",
+              "stance": "SPEED"
+            },
+            "effects": [
+              {
+                "kind": "STAT_CHANGE",
+                "target": "SELF",
+                "stat": "SPEED",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-ninja-beta",
+      "name": "Lab Ninja Beta",
+      "faction": "Ninja",
+      "stats": {
+        "attack": 5,
+        "defense": 6,
+        "speed": 8
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Shadow Step",
+        "tags": [
+          "stance-control"
+        ],
+        "clauses": [
+          {
+            "condition": {
+              "kind": "OPPONENT_SUBMITTED_STANCE",
+              "stance": "ATTACK"
+            },
+            "effects": [
+              {
+                "kind": "RANDOMIZE_STANCE",
+                "target": "OPPONENT"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-ninja-gamma",
+      "name": "Lab Ninja Gamma",
+      "faction": "Ninja",
+      "stats": {
+        "attack": 7,
+        "defense": 4,
+        "speed": 7
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Silent Seal",
+        "tags": [
+          "suppression"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "SUPPRESS",
+                "scope": "OPPONENT_MAGIC"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-ninja-delta",
+      "name": "Lab Ninja Delta",
+      "faction": "Ninja",
+      "stats": {
+        "attack": 4,
+        "defense": 5,
+        "speed": 9
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Ghost Ward",
+        "tags": [
+          "protection"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "SHIELD",
+                "charges": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-ninja-epsilon",
+      "name": "Lab Ninja Epsilon",
+      "faction": "Ninja",
+      "stats": {
+        "attack": 6,
+        "defense": 6,
+        "speed": 6
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Mirror Trick",
+        "tags": [
+          "redirection"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "REDIRECT",
+                "charges": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-ninja-zeta",
+      "name": "Lab Ninja Zeta",
+      "faction": "Ninja",
+      "stats": {
+        "attack": 5,
+        "defense": 4,
+        "speed": 8
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Quick Theft",
+        "tags": [
+          "steal"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "STAT_STEAL",
+                "stat": "SPEED",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-pirate-alpha",
+      "name": "Lab Pirate Alpha",
+      "faction": "Pirate",
+      "stats": {
+        "attack": 8,
+        "defense": 6,
+        "speed": 5
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Broadside",
+        "tags": [
+          "power"
+        ],
+        "clauses": [
+          {
+            "checkpoint": "AFTER_STANCES",
+            "condition": {
+              "kind": "COUNTERS_OPPONENT"
+            },
+            "effects": [
+              {
+                "kind": "POWER_CHANGE",
+                "target": "SELF",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-pirate-beta",
+      "name": "Lab Pirate Beta",
+      "faction": "Pirate",
+      "stats": {
+        "attack": 7,
+        "defense": 7,
+        "speed": 5
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Plunder",
+        "tags": [
+          "transformation"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "STAT_CONVERT",
+                "target": "SELF",
+                "from": "DEFENSE",
+                "to": "ATTACK",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-pirate-gamma",
+      "name": "Lab Pirate Gamma",
+      "faction": "Pirate",
+      "stats": {
+        "attack": 9,
+        "defense": 4,
+        "speed": 5
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Double Shot",
+        "tags": [
+          "multiplication"
+        ],
+        "clauses": [
+          {
+            "condition": {
+              "kind": "OWN_SUBMITTED_STANCE",
+              "stance": "ATTACK"
+            },
+            "effects": [
+              {
+                "kind": "STAT_MULTIPLY",
+                "target": "SELF",
+                "stat": "ATTACK",
+                "factor": "ONE_AND_A_HALF"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-pirate-delta",
+      "name": "Lab Pirate Delta",
+      "faction": "Pirate",
+      "stats": {
+        "attack": 6,
+        "defense": 7,
+        "speed": 6
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Lucky Coin",
+        "tags": [
+          "random"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "RANDOM_ONE_OF",
+                "outcomes": [
+                  {
+                    "kind": "STAT_CHANGE",
+                    "target": "SELF",
+                    "stat": "ATTACK",
+                    "amount": 2
+                  },
+                  {
+                    "kind": "STAT_CHANGE",
+                    "target": "SELF",
+                    "stat": "DEFENSE",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-pirate-epsilon",
+      "name": "Lab Pirate Epsilon",
+      "faction": "Pirate",
+      "stats": {
+        "attack": 7,
+        "defense": 5,
+        "speed": 6
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Even Odds",
+        "tags": [
+          "equalization"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "STAT_EQUALIZE",
+                "stat": "SPEED",
+                "mode": "BOTH_TO_AVERAGE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-knight-alpha",
+      "name": "Lab Knight Alpha",
+      "faction": "Knight",
+      "stats": {
+        "attack": 6,
+        "defense": 9,
+        "speed": 4
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Shield Wall",
+        "tags": [
+          "stat-enhancement"
+        ],
+        "clauses": [
+          {
+            "condition": {
+              "kind": "OWN_SUBMITTED_STANCE",
+              "stance": "DEFENSE"
+            },
+            "effects": [
+              {
+                "kind": "STAT_CHANGE",
+                "target": "SELF",
+                "stat": "DEFENSE",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-knight-beta",
+      "name": "Lab Knight Beta",
+      "faction": "Knight",
+      "stats": {
+        "attack": 7,
+        "defense": 8,
+        "speed": 4
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Steadfast",
+        "tags": [
+          "stance-control"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "STANCE_LOCK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-knight-gamma",
+      "name": "Lab Knight Gamma",
+      "faction": "Knight",
+      "stats": {
+        "attack": 6,
+        "defense": 8,
+        "speed": 5
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Rally",
+        "tags": [
+          "amplification"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "AMPLIFY",
+                "scope": "OWN_SYNERGIES",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-knight-delta",
+      "name": "Lab Knight Delta",
+      "faction": "Knight",
+      "stats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Challenge",
+        "tags": [
+          "counter"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "CANCEL_COUNTER_BONUS",
+                "target": "OPPONENT"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-knight-epsilon",
+      "name": "Lab Knight Epsilon",
+      "faction": "Knight",
+      "stats": {
+        "attack": 5,
+        "defense": 9,
+        "speed": 5
+      },
+      "strength": "MODERATE",
+      "ability": {
+        "name": "Bulwark Swap",
+        "tags": [
+          "swap"
+        ],
+        "clauses": [
+          {
+            "condition": {
+              "kind": "OWN_SUBMITTED_STANCE",
+              "stance": "ATTACK"
+            },
+            "effects": [
+              {
+                "kind": "SWAP",
+                "target": "SELF",
+                "first": "ATTACK",
+                "second": "DEFENSE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-mage-alpha",
+      "name": "Lab Mage Alpha",
+      "faction": "Mage",
+      "stats": {
+        "attack": 7,
+        "defense": 4,
+        "speed": 7
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Arcane Focus",
+        "tags": [
+          "amplification"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "AMPLIFY",
+                "scope": "OWN_MAGIC",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-mage-beta",
+      "name": "Lab Mage Beta",
+      "faction": "Mage",
+      "stats": {
+        "attack": 6,
+        "defense": 5,
+        "speed": 7
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Hush",
+        "tags": [
+          "suppression"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "SUPPRESS",
+                "scope": "OPPONENT_ABILITY"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-mage-gamma",
+      "name": "Lab Mage Gamma",
+      "faction": "Mage",
+      "stats": {
+        "attack": 5,
+        "defense": 5,
+        "speed": 8
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Turnabout",
+        "tags": [
+          "stance-control"
+        ],
+        "clauses": [
+          {
+            "condition": {
+              "kind": "OPPONENT_SUBMITTED_STANCE",
+              "stance": "SPEED"
+            },
+            "effects": [
+              {
+                "kind": "FORCE_STANCE",
+                "target": "OPPONENT",
+                "stance": "ATTACK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-mage-delta",
+      "name": "Lab Mage Delta",
+      "faction": "Mage",
+      "stats": {
+        "attack": 6,
+        "defense": 6,
+        "speed": 6
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Counterspell",
+        "tags": [
+          "counter"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "COUNTER_BONUS_CHANGE",
+                "target": "SELF",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-mage-epsilon",
+      "name": "Lab Mage Epsilon",
+      "faction": "Mage",
+      "stats": {
+        "attack": 8,
+        "defense": 4,
+        "speed": 6
+      },
+      "strength": "STRONG",
+      "ability": {
+        "name": "Momentum",
+        "tags": [
+          "history"
+        ],
+        "clauses": [
+          {
+            "effects": [
+              {
+                "kind": "POWER_CHANGE",
+                "target": "SELF",
+                "amount": {
+                  "base": 0,
+                  "perUnit": 1,
+                  "scale": "OWN_WINS"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "magic": [
+    {
+      "id": "lab-flame-edge",
+      "name": "Lab Flame Edge",
+      "category": "enhancement",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-iron-wall",
+      "name": "Lab Iron Wall",
+      "category": "enhancement",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "DEFENSE",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-quickstep",
+      "name": "Lab Quickstep",
+      "category": "enhancement",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "SPEED",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-hex",
+      "name": "Lab Hex",
+      "category": "curse",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "OPPONENT",
+              "stat": "ATTACK",
+              "amount": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ward",
+      "name": "Lab Ward",
+      "category": "protection",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "SHIELD",
+              "charges": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-sealed-scroll",
+      "name": "Lab Sealed Scroll",
+      "category": "enhancement",
+      "unsuppressible": true,
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-smoke-bomb",
+      "name": "Lab Smoke Bomb",
+      "faction": "Ninja",
+      "category": "enhancement",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "SPEED",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cannonade",
+      "name": "Lab Cannonade",
+      "faction": "Pirate",
+      "category": "enhancement",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-oath",
+      "name": "Lab Oath",
+      "faction": "Knight",
+      "category": "enhancement",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "DEFENSE",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-surge",
+      "name": "Lab Surge",
+      "faction": "Mage",
+      "category": "enhancement",
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "lab-training-ground",
+      "name": "Lab Training Ground",
+      "category": "terrain",
+      "tags": [
+        "calm"
+      ],
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "ALL_FIGHTERS",
+              "stat": "SPEED",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-null-zone",
+      "name": "Lab Null Zone",
+      "category": "arcane",
+      "tags": [
+        "silence"
+      ],
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "SUPPRESS",
+              "scope": "ALL_MAGIC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-quiet-blades",
+      "name": "Lab Quiet Blades",
+      "category": "arcane",
+      "tags": [
+        "silence"
+      ],
+      "clauses": [
+        {
+          "condition": {
+            "kind": "OWN_SUBMITTED_STANCE",
+            "stance": "ATTACK"
+          },
+          "effects": [
+            {
+              "kind": "SUPPRESS",
+              "scope": "ALL_MAGIC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-stance-storm",
+      "name": "Lab Stance Storm",
+      "category": "weather",
+      "tags": [
+        "storm"
+      ],
+      "clauses": [
+        {
+          "condition": {
+            "kind": "OWN_SUBMITTED_STANCE",
+            "stance": "DEFENSE"
+          },
+          "effects": [
+            {
+              "kind": "RANDOMIZE_STANCE",
+              "target": "ALL_FIGHTERS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mirror-day",
+      "name": "Lab Mirror Day",
+      "category": "arcane",
+      "tags": [
+        "mirror"
+      ],
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "COUNTER_CYCLE_REVERSE"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "synergies": [
+    {
+      "id": "lab-ninja-tier-i",
+      "name": "Lab Ninja Tier I",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Ninja",
+        "tier": "I"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "SPEED",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ninja-tier-ii",
+      "name": "Lab Ninja Tier II",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Ninja",
+        "tier": "II"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "SPEED",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ninja-tier-iii",
+      "name": "Lab Ninja Tier III",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Ninja",
+        "tier": "III"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-pirate-tier-i",
+      "name": "Lab Pirate Tier I",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Pirate",
+        "tier": "I"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-pirate-tier-ii",
+      "name": "Lab Pirate Tier II",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Pirate",
+        "tier": "II"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-knight-tier-i",
+      "name": "Lab Knight Tier I",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Knight",
+        "tier": "I"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "DEFENSE",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mage-tier-i",
+      "name": "Lab Mage Tier I",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Mage",
+        "tier": "I"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mage-tier-ii",
+      "name": "Lab Mage Tier II",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "FACTION_TIER",
+        "faction": "Mage",
+        "tier": "II"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-partnership-ninja-pirate-ninja",
+      "name": "Lab Crew of Shadows (Ninja)",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "PARTNERSHIP",
+        "factions": [
+          "Ninja",
+          "Pirate"
+        ],
+        "beneficiary": "Ninja"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-partnership-ninja-pirate-pirate",
+      "name": "Lab Crew of Shadows (Pirate)",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "PARTNERSHIP",
+        "factions": [
+          "Ninja",
+          "Pirate"
+        ],
+        "beneficiary": "Pirate"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-partnership-knight-mage-mage",
+      "name": "Lab Spellguard (Mage)",
+      "kind": "ROSTER_SYNERGY",
+      "synergy": {
+        "type": "PARTNERSHIP",
+        "factions": [
+          "Knight",
+          "Mage"
+        ],
+        "beneficiary": "Mage"
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-pair-ninja-pirate",
+      "name": "Lab Ambush Hand-off",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "PAIR",
+        "order": [
+          "Ninja",
+          "Pirate"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "ATTACK",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-pair-pirate-ninja",
+      "name": "Lab Smoke Cover",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "PAIR",
+        "order": [
+          "Pirate",
+          "Ninja"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "SPEED",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-pair-ninja-ninja",
+      "name": "Lab Shadow Relay",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "PAIR",
+        "order": [
+          "Ninja",
+          "Ninja"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-pair-knight-mage",
+      "name": "Lab Escorted Casting",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "PAIR",
+        "order": [
+          "Knight",
+          "Mage"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-pair-mage-knight",
+      "name": "Lab Warded Charge",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "PAIR",
+        "order": [
+          "Mage",
+          "Knight"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "STAT_CHANGE",
+              "target": "SELF",
+              "stat": "DEFENSE",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chain-ninja-pirate-ninja",
+      "name": "Lab Raid Circuit",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "CHAIN",
+        "order": [
+          "Ninja",
+          "Pirate",
+          "Ninja"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chain-knight-knight-mage",
+      "name": "Lab Shield March",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "CHAIN",
+        "order": [
+          "Knight",
+          "Knight",
+          "Mage"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chain-mage-mage-mage",
+      "name": "Lab Triple Incantation",
+      "kind": "BATTLE_ORDER_SYNERGY",
+      "synergy": {
+        "type": "CHAIN",
+        "order": [
+          "Mage",
+          "Mage",
+          "Mage"
+        ]
+      },
+      "clauses": [
+        {
+          "effects": [
+            {
+              "kind": "POWER_CHANGE",
+              "target": "SELF",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

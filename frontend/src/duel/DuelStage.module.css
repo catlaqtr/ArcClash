@@ -260,6 +260,23 @@
   --chip: var(--mist-300);
 }
 
+.chip[data-tone='suppressed'],
+.ledgerItem[data-tone='suppressed'] {
+  --chip: var(--mist-300);
+}
+.chip[data-tone='amplified'],
+.ledgerItem[data-tone='amplified'] {
+  --chip: var(--gold-400);
+}
+.chip[data-tone='random'],
+.ledgerItem[data-tone='random'] {
+  --chip: #ffb86b;
+}
+.chip[data-tone='redirect'],
+.ledgerItem[data-tone='redirect'] {
+  --chip: var(--shield);
+}
+
 .chipIcon {
   grid-row: span 2;
   font-size: 1.15rem;

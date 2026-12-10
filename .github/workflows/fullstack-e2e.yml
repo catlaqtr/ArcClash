@@ -47,9 +47,12 @@ jobs:
         working-directory: backend
         run: ./mvnw -B -ntp package -DskipTests -Djacoco.skip=true
 
-      # Started as from source: the default datasource localhost:5434, the API on :8081.
+      # Started as from source: the default datasource localhost:5434, the API on :8081, with the
+      # local development content on for the E4 development-match and Duel Lab tests.
       - name: Start the backend
         working-directory: backend
+        env:
+          ARCCLASH_DEVELOPMENT_CONTENT_ENABLED: 'true'
         run: |
           nohup java -jar target/backend-*.jar > "$RUNNER_TEMP/backend.log" 2>&1 &
           for attempt in $(seq 1 90); do

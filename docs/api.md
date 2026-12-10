@@ -142,6 +142,78 @@ Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`.
   nothing is created.
 - **400:** an unknown mode value.
 
+#### Development matches (E4, local only)
+
+```json
+{ "mode": "QUICK_DUEL", "developmentPack": "dev-e4-lab" }
+```
+
+`developmentPack` (optional, at most 40 characters) plays the match on a local development
+ruleset under resolution contract v3. Without it, matches use the Standard ruleset (`prototype-2`),
+as before.
+- **404 `development-content-unavailable`:** development content is switched off on this server
+  (the default, and always in production), or the pack is unknown.
+- An existing development match stays playable when development content is later switched off
+  locally (its ruleset is stored), but every request for it is 404
+  `development-content-unavailable` on a server running the `production` profile.
+- The pack is part of the request body, so a creation retry must repeat it. A different pack with
+  the same `Idempotency-Key` is 422 `idempotency-key-reused`.
+
+### Development content — `GET /api/development/content`
+
+Only when the server runs with `arcclash.development-content.enabled=true` (local development);
+otherwise 404 `development-content-unavailable`.
+
+```json
+{ "packs": [ { "id": "dev-e4-lab", "label": "…", "description": "…", "rulesetVersion": "dev-e4-lab",
+               "contentHash": "…64 hex…", "counterBonus": 4, "factions": [ … ],
+               "characters": [ { "id": "…", "name": "…", "factions": [ … ], "attack": 7, "defense": 5,
+                                 "speed": 8, "ability": { "name": "…", "rulesText": "…" } }, … ],
+               "magic": [ { "id": "…", "name": "…", "description": "…", "faction": "Ninja",
+                            "unsuppressible": true }, … ],
+               "events": [ … ], "synergies": [ …SynergyInfo… ],
+               "deck": { "characterIds": [ … ], "magicIds": [ … ] }, "warnings": 0 } ] }
+```
+
+Development packs are provisional test fixtures, not game content. Their texts come from the
+server's rules-text generator.
+
+### Duel Lab — `POST /api/practice/duel-lab`
+
+A single stateless duel on the real contract-v3 engine (`SynergyEngine` and `DuelEngineV3`). It
+needs development content to be switched on, needs no token, and stores and counts nothing.
+
+```json
+{ "ruleset": "dev-e4-lab", "seed": 4242, "eventId": "…", "priorityHolder": "PLAYER_ONE",
+  "playerOne": { "roster": [ 5 ids ], "fighterId": "…", "stance": "ATTACK", "magicId": "…" },
+  "playerTwo": { "roster": [ 5 ids ], "fighterId": "…", "stance": "DEFENSE" },
+  "history": [ { "winner": "PLAYER_ONE",
+                 "playerOne": { "fighterId": "…", "finalStance": "SPEED" },
+                 "playerTwo": { "fighterId": "…", "finalStance": "DEFENSE" } } ] }
+```
+
+- `history` holds up to four earlier duels of the set, in order. They give the score, the fighters
+  already used and the battle-order history.
+- Bounded input: exactly five roster ids per side, at most four history duels, ids of at most 80
+  characters (the ruleset id at most 40); anything else is 400 `invalid-request` before any rule
+  runs. One request resolves exactly one duel.
+- `seed` (0 to 2^53 − 1) is optional. If it is missing, the server chooses one below 2^52 and returns it. The
+  same request and seed always give the same result.
+- **200:** `{ruleset, contentHash, seed, duelNumber, playerOneWins, playerTwoWins, priorityHolder,
+  duel, playerOneSynergies, playerTwoSynergies, playerOne, playerTwo}`.
+  - `duel` is a contract-v3 duel result, as in match views.
+  - `playerOneSynergies` and `playerTwoSynergies` are the synergies the server selected:
+    `{characterId, tier, partnership, battleOrder, replacedPair}`.
+  - `playerOne` and `playerTwo` are the final calculations: `baseStats`, `finalStats`,
+    `submittedStance`, `finalStance`, `baseTotal`, `stanceStatValue`, `countered`, `counterBonus`,
+    `counterBonusCancelled`, `directPowerModifier`, `power`.
+- **422 `invalid-practice-setup`** with a fixed reason (unknown event or card, a duplicate roster
+  entry, a history fighter outside the roster or used twice, a set already won).
+- **422 rule violations** as in real play: `character-not-in-roster`, `character-already-played`,
+  `magic-faction-mismatch`, `magic-suppressed-by-event`.
+- **404 `development-content-unavailable`** when switched off or for an unknown pack.
+- Responses are `Cache-Control: no-store`.
+
 ### Read your view — `GET /api/matches/{matchId}`
 
 It never generates or changes anything in the match. (The first request with a new token, including
@@ -274,6 +346,82 @@ Prototype-1 matches only ever produce the Phase 2 step types (`FIGHTER_REVEALED`
 `STAT_FLOORED`, `BASE_POWER_CALCULATED`, `COUNTER_BONUS_APPLIED`, `POWER_MODIFIED`, `FINAL_POWER`,
 `TIE_BROKEN`, `WINNER_DECLARED`).
 
+### Contract-v3 fields (E4)
+
+| Field | Meaning |
+|---|---|
+| `contract` | `V2` (prototype rulesets, `DuelEngine`) or `V3` (content-as-data rulesets, `DuelEngineV3`). A match keeps its contract for life |
+| `development` | `true` for a match on local development content. It is never counted in statistics, and clients must mark it |
+| `rulesetHash` | V3 only: the content hash of the pinned ruleset document |
+| `synergyPreview` | V3 only: your own synergy preview (below). `yourSynergies` is `null` for V3 matches |
+| `magicChecks` | V3 only, while your duel submission is awaited: `{magicId, characterId, stance, refusal}` for each of your unused selected magic cards, unplayed fighters and stances. `refusal` is `magic-faction-mismatch`, `magic-suppressed-by-event` or `null`, exactly as the server would decide the submission |
+
+V2 views gain only `contract: "V2"` and `development: false`. The V3-only fields are omitted, so
+contract-v2 JSON is otherwise unchanged. In V3 matches, cards may carry `ability` (`{name, rulesText}`)
+and magic cards `faction` and `unsuppressible`.
+
+`synergyPreview` is computed from **your own** drafted roster and **your own** duels of this set
+only:
+- `factions`: per faction `count`, `activeTier`, `nextTierAt` and the `activeSynergy`;
+- `rosterSynergies`: the tier and partnership synergies that apply;
+- `partnerships`: each eligible cross-faction partnership with your `counts` and `active`;
+- `previousFactions`: your fighters' factions so far this set, in order;
+- `battleOrder`: each reachable pair or chain with the number of factions already `matched` and,
+  for a chain, the pair it `replacesPair`;
+- `nextDuel`: for each unplayed fighter, the `tier`, `partnership` and `battleOrder` synergy the
+  server would select, and a `replacedPair`.
+
+A synergy is `{id, name, kind, structure (FACTION_TIER | PARTNERSHIP | PAIR | CHAIN), factions,
+tier, beneficiary, rulesText}`. Conditions in the rules text are checked during the duel.
+
+**Privacy:** neither the opponent's roster nor their preview appears anywhere. Their synergies show
+only in resolved duels, as the sources that applied.
+
+### Contract-v3 duel results
+
+A duel in a V3 match has `"contract": "V3"` and its `steps` use the format-3 vocabulary. A V3
+`source` is `{id, name, kind, controller}`, where `kind` is `CHARACTER_ABILITY`, `MAGIC`, `EVENT`,
+`ROSTER_SYNERGY` or `BATTLE_ORDER_SYNERGY`.
+
+| Type | Fields (besides `type`) |
+|---|---|
+| `FIGHTER_REVEALED` | `side`, `characterId`, `faction`, `baseStats`, `stance` |
+| `SUPPRESSION_ACTIVATED` | `suppressor`, `clauseIndex`, `scope`, `reach` |
+| `SOURCE_SUPPRESSED` / `SUPPRESSION_IGNORED` | `target`, `by` |
+| `EVENT_EFFECTS_REMOVED` | `side`, `event`, `by` |
+| `SOURCE_AMPLIFIED` | `target`, `by`, `amount` |
+| `CLAUSE_TRIGGERED` | `source`, `clauseIndex`, `checkpoint` |
+| `RANDOM_OUTCOME` | `source`, `stage`, `side`, `bound`, `value`, `outcome` (drawn once, stored) |
+| `PROTECTION_GRANTED` / `REDIRECT_GRANTED` | `side`, `source`, `charges`, `kinds` |
+| `STANCE_LOCK_GRANTED` | `side`, `source` |
+| `COUNTER_CYCLE_REVERSED` | `source` |
+| `EFFECT_NEGATED` | `effectId`, `side`, `source`, `kind`, `protection` |
+| `STANCE_CHANGE_BLOCKED` | `effectId`, `side`, `source`, `lock` |
+| `EFFECT_REDIRECTED` | `effectId`, `newEffectId`, `source`, `kind`, `from`, `to`, `redirect` |
+| `EFFECT_WITHOUT_EFFECT` | `effectId`, `side`, `source`, `kind`, `reason` |
+| `STAT_MODIFIED` | `effectId`, `side`, `source`, `stat`, `amount`, `before`, `after` |
+| `STAT_FLOORED` | `side`, `stat`, `summedValue` |
+| `STATS_SWAPPED` | `effectId`, `side`, `source`, `first`, `second`, `before`, `after` |
+| `STAT_CONVERTED` | `effectId`, `side`, `source`, `from`, `to`, `moved`, `before`, `after` |
+| `STAT_MULTIPLIED` | `effectId`, `side`, `source`, `stat`, `factor`, `before`, `after` |
+| `STAT_STOLEN` | `effectId`, `from`, `to`, `source`, `stat`, `requested`, `moved` |
+| `STATS_EQUALIZED` | `effectId`, `source`, `stat`, `mode`, `playerOneDelta`, `playerTwoDelta` |
+| `CROSS_TRANSFORMATION_APPLIED` | `side`, `stat`, `before`, `after`, `capped` |
+| `STANCE_CHANGED` | `effectId`, `side`, `source`, `from`, `to`, `random` |
+| `COUNTER_BONUS_CANCELLED` | `effectId`, `side`, `source` |
+| `COUNTER_BONUS_CHANGED` | `effectId`, `side`, `source`, `amount` |
+| `BASE_POWER_CALCULATED` | `side`, `finalStats`, `finalStance`, `baseTotal`, `stanceStatValue`, `power` |
+| `COUNTER_BONUS_APPLIED` | `side`, `stance`, `opponentStance`, `reversedCycle`, `bonus`, `before`, `after` |
+| `COUNTER_BONUS_WITHHELD` | `side`, `stance`, `opponentStance`, `reversedCycle` |
+| `POWER_MODIFIED` | `effectId`, `side`, `source`, `amount`, `before`, `after` |
+| `FINAL_POWER` | `side`, `power` |
+| `TIE_BROKEN` | `rule`, `winner`, `playerOneFinalSpeed`, `playerTwoFinalSpeed` |
+| `WINNER_DECLARED` | `winner`, `winnerPower`, `loserPower` |
+| `SUPPRESSED_MAGIC_CONSUMED` | `side`, `magic` (after the winner: a card suppressed during resolution is still used up) |
+
+The duel's summary fields (`finalStats`, `finalPower`, `counterBonus`, `directPowerModifier`)
+are as for V2. Clients present the stored values and never recalculate them.
+
 ## Errors
 
 All errors are RFC 9457 problems (`application/problem+json`):
@@ -295,10 +443,10 @@ All errors are RFC 9457 problems (`application/problem+json`):
 |---|---|
 | 400 | `invalid-request` (validation, wrong parameter format), `malformed-request` (unreadable JSON), `idempotency-key-malformed` |
 | 401 | `participant-token-required`, `participant-token-malformed` |
-| 404 | `match-not-found`, `not-found` (unknown path) |
+| 404 | `match-not-found`, `not-found` (unknown path), `development-content-unavailable` |
 | 405 / 415 | `method-not-allowed`, `unsupported-media-type` |
 | 409 | `wrong-phase`, `stale-position`, `already-submitted`, `match-finished`, `legacy-match`, `creation-replay-expired`, `concurrent-update` |
-| 422 | `unsupported-match-mode`, `idempotency-key-reused`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered` |
+| 422 | `unsupported-match-mode`, `idempotency-key-reused`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered`, `magic-faction-mismatch` and `magic-suppressed-by-event` (contract v3; nothing is used); `invalid-practice-setup` (Duel Lab) |
 | 500 | `internal-error` (details are only logged) |
 
 ## Example session

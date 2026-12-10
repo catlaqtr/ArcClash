@@ -57,7 +57,9 @@ export async function lockIn(page: Page, stance: 'Attack' | 'Defense' | 'Speed',
   if (magic) {
     const unused = page
       .getByRole('region', { name: /Your choice for duel/ })
-      .getByRole('button', { pressed: false });
+      .getByRole('button', { pressed: false })
+      // Lock in is in the same region; a refused magic card (contract v3) is not a button.
+      .filter({ hasNotText: /^Lock in$/ });
     if ((await unused.count()) > 0) {
       await unused.first().click();
     }

@@ -64,7 +64,7 @@ class ConcurrencyAcceptanceTest {
         api = new HttpApiClient(port);
     }
 
-    private static <T> List<T> concurrently(int threads, IntFunction<T> call) throws Exception {
+    static <T> List<T> concurrently(int threads, IntFunction<T> call) throws Exception {
         ExecutorService executor = Executors.newFixedThreadPool(threads);
         try {
             CountDownLatch start = new CountDownLatch(1);

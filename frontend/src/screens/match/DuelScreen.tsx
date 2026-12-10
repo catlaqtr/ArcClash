@@ -10,6 +10,8 @@ import { MAGIC_PICKS } from '../../draft/constants';
 import { duelsOfCurrentSet } from '../../match/phase';
 import { useMatchCommand } from '../../match/useMatchCommand';
 import { DuelList } from './DuelList';
+import { nextDuelSynergies } from '../../draft/synergyPreview';
+import { SynergyPreviewPanel } from '../../draft/SynergyPreviewPanel';
 
 const NO_CHOICE: DuelChoice = { fighter: null, stance: null, magic: null };
 
@@ -42,7 +44,39 @@ export function DuelScreen({ view }: { view: MatchView }) {
         ? `Chosen by the ${opponentName}, who lost duel ${last.duelNumber.toString()}.`
         : `Your choice after losing duel ${last.duelNumber.toString()}.`;
 
-  const ready = choice.fighter !== null && choice.stance !== null;
+  // Contract v3: the server's own checks for this viewer's magic (faction, certain suppression).
+  const refusalCode = (magicId: string): string | null => {
+    if (choice.fighter === null) {
+      return null;
+    }
+    const forFighter = (view.magicChecks ?? []).filter(
+      (c) => c.magicId === magicId && c.characterId === choice.fighter,
+    );
+    if (choice.stance !== null) {
+      return forFighter.find((c) => c.stance === choice.stance)?.refusal ?? null;
+    }
+    const codes = new Set(forFighter.map((c) => c.refusal));
+    return codes.size === 1 ? ([...codes][0] ?? null) : null;
+  };
+  const refusalText = (magicId: string): string | null => {
+    const code = refusalCode(magicId);
+    const card = view.magic.selected.find((m) => m.card.id === magicId)?.card;
+    const name = card?.name ?? 'This magic card';
+    switch (code) {
+      case null:
+        return null;
+      case 'magic-faction-mismatch':
+        return `${name} can only be used by a ${card?.faction ?? 'matching'} fighter.`;
+      case 'magic-suppressed-by-event':
+        return `${view.activeEvent?.name ?? 'The battlefield event'} would suppress ${name} with this fighter and stance.`;
+      default:
+        return `${name} cannot be used with this choice.`;
+    }
+  };
+  const magicRefused = choice.magic !== null && refusalCode(choice.magic) !== null;
+  const ready = choice.fighter !== null && choice.stance !== null && !magicRefused;
+  const fighterName = (id: string) =>
+    view.roster.find((r) => r.character.id === id)?.character.name ?? id;
   const lockIn = () => {
     if (choice.fighter === null || choice.stance === null) {
       return;
@@ -84,6 +118,15 @@ export function DuelScreen({ view }: { view: MatchView }) {
       choice={choice}
       onChoice={setChoice}
       locked={command.busy}
+      {...(view.contract === 'V3'
+        ? {
+            magicRefusal: refusalText,
+            synergyPanel: (
+              <SynergyPreviewPanel preview={view.synergyPreview} fighterName={fighterName} />
+            ),
+            fighterSynergies: (id: string) => nextDuelSynergies(view.synergyPreview, id),
+          }
+        : {})}
       actions={
         <>
           {command.message !== null && (

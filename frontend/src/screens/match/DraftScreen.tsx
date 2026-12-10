@@ -6,6 +6,7 @@ import { Notice } from '../../components/Notice';
 import { DraftHeader } from '../../draft/DraftHeader';
 import { DraftOffer } from '../../draft/DraftOffer';
 import { RosterSynergies } from '../../draft/RosterSynergies';
+import { SynergyPreviewPanel } from '../../draft/SynergyPreviewPanel';
 import { RosterTray } from '../../draft/RosterTray';
 import styles from '../../draft/Draft.module.css';
 import { useMatchCommand } from '../../match/useMatchCommand';
@@ -74,7 +75,16 @@ export function DraftScreen({ view }: { view: MatchView }) {
 
         <div className={styles.lower}>
           <RosterTray roster={view.roster.map((entry) => entry.character)} />
-          <RosterSynergies synergies={view.yourSynergies?.roster ?? []} />
+          {view.contract === 'V3' ? (
+            <SynergyPreviewPanel
+              preview={view.synergyPreview}
+              fighterName={(id) =>
+                view.roster.find((r) => r.character.id === id)?.character.name ?? id
+              }
+            />
+          ) : (
+            <RosterSynergies synergies={view.yourSynergies?.roster ?? []} />
+          )}
         </div>
       </LayoutGroup>
     </div>

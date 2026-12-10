@@ -223,3 +223,19 @@ in a complete expansion.
 - `RulesText.of(...)` — the generated text; review it with every content wave.
 - `ContentDocuments.hash(ruleset)` — the content hash of the canonical document; a published
   ruleset's hash is pinned by a test.
+
+## Development packs (E4)
+
+Local development content lives in `backend/src/main/resources/content/development/<id>/`. The
+`<id>` must be the ruleset `version` and start with `dev-`. Each pack has two files:
+
+- `ruleset.json`: a ruleset document in this format. It must pass `ContentValidator.validate`, so
+  incomplete waves are fine and warnings are counted but never block.
+- `pack.json`: `label`, `description` and a ready-made `deck` (`characterIds`: 21,
+  `magicIds`: 8, from the ruleset).
+
+Packs load only with `arcclash.development-content.enabled=true` (ADR-0009). They are stored as
+development ruleset documents, never as published ones, and the database refuses a `dev-*`
+version as published. Changing a pack changes its content hash: existing development matches keep
+the document they pinned. The included `dev-e4-lab` pack is a provisional fixture for trying E4,
+not game content.

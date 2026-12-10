@@ -56,7 +56,7 @@ public class MatchController {
     public ResponseEntity<CreateMatchResponse> create(
             @Valid @RequestBody CreateMatchRequest request,
             @RequestHeader(name = IDEMPOTENCY_KEY, required = false) String idempotencyKey) {
-        CreatedMatch created = creation.create(request.mode(), idempotencyKey);
+        CreatedMatch created = creation.create(request.mode(), request.developmentPack(), idempotencyKey);
         MatchView view = views.viewFor(created.matchId(), created.seat());
         return ResponseEntity.status(created.replayed() ? HttpStatus.OK : HttpStatus.CREATED)
                 .location(URI.create("/api/matches/" + created.matchId()))

@@ -16,6 +16,12 @@ import {
 
 export type BeatKind =
   | 'reveal'
+  | 'suppressed'
+  | 'amplified'
+  | 'random'
+  | 'redirect'
+  | 'transform'
+  | 'note'
   | 'shield'
   | 'stat'
   | 'negated'
@@ -32,10 +38,59 @@ export type BeatKind =
   | 'winner'
   | 'unknown';
 
+/**
+ * A presentation change that has no contract-v2 step (contract v3, E4). Every value is copied from
+ * a server step: `stat-set` shows a value the server reported, `stat-delta` moves a shown stat by
+ * an amount the server reported (the stat is replaced by the server's final stats at the base
+ * power), and `chip` only labels the effect.
+ */
+export type StageEffect =
+  | {
+      readonly kind: 'chip';
+      readonly side: PlayerSide;
+      readonly tone: ChipToneName;
+      readonly text: string;
+      readonly source: { readonly name: string; readonly type: Source['type'] } | null;
+    }
+  | {
+      readonly kind: 'stat-set';
+      readonly side: PlayerSide;
+      readonly stat: Stat;
+      readonly value: number;
+    }
+  | {
+      readonly kind: 'stat-delta';
+      readonly side: PlayerSide;
+      readonly stat: Stat;
+      readonly delta: number;
+    }
+  | { readonly kind: 'counter-withheld'; readonly side: PlayerSide };
+
+export type ChipToneName =
+  | 'up'
+  | 'down'
+  | 'swap'
+  | 'blocked'
+  | 'stance'
+  | 'cancel'
+  | 'shield'
+  | 'counter'
+  | 'power'
+  | 'floor'
+  | 'suppressed'
+  | 'amplified'
+  | 'random'
+  | 'redirect';
+
 export interface Beat {
   readonly kind: BeatKind;
-  /** One step, or both sides' steps for the simultaneous reveal and the final powers. */
+  /**
+   * One step, or both sides' steps for the simultaneous reveal and the final powers. For contract
+   * v3, the v2-shaped presentation steps copied from the server's format-3 steps.
+   */
   readonly steps: readonly Step[];
+  /** Contract v3: presentation changes that no v2 step expresses. */
+  readonly effects?: readonly StageEffect[];
   readonly side: PlayerSide | null;
   /** Duration at 1× speed. */
   readonly durationMs: number;
@@ -52,6 +107,12 @@ export interface NarrationContext {
 
 export const BEAT_DURATION: Record<BeatKind, number> = {
   reveal: 1500,
+  suppressed: 1300,
+  amplified: 1100,
+  random: 1400,
+  redirect: 1300,
+  transform: 1200,
+  note: 800,
   shield: 1100,
   stat: 1050,
   negated: 1600,

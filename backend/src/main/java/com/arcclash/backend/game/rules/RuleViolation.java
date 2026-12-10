@@ -12,7 +12,13 @@ public enum RuleViolation {
     INVALID_MAGIC_SELECTION("invalid-magic-selection", "Select exactly 2 different magic cards from your magic deck."),
     MAGIC_NOT_SELECTED("magic-not-selected", "The magic card is not one of your selected magic cards for this set."),
     MAGIC_ALREADY_USED("magic-already-used", "The magic card has already been used in this set."),
-    EVENT_NOT_OFFERED("event-not-offered", "The event is not one of the offered choices.");
+    EVENT_NOT_OFFERED("event-not-offered", "The event is not one of the offered choices."),
+    /** Expansion specification 8.2: faction magic only with a committed fighter of its faction. */
+    MAGIC_FACTION_MISMATCH("magic-faction-mismatch",
+            "This magic card can only be used by a fighter of its faction. Nothing was used."),
+    /** Expansion specification 7.4 (Q-25): the public event and your own choice guarantee full suppression. */
+    MAGIC_SUPPRESSED_BY_EVENT("magic-suppressed-by-event",
+            "The active battlefield event would suppress this magic card with your chosen fighter and stance. Nothing was used.");
 
     private final String code;
     private final String message;

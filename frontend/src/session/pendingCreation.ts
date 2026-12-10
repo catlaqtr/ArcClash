@@ -7,7 +7,7 @@ const KEY = `${PREFIX}pending-creation`;
 
 const PendingSchema = z.object({
   key: z.string(),
-  body: z.object({ mode: MatchModeSchema }),
+  body: z.object({ mode: MatchModeSchema, developmentPack: z.string().optional() }),
   startedAt: z.number(),
   /** Known once a creation response arrived; its tokens are then stored as candidates. */
   matchId: z.string().optional(),

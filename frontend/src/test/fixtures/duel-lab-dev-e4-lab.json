@@ -1,0 +1,6147 @@
+[
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 4,
+    "duelNumber": 3,
+    "playerOneWins": 2,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 3,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_ONE",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-knight-epsilon",
+          "name": "Lab Knight Epsilon",
+          "factions": ["Knight"],
+          "attack": 5,
+          "defense": 9,
+          "speed": 5,
+          "ability": {
+            "name": "Bulwark Swap",
+            "rulesText": "If you chose Attack stance: your fighter swaps ATK and DEF."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-quickstep",
+          "name": "Lab Quickstep",
+          "description": "Your fighter gets SPD +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 5,
+          "defense": 10,
+          "speed": 8
+        },
+        "finalPower": 31,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-delta",
+          "name": "Lab Knight Delta",
+          "factions": ["Knight"],
+          "attack": 8,
+          "defense": 7,
+          "speed": 3,
+          "ability": {
+            "name": "Challenge",
+            "rulesText": "The opposing fighter gets no counter bonus."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": null,
+        "finalStats": {
+          "attack": 8,
+          "defense": 7,
+          "speed": 3
+        },
+        "finalPower": 21,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-knight-epsilon",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 5,
+            "defense": 9,
+            "speed": 5
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-delta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-mage-knight",
+            "name": "Lab Warded Charge",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pair-mage-knight",
+            "name": "Lab Warded Charge",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "DEFENSE",
+          "amount": 1,
+          "before": 9,
+          "after": 10
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "amount": 3,
+          "before": 5,
+          "after": 8
+        },
+        {
+          "type": "COUNTER_BONUS_CANCELLED",
+          "effectId": 4,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 5,
+            "defense": 10,
+            "speed": 8
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 23,
+          "stanceStatValue": 8,
+          "power": 31
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 18,
+          "stanceStatValue": 3,
+          "power": 21
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 31
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 21
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_ONE",
+          "winnerPower": 31,
+          "loserPower": 21
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-knight-epsilon",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": {
+        "id": "lab-pair-mage-knight",
+        "name": "Lab Warded Charge",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Mage", "Knight"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Mage \u2192 Knight: when your fighter of the previous duel of this set was a Mage and this one is a Knight, whatever the result. Your fighter gets DEF +1."
+      },
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-delta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 9,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 5,
+        "defense": 10,
+        "speed": 8
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 23,
+      "stanceStatValue": 8,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": true,
+      "directPowerModifier": 0,
+      "power": 31
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "finalStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 18,
+      "stanceStatValue": 3,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 21
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 5,
+    "duelNumber": 3,
+    "playerOneWins": 2,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 3,
+      "event": {
+        "id": "lab-quiet-blades",
+        "name": "Lab Quiet Blades",
+        "description": "For each fighter, if its player chose Attack stance: all magic cards are suppressed."
+      },
+      "winner": "PLAYER_ONE",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-ninja-gamma",
+          "name": "Lab Ninja Gamma",
+          "factions": ["Ninja"],
+          "attack": 7,
+          "defense": 4,
+          "speed": 7,
+          "ability": {
+            "name": "Silent Seal",
+            "rulesText": "The opposing magic card is suppressed."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": null,
+        "finalStats": {
+          "attack": 7,
+          "defense": 4,
+          "speed": 9
+        },
+        "finalPower": 32,
+        "counterBonus": 4,
+        "directPowerModifier": 1
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-epsilon",
+          "name": "Lab Knight Epsilon",
+          "factions": ["Knight"],
+          "attack": 5,
+          "defense": 9,
+          "speed": 5,
+          "ability": {
+            "name": "Bulwark Swap",
+            "rulesText": "If you chose Attack stance: your fighter swaps ATK and DEF."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-ward",
+          "name": "Lab Ward",
+          "description": "Your fighter is protected from the next harmful opposing effect.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 5,
+          "defense": 10,
+          "speed": 5
+        },
+        "finalPower": 25,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-ninja-gamma",
+          "faction": "Ninja",
+          "baseStats": {
+            "attack": 7,
+            "defense": 4,
+            "speed": 7
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-epsilon",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 5,
+            "defense": 9,
+            "speed": 5
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "SUPPRESSION_ACTIVATED",
+          "suppressor": {
+            "id": "lab-quiet-blades",
+            "name": "Lab Quiet Blades",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "subject": "PLAYER_ONE",
+          "scope": "ALL_MAGIC"
+        },
+        {
+          "type": "SUPPRESSION_ACTIVATED",
+          "suppressor": {
+            "id": "lab-ninja-gamma",
+            "name": "Silent Seal",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "subject": "PLAYER_ONE",
+          "scope": "OPPONENT_MAGIC"
+        },
+        {
+          "type": "SOURCE_SUPPRESSED",
+          "target": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "by": [
+            {
+              "id": "lab-ninja-gamma",
+              "name": "Silent Seal",
+              "kind": "CHARACTER_ABILITY",
+              "controller": "PLAYER_ONE"
+            }
+          ]
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-ninja-ninja",
+            "name": "Lab Shadow Relay",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "amount": 2,
+          "before": 7,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "DEFENSE",
+          "amount": 1,
+          "before": 9,
+          "after": 10
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 7,
+            "defense": 4,
+            "speed": 9
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 20,
+          "stanceStatValue": 7,
+          "power": 27
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 5,
+            "defense": 10,
+            "speed": 5
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 20,
+          "stanceStatValue": 5,
+          "power": 25
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "ATTACK",
+          "opponentStance": "SPEED",
+          "reversedCycle": false,
+          "bonus": 4,
+          "before": 27,
+          "after": 31
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pair-ninja-ninja",
+            "name": "Lab Shadow Relay",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "amount": 1,
+          "before": 31,
+          "after": 32
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 32
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 25
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_ONE",
+          "winnerPower": 32,
+          "loserPower": 25
+        },
+        {
+          "type": "SUPPRESSED_MAGIC_CONSUMED",
+          "side": "PLAYER_TWO",
+          "magic": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          }
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-ninja-gamma",
+      "tier": {
+        "id": "lab-ninja-tier-ii",
+        "name": "Lab Ninja Tier II",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Ninja"],
+        "tier": "II",
+        "beneficiary": null,
+        "rulesText": "Ninja tier II: with 3 or 4 Ninja fighters drafted this set (played ones included), for your Ninja fighter. Your fighter gets SPD +2."
+      },
+      "partnership": null,
+      "battleOrder": {
+        "id": "lab-pair-ninja-ninja",
+        "name": "Lab Shadow Relay",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Ninja", "Ninja"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Ninja \u2192 Ninja: when your fighter of the previous duel of this set was a Ninja and this one is a Ninja, whatever the result. Your fighter gets Duel Power +1."
+      },
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-epsilon",
+      "tier": {
+        "id": "lab-knight-tier-i",
+        "name": "Lab Knight Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Knight"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Knight tier I: with exactly 2 Knight fighters drafted this set (played ones included), for your Knight fighter. Your fighter gets DEF +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 7,
+        "defense": 4,
+        "speed": 7
+      },
+      "finalStats": {
+        "attack": 7,
+        "defense": 4,
+        "speed": 9
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 20,
+      "stanceStatValue": 7,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 1,
+      "power": 32
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 9,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 5,
+        "defense": 10,
+        "speed": 5
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 20,
+      "stanceStatValue": 5,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 25
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 7,
+    "duelNumber": 2,
+    "playerOneWins": 0,
+    "playerTwoWins": 1,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_ONE",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-knight-beta",
+          "name": "Lab Knight Beta",
+          "factions": ["Knight"],
+          "attack": 7,
+          "defense": 8,
+          "speed": 4,
+          "ability": {
+            "name": "Steadfast",
+            "rulesText": "Opposing effects cannot change your fighter's stance."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "DEFENSE",
+        "magic": null,
+        "finalStats": {
+          "attack": 7,
+          "defense": 8,
+          "speed": 4
+        },
+        "finalPower": 31,
+        "counterBonus": 4,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-mage-epsilon",
+          "name": "Lab Mage Epsilon",
+          "factions": ["Mage"],
+          "attack": 8,
+          "defense": 4,
+          "speed": 6,
+          "ability": {
+            "name": "Momentum",
+            "rulesText": "Your fighter gets Duel Power +1 per duel you won this set."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": null,
+        "finalStats": {
+          "attack": 8,
+          "defense": 4,
+          "speed": 6
+        },
+        "finalPower": 25,
+        "counterBonus": 0,
+        "directPowerModifier": 1
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-knight-beta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 7,
+            "defense": 8,
+            "speed": 4
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-mage-epsilon",
+          "faction": "Mage",
+          "baseStats": {
+            "attack": 8,
+            "defense": 4,
+            "speed": 6
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-beta",
+            "name": "Steadfast",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "STANCE_LOCK_GRANTED",
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-knight-beta",
+            "name": "Steadfast",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-mage-epsilon",
+            "name": "Momentum",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 7,
+            "defense": 8,
+            "speed": 4
+          },
+          "finalStance": "DEFENSE",
+          "baseTotal": 19,
+          "stanceStatValue": 8,
+          "power": 27
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 8,
+            "defense": 4,
+            "speed": 6
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 18,
+          "stanceStatValue": 6,
+          "power": 24
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "DEFENSE",
+          "opponentStance": "SPEED",
+          "reversedCycle": true,
+          "bonus": 4,
+          "before": 27,
+          "after": 31
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-mage-epsilon",
+            "name": "Momentum",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 1,
+          "before": 24,
+          "after": 25
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 31
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 25
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_ONE",
+          "winnerPower": 31,
+          "loserPower": 25
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-knight-beta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-mage-epsilon",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 7,
+        "defense": 8,
+        "speed": 4
+      },
+      "finalStats": {
+        "attack": 7,
+        "defense": 8,
+        "speed": 4
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "DEFENSE",
+      "baseTotal": 19,
+      "stanceStatValue": 8,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 31
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 4,
+        "speed": 6
+      },
+      "finalStats": {
+        "attack": 8,
+        "defense": 4,
+        "speed": 6
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 18,
+      "stanceStatValue": 6,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 1,
+      "power": 25
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 11,
+    "duelNumber": 2,
+    "playerOneWins": 0,
+    "playerTwoWins": 1,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_ONE",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-pirate-delta",
+          "name": "Lab Pirate Delta",
+          "factions": ["Pirate"],
+          "attack": 6,
+          "defense": 7,
+          "speed": 6,
+          "ability": {
+            "name": "Lucky Coin",
+            "rulesText": "One at random of: your fighter gets ATK +2 / your fighter gets DEF +2."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": null,
+        "finalStats": {
+          "attack": 9,
+          "defense": 9,
+          "speed": 6
+        },
+        "finalPower": 34,
+        "counterBonus": 4,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-ninja-epsilon",
+          "name": "Lab Ninja Epsilon",
+          "factions": ["Ninja"],
+          "attack": 6,
+          "defense": 6,
+          "speed": 6,
+          "ability": {
+            "name": "Mirror Trick",
+            "rulesText": "The next harmful opposing effect on your fighter is turned on the opposing fighter."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": null,
+        "finalStats": {
+          "attack": 6,
+          "defense": 6,
+          "speed": 8
+        },
+        "finalPower": 27,
+        "counterBonus": 0,
+        "directPowerModifier": 1
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-pirate-delta",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 6,
+            "defense": 7,
+            "speed": 6
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-ninja-epsilon",
+          "faction": "Ninja",
+          "baseStats": {
+            "attack": 6,
+            "defense": 6,
+            "speed": 6
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-partnership-ninja-pirate-pirate",
+            "name": "Lab Crew of Shadows (Pirate)",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-ninja-pirate",
+            "name": "Lab Ambush Hand-off",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-delta",
+            "name": "Lucky Coin",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "RANDOM_OUTCOME",
+          "source": {
+            "id": "lab-pirate-delta",
+            "name": "Lucky Coin",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "stage": "REVEAL_CLAUSES",
+          "side": "PLAYER_ONE",
+          "bound": 2,
+          "value": 1,
+          "outcome": "STAT_CHANGE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-ninja-ninja",
+            "name": "Lab Shadow Relay",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-epsilon",
+            "name": "Mirror Trick",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "REDIRECT_GRANTED",
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-ninja-epsilon",
+            "name": "Mirror Trick",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "charges": 1,
+          "kinds": ["STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER"]
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-partnership-ninja-pirate-pirate",
+            "name": "Lab Crew of Shadows (Pirate)",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 6,
+          "after": 7
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 7,
+          "after": 8
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pair-ninja-pirate",
+            "name": "Lab Ambush Hand-off",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 8,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pirate-delta",
+            "name": "Lucky Coin",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "DEFENSE",
+          "amount": 2,
+          "before": 7,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 6,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "SPEED",
+          "amount": 2,
+          "before": 6,
+          "after": 8
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 9,
+            "defense": 9,
+            "speed": 6
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 24,
+          "stanceStatValue": 6,
+          "power": 30
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 6,
+            "defense": 6,
+            "speed": 8
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 20,
+          "stanceStatValue": 6,
+          "power": 26
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "SPEED",
+          "opponentStance": "ATTACK",
+          "reversedCycle": true,
+          "bonus": 4,
+          "before": 30,
+          "after": 34
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 7,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pair-ninja-ninja",
+            "name": "Lab Shadow Relay",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 1,
+          "before": 26,
+          "after": 27
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 34
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 27
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_ONE",
+          "winnerPower": 34,
+          "loserPower": 27
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-pirate-delta",
+      "tier": {
+        "id": "lab-pirate-tier-i",
+        "name": "Lab Pirate Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Pirate"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Pirate tier I: with exactly 2 Pirate fighters drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +1."
+      },
+      "partnership": {
+        "id": "lab-partnership-ninja-pirate-pirate",
+        "name": "Lab Crew of Shadows (Pirate)",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "PARTNERSHIP",
+        "factions": ["Ninja", "Pirate"],
+        "tier": null,
+        "beneficiary": "Pirate",
+        "rulesText": "Ninja and Pirate partnership: with at least two of each drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +1."
+      },
+      "battleOrder": {
+        "id": "lab-pair-ninja-pirate",
+        "name": "Lab Ambush Hand-off",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Ninja", "Pirate"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Ninja \u2192 Pirate: when your fighter of the previous duel of this set was a Ninja and this one is a Pirate, whatever the result. Your fighter gets ATK +1."
+      },
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-ninja-epsilon",
+      "tier": {
+        "id": "lab-ninja-tier-ii",
+        "name": "Lab Ninja Tier II",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Ninja"],
+        "tier": "II",
+        "beneficiary": null,
+        "rulesText": "Ninja tier II: with 3 or 4 Ninja fighters drafted this set (played ones included), for your Ninja fighter. Your fighter gets SPD +2."
+      },
+      "partnership": null,
+      "battleOrder": {
+        "id": "lab-pair-ninja-ninja",
+        "name": "Lab Shadow Relay",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Ninja", "Ninja"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Ninja \u2192 Ninja: when your fighter of the previous duel of this set was a Ninja and this one is a Ninja, whatever the result. Your fighter gets Duel Power +1."
+      },
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 7,
+        "speed": 6
+      },
+      "finalStats": {
+        "attack": 9,
+        "defense": 9,
+        "speed": 6
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 24,
+      "stanceStatValue": 6,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 34
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 6,
+        "speed": 6
+      },
+      "finalStats": {
+        "attack": 6,
+        "defense": 6,
+        "speed": 8
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 20,
+      "stanceStatValue": 6,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 1,
+      "power": 27
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 15,
+    "duelNumber": 2,
+    "playerOneWins": 0,
+    "playerTwoWins": 1,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-training-ground",
+        "name": "Lab Training Ground",
+        "description": "Each fighter gets SPD +1."
+      },
+      "winner": "PLAYER_ONE",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-ninja-zeta",
+          "name": "Lab Ninja Zeta",
+          "factions": ["Ninja"],
+          "attack": 5,
+          "defense": 4,
+          "speed": 8,
+          "ability": {
+            "name": "Quick Theft",
+            "rulesText": "Your fighter steals up to 2 SPD from the opposing fighter."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": null,
+        "finalStats": {
+          "attack": 5,
+          "defense": 4,
+          "speed": 12
+        },
+        "finalPower": 26,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-delta",
+          "name": "Lab Knight Delta",
+          "factions": ["Knight"],
+          "attack": 8,
+          "defense": 7,
+          "speed": 3,
+          "ability": {
+            "name": "Challenge",
+            "rulesText": "The opposing fighter gets no counter bonus."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": null,
+        "finalStats": {
+          "attack": 8,
+          "defense": 7,
+          "speed": 2
+        },
+        "finalPower": 19,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-ninja-zeta",
+          "faction": "Ninja",
+          "baseStats": {
+            "attack": 5,
+            "defense": 4,
+            "speed": 8
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-delta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-pirate-ninja",
+            "name": "Lab Smoke Cover",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-zeta",
+            "name": "Quick Theft",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 8,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pair-pirate-ninja",
+            "name": "Lab Smoke Cover",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 9,
+          "after": 10
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 3,
+          "after": 4
+        },
+        {
+          "type": "STAT_STOLEN",
+          "effectId": 4,
+          "from": "PLAYER_TWO",
+          "to": "PLAYER_ONE",
+          "source": {
+            "id": "lab-ninja-zeta",
+            "name": "Quick Theft",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "requested": 2,
+          "moved": 2
+        },
+        {
+          "type": "CROSS_TRANSFORMATION_APPLIED",
+          "side": "PLAYER_ONE",
+          "stat": "SPEED",
+          "before": 10,
+          "after": 12,
+          "capped": false
+        },
+        {
+          "type": "CROSS_TRANSFORMATION_APPLIED",
+          "side": "PLAYER_TWO",
+          "stat": "SPEED",
+          "before": 4,
+          "after": 2,
+          "capped": false
+        },
+        {
+          "type": "COUNTER_BONUS_CANCELLED",
+          "effectId": 5,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 5,
+            "defense": 4,
+            "speed": 12
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 21,
+          "stanceStatValue": 5,
+          "power": 26
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 2
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 17,
+          "stanceStatValue": 2,
+          "power": 19
+        },
+        {
+          "type": "COUNTER_BONUS_WITHHELD",
+          "side": "PLAYER_ONE",
+          "stance": "ATTACK",
+          "opponentStance": "SPEED",
+          "reversedCycle": false
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 26
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 19
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_ONE",
+          "winnerPower": 26,
+          "loserPower": 19
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-ninja-zeta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": {
+        "id": "lab-pair-pirate-ninja",
+        "name": "Lab Smoke Cover",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Pirate", "Ninja"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Pirate \u2192 Ninja: when your fighter of the previous duel of this set was a Pirate and this one is a Ninja, whatever the result. Your fighter gets SPD +1."
+      },
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-delta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 4,
+        "speed": 8
+      },
+      "finalStats": {
+        "attack": 5,
+        "defense": 4,
+        "speed": 12
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 21,
+      "stanceStatValue": 5,
+      "countered": true,
+      "counterBonus": 0,
+      "counterBonusCancelled": true,
+      "directPowerModifier": 0,
+      "power": 26
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "finalStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 2
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 17,
+      "stanceStatValue": 2,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 19
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 17,
+    "duelNumber": 2,
+    "playerOneWins": 1,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-training-ground",
+        "name": "Lab Training Ground",
+        "description": "Each fighter gets SPD +1."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-ninja-beta",
+          "name": "Lab Ninja Beta",
+          "factions": ["Ninja"],
+          "attack": 5,
+          "defense": 6,
+          "speed": 8,
+          "ability": {
+            "name": "Shadow Step",
+            "rulesText": "If the opponent chose Attack stance: the opposing fighter changes to one of the two other stances at random."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "DEFENSE",
+        "magic": {
+          "id": "lab-ward",
+          "name": "Lab Ward",
+          "description": "Your fighter is protected from the next harmful opposing effect.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 5,
+          "defense": 6,
+          "speed": 11
+        },
+        "finalPower": 28,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-pirate-alpha",
+          "name": "Lab Pirate Alpha",
+          "factions": ["Pirate"],
+          "attack": 8,
+          "defense": 6,
+          "speed": 5,
+          "ability": {
+            "name": "Broadside",
+            "rulesText": "After stances are final, if your fighter counters the opposing fighter: your fighter gets Duel Power +2."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-hex",
+          "name": "Lab Hex",
+          "description": "The opposing fighter gets ATK -3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 9,
+          "defense": 6,
+          "speed": 6
+        },
+        "finalPower": 33,
+        "counterBonus": 4,
+        "directPowerModifier": 2
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-ninja-beta",
+          "faction": "Ninja",
+          "baseStats": {
+            "attack": 5,
+            "defense": 6,
+            "speed": 8
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-pirate-alpha",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 8,
+            "defense": 6,
+            "speed": 5
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "PROTECTION_GRANTED",
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "charges": 1,
+          "kinds": ["STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER"]
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-hex",
+            "name": "Lab Hex",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "EFFECT_NEGATED",
+          "effectId": 6,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-hex",
+            "name": "Lab Hex",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "kind": "STAT_CHANGE",
+          "protection": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          }
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 8,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "amount": 2,
+          "before": 9,
+          "after": 11
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 5,
+          "after": 6
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 8,
+          "after": 9
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-alpha",
+            "name": "Broadside",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "AFTER_STANCES",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 5,
+            "defense": 6,
+            "speed": 11
+          },
+          "finalStance": "DEFENSE",
+          "baseTotal": 22,
+          "stanceStatValue": 6,
+          "power": 28
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 9,
+            "defense": 6,
+            "speed": 6
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 21,
+          "stanceStatValue": 6,
+          "power": 27
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_TWO",
+          "stance": "SPEED",
+          "opponentStance": "DEFENSE",
+          "reversedCycle": false,
+          "bonus": 4,
+          "before": 27,
+          "after": 31
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 7,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pirate-alpha",
+            "name": "Broadside",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 2,
+          "before": 31,
+          "after": 33
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 28
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 33
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 33,
+          "loserPower": 28
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-ninja-beta",
+      "tier": {
+        "id": "lab-ninja-tier-ii",
+        "name": "Lab Ninja Tier II",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Ninja"],
+        "tier": "II",
+        "beneficiary": null,
+        "rulesText": "Ninja tier II: with 3 or 4 Ninja fighters drafted this set (played ones included), for your Ninja fighter. Your fighter gets SPD +2."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-pirate-alpha",
+      "tier": {
+        "id": "lab-pirate-tier-i",
+        "name": "Lab Pirate Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Pirate"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Pirate tier I: with exactly 2 Pirate fighters drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 6,
+        "speed": 8
+      },
+      "finalStats": {
+        "attack": 5,
+        "defense": 6,
+        "speed": 11
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "DEFENSE",
+      "baseTotal": 22,
+      "stanceStatValue": 6,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 28
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 6,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 9,
+        "defense": 6,
+        "speed": 6
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 21,
+      "stanceStatValue": 6,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 2,
+      "power": 33
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 20,
+    "duelNumber": 1,
+    "playerOneWins": 0,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 1,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "FINAL_SPEED",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-knight-delta",
+          "name": "Lab Knight Delta",
+          "factions": ["Knight"],
+          "attack": 8,
+          "defense": 7,
+          "speed": 3,
+          "ability": {
+            "name": "Challenge",
+            "rulesText": "The opposing fighter gets no counter bonus."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": {
+          "id": "lab-sealed-scroll",
+          "name": "Lab Sealed Scroll",
+          "description": "Your fighter gets Duel Power +2. Cannot be suppressed.",
+          "unsuppressible": true
+        },
+        "finalStats": {
+          "attack": 8,
+          "defense": 7,
+          "speed": 3
+        },
+        "finalPower": 32,
+        "counterBonus": 4,
+        "directPowerModifier": 2
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-pirate-delta",
+          "name": "Lab Pirate Delta",
+          "factions": ["Pirate"],
+          "attack": 6,
+          "defense": 7,
+          "speed": 6,
+          "ability": {
+            "name": "Lucky Coin",
+            "rulesText": "One at random of: your fighter gets ATK +2 / your fighter gets DEF +2."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "DEFENSE",
+        "magic": {
+          "id": "lab-ward",
+          "name": "Lab Ward",
+          "description": "Your fighter is protected from the next harmful opposing effect.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 8,
+          "defense": 9,
+          "speed": 6
+        },
+        "finalPower": 32,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-knight-delta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-pirate-delta",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 6,
+            "defense": 7,
+            "speed": 6
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-tier-ii",
+            "name": "Lab Pirate Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-delta",
+            "name": "Lucky Coin",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "RANDOM_OUTCOME",
+          "source": {
+            "id": "lab-pirate-delta",
+            "name": "Lucky Coin",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "stage": "REVEAL_CLAUSES",
+          "side": "PLAYER_TWO",
+          "bound": 2,
+          "value": 1,
+          "outcome": "STAT_CHANGE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "PROTECTION_GRANTED",
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "charges": 1,
+          "kinds": ["STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER"]
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pirate-tier-ii",
+            "name": "Lab Pirate Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "amount": 2,
+          "before": 6,
+          "after": 8
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pirate-delta",
+            "name": "Lucky Coin",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "DEFENSE",
+          "amount": 2,
+          "before": 7,
+          "after": 9
+        },
+        {
+          "type": "EFFECT_NEGATED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "kind": "CANCEL_COUNTER_BONUS",
+          "protection": {
+            "id": "lab-ward",
+            "name": "Lab Ward",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 18,
+          "stanceStatValue": 8,
+          "power": 26
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 8,
+            "defense": 9,
+            "speed": 6
+          },
+          "finalStance": "DEFENSE",
+          "baseTotal": 23,
+          "stanceStatValue": 9,
+          "power": 32
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "ATTACK",
+          "opponentStance": "DEFENSE",
+          "reversedCycle": true,
+          "bonus": 4,
+          "before": 26,
+          "after": 30
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "amount": 2,
+          "before": 30,
+          "after": 32
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 32
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 32
+        },
+        {
+          "type": "TIE_BROKEN",
+          "rule": "FINAL_SPEED",
+          "winner": "PLAYER_TWO",
+          "playerOneFinalSpeed": 3,
+          "playerTwoFinalSpeed": 6,
+          "priorityHolder": "PLAYER_ONE"
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 32,
+          "loserPower": 32
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-knight-delta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-pirate-delta",
+      "tier": {
+        "id": "lab-pirate-tier-ii",
+        "name": "Lab Pirate Tier II",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Pirate"],
+        "tier": "II",
+        "beneficiary": null,
+        "rulesText": "Pirate tier II: with 3 or 4 Pirate fighters drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +2."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "finalStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 18,
+      "stanceStatValue": 8,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 2,
+      "power": 32
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 7,
+        "speed": 6
+      },
+      "finalStats": {
+        "attack": 8,
+        "defense": 9,
+        "speed": 6
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "DEFENSE",
+      "baseTotal": 23,
+      "stanceStatValue": 9,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 32
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 22,
+    "duelNumber": 2,
+    "playerOneWins": 1,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-stance-storm",
+        "name": "Lab Stance Storm",
+        "description": "For each fighter, if its player chose Defense stance: it changes to one of the two other stances at random."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-mage-gamma",
+          "name": "Lab Mage Gamma",
+          "factions": ["Mage"],
+          "attack": 5,
+          "defense": 5,
+          "speed": 8,
+          "ability": {
+            "name": "Turnabout",
+            "rulesText": "If the opponent chose Speed stance: the opposing fighter changes to Attack stance."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-quickstep",
+          "name": "Lab Quickstep",
+          "description": "Your fighter gets SPD +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 5,
+          "defense": 5,
+          "speed": 11
+        },
+        "finalPower": 32,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-delta",
+          "name": "Lab Knight Delta",
+          "factions": ["Knight"],
+          "attack": 8,
+          "defense": 7,
+          "speed": 3,
+          "ability": {
+            "name": "Challenge",
+            "rulesText": "The opposing fighter gets no counter bonus."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "ATTACK",
+        "magic": {
+          "id": "lab-sealed-scroll",
+          "name": "Lab Sealed Scroll",
+          "description": "Your fighter gets Duel Power +2. Cannot be suppressed.",
+          "unsuppressible": true
+        },
+        "finalStats": {
+          "attack": 8,
+          "defense": 8,
+          "speed": 3
+        },
+        "finalPower": 33,
+        "counterBonus": 4,
+        "directPowerModifier": 2
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-mage-gamma",
+          "faction": "Mage",
+          "baseStats": {
+            "attack": 5,
+            "defense": 5,
+            "speed": 8
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-delta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-stance-storm",
+            "name": "Lab Stance Storm",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-stance-storm",
+            "name": "Lab Stance Storm",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "amount": 3,
+          "before": 8,
+          "after": 11
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "DEFENSE",
+          "amount": 1,
+          "before": 7,
+          "after": 8
+        },
+        {
+          "type": "RANDOM_OUTCOME",
+          "source": {
+            "id": "lab-stance-storm",
+            "name": "Lab Stance Storm",
+            "kind": "EVENT"
+          },
+          "stage": "STANCE_PHASE",
+          "side": "PLAYER_ONE",
+          "bound": 2,
+          "value": 1,
+          "outcome": "SPEED"
+        },
+        {
+          "type": "STANCE_CHANGED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-stance-storm",
+            "name": "Lab Stance Storm",
+            "kind": "EVENT"
+          },
+          "from": "DEFENSE",
+          "to": "SPEED",
+          "random": true
+        },
+        {
+          "type": "RANDOM_OUTCOME",
+          "source": {
+            "id": "lab-stance-storm",
+            "name": "Lab Stance Storm",
+            "kind": "EVENT"
+          },
+          "stage": "STANCE_PHASE",
+          "side": "PLAYER_TWO",
+          "bound": 2,
+          "value": 0,
+          "outcome": "ATTACK"
+        },
+        {
+          "type": "STANCE_CHANGED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-stance-storm",
+            "name": "Lab Stance Storm",
+            "kind": "EVENT"
+          },
+          "from": "DEFENSE",
+          "to": "ATTACK",
+          "random": true
+        },
+        {
+          "type": "COUNTER_BONUS_CANCELLED",
+          "effectId": 5,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 5,
+            "defense": 5,
+            "speed": 11
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 21,
+          "stanceStatValue": 11,
+          "power": 32
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 8,
+            "defense": 8,
+            "speed": 3
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 19,
+          "stanceStatValue": 8,
+          "power": 27
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_TWO",
+          "stance": "ATTACK",
+          "opponentStance": "SPEED",
+          "reversedCycle": false,
+          "bonus": 4,
+          "before": 27,
+          "after": 31
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 6,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 2,
+          "before": 31,
+          "after": 33
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 32
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 33
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 33,
+          "loserPower": 32
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-mage-gamma",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-delta",
+      "tier": {
+        "id": "lab-knight-tier-i",
+        "name": "Lab Knight Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Knight"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Knight tier I: with exactly 2 Knight fighters drafted this set (played ones included), for your Knight fighter. Your fighter gets DEF +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 5,
+        "speed": 8
+      },
+      "finalStats": {
+        "attack": 5,
+        "defense": 5,
+        "speed": 11
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "SPEED",
+      "baseTotal": 21,
+      "stanceStatValue": 11,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": true,
+      "directPowerModifier": 0,
+      "power": 32
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "finalStats": {
+        "attack": 8,
+        "defense": 8,
+        "speed": 3
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "ATTACK",
+      "baseTotal": 19,
+      "stanceStatValue": 8,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 2,
+      "power": 33
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 27,
+    "duelNumber": 1,
+    "playerOneWins": 0,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 1,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-pirate-epsilon",
+          "name": "Lab Pirate Epsilon",
+          "factions": ["Pirate"],
+          "attack": 7,
+          "defense": 5,
+          "speed": 6,
+          "ability": {
+            "name": "Even Odds",
+            "rulesText": "Both fighters' SPD become their average (rounded down)."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": null,
+        "finalStats": {
+          "attack": 7,
+          "defense": 5,
+          "speed": 5
+        },
+        "finalPower": 24,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-pirate-alpha",
+          "name": "Lab Pirate Alpha",
+          "factions": ["Pirate"],
+          "attack": 8,
+          "defense": 6,
+          "speed": 5,
+          "ability": {
+            "name": "Broadside",
+            "rulesText": "After stances are final, if your fighter counters the opposing fighter: your fighter gets Duel Power +2."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": {
+          "id": "lab-flame-edge",
+          "name": "Lab Flame Edge",
+          "description": "Your fighter gets ATK +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 13,
+          "defense": 6,
+          "speed": 5
+        },
+        "finalPower": 37,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-pirate-epsilon",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 7,
+            "defense": 5,
+            "speed": 6
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-pirate-alpha",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 8,
+            "defense": 6,
+            "speed": 5
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-epsilon",
+            "name": "Even Odds",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-partnership-ninja-pirate-pirate",
+            "name": "Lab Crew of Shadows (Pirate)",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-flame-edge",
+            "name": "Lab Flame Edge",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-partnership-ninja-pirate-pirate",
+            "name": "Lab Crew of Shadows (Pirate)",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 8,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 9,
+          "after": 10
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-flame-edge",
+            "name": "Lab Flame Edge",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "amount": 3,
+          "before": 10,
+          "after": 13
+        },
+        {
+          "type": "STATS_EQUALIZED",
+          "effectId": 2,
+          "source": {
+            "id": "lab-pirate-epsilon",
+            "name": "Even Odds",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "mode": "BOTH_TO_AVERAGE",
+          "playerOneDelta": -1,
+          "playerTwoDelta": 0
+        },
+        {
+          "type": "CROSS_TRANSFORMATION_APPLIED",
+          "side": "PLAYER_ONE",
+          "stat": "SPEED",
+          "before": 6,
+          "after": 5,
+          "capped": false
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 7,
+            "defense": 5,
+            "speed": 5
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 17,
+          "stanceStatValue": 7,
+          "power": 24
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 13,
+            "defense": 6,
+            "speed": 5
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 24,
+          "stanceStatValue": 13,
+          "power": 37
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 24
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 37
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 37,
+          "loserPower": 24
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-pirate-epsilon",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-pirate-alpha",
+      "tier": {
+        "id": "lab-pirate-tier-i",
+        "name": "Lab Pirate Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Pirate"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Pirate tier I: with exactly 2 Pirate fighters drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +1."
+      },
+      "partnership": {
+        "id": "lab-partnership-ninja-pirate-pirate",
+        "name": "Lab Crew of Shadows (Pirate)",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "PARTNERSHIP",
+        "factions": ["Ninja", "Pirate"],
+        "tier": null,
+        "beneficiary": "Pirate",
+        "rulesText": "Ninja and Pirate partnership: with at least two of each drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +1."
+      },
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 7,
+        "defense": 5,
+        "speed": 6
+      },
+      "finalStats": {
+        "attack": 7,
+        "defense": 5,
+        "speed": 5
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 17,
+      "stanceStatValue": 7,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 24
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 6,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 13,
+        "defense": 6,
+        "speed": 5
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 24,
+      "stanceStatValue": 13,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 37
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 35,
+    "duelNumber": 3,
+    "playerOneWins": 1,
+    "playerTwoWins": 1,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 3,
+      "event": {
+        "id": "lab-stance-storm",
+        "name": "Lab Stance Storm",
+        "description": "For each fighter, if its player chose Defense stance: it changes to one of the two other stances at random."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-knight-alpha",
+          "name": "Lab Knight Alpha",
+          "factions": ["Knight"],
+          "attack": 6,
+          "defense": 9,
+          "speed": 4,
+          "ability": {
+            "name": "Shield Wall",
+            "rulesText": "If you chose Defense stance: your fighter gets DEF +2."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": null,
+        "finalStats": {
+          "attack": 3,
+          "defense": 9,
+          "speed": 4
+        },
+        "finalPower": 19,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-epsilon",
+          "name": "Lab Knight Epsilon",
+          "factions": ["Knight"],
+          "attack": 5,
+          "defense": 9,
+          "speed": 5,
+          "ability": {
+            "name": "Bulwark Swap",
+            "rulesText": "If you chose Attack stance: your fighter swaps ATK and DEF."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": {
+          "id": "lab-hex",
+          "name": "Lab Hex",
+          "description": "The opposing fighter gets ATK -3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 10,
+          "defense": 5,
+          "speed": 5
+        },
+        "finalPower": 30,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-knight-alpha",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 6,
+            "defense": 9,
+            "speed": 4
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-epsilon",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 5,
+            "defense": 9,
+            "speed": 5
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-mage-knight",
+            "name": "Lab Warded Charge",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-epsilon",
+            "name": "Bulwark Swap",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-hex",
+            "name": "Lab Hex",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-hex",
+            "name": "Lab Hex",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "amount": -3,
+          "before": 6,
+          "after": 3
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pair-mage-knight",
+            "name": "Lab Warded Charge",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "DEFENSE",
+          "amount": 1,
+          "before": 9,
+          "after": 10
+        },
+        {
+          "type": "STATS_SWAPPED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-epsilon",
+            "name": "Bulwark Swap",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "first": "ATTACK",
+          "second": "DEFENSE",
+          "before": {
+            "attack": 5,
+            "defense": 10,
+            "speed": 5
+          },
+          "after": {
+            "attack": 10,
+            "defense": 5,
+            "speed": 5
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 3,
+            "defense": 9,
+            "speed": 4
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 16,
+          "stanceStatValue": 3,
+          "power": 19
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 10,
+            "defense": 5,
+            "speed": 5
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 20,
+          "stanceStatValue": 10,
+          "power": 30
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 19
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 30
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 30,
+          "loserPower": 19
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-knight-alpha",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-epsilon",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": {
+        "id": "lab-pair-mage-knight",
+        "name": "Lab Warded Charge",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Mage", "Knight"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Mage \u2192 Knight: when your fighter of the previous duel of this set was a Mage and this one is a Knight, whatever the result. Your fighter gets DEF +1."
+      },
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 9,
+        "speed": 4
+      },
+      "finalStats": {
+        "attack": 3,
+        "defense": 9,
+        "speed": 4
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 16,
+      "stanceStatValue": 3,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 19
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 9,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 10,
+        "defense": 5,
+        "speed": 5
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 20,
+      "stanceStatValue": 10,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 30
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 41,
+    "duelNumber": 1,
+    "playerOneWins": 0,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 1,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-knight-delta",
+          "name": "Lab Knight Delta",
+          "factions": ["Knight"],
+          "attack": 8,
+          "defense": 7,
+          "speed": 3,
+          "ability": {
+            "name": "Challenge",
+            "rulesText": "The opposing fighter gets no counter bonus."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": null,
+        "finalStats": {
+          "attack": 8,
+          "defense": 7,
+          "speed": 3
+        },
+        "finalPower": 25,
+        "counterBonus": 4,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-mage-delta",
+          "name": "Lab Mage Delta",
+          "factions": ["Mage"],
+          "attack": 6,
+          "defense": 6,
+          "speed": 6,
+          "ability": {
+            "name": "Counterspell",
+            "rulesText": "Your fighter gets counter bonus +2 (never below 0)."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": {
+          "id": "lab-iron-wall",
+          "name": "Lab Iron Wall",
+          "description": "Your fighter gets DEF +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 6,
+          "defense": 9,
+          "speed": 6
+        },
+        "finalPower": 27,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-knight-delta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-mage-delta",
+          "faction": "Mage",
+          "baseStats": {
+            "attack": 6,
+            "defense": 6,
+            "speed": 6
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-mage-delta",
+            "name": "Counterspell",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-iron-wall",
+            "name": "Lab Iron Wall",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-iron-wall",
+            "name": "Lab Iron Wall",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "DEFENSE",
+          "amount": 3,
+          "before": 6,
+          "after": 9
+        },
+        {
+          "type": "COUNTER_BONUS_CHANGED",
+          "effectId": 3,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-mage-delta",
+            "name": "Counterspell",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 2
+        },
+        {
+          "type": "COUNTER_BONUS_CANCELLED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-delta",
+            "name": "Challenge",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 8,
+            "defense": 7,
+            "speed": 3
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 18,
+          "stanceStatValue": 3,
+          "power": 21
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 6,
+            "defense": 9,
+            "speed": 6
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 21,
+          "stanceStatValue": 6,
+          "power": 27
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "SPEED",
+          "opponentStance": "ATTACK",
+          "reversedCycle": true,
+          "bonus": 4,
+          "before": 21,
+          "after": 25
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 25
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 27
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 27,
+          "loserPower": 25
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-knight-delta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-mage-delta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "finalStats": {
+        "attack": 8,
+        "defense": 7,
+        "speed": 3
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 18,
+      "stanceStatValue": 3,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 25
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 6,
+        "speed": 6
+      },
+      "finalStats": {
+        "attack": 6,
+        "defense": 9,
+        "speed": 6
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 21,
+      "stanceStatValue": 6,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": true,
+      "directPowerModifier": 0,
+      "power": 27
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 63,
+    "duelNumber": 2,
+    "playerOneWins": 0,
+    "playerTwoWins": 1,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-training-ground",
+        "name": "Lab Training Ground",
+        "description": "Each fighter gets SPD +1."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-pirate-gamma",
+          "name": "Lab Pirate Gamma",
+          "factions": ["Pirate"],
+          "attack": 9,
+          "defense": 4,
+          "speed": 5,
+          "ability": {
+            "name": "Double Shot",
+            "rulesText": "If you chose Attack stance: your fighter gets ATK \u00d71.5 (rounded down)."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "DEFENSE",
+        "magic": {
+          "id": "lab-flame-edge",
+          "name": "Lab Flame Edge",
+          "description": "Your fighter gets ATK +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 13,
+          "defense": 4,
+          "speed": 6
+        },
+        "finalPower": 27,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-gamma",
+          "name": "Lab Knight Gamma",
+          "factions": ["Knight"],
+          "attack": 6,
+          "defense": 8,
+          "speed": 5,
+          "ability": {
+            "name": "Rally",
+            "rulesText": "The beneficial amounts of your synergies get +1."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": null,
+        "finalStats": {
+          "attack": 6,
+          "defense": 10,
+          "speed": 6
+        },
+        "finalPower": 32,
+        "counterBonus": 4,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-pirate-gamma",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 9,
+            "defense": 4,
+            "speed": 5
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-gamma",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 6,
+            "defense": 8,
+            "speed": 5
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "SOURCE_AMPLIFIED",
+          "target": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "by": {
+            "id": "lab-knight-gamma",
+            "name": "Rally",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 1
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-flame-edge",
+            "name": "Lab Flame Edge",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 5,
+          "after": 6
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 9,
+          "after": 10
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-flame-edge",
+            "name": "Lab Flame Edge",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 3,
+          "before": 10,
+          "after": 13
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 5,
+          "after": 6
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "DEFENSE",
+          "amount": 2,
+          "before": 8,
+          "after": 10
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 13,
+            "defense": 4,
+            "speed": 6
+          },
+          "finalStance": "DEFENSE",
+          "baseTotal": 23,
+          "stanceStatValue": 4,
+          "power": 27
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 6,
+            "defense": 10,
+            "speed": 6
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 22,
+          "stanceStatValue": 6,
+          "power": 28
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_TWO",
+          "stance": "SPEED",
+          "opponentStance": "DEFENSE",
+          "reversedCycle": false,
+          "bonus": 4,
+          "before": 28,
+          "after": 32
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 27
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 32
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 32,
+          "loserPower": 27
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-pirate-gamma",
+      "tier": {
+        "id": "lab-pirate-tier-i",
+        "name": "Lab Pirate Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Pirate"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Pirate tier I: with exactly 2 Pirate fighters drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-gamma",
+      "tier": {
+        "id": "lab-knight-tier-i",
+        "name": "Lab Knight Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Knight"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Knight tier I: with exactly 2 Knight fighters drafted this set (played ones included), for your Knight fighter. Your fighter gets DEF +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 9,
+        "defense": 4,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 13,
+        "defense": 4,
+        "speed": 6
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "DEFENSE",
+      "baseTotal": 23,
+      "stanceStatValue": 4,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 27
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 8,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 6,
+        "defense": 10,
+        "speed": 6
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 22,
+      "stanceStatValue": 6,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 32
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 71,
+    "duelNumber": 1,
+    "playerOneWins": 0,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 1,
+      "event": {
+        "id": "lab-training-ground",
+        "name": "Lab Training Ground",
+        "description": "Each fighter gets SPD +1."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-mage-gamma",
+          "name": "Lab Mage Gamma",
+          "factions": ["Mage"],
+          "attack": 5,
+          "defense": 5,
+          "speed": 8,
+          "ability": {
+            "name": "Turnabout",
+            "rulesText": "If the opponent chose Speed stance: the opposing fighter changes to Attack stance."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "DEFENSE",
+        "magic": {
+          "id": "lab-iron-wall",
+          "name": "Lab Iron Wall",
+          "description": "Your fighter gets DEF +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 5,
+          "defense": 8,
+          "speed": 9
+        },
+        "finalPower": 31,
+        "counterBonus": 0,
+        "directPowerModifier": 1
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-beta",
+          "name": "Lab Knight Beta",
+          "factions": ["Knight"],
+          "attack": 7,
+          "defense": 8,
+          "speed": 4,
+          "ability": {
+            "name": "Steadfast",
+            "rulesText": "Opposing effects cannot change your fighter's stance."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-quickstep",
+          "name": "Lab Quickstep",
+          "description": "Your fighter gets SPD +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 7,
+          "defense": 8,
+          "speed": 8
+        },
+        "finalPower": 35,
+        "counterBonus": 4,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-mage-gamma",
+          "faction": "Mage",
+          "baseStats": {
+            "attack": 5,
+            "defense": 5,
+            "speed": 8
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-beta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 7,
+            "defense": 8,
+            "speed": 4
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-mage-tier-i",
+            "name": "Lab Mage Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-mage-gamma",
+            "name": "Turnabout",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-iron-wall",
+            "name": "Lab Iron Wall",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-beta",
+            "name": "Steadfast",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STANCE_LOCK_GRANTED",
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-beta",
+            "name": "Steadfast",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 8,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-iron-wall",
+            "name": "Lab Iron Wall",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "DEFENSE",
+          "amount": 3,
+          "before": 5,
+          "after": 8
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-training-ground",
+            "name": "Lab Training Ground",
+            "kind": "EVENT"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 4,
+          "after": 5
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 7,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "SPEED",
+          "amount": 3,
+          "before": 5,
+          "after": 8
+        },
+        {
+          "type": "STANCE_CHANGE_BLOCKED",
+          "effectId": 4,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-mage-gamma",
+            "name": "Turnabout",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "lock": {
+            "id": "lab-knight-beta",
+            "name": "Steadfast",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 5,
+            "defense": 8,
+            "speed": 9
+          },
+          "finalStance": "DEFENSE",
+          "baseTotal": 22,
+          "stanceStatValue": 8,
+          "power": 30
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 7,
+            "defense": 8,
+            "speed": 8
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 23,
+          "stanceStatValue": 8,
+          "power": 31
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_TWO",
+          "stance": "SPEED",
+          "opponentStance": "DEFENSE",
+          "reversedCycle": false,
+          "bonus": 4,
+          "before": 31,
+          "after": 35
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-mage-tier-i",
+            "name": "Lab Mage Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "amount": 1,
+          "before": 30,
+          "after": 31
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 31
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 35
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 35,
+          "loserPower": 31
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-mage-gamma",
+      "tier": {
+        "id": "lab-mage-tier-i",
+        "name": "Lab Mage Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Mage"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Mage tier I: with exactly 2 Mage fighters drafted this set (played ones included), for your Mage fighter. Your fighter gets Duel Power +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-beta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 5,
+        "speed": 8
+      },
+      "finalStats": {
+        "attack": 5,
+        "defense": 8,
+        "speed": 9
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "DEFENSE",
+      "baseTotal": 22,
+      "stanceStatValue": 8,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 1,
+      "power": 31
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 7,
+        "defense": 8,
+        "speed": 4
+      },
+      "finalStats": {
+        "attack": 7,
+        "defense": 8,
+        "speed": 8
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 23,
+      "stanceStatValue": 8,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 35
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 76,
+    "duelNumber": 1,
+    "playerOneWins": 0,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 1,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-pirate-beta",
+          "name": "Lab Pirate Beta",
+          "factions": ["Pirate"],
+          "attack": 7,
+          "defense": 7,
+          "speed": 5,
+          "ability": {
+            "name": "Plunder",
+            "rulesText": "Your fighter converts up to 2 DEF into ATK."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-flame-edge",
+          "name": "Lab Flame Edge",
+          "description": "Your fighter gets ATK +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 14,
+          "defense": 5,
+          "speed": 5
+        },
+        "finalPower": 33,
+        "counterBonus": 4,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-epsilon",
+          "name": "Lab Knight Epsilon",
+          "factions": ["Knight"],
+          "attack": 5,
+          "defense": 9,
+          "speed": 5,
+          "ability": {
+            "name": "Bulwark Swap",
+            "rulesText": "If you chose Attack stance: your fighter swaps ATK and DEF."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": {
+          "id": "lab-oath",
+          "name": "Lab Oath",
+          "description": "Your fighter gets DEF +4. Only Knight fighters can use this card.",
+          "faction": "Knight",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 13,
+          "defense": 5,
+          "speed": 5
+        },
+        "finalPower": 36,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-pirate-beta",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 7,
+            "defense": 7,
+            "speed": 5
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-epsilon",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 5,
+            "defense": 9,
+            "speed": 5
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-tier-ii",
+            "name": "Lab Pirate Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-beta",
+            "name": "Plunder",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-flame-edge",
+            "name": "Lab Flame Edge",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-epsilon",
+            "name": "Bulwark Swap",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-oath",
+            "name": "Lab Oath",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pirate-tier-ii",
+            "name": "Lab Pirate Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 2,
+          "before": 7,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-flame-edge",
+            "name": "Lab Flame Edge",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 3,
+          "before": 9,
+          "after": 12
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 6,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-oath",
+            "name": "Lab Oath",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "DEFENSE",
+          "amount": 4,
+          "before": 9,
+          "after": 13
+        },
+        {
+          "type": "STAT_CONVERTED",
+          "effectId": 3,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pirate-beta",
+            "name": "Plunder",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "from": "DEFENSE",
+          "to": "ATTACK",
+          "moved": 2,
+          "before": {
+            "attack": 12,
+            "defense": 7,
+            "speed": 5
+          },
+          "after": {
+            "attack": 14,
+            "defense": 5,
+            "speed": 5
+          }
+        },
+        {
+          "type": "STATS_SWAPPED",
+          "effectId": 5,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-epsilon",
+            "name": "Bulwark Swap",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "first": "ATTACK",
+          "second": "DEFENSE",
+          "before": {
+            "attack": 5,
+            "defense": 13,
+            "speed": 5
+          },
+          "after": {
+            "attack": 13,
+            "defense": 5,
+            "speed": 5
+          }
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 14,
+            "defense": 5,
+            "speed": 5
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 24,
+          "stanceStatValue": 5,
+          "power": 29
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 13,
+            "defense": 5,
+            "speed": 5
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 23,
+          "stanceStatValue": 13,
+          "power": 36
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "SPEED",
+          "opponentStance": "ATTACK",
+          "reversedCycle": true,
+          "bonus": 4,
+          "before": 29,
+          "after": 33
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 33
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 36
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 36,
+          "loserPower": 33
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-pirate-beta",
+      "tier": {
+        "id": "lab-pirate-tier-ii",
+        "name": "Lab Pirate Tier II",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Pirate"],
+        "tier": "II",
+        "beneficiary": null,
+        "rulesText": "Pirate tier II: with 3 or 4 Pirate fighters drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +2."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-epsilon",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 7,
+        "defense": 7,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 14,
+        "defense": 5,
+        "speed": 5
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 24,
+      "stanceStatValue": 5,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 33
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 5,
+        "defense": 9,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 13,
+        "defense": 5,
+        "speed": 5
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 23,
+      "stanceStatValue": 13,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 36
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 84,
+    "duelNumber": 2,
+    "playerOneWins": 0,
+    "playerTwoWins": 1,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-mirror-day",
+        "name": "Lab Mirror Day",
+        "description": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack)."
+      },
+      "winner": "PLAYER_TWO",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-pirate-alpha",
+          "name": "Lab Pirate Alpha",
+          "factions": ["Pirate"],
+          "attack": 8,
+          "defense": 6,
+          "speed": 5,
+          "ability": {
+            "name": "Broadside",
+            "rulesText": "After stances are final, if your fighter counters the opposing fighter: your fighter gets Duel Power +2."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": null,
+        "finalStats": {
+          "attack": 9,
+          "defense": 6,
+          "speed": 5
+        },
+        "finalPower": 31,
+        "counterBonus": 4,
+        "directPowerModifier": 2
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-pirate-gamma",
+          "name": "Lab Pirate Gamma",
+          "factions": ["Pirate"],
+          "attack": 9,
+          "defense": 4,
+          "speed": 5,
+          "ability": {
+            "name": "Double Shot",
+            "rulesText": "If you chose Attack stance: your fighter gets ATK \u00d71.5 (rounded down)."
+          }
+        },
+        "stance": "ATTACK",
+        "finalStance": "ATTACK",
+        "magic": {
+          "id": "lab-sealed-scroll",
+          "name": "Lab Sealed Scroll",
+          "description": "Your fighter gets Duel Power +2. Cannot be suppressed.",
+          "unsuppressible": true
+        },
+        "finalStats": {
+          "attack": 13,
+          "defense": 4,
+          "speed": 5
+        },
+        "finalPower": 37,
+        "counterBonus": 0,
+        "directPowerModifier": 2
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-pirate-alpha",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 8,
+            "defense": 6,
+            "speed": 5
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-pirate-gamma",
+          "faction": "Pirate",
+          "baseStats": {
+            "attack": 9,
+            "defense": 4,
+            "speed": 5
+          },
+          "stance": "ATTACK"
+        },
+        {
+          "type": "COUNTER_CYCLE_REVERSED",
+          "source": {
+            "id": "lab-mirror-day",
+            "name": "Lab Mirror Day",
+            "kind": "EVENT"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-gamma",
+            "name": "Double Shot",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pirate-tier-i",
+            "name": "Lab Pirate Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "ATTACK",
+          "amount": 1,
+          "before": 8,
+          "after": 9
+        },
+        {
+          "type": "STAT_MULTIPLIED",
+          "effectId": 3,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pirate-gamma",
+            "name": "Double Shot",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "factor": "ONE_AND_A_HALF",
+          "before": 9,
+          "after": 13
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pirate-alpha",
+            "name": "Broadside",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "AFTER_STANCES",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 9,
+            "defense": 6,
+            "speed": 5
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 20,
+          "stanceStatValue": 5,
+          "power": 25
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 13,
+            "defense": 4,
+            "speed": 5
+          },
+          "finalStance": "ATTACK",
+          "baseTotal": 22,
+          "stanceStatValue": 13,
+          "power": 35
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "SPEED",
+          "opponentStance": "ATTACK",
+          "reversedCycle": true,
+          "bonus": 4,
+          "before": 25,
+          "after": 29
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pirate-alpha",
+            "name": "Broadside",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "amount": 2,
+          "before": 29,
+          "after": 31
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 2,
+          "before": 35,
+          "after": 37
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 31
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 37
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_TWO",
+          "winnerPower": 37,
+          "loserPower": 31
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-pirate-alpha",
+      "tier": {
+        "id": "lab-pirate-tier-i",
+        "name": "Lab Pirate Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Pirate"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Pirate tier I: with exactly 2 Pirate fighters drafted this set (played ones included), for your Pirate fighter. Your fighter gets ATK +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-pirate-gamma",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 8,
+        "defense": 6,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 9,
+        "defense": 6,
+        "speed": 5
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 20,
+      "stanceStatValue": 5,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 2,
+      "power": 31
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 9,
+        "defense": 4,
+        "speed": 5
+      },
+      "finalStats": {
+        "attack": 13,
+        "defense": 4,
+        "speed": 5
+      },
+      "submittedStance": "ATTACK",
+      "finalStance": "ATTACK",
+      "baseTotal": 22,
+      "stanceStatValue": 13,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 2,
+      "power": 37
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 103,
+    "duelNumber": 2,
+    "playerOneWins": 1,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_TWO",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-quiet-blades",
+        "name": "Lab Quiet Blades",
+        "description": "For each fighter, if its player chose Attack stance: all magic cards are suppressed."
+      },
+      "winner": "PLAYER_ONE",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-knight-alpha",
+          "name": "Lab Knight Alpha",
+          "factions": ["Knight"],
+          "attack": 6,
+          "defense": 9,
+          "speed": 4,
+          "ability": {
+            "name": "Shield Wall",
+            "rulesText": "If you chose Defense stance: your fighter gets DEF +2."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-sealed-scroll",
+          "name": "Lab Sealed Scroll",
+          "description": "Your fighter gets Duel Power +2. Cannot be suppressed.",
+          "unsuppressible": true
+        },
+        "finalStats": {
+          "attack": 6,
+          "defense": 10,
+          "speed": 4
+        },
+        "finalPower": 30,
+        "counterBonus": 4,
+        "directPowerModifier": 2
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-ninja-gamma",
+          "name": "Lab Ninja Gamma",
+          "factions": ["Ninja"],
+          "attack": 7,
+          "defense": 4,
+          "speed": 7,
+          "ability": {
+            "name": "Silent Seal",
+            "rulesText": "The opposing magic card is suppressed."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "DEFENSE",
+        "magic": {
+          "id": "lab-quickstep",
+          "name": "Lab Quickstep",
+          "description": "Your fighter gets SPD +3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 7,
+          "defense": 4,
+          "speed": 12
+        },
+        "finalPower": 28,
+        "counterBonus": 0,
+        "directPowerModifier": 1
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-knight-alpha",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 6,
+            "defense": 9,
+            "speed": 4
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-ninja-gamma",
+          "faction": "Ninja",
+          "baseStats": {
+            "attack": 7,
+            "defense": 4,
+            "speed": 7
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "SUPPRESSION_ACTIVATED",
+          "suppressor": {
+            "id": "lab-ninja-gamma",
+            "name": "Silent Seal",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "subject": "PLAYER_TWO",
+          "scope": "OPPONENT_MAGIC"
+        },
+        {
+          "type": "SUPPRESSION_IGNORED",
+          "target": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "by": {
+            "id": "lab-ninja-gamma",
+            "name": "Silent Seal",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-ninja-ninja",
+            "name": "Lab Shadow Relay",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-knight-tier-i",
+            "name": "Lab Knight Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "DEFENSE",
+          "amount": 1,
+          "before": 9,
+          "after": 10
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 3,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-ninja-tier-ii",
+            "name": "Lab Ninja Tier II",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "SPEED",
+          "amount": 2,
+          "before": 7,
+          "after": 9
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 5,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-quickstep",
+            "name": "Lab Quickstep",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "SPEED",
+          "amount": 3,
+          "before": 9,
+          "after": 12
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 6,
+            "defense": 10,
+            "speed": 4
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 20,
+          "stanceStatValue": 4,
+          "power": 24
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 7,
+            "defense": 4,
+            "speed": 12
+          },
+          "finalStance": "DEFENSE",
+          "baseTotal": 23,
+          "stanceStatValue": 4,
+          "power": 27
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_ONE",
+          "stance": "SPEED",
+          "opponentStance": "DEFENSE",
+          "reversedCycle": false,
+          "bonus": 4,
+          "before": 24,
+          "after": 28
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-sealed-scroll",
+            "name": "Lab Sealed Scroll",
+            "kind": "MAGIC",
+            "controller": "PLAYER_ONE"
+          },
+          "amount": 2,
+          "before": 28,
+          "after": 30
+        },
+        {
+          "type": "POWER_MODIFIED",
+          "effectId": 4,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-pair-ninja-ninja",
+            "name": "Lab Shadow Relay",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_TWO"
+          },
+          "amount": 1,
+          "before": 27,
+          "after": 28
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 30
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 28
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_ONE",
+          "winnerPower": 30,
+          "loserPower": 28
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-knight-alpha",
+      "tier": {
+        "id": "lab-knight-tier-i",
+        "name": "Lab Knight Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Knight"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Knight tier I: with exactly 2 Knight fighters drafted this set (played ones included), for your Knight fighter. Your fighter gets DEF +1."
+      },
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-ninja-gamma",
+      "tier": {
+        "id": "lab-ninja-tier-ii",
+        "name": "Lab Ninja Tier II",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Ninja"],
+        "tier": "II",
+        "beneficiary": null,
+        "rulesText": "Ninja tier II: with 3 or 4 Ninja fighters drafted this set (played ones included), for your Ninja fighter. Your fighter gets SPD +2."
+      },
+      "partnership": null,
+      "battleOrder": {
+        "id": "lab-pair-ninja-ninja",
+        "name": "Lab Shadow Relay",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Ninja", "Ninja"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Ninja \u2192 Ninja: when your fighter of the previous duel of this set was a Ninja and this one is a Ninja, whatever the result. Your fighter gets Duel Power +1."
+      },
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 9,
+        "speed": 4
+      },
+      "finalStats": {
+        "attack": 6,
+        "defense": 10,
+        "speed": 4
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 20,
+      "stanceStatValue": 4,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 2,
+      "power": 30
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 7,
+        "defense": 4,
+        "speed": 7
+      },
+      "finalStats": {
+        "attack": 7,
+        "defense": 4,
+        "speed": 12
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "DEFENSE",
+      "baseTotal": 23,
+      "stanceStatValue": 4,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 1,
+      "power": 28
+    }
+  },
+  {
+    "ruleset": "dev-e4-lab",
+    "contentHash": "8c2bb977b7548e5b562c4913df09d5e72cb61f7c9ca819f3cd594aa135607716",
+    "seed": 330,
+    "duelNumber": 2,
+    "playerOneWins": 1,
+    "playerTwoWins": 0,
+    "priorityHolder": "PLAYER_ONE",
+    "duel": {
+      "setNumber": 1,
+      "duelNumber": 2,
+      "event": {
+        "id": "lab-quiet-blades",
+        "name": "Lab Quiet Blades",
+        "description": "For each fighter, if its player chose Attack stance: all magic cards are suppressed."
+      },
+      "winner": "PLAYER_ONE",
+      "tieBreak": "NONE",
+      "playerOne": {
+        "fighter": {
+          "id": "lab-ninja-epsilon",
+          "name": "Lab Ninja Epsilon",
+          "factions": ["Ninja"],
+          "attack": 6,
+          "defense": 6,
+          "speed": 6,
+          "ability": {
+            "name": "Mirror Trick",
+            "rulesText": "The next harmful opposing effect on your fighter is turned on the opposing fighter."
+          }
+        },
+        "stance": "DEFENSE",
+        "finalStance": "DEFENSE",
+        "magic": null,
+        "finalStats": {
+          "attack": 6,
+          "defense": 6,
+          "speed": 8
+        },
+        "finalPower": 26,
+        "counterBonus": 0,
+        "directPowerModifier": 0
+      },
+      "playerTwo": {
+        "fighter": {
+          "id": "lab-knight-beta",
+          "name": "Lab Knight Beta",
+          "factions": ["Knight"],
+          "attack": 7,
+          "defense": 8,
+          "speed": 4,
+          "ability": {
+            "name": "Steadfast",
+            "rulesText": "Opposing effects cannot change your fighter's stance."
+          }
+        },
+        "stance": "SPEED",
+        "finalStance": "SPEED",
+        "magic": {
+          "id": "lab-hex",
+          "name": "Lab Hex",
+          "description": "The opposing fighter gets ATK -3.",
+          "unsuppressible": false
+        },
+        "finalStats": {
+          "attack": 4,
+          "defense": 8,
+          "speed": 4
+        },
+        "finalPower": 24,
+        "counterBonus": 4,
+        "directPowerModifier": 0
+      },
+      "steps": [
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_ONE",
+          "characterId": "lab-ninja-epsilon",
+          "faction": "Ninja",
+          "baseStats": {
+            "attack": 6,
+            "defense": 6,
+            "speed": 6
+          },
+          "stance": "DEFENSE"
+        },
+        {
+          "type": "FIGHTER_REVEALED",
+          "side": "PLAYER_TWO",
+          "characterId": "lab-knight-beta",
+          "faction": "Knight",
+          "baseStats": {
+            "attack": 7,
+            "defense": 8,
+            "speed": 4
+          },
+          "stance": "SPEED"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-tier-i",
+            "name": "Lab Ninja Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-pair-pirate-ninja",
+            "name": "Lab Smoke Cover",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-ninja-epsilon",
+            "name": "Mirror Trick",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_ONE"
+        },
+        {
+          "type": "REDIRECT_GRANTED",
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-ninja-epsilon",
+            "name": "Mirror Trick",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          },
+          "charges": 1,
+          "kinds": ["STAT", "POWER", "TRANSFORMATION", "STANCE", "COUNTER"]
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-knight-beta",
+            "name": "Steadfast",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "STANCE_LOCK_GRANTED",
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-knight-beta",
+            "name": "Steadfast",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_TWO"
+          }
+        },
+        {
+          "type": "CLAUSE_TRIGGERED",
+          "source": {
+            "id": "lab-hex",
+            "name": "Lab Hex",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "clauseIndex": 0,
+          "checkpoint": "REVEAL",
+          "subject": "PLAYER_TWO"
+        },
+        {
+          "type": "EFFECT_REDIRECTED",
+          "effectId": 5,
+          "newEffectId": 6,
+          "source": {
+            "id": "lab-hex",
+            "name": "Lab Hex",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "kind": "STAT_CHANGE",
+          "from": "PLAYER_ONE",
+          "to": "PLAYER_TWO",
+          "redirect": {
+            "id": "lab-ninja-epsilon",
+            "name": "Mirror Trick",
+            "kind": "CHARACTER_ABILITY",
+            "controller": "PLAYER_ONE"
+          }
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 1,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-ninja-tier-i",
+            "name": "Lab Ninja Tier I",
+            "kind": "ROSTER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 6,
+          "after": 7
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 2,
+          "side": "PLAYER_ONE",
+          "source": {
+            "id": "lab-pair-pirate-ninja",
+            "name": "Lab Smoke Cover",
+            "kind": "BATTLE_ORDER_SYNERGY",
+            "controller": "PLAYER_ONE"
+          },
+          "stat": "SPEED",
+          "amount": 1,
+          "before": 7,
+          "after": 8
+        },
+        {
+          "type": "STAT_MODIFIED",
+          "effectId": 6,
+          "side": "PLAYER_TWO",
+          "source": {
+            "id": "lab-hex",
+            "name": "Lab Hex",
+            "kind": "MAGIC",
+            "controller": "PLAYER_TWO"
+          },
+          "stat": "ATTACK",
+          "amount": -3,
+          "before": 7,
+          "after": 4
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_ONE",
+          "finalStats": {
+            "attack": 6,
+            "defense": 6,
+            "speed": 8
+          },
+          "finalStance": "DEFENSE",
+          "baseTotal": 20,
+          "stanceStatValue": 6,
+          "power": 26
+        },
+        {
+          "type": "BASE_POWER_CALCULATED",
+          "side": "PLAYER_TWO",
+          "finalStats": {
+            "attack": 4,
+            "defense": 8,
+            "speed": 4
+          },
+          "finalStance": "SPEED",
+          "baseTotal": 16,
+          "stanceStatValue": 4,
+          "power": 20
+        },
+        {
+          "type": "COUNTER_BONUS_APPLIED",
+          "side": "PLAYER_TWO",
+          "stance": "SPEED",
+          "opponentStance": "DEFENSE",
+          "reversedCycle": false,
+          "bonus": 4,
+          "before": 20,
+          "after": 24
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_ONE",
+          "power": 26
+        },
+        {
+          "type": "FINAL_POWER",
+          "side": "PLAYER_TWO",
+          "power": 24
+        },
+        {
+          "type": "WINNER_DECLARED",
+          "winner": "PLAYER_ONE",
+          "winnerPower": 26,
+          "loserPower": 24
+        }
+      ],
+      "contract": "V3"
+    },
+    "playerOneSynergies": {
+      "characterId": "lab-ninja-epsilon",
+      "tier": {
+        "id": "lab-ninja-tier-i",
+        "name": "Lab Ninja Tier I",
+        "kind": "ROSTER_SYNERGY",
+        "structure": "FACTION_TIER",
+        "factions": ["Ninja"],
+        "tier": "I",
+        "beneficiary": null,
+        "rulesText": "Ninja tier I: with exactly 2 Ninja fighters drafted this set (played ones included), for your Ninja fighter. Your fighter gets SPD +1."
+      },
+      "partnership": null,
+      "battleOrder": {
+        "id": "lab-pair-pirate-ninja",
+        "name": "Lab Smoke Cover",
+        "kind": "BATTLE_ORDER_SYNERGY",
+        "structure": "PAIR",
+        "factions": ["Pirate", "Ninja"],
+        "tier": null,
+        "beneficiary": null,
+        "rulesText": "Battle order Pirate \u2192 Ninja: when your fighter of the previous duel of this set was a Pirate and this one is a Ninja, whatever the result. Your fighter gets SPD +1."
+      },
+      "replacedPair": null
+    },
+    "playerTwoSynergies": {
+      "characterId": "lab-knight-beta",
+      "tier": null,
+      "partnership": null,
+      "battleOrder": null,
+      "replacedPair": null
+    },
+    "playerOne": {
+      "baseStats": {
+        "attack": 6,
+        "defense": 6,
+        "speed": 6
+      },
+      "finalStats": {
+        "attack": 6,
+        "defense": 6,
+        "speed": 8
+      },
+      "submittedStance": "DEFENSE",
+      "finalStance": "DEFENSE",
+      "baseTotal": 20,
+      "stanceStatValue": 6,
+      "countered": false,
+      "counterBonus": 0,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 26
+    },
+    "playerTwo": {
+      "baseStats": {
+        "attack": 7,
+        "defense": 8,
+        "speed": 4
+      },
+      "finalStats": {
+        "attack": 4,
+        "defense": 8,
+        "speed": 4
+      },
+      "submittedStance": "SPEED",
+      "finalStance": "SPEED",
+      "baseTotal": 16,
+      "stanceStatValue": 4,
+      "countered": true,
+      "counterBonus": 4,
+      "counterBonusCancelled": false,
+      "directPowerModifier": 0,
+      "power": 24
+    }
+  }
+]

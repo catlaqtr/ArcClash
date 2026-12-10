@@ -1,0 +1,151 @@
+.fixture {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--gold-400);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--mist-300);
+  background: rgb(232 193 90 / 0.08);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.group {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.75rem;
+  background: rgb(8 6 16 / 0.45);
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--mist-300);
+}
+
+.field select,
+.field input {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(8 6 16 / 0.85);
+  color: #fff;
+  font: inherit;
+}
+
+.fieldLabel {
+  font-size: 0.85rem;
+  color: var(--mist-300);
+}
+
+.roster {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.checks {
+  display: grid;
+  gap: 0.2rem;
+  max-height: 13rem;
+  overflow: auto;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.checks label {
+  display: block;
+  padding: 0.2rem 0;
+}
+
+.meta {
+  color: var(--mist-300);
+  font-size: 0.75rem;
+}
+
+.history {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.historySide {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.linkButton {
+  justify-self: start;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--gold-400);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--gold-400);
+  font: inherit;
+  cursor: pointer;
+}
+
+.linkButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.result {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.calc {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.calc th,
+.calc td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  text-align: left;
+}
+
+.calc thead th {
+  color: var(--mist-300);
+  font-weight: 600;
+}

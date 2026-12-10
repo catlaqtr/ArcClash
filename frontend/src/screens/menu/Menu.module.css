@@ -311,3 +311,27 @@
   text-transform: uppercase;
   cursor: pointer;
 }
+
+/* E4: shown only when the server has local development content switched on. */
+.development {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px dashed var(--gold-400);
+  border-radius: 0.6rem;
+  background: rgb(232 193 90 / 0.06);
+}
+
+.developmentTitle {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+.developmentNote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--mist-300);
+}

@@ -13,7 +13,13 @@ import com.arcclash.backend.match.error.MatchProblemException;
 import com.arcclash.backend.match.model.MatchStatus;
 import com.arcclash.backend.match.repository.MatchParticipantRepository;
 import com.arcclash.backend.match.repository.MatchRepository;
+import com.arcclash.backend.match.snapshot.ContractV3Codec;
 import com.arcclash.backend.match.snapshot.GameSnapshotCodec;
+import com.arcclash.backend.game.v3.cpu.DevelopmentCpu;
+import com.arcclash.backend.ruleset.RulesetDocumentStore;
+import com.arcclash.backend.ruleset.RulesetPublication;
+import com.arcclash.backend.ruleset.development.DevelopmentContent;
+import com.arcclash.backend.ruleset.development.DevelopmentPack;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -64,11 +70,18 @@ public class MatchCreationService {
     private final TransactionTemplate transactions;
     private final Clock clock;
     private final StarterContent content;
+    private final DevelopmentContent development;
+    private final RulesetDocumentStore rulesets;
+    private final ContractV3Codec v3Codec;
 
     public MatchCreationService(MatchRepository matches, MatchParticipantRepository participants,
                                 MatchStateStore store, MatchProgression progression, MatchModePolicy modes,
                                 ParticipantTokens tokens, GameSnapshotCodec codec, TransactionTemplate transactions,
-                                Clock clock, StarterContent newMatchContent) {
+                                Clock clock, StarterContent newMatchContent, DevelopmentContent development,
+                                RulesetDocumentStore rulesets, ContractV3Codec v3Codec) {
+        this.development = development;
+        this.rulesets = rulesets;
+        this.v3Codec = v3Codec;
         this.matches = matches;
         this.participants = participants;
         this.store = store;
@@ -90,33 +103,44 @@ public class MatchCreationService {
         }
     }
 
+    /** A Standard match: the content new matches pin ({@link StarterContent#FOR_NEW_MATCHES}). */
     public CreatedMatch create(MatchMode mode, String idempotencyKey) {
+        return create(mode, null, idempotencyKey);
+    }
+
+    /**
+     * @param developmentPack {@code null} for Standard content; otherwise the id of a local
+     *                        development pack (expansion specification 13.5), which must be enabled
+     */
+    public CreatedMatch create(MatchMode mode, String developmentPack, String idempotencyKey) {
         if (!modes.isSupported(mode)) {
             throw new MatchProblemException(MatchProblem.UNSUPPORTED_MATCH_MODE);
         }
         if (idempotencyKey != null && !tokens.isWellFormedIdempotencyKey(idempotencyKey)) {
             throw new MatchProblemException(MatchProblem.IDEMPOTENCY_KEY_MALFORMED);
         }
+        DevelopmentPack pack = developmentPack == null ? null : development.pack(developmentPack)
+                .orElseThrow(() -> new MatchProblemException(MatchProblem.DEVELOPMENT_CONTENT_UNAVAILABLE));
         String keyHash = idempotencyKey == null ? null : tokens.hash(idempotencyKey);
         try {
-            return transactions.execute(status -> createOrReplay(mode, keyHash));
+            return transactions.execute(status -> createOrReplay(mode, pack, keyHash));
         } catch (DataIntegrityViolationException concurrentFirstAttempt) {
             if (keyHash == null) {
                 throw concurrentFirstAttempt;
             }
             // Another request with the same key created the match first; replay it.
-            return transactions.execute(status -> createOrReplay(mode, keyHash));
+            return transactions.execute(status -> createOrReplay(mode, pack, keyHash));
         }
     }
 
-    private CreatedMatch createOrReplay(MatchMode mode, String keyHash) {
+    private CreatedMatch createOrReplay(MatchMode mode, DevelopmentPack pack, String keyHash) {
         if (keyHash != null) {
             var existing = matches.findIdByCreationKeyHash(keyHash);
             if (existing.isPresent()) {
-                return replay(existing.get(), mode);
+                return replay(existing.get(), mode, pack);
             }
         }
-        return createNew(mode, keyHash);
+        return pack == null ? createNew(mode, keyHash) : createDevelopment(mode, pack, keyHash);
     }
 
     private CreatedMatch createNew(MatchMode mode, String keyHash) {
@@ -137,10 +161,32 @@ public class MatchCreationService {
         return new CreatedMatch(id, HUMAN_SEAT, token.token(), false);
     }
 
-    private CreatedMatch replay(UUID matchId, MatchMode mode) {
+    /**
+     * A development match (13.5): the pack's ruleset document is stored once by its content hash and
+     * pinned with the ready-made deck, so later edits of the pack never change this match.
+     */
+    private CreatedMatch createDevelopment(MatchMode mode, DevelopmentPack pack, String keyHash) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        RulesetDocumentStore.StoredRuleset stored = rulesets.store(pack.ruleset(), RulesetPublication.DEVELOPMENT);
+        String deckSnapshot = v3Codec.writeDeck(pack.deck(), pack.ruleset());
+        IssuedToken token = tokens.issue();
+        UUID id = UUID.randomUUID();
+        MatchEntity match = MatchEntity.createPinned(id, mode, stored.version(), stored.contentHash(), true, keyHash, now);
+        store.saveNewMatch(match, List.of(
+                MatchParticipantEntity.human(id, HUMAN_SEAT, token.hash(), deckSnapshot),
+                MatchParticipantEntity.cpu(id, CPU_SEAT, DevelopmentCpu.ID, deckSnapshot)));
+        matches.flush();
+        MatchState state = store.load(match);
+        progression.startSet(state, 1);
+        return new CreatedMatch(id, HUMAN_SEAT, token.token(), false);
+    }
+
+    private CreatedMatch replay(UUID matchId, MatchMode mode, DevelopmentPack pack) {
         MatchEntity match = matches.findByIdForUpdate(matchId)
                 .orElseThrow(() -> new IllegalStateException("match vanished during replay"));
-        if (match.getMode() != mode) {
+        boolean sameContent = pack == null ? !match.isDevelopment()
+                : match.isDevelopment() && match.getRulesetVersion().equals(pack.id());
+        if (match.getMode() != mode || !sameContent) {
             throw new MatchProblemException(MatchProblem.IDEMPOTENCY_KEY_REUSED);
         }
         MatchState state = store.load(match);

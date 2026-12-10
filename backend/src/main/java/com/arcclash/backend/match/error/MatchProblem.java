@@ -28,6 +28,8 @@ public enum MatchProblem {
             "This idempotency key was already used for a different request."),
     CREATION_REPLAY_EXPIRED("creation-replay-expired", "Creation can no longer be replayed",
             "This match was already created and its token can no longer be re-issued. Create a new match."),
+    DEVELOPMENT_CONTENT_UNAVAILABLE("development-content-unavailable", "Development content unavailable",
+            "Development content is not enabled on this server, or the requested pack does not exist."),
     CONCURRENT_UPDATE("concurrent-update", "Concurrent update",
             "The match was changed by another request at the same time. Reload the match and try again.");
 

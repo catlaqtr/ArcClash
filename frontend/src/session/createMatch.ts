@@ -63,9 +63,14 @@ const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(reso
 export function createMatch(
   deps: CreationDeps,
   mode: MatchMode = 'QUICK_DUEL',
+  /** E4: a local development pack id; absent for Standard content. */
+  developmentPack?: string,
 ): Promise<CreatedMatchResult> {
   return deps.lock(CREATION_LOCK, async () => {
-    const result = await run(deps, mode);
+    const result = await run(
+      deps,
+      developmentPack === undefined ? { mode } : { mode, developmentPack },
+    );
     if (result === null) {
       throw new CreationError('unavailable');
     }
@@ -111,19 +116,22 @@ async function confirm(deps: CreationDeps, matchId: string): Promise<Confirmatio
   return { kind: 'no-valid-token' };
 }
 
-async function run(deps: CreationDeps, mode: MatchMode | null): Promise<CreatedMatchResult | null> {
+async function run(
+  deps: CreationDeps,
+  body: PendingCreation['body'] | null,
+): Promise<CreatedMatchResult | null> {
   const sleep = deps.sleep ?? realSleep;
   const now = deps.now ?? Date.now;
   const backoff = deps.backoffMs ?? DEFAULT_BACKOFF;
 
   let pending: PendingCreation | null = deps.pending.read();
   if (pending === null) {
-    if (mode === null) {
+    if (body === null) {
       return null;
     }
     // Written before the first request: if the tab dies mid-request, the next start resumes
     // with the same key and body, so a request the server already processed is replayed.
-    pending = { key: (deps.newKey ?? newIdempotencyKey)(), body: { mode }, startedAt: now() };
+    pending = { key: (deps.newKey ?? newIdempotencyKey)(), body, startedAt: now() };
     deps.pending.write(pending);
   }
 
