@@ -43,12 +43,17 @@ Run it with `docker compose --profile app up --build` (root README) or from sour
 
 **Local development content (E4, 2026-12-08; local only, off by default).**
 - With `arcclash.development-content.enabled=true` (the local Docker stack sets it), the menu also
-  offers **"New development match"**: a Quick Duel on the provisional `dev-e4-lab` fixture pack.
+  offers **"New development match"**: a Quick Duel on a provisional development pack (`dev-e4-lab`
+  by default).
   - It is resolved under contract v3 (`DuelEngineV3` and `SynergyEngine`), with the own synergy
     preview and submission-time magic refusals.
   - It is marked as a development match and never counted in statistics.
 - The **Duel Lab** (`/practice/duel-lab`) resolves one configured duel on the real engine and
   stores nothing.
+- **Proposed E5 Wave 1 (2026-12-09, provisional, not approved):** a second pack, `dev-e5-wave1`, holds
+  the 60 Wave 1 characters with their abilities, faction magic and synergies. With more than one
+  pack the menu shows a **Development pack** choice (the first pack stays the default); the Duel Lab
+  already had one. Playtesting guide: `docs/expansion/content/wave-1/playtesting.md`.
 - Standard matches still pin `prototype-2`, and `expansion-1` is not playable. The visual preview at `/preview` (F2, approved 2026-12-05) stays available
 on demonstration data.
 
@@ -204,5 +209,6 @@ stay PROVISIONAL until their content wave is approved.
 | E1 Specification and architecture review | Done (2026-12-06) |
 | E2 Expanded effect engine (contract v3), content as data, format 3 | Done at engine level (2026-12-06; approved and merged into `main` 2026-12-07, PR #11): `DuelEngineV3` with every effect kind and condition of specification 6 and the rules of section 7; the content format, `ContentValidator`, generated rules text and content hash; stored format 3 (`ContractV3Codec`); a synthetic test ruleset. `prototype-1` and `prototype-2` unchanged and pinned by golden files (the `prototype-2` file captured before any engine change). **Nothing playable uses it:** no ruleset, API, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0006, ADR-0007 and `docs/content-format.md` |
 | E3 Expanded roster and battle-order synergy engine | Done at engine level (2026-12-07; approved and merged into `main` 2026-12-09, PR #12): synergy structure as data (tiers I–III, partnership sides, directed pairs, chains); `SynergyEngine` selects each side's synergies from its own roster and set history, a chain replacing its pair, and `DuelEngineV3` resolves them unchanged; the approved 24-partnership map as a checked constant; development and complete-expansion validation; owner-only previews in the domain; simulation harness v2. Final review done 2026-12-07 (chain rules text and counterfactual replay fixed; E3 plan, section 7). **Nothing playable uses it:** no API, view, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0008, `docs/content-format.md`, `docs/simulation.md` |
-| E4 Practice mode: Duel Lab, development rulesets, contract-v3 matches | Done (2026-12-09, branch `feature/e4-practice-mode`, final review complete, pull request awaiting the owner's approval): ADR-0009, migration V7, development packs, contract-v3 development matches, magic refusals, synergy previews, v3 reveal, Duel Lab. `prototype-2` stays the default; `expansion-1` is not playable. Plan, result and final review: `docs/plans/expansion-e4-practice-mode.md`; upgrade and rollback: `docs/upgrades/V7-ruleset-documents.md` |
-| E5–E16 | Not started; each starts only on the owner's authorization |
+| E4 Practice mode: Duel Lab, development rulesets, contract-v3 matches | Done and merged (approved by the owner; pull request #13 merged into `main` on 2026-12-09 as `d53f8c5`): ADR-0009, migration V7, development packs, contract-v3 development matches, magic refusals, synergy previews, v3 reveal, Duel Lab. `prototype-2` stays the default; `expansion-1` is not playable. Plan, result and final review: `docs/plans/expansion-e4-practice-mode.md`; upgrade and rollback: `docs/upgrades/V7-ruleset-documents.md` |
+| E5 Content wave 1 (Ninja, Pirate, Knight, Mage) | **Proposed, awaiting the owner's review** (2026-12-09, branch `feature/e5-content-wave-1`, local only): 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs, chains and five legal decks as the development pack `dev-e5-wave1`; validated, simulated and documented in `docs/expansion/content/wave-1/`. Every value is PROVISIONAL until the owner approves the complete wave; nothing is published, `prototype-2` stays the default |
+| E5 waves 2–4, E6–E16 | Not started; each starts only on the owner's authorization |

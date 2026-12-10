@@ -40,6 +40,29 @@ turns off the coverage agent, which slows the run about ninefold and does not ch
 **What runs where:**
 - `./mvnw verify` runs `SimulationSmokeTest`: 12 seeds, 216 games, with every invariant and the
   reconstruction check active. It never asserts balance numbers.
+
+### Content waves (E5): `Wave1Simulation`
+
+The same harness on a real proposed wave, the development pack `dev-e5-wave1` (opt-in, measurement
+only):
+
+```bash
+cd backend
+./mvnw test -Dtest=Wave1Simulation -Dsimulation.wave1.seeds=2000 -Djacoco.skip=true
+```
+
+- Each seat world gets one deck archetype: the pack's `ready` deck, a partnership `duo` (Ninja–Pirate
+  or Knight–Mage, 11 + 10 random cards of each), a non-partner `pair-duo`, a `quad` (6 + 5 + 5 + 5) or
+  `random` (21 of the 60). `Wave1DeckPlanTest` checks every deck it builds is legal.
+- The report adds per-card measures: per character the draft and play counts, duel win rate, set
+  win rate when drafted, how often its ability *acted* (changed something in the log, including a
+  shield or lock that met an effect) and how often it was *decisive* (the winner changes without the
+  ability, `V3Counterfactual.withoutAbility`, same limits as above); per magic card its decisive
+  rate; win rates per strength class, stat total and submitted stance.
+- Output: `backend/target/simulation/wave1/report.md` and `metrics.json` (2,000 seeds, 36,000 sets,
+  take about 15 seconds). The report's header says the content is a provisional proposal.
+- The bots draft and play by simple rules (random, stat-greedy, synergy-seeking). Their results flag
+  cards and combinations for **human playtesting**; they never decide content on their own.
 - It also runs unit tests for the estimator, the collector, the strategies and the match loop.
 
 ## How it works

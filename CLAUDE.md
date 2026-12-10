@@ -78,6 +78,7 @@ Implementation status lives in `docs/STATUS.md` (verified feature matrix, known 
 - Development content (local only, backend started with `ARCCLASH_DEVELOPMENT_CONTENT_ENABLED=true`): "New development match" in the main menu, and the Duel Lab at http://localhost:5173/practice/duel-lab
 - Balance simulation (opt-in, measurement only, no Docker): `cd backend && ./mvnw test -Dtest=BalanceBaselineSimulation -Dsimulation.seeds=10000 -Djacoco.skip=true` → `backend/target/simulation/baseline/` (`docs/simulation.md`; baseline in `docs/balance/`). Never change content because of a simulation result without the owner's decision.
 - Contract-v3 simulation, harness v2 (opt-in, synthetic content, measurement only): `cd backend && ./mvnw test -Dtest=ExpansionSimulation -Dsimulation.v3.seeds=2000 -Djacoco.skip=true` → `backend/target/simulation/v3/` (`docs/simulation.md`). Synthetic results are never balance evidence
+- Wave 1 proposal simulation (opt-in, development pack `dev-e5-wave1`, measurement only): `cd backend && ./mvnw test -Dtest=Wave1Simulation -Dsimulation.wave1.seeds=2000 -Djacoco.skip=true` → `backend/target/simulation/wave1/`. Regenerate the Wave 1 sheets in `docs/expansion/content/wave-1/` after changing the pack with `./mvnw test -Dtest=Wave1CatalogExportTest -Darcclash.wave1.write=true`
 
 ## Code conventions
 

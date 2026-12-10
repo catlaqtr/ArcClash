@@ -87,7 +87,7 @@ frontend.
   in the domain (`SynergyPreview`) and reaches views together with v3 matches in E4. Hidden-information
   tests for E3 cover the selection, previews and duel logs.
 
-### E4 — Practice mode: Duel Lab · M (moved up from position 6) · **done** (2026-12-09, branch `feature/e4-practice-mode`, final review complete, pull request awaiting the owner's approval)
+### E4 — Practice mode: Duel Lab · M (moved up from position 6) · **done** (2026-12-09; approved and merged into `main`, pull request #13)
 
 - **Scope:** the stateless Duel Lab request and its screen; the frontend's explanation timeline for
   every v3 step kind (reused by every later screen); content-addressed ruleset storage (the
@@ -109,6 +109,10 @@ frontend.
   - Statistics read `statistics_matches`, which excludes development matches.
 
 ### E5 — Expanded content collection · XL, in waves
+
+**Status:** wave 1 **proposed** on 2026-12-09 (branch `feature/e5-content-wave-1`, local, awaiting the
+owner's review of the complete wave): development pack `dev-e5-wave1`, design sheets, catalog,
+simulation findings and playtesting guide in `docs/expansion/content/wave-1/`. Waves 2–4 not started.
 
 | Wave | Content |
 |---|---|
