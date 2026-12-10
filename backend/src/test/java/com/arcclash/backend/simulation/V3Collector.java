@@ -7,6 +7,7 @@ import com.arcclash.backend.game.v3.engine.EffectRecord;
 import com.arcclash.backend.game.v3.engine.FighterResultV3;
 import com.arcclash.backend.game.v3.engine.ResolutionV3;
 import com.arcclash.backend.game.v3.engine.SideSetup;
+import com.arcclash.backend.game.v3.engine.SourceRef;
 import com.arcclash.backend.game.v3.engine.StepV3;
 import com.arcclash.backend.game.v3.model.PartnershipMap;
 import com.arcclash.backend.game.v3.model.SourceKind;
@@ -47,12 +48,25 @@ final class V3Collector {
     static final String MAGIC_WIN = "magic wins: ";
     static final String DECISIVE_SYNERGIES = "decisive: own synergies";
     static final String DECISIVE_MAGIC = "decisive: own magic";
+    static final String DECISIVE_ABILITY = "decisive: own ability";
+    // Per card (E5 wave reports).
+    static final String DUEL_CHARACTER = "duel: character ";
+    static final String DUEL_STRENGTH = "duel: strength ";
+    static final String DUEL_TOTAL = "duel: stat total ";
+    static final String DUEL_STANCE = "duel: stance ";
+    static final String SET_DRAFTED = "set: drafted ";
+    static final String ABILITY_ACTED = "ability acted: ";
+    static final String ABILITY_DECISIVE = "ability decisive: ";
+    static final String MAGIC_DECISIVE = "magic decisive: ";
 
     // Counts.
     static final String DUELS_PER_SET = "duels per set";
     static final String FACTION_OFFERED = "faction offered";
     static final String FACTION_DRAFTED = "faction drafted";
     static final String FACTION_PLAYED = "faction played";
+    static final String CHARACTER_OFFERED = "character offered";
+    static final String CHARACTER_DRAFTED = "character drafted";
+    static final String CHARACTER_PLAYED = "character played";
     static final String ROSTER_PROFILE = "roster profile";
     static final String ROSTER_PARTNERSHIP = "roster partnership";
     static final String SYNERGY_SELECTED = "synergy selected";
@@ -129,8 +143,15 @@ final class V3Collector {
             tally.count(ROSTER_PROFILE, profile);
             tally.hit(SET_PROFILE + profile, won);
             tally.count(ROSTER_PARTNERSHIP, partnership(factions));
-            seat.offers().forEach(offer -> offer.forEach(card -> tally.count(FACTION_OFFERED, card.faction())));
+            seat.offers().forEach(offer -> offer.forEach(card -> {
+                tally.count(FACTION_OFFERED, card.faction());
+                tally.count(CHARACTER_OFFERED, card.id());
+            }));
             factions.forEach(faction -> tally.count(FACTION_DRAFTED, faction));
+            seat.roster().forEach(card -> {
+                tally.count(CHARACTER_DRAFTED, card.id());
+                tally.hit(SET_DRAFTED + card.id(), won);
+            });
         }
 
         for (V3QuickDuel.DuelRecord duel : game.duels()) {
@@ -204,6 +225,19 @@ final class V3Collector {
         String faction = setup.fighter().faction();
         tally.count(FACTION_PLAYED, faction);
         tally.hit(DUEL_FACTION + faction, won);
+        CharacterCard fighter = setup.fighter();
+        int total = fighter.stats().getAttack() + fighter.stats().getDefense() + fighter.stats().getSpeed();
+        tally.count(CHARACTER_PLAYED, fighter.id());
+        tally.hit(DUEL_CHARACTER + fighter.id(), won);
+        tally.hit(DUEL_STRENGTH + fighter.strength().name(), won);
+        tally.hit(DUEL_TOTAL + total, won);
+        tally.hit(DUEL_STANCE + setup.stance().name(), won);
+        if (fighter.ability() != null) {
+            tally.hit(ABILITY_ACTED + fighter.id(), abilityActed(resolution, fighter.id(), side));
+            V3Counterfactual.Outcome without = duel.withoutAbility().get(side);
+            counterfactual(tally, ABILITY_DECISIVE + fighter.id(), "ability", without, resolution.winner());
+            counterfactual(tally, DECISIVE_ABILITY, "own ability", without, resolution.winner());
+        }
 
         List<ShapedSynergy> active = selection.active();
         tally.count(STACK_SYNERGIES, String.valueOf(active.size()));
@@ -251,6 +285,40 @@ final class V3Collector {
         counterfactual(tally, DECISIVE_SYNERGIES, "own synergies", duel.withoutSynergies().get(side),
                 resolution.winner());
         counterfactual(tally, DECISIVE_MAGIC, "own magic", duel.withoutMagic().get(side), resolution.winner());
+        if (setup.magic() != null) {
+            counterfactual(tally, MAGIC_DECISIVE + setup.magic().id(), "magic card", duel.withoutMagic().get(side),
+                    resolution.winner());
+        }
+    }
+
+    /**
+     * Whether the fighter's ability changed the duel, as the log shows it: a stat, power, stance or
+     * counter change, a transformation, an amplification or suppression it caused, a stance change its
+     * lock blocked, or an effect its protection negated. A shield or lock that met nothing does not count.
+     */
+    static boolean abilityActed(ResolutionV3 resolution, String abilityId, PlayerSide side) {
+        return resolution.steps().stream().anyMatch(step -> actingSources(step).stream()
+                .anyMatch(source -> source.id().equals(abilityId) && source.controller() == side));
+    }
+
+    private static List<SourceRef> actingSources(StepV3 step) {
+        return switch (step) {
+            case StepV3.StatModified s when s.before() != s.after() -> List.of(s.source());
+            case StepV3.PowerModified s when s.amount() != 0 -> List.of(s.source());
+            case StepV3.StatStolen s -> List.of(s.source());
+            case StepV3.StatsEqualized s -> List.of(s.source());
+            case StepV3.StatMultiplied s -> List.of(s.source());
+            case StepV3.StatConverted s -> List.of(s.source());
+            case StepV3.StatsSwapped s -> List.of(s.source());
+            case StepV3.StanceChanged s -> List.of(s.source());
+            case StepV3.CounterBonusCancelled s -> List.of(s.source());
+            case StepV3.CounterBonusChanged s -> List.of(s.source());
+            case StepV3.EffectNegated s -> List.of(s.protection());
+            case StepV3.StanceChangeBlocked s -> List.of(s.lock());
+            case StepV3.SourceAmplified s -> List.of(s.by());
+            case StepV3.SourceSuppressed s -> s.by();
+            default -> List.of();
+        };
     }
 
     /** Replayable counterfactuals count towards the decisive rate; the others are counted apart. */

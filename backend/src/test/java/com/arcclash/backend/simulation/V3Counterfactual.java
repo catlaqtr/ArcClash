@@ -2,6 +2,7 @@ package com.arcclash.backend.simulation;
 
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.random.RandomSource;
+import com.arcclash.backend.game.v3.content.CharacterCard;
 import com.arcclash.backend.game.v3.engine.DuelEngineV3;
 import com.arcclash.backend.game.v3.engine.DuelSetupV3;
 import com.arcclash.backend.game.v3.engine.ResolutionV3;
@@ -57,6 +58,28 @@ final class V3Counterfactual {
         List<SourceDefinition> keptSynergies = synergies ? List.of() : s.synergies();
         SideSetup reduced = new SideSetup(s.fighter(), s.stance(), synergies ? s.magic() : null, keptSynergies,
                 s.rosterFactions(), s.history(), s.wins());
+        return resolveWithout(engine, duel, real, side, reduced, removed);
+    }
+
+    /**
+     * The duel without the committed fighter's own ability (E5 wave reports): the same fighter, stats
+     * and stance with no ability. {@code null} if the fighter has none.
+     */
+    static Outcome withoutAbility(DuelEngineV3 engine, DuelSetupV3 duel, ResolutionV3 real, PlayerSide side) {
+        SideSetup s = duel.side(side);
+        CharacterCard fighter = s.fighter();
+        if (fighter.ability() == null) {
+            return null;
+        }
+        CharacterCard plain = new CharacterCard(fighter.id(), fighter.name(), fighter.faction(), fighter.stats(),
+                fighter.strength(), null);
+        SideSetup reduced = new SideSetup(plain, s.stance(), s.magic(), s.synergies(), s.rosterFactions(), s.history(),
+                s.wins());
+        return resolveWithout(engine, duel, real, side, reduced, Set.of(fighter.id()));
+    }
+
+    private static Outcome resolveWithout(DuelEngineV3 engine, DuelSetupV3 duel, ResolutionV3 real, PlayerSide side,
+                                          SideSetup reduced, Set<String> removed) {
         DuelSetupV3 counterfactual = side == PlayerSide.PLAYER_ONE
                 ? new DuelSetupV3(duel.counterBonus(), duel.event(), reduced, duel.playerTwo(), duel.duelNumber(),
                 duel.priorityHolder())
