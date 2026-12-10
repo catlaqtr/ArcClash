@@ -332,6 +332,8 @@
 
 .developmentField {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 0.25rem;
   font-size: 0.8rem;
   color: var(--mist-300);
@@ -345,6 +347,9 @@
   background: rgb(8 6 16 / 0.85);
   color: #fff;
   font: inherit;
+  /* A long option label must not widen the page on a phone. */
+  max-width: 100%;
+  min-width: 0;
 }
 
 .developmentNote {
