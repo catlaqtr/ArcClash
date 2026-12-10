@@ -1,0 +1,39 @@
+{
+  "label": "E5 Wave 1 (provisional proposal)",
+  "description": "The proposed Wave 1 content of Ninja, Pirate, Knight and Mage: 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs and chains. Provisional values for local playtesting; not approved, not balanced.",
+  "deck": {
+    "characterIds": [
+      "ninja_shadow_blade",
+      "ninja_silent_fang",
+      "ninja_ember_step",
+      "ninja_twin_kunai",
+      "ninja_smoke_dancer",
+      "ninja_jade_viper",
+      "pirate_storm_captain",
+      "pirate_tide_raider",
+      "pirate_blackwake",
+      "pirate_gold_tooth",
+      "pirate_mutineer",
+      "knight_iron_guard",
+      "knight_sun_lancer",
+      "knight_dawn_sentinel",
+      "knight_bastion_warden",
+      "knight_gate_breaker",
+      "mage_flame_weaver",
+      "mage_star_sage",
+      "mage_storm_caller",
+      "mage_null_weaver",
+      "mage_mirror_mage"
+    ],
+    "magicIds": [
+      "ninja-assassins-mark",
+      "pirate-plunder",
+      "knight-aegis",
+      "mage-arcane-surge",
+      "flame-blade",
+      "iron-fortress",
+      "armor-shatter",
+      "spell-shield"
+    ]
+  }
+}

@@ -29,8 +29,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <pre>
  * ./mvnw test -Dtest=Wave1Simulation -Dsimulation.wave1.seeds=2000 -Djacoco.skip=true
- *     [-Dsimulation.masterSeed=20261209]
+ *     [-Dsimulation.masterSeed=20261209] [-Dsimulation.wave1.base=baseline]
+ *     [-Dsimulation.wave1.experiments=R1;T3;SF;T3+SF]
  * </pre>
+ *
+ * <p>{@code simulation.wave1.base=baseline} runs the frozen first proposal
+ * ({@code src/test/resources/content/wave1-baseline-1}) instead of the current pack.
+ * {@code simulation.wave1.experiments} runs the base and the named {@link Wave1Variants} on identical
+ * seeds, strategies and decks and writes {@code target/simulation/wave1/experiments/comparison.md}.
  *
  * <p>Each seat world gets one deck archetype from its own deck stream: the pack's {@code ready} deck,
  * a partnership {@code duo} (Ninja–Pirate or Knight–Mage, 11 + 10), a non-partner {@code pair-duo}, a
@@ -49,12 +55,27 @@ class Wave1Simulation {
     static final List<String> UNIVERSAL = List.of("flame-blade", "iron-fortress", "lightning-dash", "mirror-curse",
             "weakening-curse", "armor-shatter", "time-snare", "spell-shield");
 
+    /** The frozen first Wave 1 proposal (content hash {@link #BASELINE_HASH}), for comparisons. */
+    static final String BASELINE = "/content/wave1-baseline-1/";
+    static final String PACK = "/content/development/dev-e5-wave1/";
+    static final String BASELINE_HASH = "4ea886fb9fbfd8da7354509538c87e626fca85ea1e63412777d9aea8ced7b9e8";
+
     static DevelopmentPack pack() throws IOException {
-        return DevelopmentPack.read(resource("ruleset.json"), resource("pack.json"));
+        return read(PACK, List.of());
     }
 
-    private static String resource(String name) throws IOException {
-        try (InputStream in = Wave1Simulation.class.getResourceAsStream("/content/development/dev-e5-wave1/" + name)) {
+    /** The pack at {@code base} with the named {@link Wave1Variants} applied (none: the pack as stored). */
+    static DevelopmentPack read(String base, List<String> variants) throws IOException {
+        String ruleset = resource(base + "ruleset.json");
+        return DevelopmentPack.read(variants.isEmpty() ? ruleset : Wave1Variants.apply(ruleset, variants),
+                resource(base + "pack.json"));
+    }
+
+    private static String resource(String path) throws IOException {
+        try (InputStream in = Wave1Simulation.class.getResourceAsStream(path)) {
+            if (in == null) {
+                throw new IOException("missing resource " + path);
+            }
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
@@ -146,16 +167,60 @@ class Wave1Simulation {
     void runWaveOne() throws Exception {
         long seeds = Long.parseLong(System.getProperty("simulation.wave1.seeds"));
         long masterSeed = Long.parseLong(System.getProperty("simulation.masterSeed", String.valueOf(DEFAULT_MASTER_SEED)));
-        DevelopmentPack pack = pack();
-        DeckPlan decks = decks(pack);
-        Config config = new Config("E5 Wave 1 proposal (dev-e5-wave1)", pack.ruleset(), masterSeed, seeds,
-                V3SimulationRunner.allPairings(V3Strategies.ALL), decks, DISCLAIMER);
-
-        Map<Pairing, Metrics> results = V3SimulationRunner.run(config, true, System.out::println);
+        String base = "baseline".equals(System.getProperty("simulation.wave1.base", "pack")) ? BASELINE : PACK;
+        String experiments = System.getProperty("simulation.wave1.experiments", "");
+        if (!experiments.isBlank()) {
+            runExperiments(base, experiments, seeds, masterSeed);
+            return;
+        }
+        DevelopmentPack pack = read(base, List.of());
+        Map<Pairing, Metrics> results = run(pack, decks(pack), "E5 Wave 1 proposal (" + pack.id() + ")", seeds,
+                masterSeed);
         Path output = Path.of("target", "simulation", "wave1");
-        new V3SimulationReport(config, results).write(output);
+        new V3SimulationReport(config(pack, decks(pack), "E5 Wave 1 proposal (" + pack.id() + ")", seeds, masterSeed),
+                results).write(output);
         System.out.println("Report written to " + output.toAbsolutePath().resolve("report.md"));
+    }
 
+    /**
+     * Runs the base and each experiment ({@code ;}-separated, variants joined by {@code +}, for example
+     * {@code R1;T3;SF;T3+SF}) with the same master seed, strategies and decks (built from the base, so
+     * every run draws the same decks), and writes one report per run and {@code comparison.md}.
+     */
+    private static void runExperiments(String base, String experiments, long seeds, long masterSeed) throws Exception {
+        DevelopmentPack basePack = read(base, List.of());
+        DeckPlan decks = decks(basePack);
+        Map<String, Map<Pairing, Metrics>> runs = new java.util.LinkedHashMap<>();
+        Map<String, DevelopmentPack> packs = new java.util.LinkedHashMap<>();
+        List<String> names = new ArrayList<>();
+        names.add("base");
+        names.addAll(java.util.Arrays.stream(experiments.split(";")).map(String::trim).filter(n -> !n.isEmpty()).toList());
+        Path root = Path.of("target", "simulation", "wave1", "experiments");
+        for (String name : names) {
+            List<String> variants = name.equals("base") ? List.of() : List.of(name.split("[+]"));
+            DevelopmentPack pack = read(base, variants);
+            assertThat(pack.report().errors()).as(name).isEmpty();
+            String label = "Wave 1 experiment " + name + " (" + pack.contentHash().substring(0, 12) + ")";
+            Map<Pairing, Metrics> results = run(pack, decks, label, seeds, masterSeed);
+            new V3SimulationReport(config(pack, decks, label, seeds, masterSeed), results).write(root.resolve(name));
+            runs.put(name, results);
+            packs.put(name, pack);
+        }
+        java.nio.file.Files.writeString(root.resolve("comparison.md"),
+                Wave1Comparison.markdown(base, masterSeed, seeds, packs, runs), StandardCharsets.UTF_8);
+        System.out.println("Comparison written to " + root.toAbsolutePath().resolve("comparison.md"));
+    }
+
+    private static Config config(DevelopmentPack pack, DeckPlan decks, String label, long seeds, long masterSeed) {
+        return new Config(label, pack.ruleset(), masterSeed, seeds, V3SimulationRunner.allPairings(V3Strategies.ALL),
+                decks, DISCLAIMER);
+    }
+
+    private static Map<Pairing, Metrics> run(DevelopmentPack pack, DeckPlan decks, String label, long seeds,
+                                             long masterSeed) {
+        Map<Pairing, Metrics> results = V3SimulationRunner.run(config(pack, decks, label, seeds, masterSeed), true,
+                System.out::println);
         results.values().forEach(metrics -> assertThat(metrics.clusters).isEqualTo(seeds));
+        return results;
     }
 }
