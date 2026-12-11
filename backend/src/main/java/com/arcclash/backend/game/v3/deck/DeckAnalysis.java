@@ -68,7 +68,8 @@ public final class DeckAnalysis {
     }
 
     /** A faction tier some roster from this deck reaches ({@code deckCount}: the faction's characters in the deck). */
-    public record PotentialTier(String synergyId, String faction, String tier, int minimumCount, int deckCount) {
+    public record PotentialTier(String synergyId, String faction, String tier, int minimumCount, int maximumCount,
+                                int deckCount) {
     }
 
     /** One side of a partnership some roster from this deck reaches. */
@@ -239,7 +240,7 @@ public final class DeckAnalysis {
         for (ShapedSynergy synergy : catalog.synergies()) {
             if (synergy.shape() instanceof SynergyShape.FactionTier t && reachable.rosterIds().contains(synergy.id())) {
                 tiers.add(new PotentialTier(synergy.id(), t.faction(), t.tier().name(), t.tier().minimumCount(),
-                        counts.getOrDefault(t.faction(), 0)));
+                        t.tier().maximumCount(), counts.getOrDefault(t.faction(), 0)));
             }
         }
         tiers.sort(Comparator.comparing(PotentialTier::faction).thenComparing(PotentialTier::tier));

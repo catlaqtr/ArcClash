@@ -157,7 +157,7 @@ class ApiExceptionHandlerTest {
     @Test
     void creationReturnsTheTokenOnceWithLocationAndNoStore() throws Exception {
         UUID id = UUID.randomUUID();
-        when(creation.create(MatchMode.QUICK_DUEL, null, null))
+        when(creation.create(MatchMode.QUICK_DUEL, null, null, null))
                 .thenReturn(new CreatedMatch(id, PlayerSide.PLAYER_ONE, "x".repeat(43), false));
 
         mockMvc.perform(post("/api/matches").contentType(MediaType.APPLICATION_JSON).content("{\"mode\":\"QUICK_DUEL\"}"))
@@ -173,7 +173,7 @@ class ApiExceptionHandlerTest {
     void permittedCreationReplayIsOkAndPassesTheIdempotencyKey() throws Exception {
         UUID id = UUID.randomUUID();
         String key = "k".repeat(40);
-        when(creation.create(MatchMode.QUICK_DUEL, null, key))
+        when(creation.create(MatchMode.QUICK_DUEL, null, null, key))
                 .thenReturn(new CreatedMatch(id, PlayerSide.PLAYER_ONE, "y".repeat(43), true));
 
         mockMvc.perform(post("/api/matches").header(MatchController.IDEMPOTENCY_KEY, key)
