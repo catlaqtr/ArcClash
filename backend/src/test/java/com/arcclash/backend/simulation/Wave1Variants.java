@@ -173,8 +173,15 @@ final class Wave1Variants {
             ability(r, "knight_vow_keeper", "{\"kind\":\"SHIELD\",\"charges\":1}", stat(D, 3));
             ability(r, "pirate_powder_monkey", stat(D, -3).replace("\"SELF\"", "\"OPPONENT\""));
         });
-        // The held candidates of 2026-12-10 on top of iteration 1, as one experimental pack.
-        ALL.put("HC", r -> List.of("I1", "VOb", "R5c", "R8").forEach(name -> ALL.get(name).accept(r)));
+        // The held candidates of 2026-12-10 on top of iteration 1, as one experimental pack: Void Oracle
+        // 5/7/5 reclassified STRONG (the owner's requested version, its double negation unchanged).
+        ALL.put("HC", r -> List.of("I1", "VOd", "R5c", "R8").forEach(name -> ALL.get(name).accept(r)));
+        // The first held-candidates pack, with Void Oracle 5/7/4 EXCEPTIONAL, kept for comparison.
+        ALL.put("HCb", r -> List.of("I1", "VOb", "R5c", "R8").forEach(name -> ALL.get(name).accept(r)));
+        // GG — the owner's naming correction (2026-12-10): Gold Tooth's ability is "Gilded Grab", so it
+        // no longer shares its name with the Pirate magic card Plunder. Name only; nothing else changes.
+        ALL.put("GG", r -> ((ObjectNode) find(r, "characters", "pirate_gold_tooth").get("ability"))
+                .put("name", "Gilded Grab"));
     }
 
     private Wave1Variants() {

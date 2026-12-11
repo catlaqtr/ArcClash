@@ -123,7 +123,7 @@ When the opponent brings a strong ability and magic, is the double negation wort
 | `dev-e5-wave1` | player two | 24 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
 | `dev-e5-wave1-r3b` | player two | 24 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
 | `dev-e5-wave1-r3c` | player two | 24 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
-| `dev-e5-wave1-held` | player one (tie: higher SPD) | 26 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
+| `dev-e5-wave1-held` | player one | 27 – 26 | Mage Circle II, Warded Arcanum (Mage) | Knight Guard II, Warded Arcanum (Knight) | Lion's Oath (ability) suppressed by Void Sight (ability); Iron Fortress (magic) suppressed by Void Sight (ability) |
 
 ### N2. Void Oracle with nothing to negate
 
@@ -139,7 +139,7 @@ How much does Void Oracle lose when the opponent commits no magic and its abilit
 | `dev-e5-wave1` | player two | 28 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
 | `dev-e5-wave1-r3b` | player two | 28 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
 | `dev-e5-wave1-r3c` | player two | 28 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
-| `dev-e5-wave1-held` | player two | 30 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
+| `dev-e5-wave1-held` | player two (tie: higher SPD) | 31 – 31 | Mage Circle II, Warded Arcanum (Mage) | Mage Circle II, Warded Arcanum (Mage) | Studied Casting (ability) suppressed by Void Sight (ability); P1 counter +4 |
 
 ### N3. Hex Binder against Lionheart
 
@@ -258,10 +258,10 @@ Does Plunder at 2 still feel like a strong Pirate card?
 | Pack | Winner | Power (P1 – P2) | P1 synergies | P2 synergies | Key steps |
 |---|---|---|---|---|---|
 | `dev-e5-wave1-baseline-1` | player one | 38 – 20 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 3 ATTACK |
-| `dev-e5-wave1` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
-| `dev-e5-wave1-r3b` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
-| `dev-e5-wave1-r3c` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
-| `dev-e5-wave1-held` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Plunder (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
+| `dev-e5-wave1` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Gilded Grab (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
+| `dev-e5-wave1-r3b` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Gilded Grab (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
+| `dev-e5-wave1-r3c` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Gilded Grab (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
+| `dev-e5-wave1-held` | player one | 36 – 22 | Pirate Crew II, Raiders' Accord (Pirate) | Mage Circle II, Warded Arcanum (Mage) | Gilded Grab (ability) steals 2 ATTACK; Plunder (magic) steals 2 ATTACK |
 
 ### P2. Plunder into Aegis
 
@@ -274,10 +274,10 @@ Is Aegis a fair answer to theft?
 | Pack | Winner | Power (P1 – P2) | P1 synergies | P2 synergies | Key steps |
 |---|---|---|---|---|---|
 | `dev-e5-wave1-baseline-1` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
-| `dev-e5-wave1` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
-| `dev-e5-wave1-r3b` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
-| `dev-e5-wave1-r3c` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
-| `dev-e5-wave1-held` | player one | 32 – 28 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Plunder (ability) negated by Aegis (magic); Plunder (magic) steals 2 ATTACK |
+| `dev-e5-wave1` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Gilded Grab (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
+| `dev-e5-wave1-r3b` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Gilded Grab (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
+| `dev-e5-wave1-r3c` | player two | 28 – 31 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Gilded Grab (ability) negated by Aegis (magic); Plunder (magic) negated by Aegis (magic) |
+| `dev-e5-wave1-held` | player one | 32 – 28 | Pirate Crew II, Raiders' Accord (Pirate) | Knight Guard II, Warded Arcanum (Knight) | Gilded Grab (ability) negated by Aegis (magic); Plunder (magic) steals 2 ATTACK |
 
 ## Protection magic
 

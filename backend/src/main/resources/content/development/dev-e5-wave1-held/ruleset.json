@@ -575,7 +575,7 @@
     },
     "strength" : "STRONG",
     "ability" : {
-      "name" : "Plunder",
+      "name" : "Gilded Grab",
       "tags" : [ "stat-manipulation" ],
       "clauses" : [ {
         "effects" : [ {
@@ -1517,9 +1517,9 @@
     "stats" : {
       "attack" : 5,
       "defense" : 7,
-      "speed" : 4
+      "speed" : 5
     },
-    "strength" : "EXCEPTIONAL",
+    "strength" : "STRONG",
     "ability" : {
       "name" : "Void Sight",
       "tags" : [ "magic-negation" ],

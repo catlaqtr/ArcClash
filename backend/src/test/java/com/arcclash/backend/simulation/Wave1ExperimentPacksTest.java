@@ -34,16 +34,16 @@ class Wave1ExperimentPacksTest {
                     "The first Wave 1 proposal exactly as reviewed, before balance iteration 1.", List.of()),
             new ExperimentPack("dev-e5-wave1-r3b", "E5 Wave 1, R3 experiment B (tier III reshaped)",
                     "Balance iteration 1 plus T3b: each tier III keeps one point over tier II, moved off the"
-                            + " faction's main attacking stat.", List.of("I1", "T3b")),
+                            + " faction's main attacking stat.", List.of("I1", "T3b", "GG")),
             new ExperimentPack("dev-e5-wave1-r3c", "E5 Wave 1, R3 experiment C (tier III reshaped, cross pairs +1)",
                     "Balance iteration 1 plus T3b and CP: cross-faction pairs one point higher; partnerships"
                             + " unchanged; three cross chains one point higher only to stay above their pairs.",
-                    List.of("I1", "T3b", "CP")),
+                    List.of("I1", "T3b", "CP", "GG")),
             new ExperimentPack("dev-e5-wave1-held", "E5 Wave 1, held candidates (Void Oracle, R5b, R8)",
-                    "Balance iteration 1 plus the held candidates: Void Oracle 5/7/4 (its double negation"
-                            + " unchanged, still EXCEPTIONAL), R5b without its Kage Master change (Flame Weaver,"
+                    "Balance iteration 1 plus the held candidates: Void Oracle 5/7/5 reclassified STRONG (its"
+                            + " double negation unchanged), R5b without its Kage Master change (Flame Weaver,"
                             + " Vow Keeper, Powder Monkey) and R8 (Aegis one charge and DEF +2).",
-                    List.of("HC")));
+                    List.of("HC", "GG")));
 
     @Test
     void theComparisonPacksMatchTheBaselineWithTheirVariants() throws IOException {

@@ -22,7 +22,7 @@ class Wave1BaselineTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     /** The variants the owner asked to compare, which must keep tier III above tier II. */
     private static final List<List<String>> LADDER_VARIANTS = List.of(List.of(), List.of("I1"),
-            List.of("I1", "T3b"), List.of("I1", "CP"), List.of("I1", "T3b", "CP"), List.of("HC"));
+            List.of("I1", "T3b"), List.of("I1", "CP"), List.of("I1", "T3b", "CP"), List.of("HC"), List.of("HCb"), List.of("I1", "GG"));
 
     @Test
     void theBaselineIsFrozenByItsContentHash() throws IOException {
@@ -34,7 +34,7 @@ class Wave1BaselineTest {
     @Test
     void theDevelopmentPackIsTheBaselineWithTheApprovedFirstIteration() throws IOException {
         DevelopmentPack pack = Wave1Simulation.read(Wave1Simulation.PACK, List.of());
-        DevelopmentPack expected = Wave1Simulation.read(Wave1Simulation.BASELINE, List.of("I1"));
+        DevelopmentPack expected = Wave1Simulation.read(Wave1Simulation.BASELINE, List.of("I1", "GG"));
         assertThat(pack.contentHash()).isEqualTo(expected.contentHash());
         assertThat(pack.deck()).isEqualTo(expected.deck());
     }
@@ -83,7 +83,11 @@ class Wave1BaselineTest {
         DevelopmentPack held = Wave1Simulation.read(Wave1Simulation.BASELINE, List.of("HC"));
         assertThat(card(held, "ninja_kage_master")).isEqualTo(card(current, "ninja_kage_master"));
         assertThat(card(held, "mage_void_oracle").ability()).isEqualTo(card(current, "mage_void_oracle").ability());
-        assertThat(card(held, "mage_void_oracle").strength()).isEqualTo(card(current, "mage_void_oracle").strength());
+        // The owner's requested version: 5 / 7 / 5, reclassified STRONG.
+        assertThat(card(held, "mage_void_oracle").strength().name()).isEqualTo("STRONG");
+        assertThat(card(held, "mage_void_oracle").stats().getAttack()).isEqualTo(5);
+        assertThat(card(held, "mage_void_oracle").stats().getDefense()).isEqualTo(7);
+        assertThat(card(held, "mage_void_oracle").stats().getSpeed()).isEqualTo(5);
     }
 
     private static CharacterCard card(DevelopmentPack pack, String id) {
