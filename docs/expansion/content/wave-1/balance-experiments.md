@@ -7,38 +7,44 @@
 
 ## Part 3: the held candidates as one experimental pack (2026-12-10)
 
-Variant A (`I1`) stays the current balance. The held candidates are playable together as
-`dev-e5-wave1-held`, generated from the baseline with variant `HC` = `I1` + `VOb` + `R5c` + `R8`:
+Variant A (`I1`, with the name-only correction `GG`: Gold Tooth's ability is Gilded Grab) is the
+approved Wave 1 development content. The held candidates are playable together as
+`dev-e5-wave1-held`, generated from the baseline with variant `HC` = `I1` + `VOd` + `R5c` + `R8`
+(plus `GG`):
 
-- **Void Oracle 5 / 7 / 4** (VOb): its double negation and its EXCEPTIONAL class unchanged; the best
-  probe inside the band. VOd (5/7/5, reclassified STRONG) stays a simulation variant because it
-  changes the class.
+- **Void Oracle 5 / 7 / 5, reclassified STRONG** (VOd), the owner's requested version; its double
+  negation unchanged (`Wave1BaselineTest` checks the ability and the 5/7/5 STRONG line). The first
+  held pack used 5 / 7 / 4 EXCEPTIONAL (VOb); it is kept for comparison as variant `HCb`.
 - **R5c** = R5b without its Kage Master change: Flame Weaver amplify 2 + ATK +1; Vow Keeper 5/7/4,
   one shield charge + DEF +3; Powder Monkey opposing DEF −3 only. The owner keeps Kage Master
   unchanged until a better proposal exists, and `Wave1BaselineTest` checks it.
 - **R8**: Aegis one shield charge + DEF +2.
 
 Same seeds, decks and strategies as parts 1 and 2 (2,000 seeds, 36,000 sets; full table:
-[simulation/held-candidates-comparison-2000-seeds.md](simulation/held-candidates-comparison-2000-seeds.md)):
+[simulation/held-candidates-comparison-2000-seeds.md](simulation/held-candidates-comparison-2000-seeds.md)).
+The rename `GG` changes no outcome, so the runs measure the variants without it.
 
-| Measure (pooled) | Baseline | A | Held candidates |
-|---|---|---|---|
-| Faction spread | 11.4 pts | 8.9 | 8.5 |
-| Faction spread, synergy self-play | 22.8 pts | 17.8 | 18.0 |
-| Mage duel win | 46.4 | 46.4 | 46.9 [46.4–47.3] |
-| EXCEPTIONAL cards | 39.2 | 40.2 | 41.3 [40.2–42.5] |
-| Void Oracle (n ≈ 1,600) | 22.7 | 22.9 [20.1–25.9] | 29.3 [26.3–32.5]; ability decisive 8.0 → 8.8 |
-| Flame Weaver | 34.3 | 35.2 | 42.7 [40.9–44.6] |
-| Vow Keeper (n ≈ 1,500) | 35.1 | 35.9 | 42.6 [39.2–46.1] |
-| Powder Monkey (n ≈ 1,850) | 31.2 | 31.2 | 37.1 [34.0–40.2] |
-| Kage Master (unchanged) | 34.0 | 34.7 | 34.6 |
-| Aegis decisive (n ≈ 1,640) | 8.8 | 10.3 | 15.1 [12.9–17.7] |
-| Characters outside 40–60% (informational) | 24 | 21 | 19 |
+| Measure (pooled) | Baseline | A | Held candidates (`HC`, Void Oracle 5/7/5 STRONG) | First held pack (`HCb`, 5/7/4 EXCEPTIONAL) |
+|---|---|---|---|---|
+| Faction spread | 11.4 pts | 8.9 | 8.3 | 8.5 |
+| Faction spread, synergy self-play | 22.8 pts | 17.8 | 18.0 | 18.0 |
+| Mage duel win | 46.4 | 46.4 | 47.0 [46.6–47.5] | 46.9 [46.4–47.3] |
+| EXCEPTIONAL cards | 39.2 | 40.2 | 42.9 [41.7–44.2] (Void Oracle no longer counted) | 41.3 [40.2–42.5] |
+| STRONG cards | 45.4 | 46.1 | 45.7 [45.0–46.5] | 46.3 |
+| Void Oracle (n ≈ 1,600–1,700) | 22.7 | 22.9 [20.1–25.9] | **37.0 [33.8–40.2]**; ability decisive 11.4 [9.5–13.8] | 29.3 [26.3–32.5]; decisive 8.8 |
+| Flame Weaver | 34.3 | 35.2 | 42.7 [40.9–44.6] | 42.7 |
+| Vow Keeper (n ≈ 1,500) | 35.1 | 35.9 | 41.8 [38.3–45.3] | 42.6 |
+| Powder Monkey (n ≈ 1,850) | 31.2 | 31.2 | 37.2 [34.1–40.3] | 37.1 |
+| Kage Master (unchanged) | 34.0 | 34.7 | 34.5 | 34.6 |
+| Aegis decisive (n ≈ 1,640) | 8.8 | 10.3 | 15.2 [12.9–17.7] | 15.1 |
+| Five-of-one rosters, set win (synergy) | 74.2 | 75.2 | 75.5 | 75.3 |
+| 2+2+1 rosters (n ≈ 670) | 26.3 | 25.5 | 24.9 | 25.2 |
+| Characters outside 40–60% (informational) | 24 | 21 | 20 | 19 |
 
-The held changes lift their own cards by 6–8 points and leave the factions and roster profiles where
-A put them (five-of-one 75.3%, 2+2+1 25.2%). In the Duel Lab, Aegis with one charge now stops only
-one of two Plunders (scenario P2 flips to the Pirate), and Void Oracle ties Lionheart in N1 and wins
-on SPD. They stay experimental until targeted playtesting.
+The held changes lift their own cards by 6–14 points and leave the factions and roster profiles where
+A put them. At 5/7/5 Void Oracle gains 14 points over A, twice the 5/7/4 gain. In the Duel Lab, Aegis
+with one charge now stops Gilded Grab but not Plunder (scenario P2 flips to the Pirate), and Void
+Oracle beats Lionheart 27–26 in N1. They stay experimental until targeted playtesting.
 
 ## Part 2: balance iteration 1 and the R3 investigation (2026-12-10)
 

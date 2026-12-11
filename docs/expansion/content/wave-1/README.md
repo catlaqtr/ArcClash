@@ -1,13 +1,15 @@
-# E5 Content Wave 1 — proposal (Ninja, Pirate, Knight, Mage)
+# E5 Content Wave 1 (Ninja, Pirate, Knight, Mage)
 
-> **Provisional proposal, awaiting the owner's review of the complete wave.** Every character,
-> ability, stat, magic card, synergy and value here is PROVISIONAL (roadmap E5, specification 19).
-> It exists only as the local development pack `dev-e5-wave1`. Nothing is published, `expansion-1`
-> does not exist yet, and `prototype-2` stays the default for new matches.
+> **Approved development content (owner, 2026-12-10).** The owner approved Wave 1 (variant A: the
+> first proposal with balance iteration 1 and the Gilded Grab rename) as development content. Every
+> value remains subject to comprehensive balancing after the remaining factions and the advanced CPU
+> strategies (roadmap E5, E10). It exists only as the local development pack `dev-e5-wave1`: nothing is
+> published, `expansion-1` does not exist yet, and `prototype-2` stays the default for new matches.
 
 ## Balance iteration 1 (approved 2026-12-10)
 
-`dev-e5-wave1` is the first proposal with the owner's first balance iteration, and nothing else:
+`dev-e5-wave1` is the first proposal with the owner's first balance iteration and one naming
+correction, and nothing else:
 
 | Card | First proposal | Iteration 1 |
 |---|---|---|
@@ -18,14 +20,15 @@
 | Cutlass Brawler | 9 / 7 / 6 | 8 / 7 / 6 |
 | Arcane Scholar | 8 / 7 / 7 | 8 / 6 / 7 |
 | Plunder (Pirate magic) | steals up to 3 ATK | steals up to 2 ATK |
+| Gold Tooth's ability | named Plunder, like the Pirate magic card | named **Gilded Grab** (name only: id, effect and values unchanged; variant `GG`) |
 
 The first proposal is frozen as `wave1-baseline-1` (`backend/src/test/resources/content/wave1-baseline-1/`,
 content hash `4ea886fb9fbf…` pinned by `Wave1BaselineTest`), and `Wave1BaselineTest` checks that
-`dev-e5-wave1` equals the baseline with exactly these changes (variant `I1`). The R3 experiments B
+`dev-e5-wave1` equals the baseline with exactly these changes (variants `I1` and `GG`). The R3 experiments B
 and C, the frozen baseline and the comparison results are in [balance experiments](balance-experiments.md);
 the baseline and both experiments are also playable as the comparison packs `dev-e5-wave1-baseline-1`,
 `dev-e5-wave1-r3b` and `dev-e5-wave1-r3c` (experimental, not proposals), and the held candidates
-(Void Oracle 5/7/4, R5b without its Kage Master change, R8) as `dev-e5-wave1-held`.
+(Void Oracle 5/7/5 reclassified STRONG, R5b without its Kage Master change, R8) as `dev-e5-wave1-held`.
 
 The [final content review](final-review.md) checks the pack against the specification and lists the
 remaining balance concerns for later milestones.

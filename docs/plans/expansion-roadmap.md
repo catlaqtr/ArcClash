@@ -110,10 +110,11 @@ frontend.
 
 ### E5 — Expanded content collection · XL, in waves
 
-**Status:** wave 1 **proposed** on 2026-12-09 (branch `feature/e5-content-wave-1`, awaiting the
-owner's review of the complete wave): development pack `dev-e5-wave1` with balance iteration 1
-(approved 2026-12-10), design sheets, catalog, simulation findings, final content review and
-playtesting guide in `docs/expansion/content/wave-1/`. Waves 2–4 not started.
+**Status:** wave 1 **approved as development content** on 2026-12-10 (proposed 2026-12-09, branch
+`feature/e5-content-wave-1`): development pack `dev-e5-wave1` with balance iteration 1 and the Gilded
+Grab rename, design sheets, catalog, simulation findings, final content review and playtesting guide
+in `docs/expansion/content/wave-1/`. Its values remain subject to comprehensive balancing after the
+remaining factions and advanced CPU strategies (E10); nothing is published. Waves 2–4 not started.
 
 | Wave | Content |
 |---|---|

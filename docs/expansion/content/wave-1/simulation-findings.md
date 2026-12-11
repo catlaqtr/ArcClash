@@ -1,6 +1,6 @@
-# Wave 1 simulation findings (proposal)
+# Wave 1 simulation findings
 
-> **Provisional proposal, not approved.** Bots played these sets. Their numbers point at cards and
+> **Measured on the first proposal; Wave 1 is now approved development content (2026-12-10).** Bots played these sets. Their numbers point at cards and
 > combinations for **human playtesting**; they are not balance decisions, and no content was changed
 > because of them (CLAUDE.md). The recommendations below wait for the owner's decision.
 
@@ -15,7 +15,7 @@ the measurements.
 | R1 | R1b approved | applied: Stone Wall 4/10/5 MODERATE, Iron Charger 7/8/6, Shield Maiden 6/8/7, Unbroken Line DEF +3 without the shield |
 | R2 | R2b approved; Night Hawk unchanged | applied: Cutlass Brawler 8/7/6, Arcane Scholar 8/6/7 |
 | R3 | investigate separately | experiments B (`T3b`) and C (`T3b+CP`), playable as `dev-e5-wave1-r3b` and `-r3c`; not applied |
-| R4 | held; keep Void Oracle's double negation | stat-budget probes measured (VOa–VOd); Void Oracle 5/7/4 playable in `dev-e5-wave1-held`; not applied |
+| R4 | held; keep Void Oracle's double negation | stat-budget probes measured (VOa–VOd); Void Oracle 5/7/5 STRONG playable in `dev-e5-wave1-held` (the owner's requested version; 5/7/4 kept as variant `HCb` for comparison); not applied |
 | R5 | R5b held as a playtest candidate; Kage Master unchanged until a better proposal exists | R5b without its Kage Master change (variant `R5c`) playable in `dev-e5-wave1-held`; not applied |
 | R6 | Plunder approved; Rally Banner unchanged | applied: Plunder steals up to 2 ATK |
 | R7 | rejected for now; Ninja identity and Speed stance mechanics kept | — |

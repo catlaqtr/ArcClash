@@ -70,6 +70,12 @@ defeats or consecutive attacks use the battle history as **activation conditions
 the fighter being played (section 6.3); they never create persistent ability effects between duels
 (Q-3).
 
+**Content wave approvals (Q-26):**
+
+| Wave | Decision | Date | State |
+|---|---|---|---|
+| 1 (Ninja, Pirate, Knight, Mage) | approved as development content (`dev-e5-wave1`: the first proposal with balance iteration 1 and Gold Tooth's ability renamed Gilded Grab), subject to future comprehensive balancing after the remaining factions and advanced CPU strategies; not published, `expansion-1` not created (`docs/expansion/content/wave-1/`) | 2026-12-10 | **approved** (development content) |
+
 ### 0.2 Working agreement (owner, 2026-12-06)
 
 Claude decides on its own, and reports: routine implementation details, data formats, validation
