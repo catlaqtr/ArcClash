@@ -66,3 +66,43 @@ Not in scope (owner): rebalancing Wave 1, Wave 2, advanced CPU (E7), Championshi
   snapshot fixtures untouched; `prototype-2` stays the default.
 - Collection rendering measured with 180 cards on a phone-sized viewport.
 - `./mvnw verify`, the frontend checks and both Playwright projects pass.
+
+## 5. Result (2026-12-10, branch `feature/e6-deck-builder`, local commits, not pushed)
+
+**Backend.**
+- `GET /api/decks/collection/{ruleset}`, `POST /api/decks/validation` and `POST /api/decks/analysis`
+  (`deck/`), offered for development packs only and 404 elsewhere; nothing is stored.
+- `game.v3.deck.DeckAnalysis` (pure): composition, stat averages and distributions, ability
+  categories, and potential tiers (with their exact draft ranges), partnerships, pairs and chains
+  found by enumerating every roster composition the deck can supply through the real
+  `SynergyEngine`; magic compatibility with the offered chance. Cross-checked by brute force over
+  card subsets for 40 random decks.
+- Match creation takes an optional `deck` with a development pack: validated with
+  `ContentValidator.validateDeck` (422 `deck-size`, `duplicate-card`, `unknown-card`; 422
+  `custom-deck-unsupported` without a pack), pinned as the human's deck snapshot, the CPU keeping
+  the ready-made deck; part of the idempotent body. No migration; prototype matches, golden files
+  and snapshot fixtures untouched; `prototype-2` stays the default.
+
+**Frontend.**
+- `/decks` (saved decks: new, copy of the ready-made deck, import from file or pasted code,
+  duplicate, export as a file or a copied code, delete with confirmation), `/decks/{id}` (the
+  builder: collection, deck and analysis side by side, tabs on a phone; saved as you edit) and
+  `/collection`; a **Decks** navigation entry; in the menu's development section, **Your deck**
+  (ready-made or a valid saved deck; drafts listed but not selectable) and a **Deck builder** link.
+- Filters and sorting run in the browser; every rule, finding and analysis comes from the server.
+  Findings are phrased from their code and path with card names; unknown codes show the server text.
+- Storage (`arcclash.v1.decks`, version 1) and the export format (`arcclash-deck` v1) as D9 and D10;
+  "Forget all matches" keeps decks.
+- The deck screens are a lazily loaded chunk (43 kB), and the build splits the libraries into
+  `react` and `vendor` chunks, so no chunk reaches Vite's 500 kB warning (the app chunk was 495 kB
+  before E6).
+
+**Verification.** `./mvnw verify`: 785 tests, 0 failures (coverage 96.5% / 89.2%). Frontend:
+format, lint, typecheck, 242 unit and component tests, build; Playwright: 12 preview and 27
+full-stack tests (4 new in `e2e/decks.spec.ts`). Search, clear and sort over a 180-character
+collection on a 390 × 844 viewport: about 0.5 s against the dev server.
+
+**Limitations.** Decks live in one browser until accounts and server decks (E12); custom decks
+only for development packs; the CPU always plays the pack's ready-made deck (E7 brings CPU decks);
+the analysis lists what is reachable, not how likely it is in a draft.
+

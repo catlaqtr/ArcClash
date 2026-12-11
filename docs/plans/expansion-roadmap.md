@@ -3,8 +3,9 @@
 **Version:** 1.0, **approved by the owner on 2026-12-06** (drafts 0.1–0.3: 2026-12-05/06); all 26
 owner decisions and the partnership map incorporated (specification v1.0, section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
-**Status:** E0, E1 and E2 done (E2 merged into `main` on 2026-12-07, PR #11); E3 done on a local branch
-(2026-12-07, awaiting the owner's review). Every later milestone is
+**Status:** E0–E4 done and merged; E5 wave 1 approved as development content and merged into
+`main` on 2026-12-10 (PR #14); E6 implemented on the local branch `feature/e6-deck-builder`
+(2026-12-10, awaiting the owner's review, not pushed). Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -114,7 +115,8 @@ frontend.
 `feature/e5-content-wave-1`): development pack `dev-e5-wave1` with balance iteration 1 and the Gilded
 Grab rename, design sheets, catalog, simulation findings, final content review and playtesting guide
 in `docs/expansion/content/wave-1/`. Its values remain subject to comprehensive balancing after the
-remaining factions and advanced CPU strategies (E10); nothing is published. Waves 2–4 not started.
+remaining factions and advanced CPU strategies (E10); nothing is published. Merged into `main` on
+2026-12-10 (PR #14). Waves 2–4 not started.
 
 | Wave | Content |
 |---|---|
@@ -133,7 +135,11 @@ remaining factions and advanced CPU strategies (E10); nothing is published. Wave
 - **Owner decisions:** the partnerships before wave 2, and the approval of each complete wave (Q-2,
   Q-14, Q-21, Q-22 and Q-26 approved).
 
-### E6 — Deck builder and card catalog · L (starts after wave 1)
+### E6 — Deck builder and card catalog · L (starts after wave 1) · **implemented locally** (2026-12-10, branch `feature/e6-deck-builder`, awaiting the owner's review)
+
+- **Status:** custom decks for the rulesets new matches can pin with a custom deck, which today are
+  the development packs (Wave 1 included); `prototype-2` keeps its fixed starter deck. Plan,
+  decisions and result: `docs/plans/expansion-e6-deck-builder.md`.
 
 - **Scope:** collection browser with filters; deck create, name, edit, duplicate, delete in the
   browser with export and import; validation and analysis requests; synergy, pair and chain

@@ -159,6 +159,29 @@ as before.
 - The pack is part of the request body, so a creation retry must repeat it. A different pack with
   the same `Idempotency-Key` is 422 `idempotency-key-reused`.
 
+#### Custom decks (E6, development packs only)
+
+```json
+{ "mode": "QUICK_DUEL", "developmentPack": "dev-e5-wave1",
+  "deck": { "characterIds": [ …21 ids… ], "magicIds": [ …8 ids… ] } }
+```
+
+`deck` (optional) is the player's own deck for the match; without it the player gets the pack's
+ready-made deck. The CPU always plays the pack's ready-made deck and never reads the player's.
+- The server validates the deck against the pack's ruleset (spec 4.1) and stores it as the
+  player's deck snapshot of this match. Nothing the browser does later (editing or deleting the
+  saved deck) changes the match.
+- **422 `deck-size`:** not exactly 21 characters and 8 magic cards. **422 `duplicate-card`:** a
+  card listed twice. **422 `unknown-card`:** a card the ruleset does not have. Nothing is created.
+- **422 `custom-deck-unsupported`:** `deck` without `developmentPack`. Standard matches use the
+  fixed starter deck.
+- **400 `invalid-request`:** a list longer than 64 ids, a blank id or an id longer than 80
+  characters.
+- The deck is part of the request body: a creation retry must repeat it exactly. A different
+  deck with the same `Idempotency-Key` is 422 `idempotency-key-reused`.
+- Faction magic stays usable only by eligible fighters during the match; a deck with faction
+  magic and no fighter of that faction is valid (a warning in the deck builder, never a refusal).
+
 ### Development content — `GET /api/development/content`
 
 Only when the server runs with `arcclash.development-content.enabled=true` (local development);
@@ -177,6 +200,86 @@ otherwise 404 `development-content-unavailable`.
 
 Development packs are provisional test fixtures, not game content. Their texts come from the
 server's rules-text generator.
+
+### Decks (E6) — collection, validation and analysis
+
+Only for rulesets that accept custom decks: today the local development packs, so these endpoints
+are 404 `development-content-unavailable` when development content is off (always in
+production) or the ruleset is unknown or not offered (`prototype-2` included). They store nothing:
+saved decks live in the browser until accounts exist (spec 4.4).
+
+#### `GET /api/decks/collection/{ruleset}`
+
+Every card of the ruleset (all available; nothing is unlocked) with the data the builder
+filters on, the generated rules texts and the deck sizes. `ETag` is the content hash
+(`Cache-Control: no-cache`); `If-None-Match` with it answers 304.
+
+```json
+{ "ruleset": "dev-e5-wave1", "label": "…", "description": "…", "contentHash": "…64 hex…",
+  "development": true, "counterBonus": 4,
+  "deckRules": { "characters": 21, "magic": 8, "rosterSize": 5 },
+  "factions": [ "Ninja", "Pirate", "Knight", "Mage" ],
+  "characters": [ { "id": "ninja_shadow_blade", "name": "Shadow Blade", "faction": "Ninja",
+                    "attack": 8, "defense": 4, "speed": 8, "total": 20, "strength": "MODERATE",
+                    "ability": { "name": "Ambush Strike", "rulesText": "…" },
+                    "abilityCategories": [ "battle-order" ], "effectKinds": [ "STAT_CHANGE" ] }, … ],
+  "magic": [ { "id": "ninja-shadow-feint", "name": "Shadow Feint", "description": "…",
+               "faction": "Ninja", "category": "stance", "unsuppressible": false,
+               "effectKinds": [ "RANDOMIZE_STANCE", "STAT_CHANGE" ] }, … ],
+  "synergies": [ …SynergyInfo… ],
+  "readyMadeDeck": { "characterIds": [ … ], "magicIds": [ … ] } }
+```
+
+`faction` of a magic card is absent for universal magic. `abilityCategories` are the ability's
+tags; `effectKinds` the kinds of its effect clauses.
+
+#### `POST /api/decks/validation`
+
+```json
+{ "ruleset": "dev-e5-wave1", "characterIds": [ … ], "magicIds": [ … ] }
+```
+
+The same checks as match creation, as findings (`Cache-Control: no-store`). `valid` is true
+exactly when there is no error; warnings never block a match.
+
+```json
+{ "ruleset": "dev-e5-wave1", "contentHash": "…", "valid": false,
+  "errors": [ { "code": "DUPLICATE_CARD", "path": "characterIds[1]", "message": "…" } ],
+  "warnings": [ { "code": "FACTION_MAGIC_UNUSABLE", "path": "magicIds[0]", "message": "…" } ] }
+```
+
+Error codes: `DECK_SIZE` (path `characterIds` or `magicIds`), `DUPLICATE_CARD`, `UNKNOWN_CARD`.
+Warning codes: `FACTION_MAGIC_UNUSABLE` (no fighter of the magic's faction), `FACTION_MAGIC_RARE`
+(one or two), `FEW_UNIVERSAL_MAGIC`. `message` is a developer text; clients phrase findings from
+`code` and `path`. Lists are bounded as at creation (400).
+
+#### `POST /api/decks/analysis`
+
+The same body; the validation above plus an analysis computed by the rules engine
+(`game.v3.deck.DeckAnalysis`). Unknown and repeated ids are left out of the analysis.
+
+```json
+{ "ruleset": "…", "contentHash": "…", "validation": { …as above… },
+  "analysis": {
+    "characterCount": 21, "magicCount": 8,
+    "factions": [ { "faction": "Ninja", "characters": 6, "magic": 1 }, … ],
+    "stats": { "averageAttack": 7.4, "averageDefense": 5.6, "averageSpeed": 6.0, "averageTotal": 19.1,
+               "distribution": [ { "stat": "ATTACK", "values": [ { "value": 5, "count": 2 }, … ] }, … ] },
+    "abilityCategories": [ { "category": "stat-manipulation", "count": 4 }, … ],
+    "tiers": [ { "synergyId": "…", "faction": "Ninja", "tier": "II", "minimumCount": 3,
+                 "maximumCount": 4, "deckCount": 6 } ],
+    "partnerships": [ { "synergyId": "…", "first": "Ninja", "second": "Pirate", "beneficiary": "Ninja" } ],
+    "pairs": [ { "synergyId": "…", "from": "Ninja", "to": "Pirate", "sameFaction": false } ],
+    "chains": [ { "synergyId": "…", "first": "Ninja", "second": "Pirate", "third": "Knight" } ],
+    "magic": [ { "magicId": "…", "faction": "Mage", "eligibleCharacters": 5,
+                 "offeredChance": 0.998, "status": "USABLE" } ] } }
+```
+
+Synergies here are **potential**: a synergy is listed when the real `SynergyEngine` selects it for
+some five-fighter roster the deck can supply and some order of play. Whether it applies in a match
+depends on the roster actually drafted and the order fighters are played. `offeredChance` is the
+chance that at least one eligible character is among the 15 offered in a set (null for universal
+magic); `status` is `UNIVERSAL`, `USABLE`, `RARE` (one or two eligible) or `UNUSABLE`.
 
 ### Duel Lab — `POST /api/practice/duel-lab`
 
@@ -446,7 +549,7 @@ All errors are RFC 9457 problems (`application/problem+json`):
 | 404 | `match-not-found`, `not-found` (unknown path), `development-content-unavailable` |
 | 405 / 415 | `method-not-allowed`, `unsupported-media-type` |
 | 409 | `wrong-phase`, `stale-position`, `already-submitted`, `match-finished`, `legacy-match`, `creation-replay-expired`, `concurrent-update` |
-| 422 | `unsupported-match-mode`, `idempotency-key-reused`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered`, `magic-faction-mismatch` and `magic-suppressed-by-event` (contract v3; nothing is used); `invalid-practice-setup` (Duel Lab) |
+| 422 | `unsupported-match-mode`, `idempotency-key-reused`, `custom-deck-unsupported`; deck refusals at creation (E6): `deck-size`, `duplicate-card`, `unknown-card`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered`, `magic-faction-mismatch` and `magic-suppressed-by-event` (contract v3; nothing is used); `invalid-practice-setup` (Duel Lab) |
 | 500 | `internal-error` (details are only logged) |
 
 ## Example session

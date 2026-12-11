@@ -1,19 +1,21 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-09 on `feature/e4-practice-mode` with `./mvnw clean verify`: 638 tests, all
-passing (including the smoke and unit tests of both simulation harnesses; large runs are opt-in).
+**Last verified:** 2026-12-10 on `feature/e6-deck-builder` with `./mvnw verify`: 785 tests, all
+passing (including the smoke and unit tests of the simulation harnesses; large runs are opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.3% of instructions, 88.8% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.5% of instructions, 89.2% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-09 on `feature/e4-practice-mode`: format, lint, typecheck,
-190 unit and component tests, production build, 12 preview and 23 full-stack Playwright tests, all
+**Frontend last verified:** 2026-12-10 on `feature/e6-deck-builder`: format, lint, typecheck,
+242 unit and component tests, production build, 12 preview and 27 full-stack Playwright tests, all
 passing.
 - The full-stack tests run against the real backend and PostgreSQL, with local development content
   switched on, both locally and in CI (`fullstack-e2e.yml`).
 - They play complete Quick Duels through the real screens, a complete contract-v3 development
   match, and the Duel Lab (also on a phone, and by keyboard alone with reduced motion).
-- They also cover match creation through the dev server.
+- They also cover match creation through the dev server, and the E6 deck builder: building,
+  keeping, exporting and importing a deck, a complete development match with it, and edits that
+  leave the match unchanged.
 - A backend run from source still connects to the PostgreSQL container on `localhost:5434`, bound
   to `127.0.0.1`.
 
@@ -60,6 +62,11 @@ Run it with `docker compose --profile app up --build` (root README) or from sour
   packs `dev-e5-wave1-r3b` and `dev-e5-wave1-r3c`, and the held candidates `dev-e5-wave1-held`.
   Final content review: `docs/expansion/content/wave-1/final-review.md`. Playtesting guide:
   `docs/expansion/content/wave-1/playtesting.md`.
+- **Deck builder (E6, 2026-12-10, local branch):** `/decks` lists the decks saved in this browser
+  and creates, imports and exports them; `/decks/{id}` is the builder (collection beside the deck
+  and its analysis, tabs on a phone); `/collection` browses the cards without a deck. The
+  development section of the menu offers **Your deck**: the pack's ready-made deck or a valid
+  saved deck of that pack. Drafts are kept but cannot start a match.
 - Standard matches still pin `prototype-2`, and `expansion-1` is not playable. The visual preview at `/preview` (F2, approved 2026-12-05) stays available
 on demonstration data.
 
@@ -162,7 +169,8 @@ on demonstration data.
    Policy and no third-party scripts. Accounts with httpOnly cookies replace this before any public
    deployment (`frontend/README.md`).
 11. **Frontend scope and gaps** (local development only).
-    - The UI offers only the PvE Quick Duel: no Championship, deck building, accounts or PvP.
+    - The UI offers only the PvE Quick Duel: no Championship, accounts or PvP. Deck building
+      (E6) works for development packs only.
     - A match can be continued only in the browser that holds its key.
     - Which reveals have been shown is remembered in this browser. A match without that record
       (for example one started before the frontend existed) shows its earlier duels as already
@@ -172,6 +180,12 @@ on demonstration data.
     - Two tabs of one match in one browser: if both lock in a duel, the server keeps the first
       choice and refuses the second (tested). The second tab then shows that duel's reveal, but
       does not say that its own choice was refused.
+12. **Saved decks (E6) live in this browser** (`localStorage`, spec 4.4) until accounts and server
+    decks exist (E12). Clearing site data deletes them; export a deck to keep a copy. Unreadable
+    stored deck data is moved aside (`arcclash.v1.decks-unreadable`), never deleted. A deck keeps
+    card ids a later ruleset no longer has and the builder marks them; a deck from a changed
+    ruleset is re-validated, never silently changed. Custom decks are accepted only with a
+    development pack (422 `custom-deck-unsupported` otherwise).
 
 ## Progress against the design roadmap (section 16)
 
@@ -216,5 +230,6 @@ stay PROVISIONAL until their content wave is approved.
 | E2 Expanded effect engine (contract v3), content as data, format 3 | Done at engine level (2026-12-06; approved and merged into `main` 2026-12-07, PR #11): `DuelEngineV3` with every effect kind and condition of specification 6 and the rules of section 7; the content format, `ContentValidator`, generated rules text and content hash; stored format 3 (`ContractV3Codec`); a synthetic test ruleset. `prototype-1` and `prototype-2` unchanged and pinned by golden files (the `prototype-2` file captured before any engine change). **Nothing playable uses it:** no ruleset, API, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0006, ADR-0007 and `docs/content-format.md` |
 | E3 Expanded roster and battle-order synergy engine | Done at engine level (2026-12-07; approved and merged into `main` 2026-12-09, PR #12): synergy structure as data (tiers I–III, partnership sides, directed pairs, chains); `SynergyEngine` selects each side's synergies from its own roster and set history, a chain replacing its pair, and `DuelEngineV3` resolves them unchanged; the approved 24-partnership map as a checked constant; development and complete-expansion validation; owner-only previews in the domain; simulation harness v2. Final review done 2026-12-07 (chain rules text and counterfactual replay fixed; E3 plan, section 7). **Nothing playable uses it:** no API, view, screen, CPU or database change; new matches still pin `prototype-2`. See ADR-0008, `docs/content-format.md`, `docs/simulation.md` |
 | E4 Practice mode: Duel Lab, development rulesets, contract-v3 matches | Done and merged (approved by the owner; pull request #13 merged into `main` on 2026-12-09 as `d53f8c5`): ADR-0009, migration V7, development packs, contract-v3 development matches, magic refusals, synergy previews, v3 reveal, Duel Lab. `prototype-2` stays the default; `expansion-1` is not playable. Plan, result and final review: `docs/plans/expansion-e4-practice-mode.md`; upgrade and rollback: `docs/upgrades/V7-ruleset-documents.md` |
-| E5 Content wave 1 (Ninja, Pirate, Knight, Mage) | **Approved as development content** (owner, 2026-12-10; proposed 2026-12-09, PR #14 open, not merged; subject to future comprehensive balancing; `expansion-1` not published): 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs, chains and five legal decks as the development pack `dev-e5-wave1`; validated, simulated and documented in `docs/expansion/content/wave-1/`; R1–R8 measured against the frozen baseline `wave1-baseline-1` (test resources, hash pinned); balance iteration 1 (R1b, R2b, Plunder steals 2) approved and applied 2026-12-10, R3 experiments B and C and the held candidates (Void Oracle 5/7/5 STRONG, R5b without Kage Master, R8) playable as comparison packs, R7 rejected; final content review against the specification done 2026-12-10, remaining balance concerns recorded for later milestones (`balance-experiments.md`, `duel-lab-scenarios.md`, `final-review.md`). Every value is PROVISIONAL until the owner approves the complete wave; nothing is published, `prototype-2` stays the default |
-| E5 waves 2–4, E6–E16 | Not started; each starts only on the owner's authorization |
+| E5 Content wave 1 (Ninja, Pirate, Knight, Mage) | **Approved as development content** (owner, 2026-12-10; proposed 2026-12-09, merged into `main` on 2026-12-10, PR #14 as `e985b59`; subject to future comprehensive balancing; `expansion-1` not published): 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs, chains and five legal decks as the development pack `dev-e5-wave1`; validated, simulated and documented in `docs/expansion/content/wave-1/`; R1–R8 measured against the frozen baseline `wave1-baseline-1` (test resources, hash pinned); balance iteration 1 (R1b, R2b, Plunder steals 2) approved and applied 2026-12-10, R3 experiments B and C and the held candidates (Void Oracle 5/7/5 STRONG, R5b without Kage Master, R8) playable as comparison packs, R7 rejected; final content review against the specification done 2026-12-10, remaining balance concerns recorded for later milestones (`balance-experiments.md`, `duel-lab-scenarios.md`, `final-review.md`). Every value is PROVISIONAL until the owner approves the complete wave; nothing is published, `prototype-2` stays the default |
+| E6 Deck builder and card catalog | **Implemented locally** (2026-12-10, branch `feature/e6-deck-builder`, not pushed; awaiting the owner's review): collection browser (search, faction, ability or magic category, effect and minimum-stat filters, sorting, card details with generated rules text and faction eligibility); several decks saved in the browser (create, name, edit, duplicate, delete; drafts allowed), versioned export and import (`arcclash-deck` v1); server validation and analysis (`/api/decks/*`: sizes, duplicates, unknown cards, faction-magic warnings; faction distribution, stat averages and distributions, ability categories, potential tiers, partnerships, pairs and chains from the real `SynergyEngine`, magic compatibility); choosing a valid custom deck for a development match, validated and pinned as the player's deck snapshot (the CPU keeps the ready-made deck and never reads the player's). Custom decks are offered for development packs only; `prototype-2` keeps its starter deck. Plan and result: `docs/plans/expansion-e6-deck-builder.md` |
+| E5 waves 2–4, E7–E16 | Not started; each starts only on the owner's authorization |

@@ -65,6 +65,8 @@ every duel and the winner; the client only shows legal choices and sends them.
 | Result          | `/match/<id>`                    | Victory or defeat, the duel score, every duel of the match with a replay link                                                                                 |
 | Duel replay     | `/match/<id>/duels/<set>/<duel>` | A resolved duel replayed from the stored steps                                                                                                                |
 | Starter deck    | `/deck`                          | The current content (`GET /api/content/current`): how a duel is decided, factions and synergies, characters, magic, events                                    |
+| Decks           | `/decks`, `/decks/<id>`          | E6: decks saved in this browser (new, copy of the ready-made deck, import, export, duplicate, delete) and the builder: collection, deck, analysis             |
+| Collection      | `/collection`                    | E6: every card of a development pack, with filters, sorting and full card details                                                                             |
 | History         | `/history`                       | The matches this browser holds keys for: continue, view the result, forget one                                                                                |
 | Settings        | `/settings`                      | Motion (follow the system, reduced, full), duel replay speed (1×, 2×, instant), forget all matches                                                            |
 
@@ -192,19 +194,19 @@ a JDK: get the branch (step 1), then follow
 
 ## Scripts
 
-| Command                                   | What it does                                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                             | Dev server with hot reload on <http://localhost:5173>                                                           |
-| `npm run build`                           | Typecheck and production build into `dist/`                                                                     |
-| `npm run preview`                         | Serves `dist/` on <http://localhost:4173> with the production security headers; `/preview` works there too      |
-| `npm run typecheck`                       | `tsc -b` over the app, tests and config files                                                                   |
-| `npm run lint`                            | ESLint (type-checked rules); warnings fail                                                                      |
-| `npm run format` / `format:check`         | Prettier                                                                                                        |
-| `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                      |
-| `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                                  |
-| `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                         |
-| `npx playwright test --project=fullstack` | Match creation, complete Quick Duels, a development match and the Duel Lab against the real backend; also in CI |
-| `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                                |
+| Command                                   | What it does                                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Dev server with hot reload on <http://localhost:5173>                                                                             |
+| `npm run build`                           | Typecheck and production build into `dist/`                                                                                       |
+| `npm run preview`                         | Serves `dist/` on <http://localhost:4173> with the production security headers; `/preview` works there too                        |
+| `npm run typecheck`                       | `tsc -b` over the app, tests and config files                                                                                     |
+| `npm run lint`                            | ESLint (type-checked rules); warnings fail                                                                                        |
+| `npm run format` / `format:check`         | Prettier                                                                                                                          |
+| `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                                        |
+| `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                                                    |
+| `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                                           |
+| `npx playwright test --project=fullstack` | Match creation, complete Quick Duels, a development match, the Duel Lab and the deck builder against the real backend; also in CI |
+| `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                                                  |
 
 Playwright uses Chromium. Run `npx playwright install chromium` once on a new machine.
 
@@ -228,6 +230,13 @@ screens (`e2e/play.ts`) against the real backend and PostgreSQL:
   refused (a draft pick, and a different fighter for a duel already locked in);
 - no token in any address.
 
+`e2e/decks.spec.ts` (E6) builds a Wave 1 deck that shares no card with the ready-made deck, keeps it
+across a reload, exports and re-imports it, plays a complete development match with it (checking
+that the draft and magic come from it and the CPU's revealed fighters from the ready-made deck),
+then edits the deck and checks the finished match is unchanged. It also refuses malformed,
+unknown-card and other-ruleset imports, builds by keyboard alone on a phone viewport, and times
+search and sort over a 180-character collection.
+
 Each run creates new matches in the local database; nothing is deleted.
 
 ## Project layout
@@ -245,7 +254,8 @@ src/board/      the battlefield shared by the duel screen and the preview
 src/draft/      the draft offer, roster tray and synergies shared by the draft screen and the preview
 src/settings/   presentation settings: motion preference and replay speed
 src/preview/    the /preview checkpoint: scenes and their demonstration data
-src/screens/    menu, match (draft, magic, event choice, duel, reveal, result, replay), deck, history, settings
+src/decks/      E6: deck storage, deck model (no duplicates, sizes), export/import format, collection filters, hooks
+src/screens/    menu, match (draft, magic, event choice, duel, reveal, result, replay), deck, decks (E6 builder), history, settings
 e2e/            Playwright tests and play.ts (plays a match through the screens); e2e/harness is a test-only page served by the dev server
 ```
 
@@ -262,6 +272,8 @@ What this browser stores, all under `localStorage` keys starting with `arcclash.
 | `presented.<matchId>`           | How many of the match's resolved duels this browser has presented (the presentation queue)       |
 | `lease.<name>`                  | The cross-tab lock fallback (only without Web Locks)                                             |
 | `settings`                      | Motion preference and replay speed. No match data                                                |
+| `decks`                         | E6: the saved decks (`{version: 1, decks: [...]}`): names, ruleset, card ids, dates. No secrets  |
+| `decks-unreadable`              | E6: stored deck data that could not be read, kept aside unchanged instead of deleted             |
 
 Rules the code follows:
 
@@ -276,7 +288,7 @@ Rules the code follows:
   hosts.
 - **Forgetting:** Match history forgets one match (its token, index entry and presentation
   record) after a confirmation. Settings → "Forget all matches" removes every `arcclash.v1.` key
-  except the presentation settings. Clearing the site data in the browser removes everything. The
+  except the presentation settings and the saved decks (delete decks in the deck builder). Clearing the site data in the browser removes everything. The
   matches stay on the server; without the token this browser can no longer open them.
 
 **Known risk (accepted for local development, revisit with accounts):** anything stored in
