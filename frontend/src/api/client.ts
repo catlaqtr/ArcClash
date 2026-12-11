@@ -1,5 +1,15 @@
 import type { z } from 'zod';
 
+import {
+  CollectionSchema,
+  DeckAnalysisSchema,
+  DeckValidationSchema,
+  type Collection,
+  type DeckAnalysisResponse,
+  type DeckIds,
+  type DeckRequest,
+  type DeckValidation,
+} from './deckSchemas';
 import { ApiError } from './errors';
 import {
   DevelopmentContentSchema,
@@ -49,10 +59,14 @@ export interface CreatedMatch {
   readonly response: CreateMatchResponse;
 }
 
-/** The body of POST /api/matches: Standard content, or a local development pack (E4). */
+/**
+ * The body of POST /api/matches: Standard content, or a local development pack (E4), optionally
+ * with the player's own custom deck (E6), which the server validates and pins.
+ */
 export interface CreateMatchBody {
   readonly mode: MatchMode;
   readonly developmentPack?: string;
+  readonly deck?: DeckIds;
 }
 
 export interface ApiClient {
@@ -62,6 +76,12 @@ export interface ApiClient {
   getDevelopmentContent?(): Promise<DevelopmentContent | null>;
   /** E4: resolves one configured duel on the real engine; stores nothing. */
   duelLab?(request: DuelLabRequest): Promise<DuelLabResult>;
+  /** E6: every card of a ruleset that accepts custom decks; null when it is not offered. */
+  getCollection?(ruleset: string): Promise<Collection | null>;
+  /** E6: the server's verdict on a deck (spec 4.2); stores nothing. */
+  validateDeck?(request: DeckRequest): Promise<DeckValidation>;
+  /** E6: the validation and what a roster drafted from the deck could reach; stores nothing. */
+  analyseDeck?(request: DeckRequest): Promise<DeckAnalysisResponse>;
   getView(matchId: string, token: string): Promise<MatchView>;
   sendCommand(matchId: string, token: string, command: MatchCommand): Promise<MatchView>;
 }
@@ -194,6 +214,27 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
         }
         throw error;
       }
+    },
+    async getCollection(ruleset) {
+      try {
+        const path = `/api/decks/collection/${encodeURIComponent(ruleset)}`;
+        return (await request('GET', path, CollectionSchema)).data;
+      } catch (error) {
+        if (
+          error instanceof ApiError &&
+          error.failure.kind === 'problem' &&
+          error.failure.status === 404
+        ) {
+          return null;
+        }
+        throw error;
+      }
+    },
+    async validateDeck(body) {
+      return (await request('POST', '/api/decks/validation', DeckValidationSchema, { body })).data;
+    },
+    async analyseDeck(body) {
+      return (await request('POST', '/api/decks/analysis', DeckAnalysisSchema, { body })).data;
     },
     async duelLab(body) {
       return (await request('POST', '/api/practice/duel-lab', DuelLabResultSchema, { body })).data;

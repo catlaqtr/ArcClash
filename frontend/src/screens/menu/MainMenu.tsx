@@ -8,6 +8,8 @@ import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
 import { useNewQuickDuel } from '../../match/useNewQuickDuel';
 import { CreationError, resumePendingCreation } from '../../session/createMatch';
 import { isOngoing, phaseLabel } from '../../session/matchLabels';
+import { DeckChoice } from './DeckChoice';
+import { READY_MADE, type DeckChoiceState } from './deckChoiceState';
 import { MenuLayout } from './MenuLayout';
 import styles from './Menu.module.css';
 
@@ -41,6 +43,8 @@ export function MainMenu() {
   const developmentPack =
     developmentPacks.find((p) => p.id === chosenPackId) ?? developmentPacks[0] ?? null;
   const creation = useNewQuickDuel();
+  const [deckId, setDeckId] = useState(READY_MADE);
+  const [deckChoice, setDeckChoice] = useState<DeckChoiceState>({ kind: 'ready-made' });
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [recovering, setRecovering] = useState(() => services.pending.read() !== null);
@@ -144,6 +148,7 @@ export function MainMenu() {
                 value={developmentPack.id}
                 onChange={(e) => {
                   setChosenPackId(e.target.value);
+                  setDeckId(READY_MADE);
                 }}
               >
                 {developmentPacks.map((p) => (
@@ -158,14 +163,24 @@ export function MainMenu() {
             {developmentPack.label}: provisional test cards for local testing, not final game
             content. Development matches never count in statistics.
           </p>
+          <DeckChoice
+            pack={developmentPack}
+            value={deckId}
+            onChange={setDeckId}
+            onState={setDeckChoice}
+          />
           <PlaqueButton
-            disabled={creation.creating || recovering}
+            disabled={creation.creating || recovering || deckChoice.kind === 'blocked'}
             onClick={() => {
-              void creation.start(developmentPack.id);
+              void creation.start(
+                developmentPack.id,
+                deckChoice.kind === 'custom' ? deckChoice.deck : undefined,
+              );
             }}
           >
             New development match
           </PlaqueButton>
+          <PlaqueLink to="/decks">Deck builder</PlaqueLink>
           <PlaqueLink to="/practice/duel-lab">Duel Lab</PlaqueLink>
         </section>
       )}

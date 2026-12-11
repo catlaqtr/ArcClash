@@ -7,6 +7,8 @@ import type { Services } from '../../app/services';
 import { createMatch } from '../../session/createMatch';
 import { FakeBackend } from '../../test/fakeBackend';
 import { contentHandler, renderApp, testServices } from '../../test/renderApp';
+import { TEST_HASH, TEST_RULESET, deckHandlers, testCollection } from '../../test/deckFixtures';
+import { problem } from '../../test/scripted';
 import { server } from '../../test/server';
 import { view } from '../../test/views';
 
@@ -175,6 +177,119 @@ describe('main menu development entries', () => {
     expect(JSON.parse(backend.creationRequests[0]!.body)).toEqual({
       mode: 'QUICK_DUEL',
       developmentPack: 'dev-e5-wave1',
+    });
+  });
+
+  describe('custom decks (E6)', () => {
+    const saveDeck = (name: string, characterIds: readonly string[], magicIds: readonly string[]) =>
+      services.decks.create({
+        name,
+        rulesetVersion: TEST_RULESET,
+        contentHash: TEST_HASH,
+        characterIds,
+        magicIds,
+      })!;
+
+    it('sends the chosen valid deck with the development match and keeps drafts unselectable', async () => {
+      server.use(...deckHandlers());
+      const ready = saveDeck(
+        'Shadow Fleet',
+        testCollection.characters.slice(11, 32).map((c) => c.id),
+        testCollection.readyMadeDeck.magicIds,
+      );
+      saveDeck('Half done', ['ninja_test_1'], []);
+      const { router } = renderApp('/', services);
+
+      const select = await screen.findByRole('combobox', { name: 'Your deck' });
+      expect(select).toHaveValue('ready-made');
+      expect(screen.getByRole('option', { name: 'Half done (draft)' })).toBeDisabled();
+      await userEvent.selectOptions(select, ready.id);
+      expect(
+        await screen.findByText(/Shadow Fleet is ready\. The CPU plays the ready-made deck/),
+      ).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'New development match' }));
+      await waitFor(() => {
+        expect(router.state.location.pathname).toMatch(/^\/match\//);
+      });
+      expect(JSON.parse(backend.creationRequests[0]!.body)).toEqual({
+        mode: 'QUICK_DUEL',
+        developmentPack: TEST_RULESET,
+        deck: { characterIds: ready.characterIds, magicIds: ready.magicIds },
+      });
+    });
+
+    it('keeps the ready-made deck as the default and sends no deck for it', async () => {
+      server.use(...deckHandlers());
+      renderApp('/', services);
+      expect(await screen.findByRole('link', { name: 'Deck builder' })).toHaveAttribute(
+        'href',
+        '/decks',
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'New development match' }));
+      await waitFor(() => {
+        expect(backend.creationRequests).toHaveLength(1);
+      });
+      expect(JSON.parse(backend.creationRequests[0]!.body)).toEqual({
+        mode: 'QUICK_DUEL',
+        developmentPack: TEST_RULESET,
+      });
+    });
+
+    it('blocks a deck the server refuses and says why', async () => {
+      server.use(...deckHandlers());
+      const broken = saveDeck(
+        'Ghost deck',
+        [...testCollection.readyMadeDeck.characterIds.slice(0, 20), 'retired_hero'],
+        testCollection.readyMadeDeck.magicIds,
+      );
+      renderApp('/', services);
+      await userEvent.selectOptions(
+        await screen.findByRole('combobox', { name: 'Your deck' }),
+        broken.id,
+      );
+      expect(
+        await screen.findByText(
+          /Ghost deck cannot be used: it lists a card this ruleset does not have/,
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'New development match' })).toBeDisabled();
+    });
+
+    it("shows the server's reason when it refuses a deck at creation", async () => {
+      server.use(
+        ...deckHandlers(),
+        http.post('*/api/matches', () =>
+          problem(
+            422,
+            'unknown-card',
+            'The deck lists a card that this ruleset does not have. No match was created.',
+          ),
+        ),
+      );
+      const deck = saveDeck(
+        'Valid here',
+        testCollection.readyMadeDeck.characterIds,
+        testCollection.readyMadeDeck.magicIds,
+      );
+      renderApp('/', services);
+      await userEvent.selectOptions(
+        await screen.findByRole('combobox', { name: 'Your deck' }),
+        deck.id,
+      );
+      await screen.findByText(/Valid here is ready/);
+      await userEvent.click(screen.getByRole('button', { name: 'New development match' }));
+      expect(
+        await screen.findByText(
+          'The deck lists a card that this ruleset does not have. No match was created.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('keeps saved decks when the browser forgets its matches', () => {
+      saveDeck('Keeper', ['ninja_test_1'], []);
+      services.forgetAll();
+      expect(services.decks.list().map((d) => d.name)).toEqual(['Keeper']);
     });
   });
 });

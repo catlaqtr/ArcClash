@@ -8,6 +8,7 @@ import { useOnline } from './useOnline';
 const NAV = [
   { to: '/', label: 'Play', end: true },
   { to: '/deck', label: 'Starter deck', end: false },
+  { to: '/decks', label: 'Decks', end: false },
   { to: '/history', label: 'History', end: false },
   { to: '/settings', label: 'Settings', end: false },
 ] as const;

@@ -60,5 +60,21 @@ export default defineConfig({
     // No data: URIs, so the policy needs no data: source.
     assetsInlineLimit: 0,
     sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // Libraries in their own chunks: they change only with dependency updates, so browsers
+        // keep them cached across app releases, and every chunk stays under the size warning.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+              priority: 2,
+            },
+            { name: 'vendor', test: /[\\/]node_modules[\\/]/, priority: 1 },
+          ],
+        },
+      },
+    },
   },
 });
