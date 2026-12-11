@@ -15,6 +15,11 @@ import com.arcclash.backend.match.repository.MatchParticipantRepository;
 import com.arcclash.backend.match.repository.MatchRepository;
 import com.arcclash.backend.match.snapshot.ContractV3Codec;
 import com.arcclash.backend.match.snapshot.GameSnapshotCodec;
+import com.arcclash.backend.game.rules.GameRuleException;
+import com.arcclash.backend.game.rules.RuleViolation;
+import com.arcclash.backend.game.v3.content.ContentDeck;
+import com.arcclash.backend.game.v3.content.ContentValidator;
+import com.arcclash.backend.game.v3.content.ValidationProblem;
 import com.arcclash.backend.game.v3.cpu.DevelopmentCpu;
 import com.arcclash.backend.ruleset.RulesetDocumentStore;
 import com.arcclash.backend.ruleset.RulesetPublication;
@@ -113,6 +118,16 @@ public class MatchCreationService {
      *                        development pack (expansion specification 13.5), which must be enabled
      */
     public CreatedMatch create(MatchMode mode, String developmentPack, String idempotencyKey) {
+        return create(mode, developmentPack, null, idempotencyKey);
+    }
+
+    /**
+     * @param customDeck E6: the human's own deck (card ids) for a development match, or {@code null}
+     *                   for the pack's ready-made deck. It is validated against the pack's ruleset and
+     *                   pinned as the human's deck snapshot; the CPU keeps the ready-made deck and never
+     *                   reads this one (ADR-0005). Standard matches keep their fixed starter deck.
+     */
+    public CreatedMatch create(MatchMode mode, String developmentPack, ContentDeck customDeck, String idempotencyKey) {
         if (!modes.isSupported(mode)) {
             throw new MatchProblemException(MatchProblem.UNSUPPORTED_MATCH_MODE);
         }
@@ -121,26 +136,50 @@ public class MatchCreationService {
         }
         DevelopmentPack pack = developmentPack == null ? null : development.pack(developmentPack)
                 .orElseThrow(() -> new MatchProblemException(MatchProblem.DEVELOPMENT_CONTENT_UNAVAILABLE));
+        if (customDeck != null && pack == null) {
+            throw new MatchProblemException(MatchProblem.CUSTOM_DECK_UNSUPPORTED);
+        }
+        ContentDeck humanDeck = pack == null ? null : customDeck == null ? pack.deck() : requireValid(pack, customDeck);
         String keyHash = idempotencyKey == null ? null : tokens.hash(idempotencyKey);
         try {
-            return transactions.execute(status -> createOrReplay(mode, pack, keyHash));
+            return transactions.execute(status -> createOrReplay(mode, pack, humanDeck, keyHash));
         } catch (DataIntegrityViolationException concurrentFirstAttempt) {
             if (keyHash == null) {
                 throw concurrentFirstAttempt;
             }
             // Another request with the same key created the match first; replay it.
-            return transactions.execute(status -> createOrReplay(mode, pack, keyHash));
+            return transactions.execute(status -> createOrReplay(mode, pack, humanDeck, keyHash));
         }
     }
 
-    private CreatedMatch createOrReplay(MatchMode mode, DevelopmentPack pack, String keyHash) {
+    /**
+     * Specification 4.2: a custom deck must be valid for the pinned ruleset, or nothing is created.
+     * The first error is reported as a fixed, client-safe rule violation (size, duplicate, unknown card);
+     * warnings never block.
+     */
+    static ContentDeck requireValid(DevelopmentPack pack, ContentDeck deck) {
+        List<String> errors = ContentValidator.validateDeck(pack.ruleset(), deck).errors().stream()
+                .map(ValidationProblem::code).toList();
+        if (errors.contains("DECK_SIZE")) {
+            throw new GameRuleException(RuleViolation.DECK_SIZE);
+        }
+        if (errors.contains("DUPLICATE_CARD")) {
+            throw new GameRuleException(RuleViolation.DUPLICATE_CARD);
+        }
+        if (!errors.isEmpty()) {
+            throw new GameRuleException(RuleViolation.UNKNOWN_CARD);
+        }
+        return deck;
+    }
+
+    private CreatedMatch createOrReplay(MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck, String keyHash) {
         if (keyHash != null) {
             var existing = matches.findIdByCreationKeyHash(keyHash);
             if (existing.isPresent()) {
-                return replay(existing.get(), mode, pack);
+                return replay(existing.get(), mode, pack, humanDeck);
             }
         }
-        return pack == null ? createNew(mode, keyHash) : createDevelopment(mode, pack, keyHash);
+        return pack == null ? createNew(mode, keyHash) : createDevelopment(mode, pack, humanDeck, keyHash);
     }
 
     private CreatedMatch createNew(MatchMode mode, String keyHash) {
@@ -165,23 +204,25 @@ public class MatchCreationService {
      * A development match (13.5): the pack's ruleset document is stored once by its content hash and
      * pinned with the ready-made deck, so later edits of the pack never change this match.
      */
-    private CreatedMatch createDevelopment(MatchMode mode, DevelopmentPack pack, String keyHash) {
+    private CreatedMatch createDevelopment(MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck,
+                                           String keyHash) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         RulesetDocumentStore.StoredRuleset stored = rulesets.store(pack.ruleset(), RulesetPublication.DEVELOPMENT);
-        String deckSnapshot = v3Codec.writeDeck(pack.deck(), pack.ruleset());
+        String humanDeckSnapshot = v3Codec.writeDeck(humanDeck, pack.ruleset());
+        String cpuDeckSnapshot = v3Codec.writeDeck(pack.deck(), pack.ruleset());
         IssuedToken token = tokens.issue();
         UUID id = UUID.randomUUID();
         MatchEntity match = MatchEntity.createPinned(id, mode, stored.version(), stored.contentHash(), true, keyHash, now);
         store.saveNewMatch(match, List.of(
-                MatchParticipantEntity.human(id, HUMAN_SEAT, token.hash(), deckSnapshot),
-                MatchParticipantEntity.cpu(id, CPU_SEAT, DevelopmentCpu.ID, deckSnapshot)));
+                MatchParticipantEntity.human(id, HUMAN_SEAT, token.hash(), humanDeckSnapshot),
+                MatchParticipantEntity.cpu(id, CPU_SEAT, DevelopmentCpu.ID, cpuDeckSnapshot)));
         matches.flush();
         MatchState state = store.load(match);
         progression.startSet(state, 1);
         return new CreatedMatch(id, HUMAN_SEAT, token.token(), false);
     }
 
-    private CreatedMatch replay(UUID matchId, MatchMode mode, DevelopmentPack pack) {
+    private CreatedMatch replay(UUID matchId, MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck) {
         MatchEntity match = matches.findByIdForUpdate(matchId)
                 .orElseThrow(() -> new IllegalStateException("match vanished during replay"));
         boolean sameContent = pack == null ? !match.isDevelopment()
@@ -190,6 +231,10 @@ public class MatchCreationService {
             throw new MatchProblemException(MatchProblem.IDEMPOTENCY_KEY_REUSED);
         }
         MatchState state = store.load(match);
+        // The same body means the same deck: a retry with another deck is a different request.
+        if (pack != null && !v3Codec.readDeck(state.participant(HUMAN_SEAT).getDeckSnapshot()).deck().equals(humanDeck)) {
+            throw new MatchProblemException(MatchProblem.IDEMPOTENCY_KEY_REUSED);
+        }
         boolean withinWindow = OffsetDateTime.now(clock).isBefore(match.getCreatedAt().plus(CREATION_REPLAY_WINDOW));
         boolean untouched = match.getStatus() == MatchStatus.DRAFTING && match.getCurrentSetNumber() == 1
                 && state.picks(HUMAN_SEAT, 1).isEmpty()

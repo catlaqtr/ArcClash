@@ -2,6 +2,7 @@ package com.arcclash.backend.match.dto;
 
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.match.MatchMode;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -23,11 +24,23 @@ public final class MatchRequests {
     /**
      * @param developmentPack absent for Standard content; the id of a local development pack
      *                        ({@code GET /api/development/content}) for a development match
+     * @param deck            E6: the player's own custom deck (card ids), only with a development pack;
+     *                        absent for the pack's ready-made deck
      */
-    public record CreateMatchRequest(@NotNull MatchMode mode, @Size(max = 40) String developmentPack) {
+    public record CreateMatchRequest(@NotNull MatchMode mode, @Size(max = 40) String developmentPack,
+                                     @Valid DeckIds deck) {
         public CreateMatchRequest(MatchMode mode) {
-            this(mode, null);
+            this(mode, null, null);
         }
+
+        public CreateMatchRequest(MatchMode mode, String developmentPack) {
+            this(mode, developmentPack, null);
+        }
+    }
+
+    /** A custom deck's card ids; the server validates them against the pinned ruleset (422 if invalid). */
+    public record DeckIds(@NotNull @Size(max = 64) List<@NotBlank @Size(max = 80) String> characterIds,
+                          @NotNull @Size(max = 64) List<@NotBlank @Size(max = 80) String> magicIds) {
     }
 
     public record DraftPickRequest(@Min(1) int setNumber, @Min(1) @Max(5) int pickNumber,
