@@ -1,6 +1,6 @@
-# E5 Wave 1 prebuilt decks (proposal)
+# E5 Wave 1 prebuilt decks
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-10), not published.** The owner approved Wave 1 as development content; every value remains subject to comprehensive balancing after the remaining factions and the advanced CPU strategies (expansion roadmap E5, E10), and `expansion-1` is not published. Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
 
 Five legal decks of the pack: 21 characters and 8 magic each, no duplicates (`ContentValidator.validateDeck`, checked by `Wave1CatalogExportTest`). Development matches use the pack's ready deck (Four Banners) for both players: a pack has one deck, and choosing a deck belongs to the E6 deck builder. The other four are Duel Lab rosters and playtest plans. Stats are ATK / DEF / SPD.
 
@@ -27,7 +27,7 @@ All four factions (6 / 5 / 5 / 5): the deck development matches use for both pla
 | 7 | Storm Captain | `pirate_storm_captain` | Pirate | 8 / 6 / 6 | MODERATE | Captain's Command |
 | 8 | Tide Raider | `pirate_tide_raider` | Pirate | 8 / 5 / 7 | MODERATE | Tide Raid |
 | 9 | Blackwake | `pirate_blackwake` | Pirate | 9 / 5 / 4 | STRONG | Bloodied Wake |
-| 10 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Plunder |
+| 10 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Gilded Grab |
 | 11 | Mutineer | `pirate_mutineer` | Pirate | 7 / 5 / 7 | MODERATE | Mutiny |
 | 12 | Iron Guard | `knight_iron_guard` | Knight | 5 / 10 / 4 | MODERATE | Iron Formation |
 | 13 | Sun Lancer | `knight_sun_lancer` | Knight | 8 / 7 / 5 | MODERATE | Lance Charge |
@@ -74,7 +74,7 @@ Ninja 11 + Pirate 10, the Raiders' Accord partnership: tiers, pairs and the Hit 
 | 15 | Blackwake | `pirate_blackwake` | Pirate | 9 / 5 / 4 | STRONG | Bloodied Wake |
 | 16 | Salt Scout | `pirate_salt_scout` | Pirate | 6 / 6 / 9 | WEAK | Spyglass |
 | 17 | Cutlass Brawler | `pirate_cutlass_brawler` | Pirate | 8 / 7 / 6 | WEAK | Brawl |
-| 18 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Plunder |
+| 18 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Gilded Grab |
 | 19 | Mutineer | `pirate_mutineer` | Pirate | 7 / 5 / 7 | MODERATE | Mutiny |
 | 20 | Corsair Duelist | `pirate_corsair_duelist` | Pirate | 8 / 6 / 7 | WEAK | Riposte |
 | 21 | Dread Admiral | `pirate_dread_admiral` | Pirate | 5 / 5 / 5 | EXCEPTIONAL | Dread Command |
@@ -140,7 +140,7 @@ Pirate 11 + Knight 10, two factions that are not partners: theft and sabotage ag
 | 3 | Harpoon Hunter | `pirate_harpoon_hunter` | Pirate | 7 / 6 / 6 | MODERATE | Harpoon |
 | 4 | Sea Witch | `pirate_sea_witch` | Pirate | 6 / 6 / 7 | MODERATE | Hex of the Tides |
 | 5 | Iron Hook | `pirate_iron_hook` | Pirate | 8 / 7 / 6 | WEAK | Hooked |
-| 6 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Plunder |
+| 6 | Gold Tooth | `pirate_gold_tooth` | Pirate | 7 / 5 / 6 | STRONG | Gilded Grab |
 | 7 | Blackwake | `pirate_blackwake` | Pirate | 9 / 5 / 4 | STRONG | Bloodied Wake |
 | 8 | Mutineer | `pirate_mutineer` | Pirate | 7 / 5 / 7 | MODERATE | Mutiny |
 | 9 | Cutlass Brawler | `pirate_cutlass_brawler` | Pirate | 8 / 7 / 6 | WEAK | Brawl |

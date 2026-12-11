@@ -1,6 +1,6 @@
-# Pirate — Wave 1 design sheet (proposal)
+# Pirate — Wave 1 design sheet
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-10), not published.** The owner approved Wave 1 as development content; every value remains subject to comprehensive balancing after the remaining factions and the advanced CPU strategies (expansion roadmap E5, E10), and `expansion-1` is not published. Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
 
 **Identity.** Aggression, high attack, stealing and disruption. Pirates take ATK and SPD from the opponent, punish defenders, snowball after a won duel and suppress magic; their tiers and pairs add ATK.
 
@@ -151,12 +151,12 @@
 | Faction | Pirate |
 | ATK / DEF / SPD | 7 / 5 / 6 (total 18) |
 | Strength | STRONG |
-| Ability | Plunder |
+| Ability | Gilded Grab |
 | Category | stat-manipulation |
 | Activation | Every duel |
-| Rules text | Plunder: Your fighter steals up to 2 ATK from the opposing fighter. |
+| Rules text | Gilded Grab: Your fighter steals up to 2 ATK from the opposing fighter. |
 | Role | Plunderer |
-| Stat budget | Total 18 (strong): steals 2 ATK every duel, a 4-point swing. |
+| Stat budget | Total 18 (strong): steals 2 ATK every duel, a 4-point swing. Its ability was renamed from Plunder to Gilded Grab on 2026-12-10 so that it no longer shares a name with the Pirate magic card Plunder; effect and values unchanged. |
 | Synergy combinations | Pirate tiers; Attack stance. |
 | Intended counter-play | The ATK steal is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); low-ATK, high-DEF fighters lose little. |
 

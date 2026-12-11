@@ -1,6 +1,6 @@
-# Mage — Wave 1 design sheet (proposal)
+# Mage — Wave 1 design sheet
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-10), not published.** The owner approved Wave 1 as development content; every value remains subject to comprehensive balancing after the remaining factions and the advanced CPU strategies (expansion roadmap E5, E10), and `expansion-1` is not published. Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
 
 **Identity.** Magic amplification, transformations, stat manipulation and negation. Mages amplify their own magic, multiply, convert, swap and equalise stats, and suppress opposing magic and abilities (P1: Mage was the weakest prototype faction; its Wave 1 abilities and synergies are meant to lift it).
 

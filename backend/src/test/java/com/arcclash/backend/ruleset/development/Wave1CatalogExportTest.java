@@ -31,10 +31,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class Wave1CatalogExportTest {
     static final Path DIR = Path.of("..", "docs", "expansion", "content", "wave-1");
     static final List<String> FACTIONS = Wave1PackTest.FACTIONS;
-    static final String PROVISIONAL = "> **Provisional proposal, not approved.** Every card, value and synergy here is"
-            + " PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the"
-            + " development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by"
-            + " `Wave1CatalogExportTest`; do not edit by hand.\n\n";
+    static final String BANNER = "> **Approved development content (2026-12-10), not published.** The owner approved"
+            + " Wave 1 as development content; every value remains subject to comprehensive balancing after the"
+            + " remaining factions and the advanced CPU strategies (expansion roadmap E5, E10), and `expansion-1` is"
+            + " not published. Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do"
+            + " not edit by hand.\n\n";
 
     @Test
     void theCommittedSheetsMatchThePack() throws IOException {
@@ -82,7 +83,7 @@ class Wave1CatalogExportTest {
     // ------------------------------------------------------------ documents
 
     private static String catalog(ContentRuleset wave, JsonNode notes) {
-        StringBuilder md = new StringBuilder("# E5 Wave 1 catalog (proposal)\n\n").append(PROVISIONAL);
+        StringBuilder md = new StringBuilder("# E5 Wave 1 catalog\n\n").append(BANNER);
         md.append("Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters keep their ids,"
                 + " names and factions; 39 are new), 12 faction magic cards beside the 8 retained universal cards, the"
                 + " 5 retained events, and the Wave 1 synergies. Stats are ATK / DEF / SPD. Design reasoning per card:"
@@ -145,7 +146,7 @@ class Wave1CatalogExportTest {
     }
 
     private static String decks(ContentRuleset wave, JsonNode notes) {
-        StringBuilder md = new StringBuilder("# E5 Wave 1 prebuilt decks (proposal)\n\n").append(PROVISIONAL);
+        StringBuilder md = new StringBuilder("# E5 Wave 1 prebuilt decks\n\n").append(BANNER);
         md.append("Five legal decks of the pack: 21 characters and 8 magic each, no duplicates (`ContentValidator"
                 + ".validateDeck`, checked by `Wave1CatalogExportTest`). Development matches use the pack's ready deck"
                 + " (Four Banners) for both players: a pack has one deck, and choosing a deck belongs to the E6 deck"
@@ -203,8 +204,8 @@ class Wave1CatalogExportTest {
 
     private static String factionSheet(ContentRuleset wave, JsonNode notes, String faction) {
         List<CharacterCard> cards = of(wave, faction);
-        StringBuilder md = new StringBuilder("# ").append(faction).append(" — Wave 1 design sheet (proposal)\n\n")
-                .append(PROVISIONAL);
+        StringBuilder md = new StringBuilder("# ").append(faction).append(" — Wave 1 design sheet\n\n")
+                .append(BANNER);
         md.append("**Identity.** ").append(notes.get("factions").get(faction).asString()).append("\n\n");
         md.append("**Stat budget.** Every character's ATK + DEF + SPD lies in its strength band (specification 5.2):"
                 + " WEAK 21–22, MODERATE 19–20, STRONG 17–18, EXCEPTIONAL 15–16; the stronger the ability, the fewer"
@@ -255,7 +256,7 @@ class Wave1CatalogExportTest {
     }
 
     private static String magicAndSynergies(ContentRuleset wave, JsonNode notes) {
-        StringBuilder md = new StringBuilder("# Wave 1 magic and synergies (proposal)\n\n").append(PROVISIONAL);
+        StringBuilder md = new StringBuilder("# Wave 1 magic and synergies\n\n").append(BANNER);
         md.append("## Magic\n\nThree faction cards per faction (usable only by a fighter of that faction, rule 8.2)"
                 + " and the eight retained universal cards at their prototype-2 values (rebalanced in wave 4; Dual"
                 + " Momentum and Winter's Grasp stay retired). Faction cards are measured against the +3 anchor of"

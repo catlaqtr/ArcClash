@@ -366,7 +366,7 @@
     },
     "pirate_gold_tooth": {
       "role": "Plunderer",
-      "budget": "Total 18 (strong): steals 2 ATK every duel, a 4-point swing.",
+      "budget": "Total 18 (strong): steals 2 ATK every duel, a 4-point swing. Its ability was renamed from Plunder to Gilded Grab on 2026-12-10 so that it no longer shares a name with the Pirate magic card Plunder; effect and values unchanged.",
       "combos": "Pirate tiers; Attack stance.",
       "activation": "Every duel",
       "retained": false,

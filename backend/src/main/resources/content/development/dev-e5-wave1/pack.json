@@ -1,6 +1,6 @@
 {
-  "label": "E5 Wave 1, balance iteration 1 (provisional)",
-  "description": "The proposed Wave 1 content of Ninja, Pirate, Knight and Mage with the approved first balance iteration (Stone Wall, Iron Charger, Shield Maiden, Unbroken Line, Cutlass Brawler, Arcane Scholar, Plunder): 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs and chains. Provisional values for local playtesting; not approved, not balanced.",
+  "label": "E5 Wave 1 (approved development content)",
+  "description": "The Wave 1 content of Ninja, Pirate, Knight and Mage, approved as development content on 2026-12-10 (first proposal with balance iteration 1 and the Gilded Grab rename): 60 characters with abilities, 12 faction magic, tiers, partnerships, pairs and chains. Local development content only, not published; values remain subject to comprehensive balancing after the remaining factions and advanced CPU strategies.",
   "deck": {
     "characterIds": [
       "ninja_shadow_blade",

@@ -1,6 +1,6 @@
-# E5 Wave 1 catalog (proposal)
+# E5 Wave 1 catalog
 
-> **Provisional proposal, not approved.** Every card, value and synergy here is PROVISIONAL until the owner approves the complete wave (expansion roadmap E5). Generated from the development pack `dev-e5-wave1` (the first proposal with balance iteration 1, approved 2026-12-10) by `Wave1CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-10), not published.** The owner approved Wave 1 as development content; every value remains subject to comprehensive balancing after the remaining factions and the advanced CPU strategies (expansion roadmap E5, E10), and `expansion-1` is not published. Generated from the development pack `dev-e5-wave1` by `Wave1CatalogExportTest`; do not edit by hand.
 
 Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters keep their ids, names and factions; 39 are new), 12 faction magic cards beside the 8 retained universal cards, the 5 retained events, and the Wave 1 synergies. Stats are ATK / DEF / SPD. Design reasoning per card: the faction sheets ([Ninja](ninja.md), [Pirate](pirate.md), [Knight](knight.md), [Mage](mage.md)) and [magic and synergies](magic-and-synergies.md).
 
@@ -42,7 +42,7 @@ Sixty characters of Ninja, Pirate, Knight and Mage (the 21 prototype characters 
 | **Salt Scout** `pirate_salt_scout` (retained) | 6 / 6 / 9 | 21 | WEAK | Spyglass | Spyglass: If the opponent chose Defense stance: your fighter gets SPD +2. |
 | **Cutlass Brawler** `pirate_cutlass_brawler` (new) | 8 / 7 / 6 | 21 | WEAK | Brawl | Brawl: If you chose Attack stance: your fighter gets ATK +1. |
 | **Powder Monkey** `pirate_powder_monkey` (new) | 6 / 5 / 6 | 17 | STRONG | Powder Keg | Powder Keg: The opposing fighter gets DEF -3; your fighter gets DEF -1. |
-| **Gold Tooth** `pirate_gold_tooth` (new) | 7 / 5 / 6 | 18 | STRONG | Plunder | Plunder: Your fighter steals up to 2 ATK from the opposing fighter. |
+| **Gold Tooth** `pirate_gold_tooth` (new) | 7 / 5 / 6 | 18 | STRONG | Gilded Grab | Gilded Grab: Your fighter steals up to 2 ATK from the opposing fighter. |
 | **Kraken Caller** `pirate_kraken_caller` (new) | 6 / 4 / 6 | 16 | EXCEPTIONAL | Call of the Deep | Call of the Deep: One at random of: the opposing fighter gets ATK -4 / the opposing fighter gets DEF -4 / the opposing fighter gets SPD -4. |
 | **Mutineer** `pirate_mutineer` (new) | 7 / 5 / 7 | 19 | MODERATE | Mutiny | Mutiny: If you are behind in the set: your fighter gets ATK +3. |
 | **Corsair Duelist** `pirate_corsair_duelist` (new) | 8 / 6 / 7 | 21 | WEAK | Riposte | Riposte: After stances are final, if your fighter counters the opposing fighter: your fighter gets counter bonus +3 (never below 0). |
