@@ -78,6 +78,24 @@ final class V3SimulationRunner {
         }
 
         /**
+         * A deck per world from the world's own deck stream, chosen by {@code choose} (E5 wave runs on
+         * real content). The same world always gets the same deck.
+         */
+        static DeckPlan choosing(String name, java.util.function.Function<RandomSource, DeckChoice> choose) {
+            return new DeckPlan() {
+                @Override
+                public String name() {
+                    return name;
+                }
+
+                @Override
+                public DeckChoice deckFor(World world) {
+                    return choose.apply(new SeededRandomSource(SeedWorld.mix(world.draftSeed() + 0x0DEC_0DECL)));
+                }
+            };
+        }
+
+        /**
          * A random archetype per world, from the world's own deck stream:
          * <ul>
          *     <li>{@code duo}: a faction and one of its partners (11 + 10 cards);</li>
@@ -129,9 +147,15 @@ final class V3SimulationRunner {
     }
 
     record Config(String label, ContentRuleset ruleset, long masterSeed, long seeds, List<Pairing> pairings,
-                  DeckPlan decks) {
+                  DeckPlan decks, String disclaimer) {
+        /** A run on the synthetic expansion, with its disclaimer. */
+        Config(String label, ContentRuleset ruleset, long masterSeed, long seeds, List<Pairing> pairings, DeckPlan decks) {
+            this(label, ruleset, masterSeed, seeds, pairings, decks, V3SimulationReport.DISCLAIMER);
+        }
+
         Config {
             Objects.requireNonNull(label, "label");
+            Objects.requireNonNull(disclaimer, "disclaimer");
             Objects.requireNonNull(ruleset, "ruleset");
             Objects.requireNonNull(decks, "decks");
             if (seeds < 2) {

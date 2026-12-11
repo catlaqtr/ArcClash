@@ -1,0 +1,143 @@
+[
+  {
+    "id": "K1", "area": "Knight defensive abilities", "title": "Stone Wall holds against an attacker",
+    "question": "Is Stone Wall in Defense still a safe answer to an Attack-stance Pirate after its rebalance?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["knight_stone_wall", "knight_iron_guard", "knight_dawn_sentinel", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_stone_wall", "stance": "DEFENSE"},
+    "playerTwo": {"roster": ["pirate_cutlass_brawler", "pirate_storm_captain", "pirate_tide_raider", "ninja_shadow_blade", "ninja_mist_runner"], "fighterId": "pirate_cutlass_brawler", "stance": "ATTACK"}
+  },
+  {
+    "id": "K2", "area": "Knight defensive abilities", "title": "Speed answers the wall",
+    "question": "Does a predicted Speed stance punish Stone Wall as the counter cycle intends?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["knight_stone_wall", "knight_iron_guard", "knight_dawn_sentinel", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_stone_wall", "stance": "DEFENSE"},
+    "playerTwo": {"roster": ["ninja_night_hawk", "ninja_shadow_blade", "ninja_silent_fang", "pirate_tide_raider", "pirate_storm_captain"], "fighterId": "ninja_night_hawk", "stance": "SPEED"}
+  },
+  {
+    "id": "K3", "area": "Knight defensive abilities", "title": "Shield Maiden cancels the counter bonus",
+    "question": "With Steadfast, is countering a Knight still worth predicting?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["knight_shield_maiden", "knight_iron_guard", "knight_dawn_sentinel", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_shield_maiden", "stance": "DEFENSE"},
+    "playerTwo": {"roster": ["ninja_night_hawk", "ninja_shadow_blade", "ninja_silent_fang", "pirate_tide_raider", "pirate_storm_captain"], "fighterId": "ninja_night_hawk", "stance": "SPEED"}
+  },
+  {
+    "id": "K4", "area": "Knight defensive abilities", "title": "Dawn Ward against a random curse",
+    "question": "Does Dawn Sentinel's protection feel reliable against Kraken Caller?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["knight_dawn_sentinel", "knight_iron_guard", "knight_stone_wall", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_dawn_sentinel", "stance": "DEFENSE"},
+    "playerTwo": {"roster": ["pirate_kraken_caller", "pirate_storm_captain", "pirate_tide_raider", "ninja_shadow_blade", "ninja_mist_runner"], "fighterId": "pirate_kraken_caller", "stance": "ATTACK"}
+  },
+  {
+    "id": "M1", "area": "Mixed-faction against same-faction rosters", "title": "Five Pirates against a Raiders roster, duel 3",
+    "question": "Can a planned Ninja → Pirate → Ninja chain match tier III, the Pirate chain and Captain's Command?",
+    "eventId": "blood-moon",
+    "history": [
+      {"winner": "PLAYER_ONE", "playerOne": {"fighterId": "pirate_mutineer", "finalStance": "ATTACK"}, "playerTwo": {"fighterId": "ninja_shadow_blade", "finalStance": "ATTACK"}},
+      {"winner": "PLAYER_TWO", "playerOne": {"fighterId": "pirate_gold_tooth", "finalStance": "ATTACK"}, "playerTwo": {"fighterId": "pirate_tide_raider", "finalStance": "ATTACK"}}
+    ],
+    "playerOne": {"roster": ["pirate_storm_captain", "pirate_blackwake", "pirate_mutineer", "pirate_gold_tooth", "pirate_reef_warden"], "fighterId": "pirate_storm_captain", "stance": "ATTACK"},
+    "playerTwo": {"roster": ["ninja_shadow_blade", "ninja_mist_runner", "ninja_night_hawk", "pirate_cutlass_brawler", "pirate_tide_raider"], "fighterId": "ninja_night_hawk", "stance": "ATTACK"}
+  },
+  {
+    "id": "M2", "area": "Mixed-faction against same-faction rosters", "title": "Same-faction pair against a cross pair, duel 2",
+    "question": "Is Surprise Raid with the partnership a fair answer to tier III plus Boarding Wave?",
+    "eventId": "heavy-fog",
+    "history": [
+      {"winner": "PLAYER_ONE", "playerOne": {"fighterId": "pirate_mutineer", "finalStance": "ATTACK"}, "playerTwo": {"fighterId": "ninja_shadow_blade", "finalStance": "ATTACK"}}
+    ],
+    "playerOne": {"roster": ["pirate_storm_captain", "pirate_blackwake", "pirate_mutineer", "pirate_gold_tooth", "pirate_reef_warden"], "fighterId": "pirate_storm_captain", "stance": "ATTACK"},
+    "playerTwo": {"roster": ["ninja_shadow_blade", "ninja_mist_runner", "ninja_night_hawk", "pirate_cutlass_brawler", "pirate_tide_raider"], "fighterId": "pirate_cutlass_brawler", "stance": "ATTACK"}
+  },
+  {
+    "id": "N1", "area": "Negation", "title": "Void Oracle against Lionheart with Iron Fortress",
+    "question": "When the opponent brings a strong ability and magic, is the double negation worth its low stats?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["mage_void_oracle", "mage_hex_binder", "mage_null_weaver", "knight_sun_lancer", "knight_iron_guard"], "fighterId": "mage_void_oracle", "stance": "DEFENSE"},
+    "playerTwo": {"roster": ["knight_lionheart", "knight_stone_wall", "knight_dawn_sentinel", "mage_star_sage", "mage_flame_weaver"], "fighterId": "knight_lionheart", "stance": "DEFENSE", "magicId": "iron-fortress"}
+  },
+  {
+    "id": "N2", "area": "Negation", "title": "Void Oracle with nothing to negate",
+    "question": "How much does Void Oracle lose when the opponent commits no magic and its ability would not act?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["mage_void_oracle", "mage_hex_binder", "mage_null_weaver", "knight_sun_lancer", "knight_iron_guard"], "fighterId": "mage_void_oracle", "stance": "DEFENSE"},
+    "playerTwo": {"roster": ["mage_arcane_scholar", "mage_star_sage", "mage_storm_caller", "knight_gate_breaker", "knight_dawn_sentinel"], "fighterId": "mage_arcane_scholar", "stance": "ATTACK"}
+  },
+  {
+    "id": "N3", "area": "Negation", "title": "Hex Binder against Lionheart",
+    "question": "Is suppressing one big ability enough on a 19-point body?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["mage_hex_binder", "mage_void_oracle", "mage_null_weaver", "knight_sun_lancer", "knight_iron_guard"], "fighterId": "mage_hex_binder", "stance": "SPEED"},
+    "playerTwo": {"roster": ["knight_lionheart", "knight_stone_wall", "knight_dawn_sentinel", "mage_star_sage", "mage_flame_weaver"], "fighterId": "knight_lionheart", "stance": "DEFENSE"}
+  },
+  {
+    "id": "S1", "area": "Speed stance", "title": "Paper Crane forces an attacker into Defense",
+    "question": "Does Crane Feint's guaranteed counter win against a typical attacker?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["ninja_paper_crane", "ninja_shadow_blade", "ninja_silent_fang", "pirate_tide_raider", "pirate_storm_captain"], "fighterId": "ninja_paper_crane", "stance": "SPEED"},
+    "playerTwo": {"roster": ["mage_arcane_scholar", "mage_star_sage", "mage_storm_caller", "knight_gate_breaker", "knight_dawn_sentinel"], "fighterId": "mage_arcane_scholar", "stance": "ATTACK"}
+  },
+  {
+    "id": "S2", "area": "Speed stance", "title": "Paper Crane forces a Knight into its best stance",
+    "question": "Is forcing Defense a trap against high-DEF fighters (observation: Paper Crane)?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["ninja_paper_crane", "ninja_shadow_blade", "ninja_silent_fang", "pirate_tide_raider", "pirate_storm_captain"], "fighterId": "ninja_paper_crane", "stance": "SPEED"},
+    "playerTwo": {"roster": ["knight_iron_guard", "knight_stone_wall", "knight_dawn_sentinel", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_iron_guard", "stance": "ATTACK"}
+  },
+  {
+    "id": "S3", "area": "Speed stance", "title": "Silent Fang in Speed against a wall",
+    "question": "Does a fast Ninja reliably beat a predicted Defense?",
+    "eventId": "wind-festival", "history": [],
+    "playerOne": {"roster": ["ninja_silent_fang", "ninja_shadow_blade", "ninja_night_hawk", "pirate_tide_raider", "pirate_storm_captain"], "fighterId": "ninja_silent_fang", "stance": "SPEED"},
+    "playerTwo": {"roster": ["knight_stone_wall", "knight_iron_guard", "knight_dawn_sentinel", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_stone_wall", "stance": "DEFENSE"}
+  },
+  {
+    "id": "C1", "area": "Three-fighter chains", "title": "Arcane Ambush (Mage → Ninja → Pirate), duel 3",
+    "question": "Is a three-faction chain worth planning a battle order around?",
+    "eventId": "blood-moon",
+    "history": [
+      {"winner": "PLAYER_TWO", "playerOne": {"fighterId": "mage_star_sage", "finalStance": "ATTACK"}, "playerTwo": {"fighterId": "knight_sun_lancer", "finalStance": "ATTACK"}},
+      {"winner": "PLAYER_ONE", "playerOne": {"fighterId": "ninja_shadow_blade", "finalStance": "ATTACK"}, "playerTwo": {"fighterId": "knight_gate_breaker", "finalStance": "ATTACK"}}
+    ],
+    "playerOne": {"roster": ["mage_star_sage", "ninja_shadow_blade", "pirate_cutlass_brawler", "knight_iron_guard", "mage_null_weaver"], "fighterId": "pirate_cutlass_brawler", "stance": "ATTACK"},
+    "playerTwo": {"roster": ["knight_sun_lancer", "knight_gate_breaker", "knight_dawn_sentinel", "mage_arcane_scholar", "mage_storm_caller"], "fighterId": "mage_arcane_scholar", "stance": "ATTACK"}
+  },
+  {
+    "id": "C2", "area": "Three-fighter chains", "title": "Spellguard Formation (Knight → Mage → Knight), duel 3",
+    "question": "Is the two-faction Knight–Mage chain worth more than simply staying Knight?",
+    "eventId": "heavy-fog",
+    "history": [
+      {"winner": "PLAYER_ONE", "playerOne": {"fighterId": "knight_sun_lancer", "finalStance": "ATTACK"}, "playerTwo": {"fighterId": "pirate_storm_captain", "finalStance": "ATTACK"}},
+      {"winner": "PLAYER_TWO", "playerOne": {"fighterId": "mage_star_sage", "finalStance": "ATTACK"}, "playerTwo": {"fighterId": "pirate_tide_raider", "finalStance": "ATTACK"}}
+    ],
+    "playerOne": {"roster": ["knight_sun_lancer", "mage_star_sage", "knight_gate_breaker", "mage_null_weaver", "knight_iron_guard"], "fighterId": "knight_gate_breaker", "stance": "ATTACK"},
+    "playerTwo": {"roster": ["pirate_storm_captain", "pirate_tide_raider", "pirate_blackwake", "ninja_shadow_blade", "ninja_mist_runner"], "fighterId": "pirate_blackwake", "stance": "ATTACK"}
+  },
+  {
+    "id": "P1", "area": "Plunder", "title": "Gold Tooth with Plunder against a Mage",
+    "question": "Does Plunder at 2 still feel like a strong Pirate card?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["pirate_gold_tooth", "pirate_storm_captain", "pirate_tide_raider", "ninja_shadow_blade", "ninja_mist_runner"], "fighterId": "pirate_gold_tooth", "stance": "ATTACK", "magicId": "pirate-plunder"},
+    "playerTwo": {"roster": ["mage_star_sage", "mage_null_weaver", "mage_storm_caller", "knight_sun_lancer", "knight_iron_guard"], "fighterId": "mage_star_sage", "stance": "ATTACK"}
+  },
+  {
+    "id": "P2", "area": "Plunder", "title": "Plunder into Aegis",
+    "question": "Is Aegis a fair answer to theft?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["pirate_gold_tooth", "pirate_storm_captain", "pirate_tide_raider", "ninja_shadow_blade", "ninja_mist_runner"], "fighterId": "pirate_gold_tooth", "stance": "ATTACK", "magicId": "pirate-plunder"},
+    "playerTwo": {"roster": ["knight_sun_lancer", "knight_iron_guard", "knight_dawn_sentinel", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_sun_lancer", "stance": "ATTACK", "magicId": "knight-aegis"}
+  },
+  {
+    "id": "R1", "area": "Protection magic", "title": "Spell Shield against an ability and a curse",
+    "question": "Which harmful effect does Spell Shield stop, and is one charge enough?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["mage_arcane_scholar", "mage_star_sage", "mage_storm_caller", "knight_sun_lancer", "knight_iron_guard"], "fighterId": "mage_arcane_scholar", "stance": "ATTACK", "magicId": "spell-shield"},
+    "playerTwo": {"roster": ["knight_gate_breaker", "knight_dawn_sentinel", "knight_stone_wall", "mage_null_weaver", "mage_flame_weaver"], "fighterId": "knight_gate_breaker", "stance": "ATTACK", "magicId": "weakening-curse"}
+  },
+  {
+    "id": "R2", "area": "Protection magic", "title": "Aegis against a random curse and Armor Shatter",
+    "question": "Do Aegis's two charges matter when the opponent stacks harmful effects?",
+    "eventId": "heavy-fog", "history": [],
+    "playerOne": {"roster": ["knight_sun_lancer", "knight_iron_guard", "knight_dawn_sentinel", "mage_star_sage", "mage_null_weaver"], "fighterId": "knight_sun_lancer", "stance": "DEFENSE", "magicId": "knight-aegis"},
+    "playerTwo": {"roster": ["pirate_kraken_caller", "pirate_storm_captain", "pirate_tide_raider", "ninja_shadow_blade", "ninja_mist_runner"], "fighterId": "pirate_kraken_caller", "stance": "ATTACK", "magicId": "armor-shatter"}
+  }
+]

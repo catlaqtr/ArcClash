@@ -138,4 +138,43 @@ describe('main menu development entries', () => {
       developmentPack: 'dev-e4-lab',
     });
   });
+
+  it('offers a choice of pack when the server has several and creates the chosen one', async () => {
+    const pack = (id: string, label: string) => ({
+      id,
+      label,
+      description: 'Provisional.',
+      rulesetVersion: id,
+      contentHash: 'c'.repeat(64),
+      counterBonus: 4,
+      factions: [],
+      characters: [],
+      magic: [],
+      events: [],
+      synergies: [],
+      deck: { characterIds: [], magicIds: [] },
+      warnings: 0,
+    });
+    server.use(
+      http.get('*/api/development/content', () =>
+        HttpResponse.json({
+          packs: [pack('dev-e4-lab', 'E4 lab fixtures'), pack('dev-e5-wave1', 'E5 Wave 1')],
+        }),
+      ),
+    );
+    const { router } = renderApp('/', services);
+
+    const select = await screen.findByRole('combobox', { name: 'Development pack' });
+    expect(select).toHaveValue('dev-e4-lab');
+    await userEvent.selectOptions(select, 'dev-e5-wave1');
+    expect(screen.getByText(/E5 Wave 1: provisional test cards/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'New development match' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/match\//);
+    });
+    expect(JSON.parse(backend.creationRequests[0]!.body)).toEqual({
+      mode: 'QUICK_DUEL',
+      developmentPack: 'dev-e5-wave1',
+    });
+  });
 });

@@ -40,7 +40,41 @@ turns off the coverage agent, which slows the run about ninefold and does not ch
 **What runs where:**
 - `./mvnw verify` runs `SimulationSmokeTest`: 12 seeds, 216 games, with every invariant and the
   reconstruction check active. It never asserts balance numbers.
+
+### Content waves (E5): `Wave1Simulation`
+
+The same harness on a real proposed wave, the development pack `dev-e5-wave1` (opt-in, measurement
+only):
+
+```bash
+cd backend
+./mvnw test -Dtest=Wave1Simulation -Dsimulation.wave1.seeds=2000 -Djacoco.skip=true
+```
+
+- Each seat world gets one deck archetype: the pack's `ready` deck, a partnership `duo` (Ninja–Pirate
+  or Knight–Mage, 11 + 10 random cards of each), a non-partner `pair-duo`, a `quad` (6 + 5 + 5 + 5) or
+  `random` (21 of the 60). `Wave1DeckPlanTest` checks every deck it builds is legal.
+- The report adds per-card measures: per character the draft and play counts, duel win rate, set
+  win rate when drafted, how often its ability *acted* (changed something in the log, including a
+  shield or lock that met an effect) and how often it was *decisive* (the winner changes without the
+  ability, `V3Counterfactual.withoutAbility`, same limits as above); per magic card its decisive
+  rate; win rates per strength class, stat total and submitted stance.
+- Output: `backend/target/simulation/wave1/report.md` and `metrics.json` (2,000 seeds, 36,000 sets,
+  take about 15 seconds). The report's header says the content is a provisional proposal.
+- The bots draft and play by simple rules (random, stat-greedy, synergy-seeking). Their results flag
+  cards and combinations for **human playtesting**; they never decide content on their own.
 - It also runs unit tests for the estimator, the collector, the strategies and the match loop.
+- **Balance experiments** (measurement only): `-Dsimulation.wave1.base=baseline` runs the frozen
+  first proposal `src/test/resources/content/wave1-baseline-1/` (content hash pinned by
+  `Wave1BaselineTest`) instead of the pack, and `-Dsimulation.wave1.experiments=R1;T3+CF2;...` adds
+  one run per experiment: `Wave1Variants` rewrites content values in memory (variants joined by `+`
+  apply left to right), and every run uses the same decks, seeds and strategies. Output per run in
+  `target/simulation/wave1/experiments/<run>/` and the side-by-side `comparison.md`
+  (`Wave1Comparison`: pooled and per-strategy faction, roster-profile, deck, synergy, chain-activation,
+  character and magic measures, each with a 95% interval and its sample size). Results:
+  `docs/expansion/content/wave-1/balance-experiments.md`. `I1` is the approved balance iteration 1,
+  so `-Dsimulation.wave1.base=baseline -Dsimulation.wave1.experiments=I1` reproduces the current
+  pack; `Wave1BaselineTest` checks that the pack equals the baseline with `I1`.
 
 ## How it works
 

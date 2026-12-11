@@ -72,12 +72,15 @@ final class V3QuickDuel {
      *                                ({@link V3Counterfactual}), {@code null} if it had none
      * @param withoutMagic            per side: the duel without that side's committed magic, {@code null}
      *                                if it committed none
+     * @param withoutAbility          per side: the duel without the committed fighter's ability, {@code null}
+     *                                if it has none
      */
     record DuelRecord(int number, SourceDefinition event, PlayerSide chooser, List<SourceDefinition> offered,
                       PlayerSide priorityHolder, BySide<Integer> winsBefore, BySide<SideSetup> sides,
                       BySide<SynergySelection> selections, ResolutionV3 resolution,
                       BySideNullable<V3Counterfactual.Outcome> withoutSynergies,
-                      BySideNullable<V3Counterfactual.Outcome> withoutMagic) {
+                      BySideNullable<V3Counterfactual.Outcome> withoutMagic,
+                      BySideNullable<V3Counterfactual.Outcome> withoutAbility) {
     }
 
     /** One complete simulated set. */
@@ -151,7 +154,10 @@ final class V3QuickDuel {
                             V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_TWO, true)),
                     new BySideNullable<>(
                             V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_ONE, false),
-                            V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_TWO, false))));
+                            V3Counterfactual.without(engine, duel, resolution, PlayerSide.PLAYER_TWO, false)),
+                    new BySideNullable<>(
+                            V3Counterfactual.withoutAbility(engine, duel, resolution, PlayerSide.PLAYER_ONE),
+                            V3Counterfactual.withoutAbility(engine, duel, resolution, PlayerSide.PLAYER_TWO))));
 
             set.recordWin(resolution.winner());
             one.resolved(commitOne, resolution, two, commitTwo, number, event);

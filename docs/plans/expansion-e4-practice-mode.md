@@ -1,8 +1,9 @@
 # E4 — Practice mode (Duel Lab), development rulesets and v3 matches: implementation plan
 
 - **Status:** authorized by the owner on 2026-12-08 ("Begin E4 — Practice mode and development
-  rulesets"); **implemented** 2026-12-08 on branch `feature/e4-practice-mode` (committed locally,
-  awaiting the owner's review; not pushed or merged). Result: section 5 and ADR-0009.
+  rulesets"); **implemented** 2026-12-08 on branch `feature/e4-practice-mode`; approved by the owner
+  and **merged** into `main` on 2026-12-09 (pull request #13, merge commit `d53f8c5`). Result:
+  section 5 and ADR-0009.
 - **Sources:** expansion specification v1.0 (4.4, 7.4 Q-25, 8.2, 9.4, 10, 13.3, 13.5, 16), roadmap
   v1.0 (E4, rollout of rulesets), ADR-0004, ADR-0006, ADR-0007, ADR-0008, `docs/api.md`.
 

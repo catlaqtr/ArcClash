@@ -65,7 +65,7 @@ final class V3SimulationReport {
         root.put("masterSeed", config.masterSeed());
         root.put("seeds", config.seeds());
         root.put("decks", config.decks().name());
-        root.put("disclaimer", DISCLAIMER);
+        root.put("disclaimer", config.disclaimer());
         List<Object> pairings = new ArrayList<>();
         results.forEach((pairing, metrics) -> {
             Map<String, Object> entry = new LinkedHashMap<>();
@@ -113,7 +113,7 @@ final class V3SimulationReport {
     String markdown() {
         StringBuilder md = new StringBuilder();
         md.append("# Contract-v3 simulation report: ").append(config.label()).append("\n\n");
-        md.append("> **").append(DISCLAIMER).append("**\n\n");
+        md.append("> **").append(config.disclaimer()).append("**\n\n");
         md.append("| Setting | Value |\n|---|---|\n");
         row(md, "Ruleset", "`" + config.ruleset().version() + "` (content hash `"
                 + ContentDocuments.hash(config.ruleset()).substring(0, 12) + "…`)");
@@ -235,6 +235,62 @@ final class V3SimulationReport {
         row(md, "Final power quantiles (10/25/50/75/90%)", quantiles(m, POWER_FINAL));
         row(md, "Margin quantiles (10/25/50/75/90%)", quantiles(m, POWER_MARGIN));
         md.append('\n');
+
+        if (m.counts.containsKey(CHARACTER_PLAYED)) {
+            cards(md, m);
+        }
+    }
+
+    /**
+     * Per-card measures (E5 wave reports). *Acted*: the ability changed the duel (see
+     * {@link V3Collector#abilityActed}). *Decisive*: removing it would change the winner, with the same
+     * random outcomes. A flag marks a win-rate interval entirely above 55% or below 45%.
+     */
+    private void cards(StringBuilder md, Metrics m) {
+        md.append("### Strength classes, stat totals and stances\n\n| Group | Duel win rate when played |\n|---|---|\n");
+        for (String strength : List.of("WEAK", "MODERATE", "STRONG", "EXCEPTIONAL")) {
+            if (m.ratios.containsKey(DUEL_STRENGTH + strength)) {
+                row(md, "strength " + strength, ci(m.estimate(DUEL_STRENGTH + strength)));
+            }
+        }
+        m.ratios.keySet().stream().filter(key -> key.startsWith(DUEL_TOTAL)).sorted().forEach(key ->
+                row(md, "stat total " + key.substring(DUEL_TOTAL.length()), ci(m.estimate(key))));
+        m.ratios.keySet().stream().filter(key -> key.startsWith(DUEL_STANCE)).sorted().forEach(key ->
+                row(md, "submitted stance " + key.substring(DUEL_STANCE.length()), ci(m.estimate(key))));
+        row(md, "Own ability decisive (all fighters)", ci(m.estimate(DECISIVE_ABILITY)));
+        md.append('\n');
+
+        md.append("### Characters\n\nSorted by duel win rate when played.\n\n| Character | Faction | Strength | Total |"
+                + " Drafted | Played | Duel win rate | Set win when drafted | Ability acted | Ability decisive | Flag |\n"
+                + "|---|---|---|---|---|---|---|---|---|---|---|\n");
+        Map<String, Long> played = m.counts.get(CHARACTER_PLAYED);
+        played.keySet().stream().sorted(java.util.Comparator.comparingDouble(
+                        (String id) -> -m.estimate(DUEL_CHARACTER + id).value()).thenComparing(id -> id))
+                .forEach(id -> {
+                    var card = config.ruleset().character(id).orElseThrow();
+                    int total = card.stats().getAttack() + card.stats().getDefense() + card.stats().getSpeed();
+                    Estimate win = m.estimate(DUEL_CHARACTER + id);
+                    String flag = win.trials() < 100 ? "" : win.lower() > 0.55 ? "high" : win.upper() < 0.45 ? "low" : "";
+                    row(md, id, card.faction(), card.strength().name(), String.valueOf(total),
+                            String.valueOf(m.counts.getOrDefault(CHARACTER_DRAFTED, Map.of()).getOrDefault(id, 0L)),
+                            String.valueOf(played.get(id)), ci(win), ci(m.estimate(SET_DRAFTED + id)),
+                            ratioOrDash(m, ABILITY_ACTED + id), ratioOrDash(m, ABILITY_DECISIVE + id), flag);
+                });
+        md.append('\n');
+
+        md.append("### Magic cards\n\n| Card | Faction | Committed | Win rate of the side | Decisive |\n"
+                + "|---|---|---|---|---|\n");
+        m.counts.getOrDefault(MAGIC_COMMITTED, Map.of()).keySet().stream().sorted().forEach(id -> {
+            var card = config.ruleset().magicCard(id).orElseThrow();
+            row(md, id, card.faction() == null ? "universal" : card.faction(),
+                    String.valueOf(m.counts.get(MAGIC_COMMITTED).get(id)), ci(m.estimate(MAGIC_WIN + id)),
+                    ratioOrDash(m, MAGIC_DECISIVE + id));
+        });
+        md.append('\n');
+    }
+
+    private static String ratioOrDash(Metrics m, String key) {
+        return m.ratios.containsKey(key) ? ci(m.estimate(key)) : "–";
     }
 
     // ================================================================ formatting

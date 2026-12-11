@@ -238,4 +238,5 @@ Packs load only with `arcclash.development-content.enabled=true` (ADR-0009). The
 development ruleset documents, never as published ones, and the database refuses a `dev-*`
 version as published. Changing a pack changes its content hash: existing development matches keep
 the document they pinned. The included `dev-e4-lab` pack is a provisional fixture for trying E4,
-not game content.
+not game content; `dev-e5-wave1` holds the proposed E5 Wave 1 content (provisional, not approved;
+`docs/expansion/content/wave-1/`). Packs load in id order, and the first is the menu's default.

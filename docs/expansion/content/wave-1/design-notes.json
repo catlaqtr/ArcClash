@@ -1,0 +1,828 @@
+{
+  "factions": {
+    "Ninja": "Speed, deception, ambushes and stance manipulation. Ninjas are the fastest faction (average printed SPD about 7.5) but Wave 1 keeps SPD gains small (P3): their power comes from forcing, randomising and escaping stances, from ambush follow-ups after another Ninja, and from SPD theft.",
+    "Pirate": "Aggression, high attack, stealing and disruption. Pirates take ATK and SPD from the opponent, punish defenders, snowball after a won duel and suppress magic; their tiers and pairs add ATK.",
+    "Knight": "Defense, protection, resistance and formations. Knights have the highest DEF, shields and stance locks against tricks, and grow with the number of Knights in the roster (formations).",
+    "Mage": "Magic amplification, transformations, stat manipulation and negation. Mages amplify their own magic, multiply, convert, swap and equalise stats, and suppress opposing magic and abilities (P1: Mage was the weakest prototype faction; its Wave 1 abilities and synergies are meant to lift it)."
+  },
+  "decks": {
+    "Four Banners (the pack's ready deck)": {
+      "description": "All four factions (6 / 5 / 5 / 5): the deck development matches use for both players.",
+      "characterIds": [
+        "ninja_shadow_blade",
+        "ninja_silent_fang",
+        "ninja_ember_step",
+        "ninja_twin_kunai",
+        "ninja_smoke_dancer",
+        "ninja_jade_viper",
+        "pirate_storm_captain",
+        "pirate_tide_raider",
+        "pirate_blackwake",
+        "pirate_gold_tooth",
+        "pirate_mutineer",
+        "knight_iron_guard",
+        "knight_sun_lancer",
+        "knight_dawn_sentinel",
+        "knight_bastion_warden",
+        "knight_gate_breaker",
+        "mage_flame_weaver",
+        "mage_star_sage",
+        "mage_storm_caller",
+        "mage_null_weaver",
+        "mage_mirror_mage"
+      ],
+      "magicIds": [
+        "ninja-assassins-mark",
+        "pirate-plunder",
+        "knight-aegis",
+        "mage-arcane-surge",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Raiders": {
+      "description": "Ninja 11 + Pirate 10, the Raiders' Accord partnership: tiers, pairs and the Hit and Run chain.",
+      "characterIds": [
+        "ninja_shadow_blade",
+        "ninja_mist_runner",
+        "ninja_silent_fang",
+        "ninja_ember_step",
+        "ninja_moon_veil",
+        "ninja_twin_kunai",
+        "ninja_smoke_dancer",
+        "ninja_night_hawk",
+        "ninja_venom_needle",
+        "ninja_jade_viper",
+        "ninja_kage_master",
+        "pirate_storm_captain",
+        "pirate_reef_warden",
+        "pirate_tide_raider",
+        "pirate_blackwake",
+        "pirate_salt_scout",
+        "pirate_cutlass_brawler",
+        "pirate_gold_tooth",
+        "pirate_mutineer",
+        "pirate_corsair_duelist",
+        "pirate_dread_admiral"
+      ],
+      "magicIds": [
+        "ninja-shadow-feint",
+        "ninja-assassins-mark",
+        "pirate-plunder",
+        "pirate-victory-rum",
+        "flame-blade",
+        "lightning-dash",
+        "weakening-curse",
+        "spell-shield"
+      ]
+    },
+    "Arcane Bastion": {
+      "description": "Knight 11 + Mage 10, the Warded Arcanum partnership: formations, shields and amplified magic.",
+      "characterIds": [
+        "knight_iron_guard",
+        "knight_sun_lancer",
+        "knight_stone_wall",
+        "knight_dawn_sentinel",
+        "knight_ash_paladin",
+        "knight_bastion_warden",
+        "knight_shield_maiden",
+        "knight_banner_bearer",
+        "knight_gate_breaker",
+        "knight_iron_charger",
+        "knight_lionheart",
+        "mage_flame_weaver",
+        "mage_frost_seer",
+        "mage_rune_keeper",
+        "mage_star_sage",
+        "mage_storm_caller",
+        "mage_arcane_scholar",
+        "mage_null_weaver",
+        "mage_mirror_mage",
+        "mage_alchemist",
+        "mage_archmage"
+      ],
+      "magicIds": [
+        "knight-aegis",
+        "knight-rally-banner",
+        "mage-arcane-surge",
+        "mage-counterspell",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Iron Tide": {
+      "description": "Pirate 11 + Knight 10, two factions that are not partners: theft and sabotage against walls.",
+      "characterIds": [
+        "pirate_powder_monkey",
+        "pirate_kraken_caller",
+        "pirate_harpoon_hunter",
+        "pirate_sea_witch",
+        "pirate_iron_hook",
+        "pirate_gold_tooth",
+        "pirate_blackwake",
+        "pirate_mutineer",
+        "pirate_cutlass_brawler",
+        "pirate_corsair_duelist",
+        "pirate_storm_captain",
+        "knight_oathkeeper",
+        "knight_grail_seeker",
+        "knight_silver_templar",
+        "knight_vow_keeper",
+        "knight_iron_guard",
+        "knight_stone_wall",
+        "knight_shield_maiden",
+        "knight_sun_lancer",
+        "knight_gate_breaker",
+        "knight_bastion_warden"
+      ],
+      "magicIds": [
+        "pirate-broadside",
+        "pirate-plunder",
+        "knight-hold-the-line",
+        "knight-aegis",
+        "iron-fortress",
+        "weakening-curse",
+        "time-snare",
+        "mirror-curse"
+      ]
+    },
+    "Tricksters": {
+      "description": "Ninja 11 + Mage 10, not partners: stance tricks, transformations and negation.",
+      "characterIds": [
+        "ninja_paper_crane",
+        "ninja_smoke_dancer",
+        "ninja_hollow_mask",
+        "ninja_storm_shuriken",
+        "ninja_steel_leaf",
+        "ninja_venom_needle",
+        "ninja_jade_viper",
+        "ninja_kage_master",
+        "ninja_moon_veil",
+        "ninja_mist_runner",
+        "ninja_night_hawk",
+        "mage_hex_binder",
+        "mage_void_oracle",
+        "mage_mirror_mage",
+        "mage_ley_walker",
+        "mage_chronomancer",
+        "mage_battle_mage",
+        "mage_arcane_scholar",
+        "mage_archmage",
+        "mage_null_weaver",
+        "mage_frost_seer"
+      ],
+      "magicIds": [
+        "ninja-smoke-screen",
+        "ninja-shadow-feint",
+        "mage-transmutation",
+        "mage-counterspell",
+        "lightning-dash",
+        "time-snare",
+        "mirror-curse",
+        "spell-shield"
+      ]
+    }
+  },
+  "characters": {
+    "ninja_shadow_blade": {
+      "role": "Attacker (ambush follow-up)",
+      "budget": "Total 20 (moderate): +2 ATK only from duel 2 and only after a Ninja, about half of its duels in a Ninja roster.",
+      "combos": "Ninja → Ninja pair (Shadow Relay) and the Ninja chain; Ninja tiers.",
+      "activation": "Your previous fighter this set was a Ninja",
+      "retained": true,
+      "counter": "Its bonus needs a Ninja before it, so it is predictable from the battle order; Defense stance beats its Attack, or ability suppression (Hex Binder, Void Oracle)."
+    },
+    "ninja_mist_runner": {
+      "role": "Speedster (evasive)",
+      "budget": "Total 21 (weak): +3 Duel Power only when countered (about one duel in three), never enough to turn a counter on its own. SPD 9 is the faction's ceiling (P3).",
+      "combos": "Pirate → Ninja pair (Tide Ambush); a safe follow-up after a lost duel.",
+      "activation": "The opponent's final stance counters yours",
+      "retained": true,
+      "counter": "Its Duel Power +3 only comes when countered, so countering it still nets you only +1 (+4 against its +3): play for stats instead, or cancel it with ability suppression (Hex Binder, Void Oracle)."
+    },
+    "ninja_silent_fang": {
+      "role": "Glass-cannon assassin",
+      "budget": "Total 18 (strong): +4 Duel Power against slower fighters (printed SPD 7 beats about half the collection); DEF 2 is the price.",
+      "combos": "Strong against Knights and Mages (low SPD); Ninja tier II for SPD.",
+      "activation": "Its printed SPD is higher than the opponent's printed SPD",
+      "retained": true,
+      "counter": "Field a fighter with printed SPD 7 or more to switch Silent Kill off; against its likely Attack line (ATK 9, DEF 2) Defense stance wins the counter (Defense beats Attack); ability suppression (Hex Binder, Void Oracle)."
+    },
+    "ninja_ember_step": {
+      "role": "Tempo all-rounder",
+      "budget": "Total 20 (moderate): in Speed stance +1 ATK and +1 SPD (worth +3 with SPD doubled); predictable, which the opponent can answer with Attack.",
+      "combos": "Wind Festival; Ninja tiers; after a Pirate (Tide Ambush).",
+      "activation": "You submit Speed stance",
+      "retained": true,
+      "counter": "Only gains in Speed stance: Attack stance (Attack beats Speed) punishes the obvious choice."
+    },
+    "ninja_moon_veil": {
+      "role": "Defensive deceiver",
+      "budget": "Total 21 (weak): cancels the opponent's counter bonus when countered (about a third of duels; worth 4).",
+      "combos": "A safe pick into a predicted counter; Ninja tiers.",
+      "activation": "The opponent's final stance counters yours",
+      "retained": true,
+      "counter": "It cancels only your counter bonus: win on stats with a high-total fighter instead of relying on the counter, or stop the cancellation with protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield)."
+    },
+    "ninja_steel_leaf": {
+      "role": "Balanced all-rounder",
+      "budget": "Total 21 (weak): even 7/7/7; +2 DEF only against an attacking opponent.",
+      "combos": "Fits any roster; Ninja–Pirate partnership.",
+      "activation": "The opponent submits Attack stance",
+      "retained": true,
+      "counter": "Only reacts to Attack stance: choose Defense or Speed against it."
+    },
+    "ninja_twin_kunai": {
+      "role": "Momentum attacker",
+      "budget": "Total 19 (moderate): +3 ATK after a won duel (never in duel 1); rewards pressing an advantage.",
+      "combos": "After a strong opener; Ninja → Ninja pair.",
+      "activation": "You won the previous duel",
+      "retained": false,
+      "counter": "Needs a won previous duel: after you win, it is just 8/4/7; after you lose, expect it and play Defense stance or ability suppression (Hex Binder, Void Oracle)."
+    },
+    "ninja_paper_crane": {
+      "role": "Trickster (stance control)",
+      "budget": "Total 16 (exceptional): in Speed stance it forces the opponent into Defense, which Speed counters (+4) and usually costs the opponent its doubled stat. Low stats, a Spell Shield or a stance lock answer it.",
+      "combos": "Ninja tier II; Speed magic; strong against attackers.",
+      "activation": "You submit Speed stance",
+      "retained": false,
+      "counter": "Its forced Defense is blocked by Stone Wall's lock, Hold the Line and any protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); a high-DEF fighter loses little when forced into Defense; Attack stance beats its Speed."
+    },
+    "ninja_smoke_dancer": {
+      "role": "Chaos disruptor",
+      "budget": "Total 19 (moderate): the opponent's stance becomes one of its two other stances at random; it denies prediction and usually the opponent's doubled stat.",
+      "combos": "Pairs with counter-based cards on later duels; Ninja–Pirate partnership.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "The random stance is blocked by Stone Wall's lock, Hold the Line and any protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); balanced fighters lose least from a random stance."
+    },
+    "ninja_night_hawk": {
+      "role": "Stat-heavy striker",
+      "budget": "Total 22 (weak): high stats, a small bonus when it counters.",
+      "combos": "Blood Moon; Ninja → Pirate pair.",
+      "activation": "Your final stance counters the opponent's",
+      "retained": false,
+      "counter": "Its bonus needs a successful counter: avoid the stance it is likely to counter. Moon Veil, Shield Maiden or Smoke Screen cancel its counter bonus but not its own Duel Power +2; ability suppression (Hex Binder, Void Oracle) does."
+    },
+    "ninja_venom_needle": {
+      "role": "Debuffer",
+      "budget": "Total 19 (moderate): opponent −2 SPD every duel (−4 against Speed stance, and it often decides the tie-break).",
+      "combos": "With Silent Fang and Assassin's Mark (SPD comparisons).",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "SPD -2 is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); fighters that do not rely on SPD (Defense or Attack stance) lose little."
+    },
+    "ninja_storm_shuriken": {
+      "role": "Event specialist",
+      "budget": "Total 21 (weak): +3 ATK under two of the five events; otherwise a plain 7/6/8.",
+      "combos": "Wind Festival, Heavy Fog; the loser's event choice.",
+      "activation": "The event is Wind Festival or the event is Heavy Fog",
+      "retained": false,
+      "counter": "Only active under Wind Festival or Heavy Fog: the loser choosing the event can avoid offering it."
+    },
+    "ninja_jade_viper": {
+      "role": "Tempo thief",
+      "budget": "Total 18 (strong): steals 2 SPD every duel, a 4-point swing that also wins tie-breaks.",
+      "combos": "Ninja tiers; a Ninja steal to complement the Pirate ATK steals.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "The steal is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); low-SPD fighters lose little."
+    },
+    "ninja_hollow_mask": {
+      "role": "Mimic (anti-attacker)",
+      "budget": "Total 17 (strong): its ATK becomes the opponent's ATK; printed ATK 4 makes that a gain against almost everyone, most against attackers.",
+      "combos": "Attack stance against Pirates; Ninja tiers.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Borrows your ATK: send a low-ATK, high-DEF fighter and play Defense stance, or use ability suppression (Hex Binder, Void Oracle)."
+    },
+    "ninja_kage_master": {
+      "role": "Ninja commander",
+      "budget": "Total 15 (exceptional): +1 SPD per Ninja in the roster (1–5) and +2 ATK after a Ninja; weak outside a Ninja roster.",
+      "combos": "Ninja tier II/III, the Ninja pair and chain.",
+      "activation": "Every duel; your previous fighter this set was a Ninja",
+      "retained": false,
+      "counter": "Strong only in Ninja-heavy rosters after a Ninja; its DEF 3 is weak against Speed stance; ability suppression (Hex Binder, Void Oracle) removes both bonuses."
+    },
+    "pirate_storm_captain": {
+      "role": "Crew leader",
+      "budget": "Total 20 (moderate): +2 ATK when the roster holds three or more Pirates.",
+      "combos": "Pirate tier II; Pirate → Pirate pair.",
+      "activation": "Your roster has 3+ Pirates",
+      "retained": true,
+      "counter": "Needs three drafted Pirates; Defense stance beats its Attack line, or ability suppression (Hex Binder, Void Oracle)."
+    },
+    "pirate_reef_warden": {
+      "role": "Defensive pirate",
+      "budget": "Total 21 (weak): steals 1 SPD, a 2-point swing and a tie-break edge.",
+      "combos": "Defense stance; Ninja–Pirate partnership (Pirate side +1 SPD).",
+      "activation": "Every duel",
+      "retained": true,
+      "counter": "Steals only 1 SPD (stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield)); its DEF 9 invites Speed stance (Speed beats Defense)."
+    },
+    "pirate_tide_raider": {
+      "role": "Raider (follows a Ninja)",
+      "budget": "Total 20 (moderate): steals 2 ATK after a Ninja; stacks with Surprise Raid.",
+      "combos": "Ninja → Pirate pair (Surprise Raid) and the Mage → Ninja → Pirate chain.",
+      "activation": "Your previous fighter this set was a Ninja",
+      "retained": true,
+      "counter": "Only after a Ninja: the battle order warns you; protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) stops the steal."
+    },
+    "pirate_blackwake": {
+      "role": "Brute (momentum)",
+      "budget": "Total 18 (strong): +4 ATK after a won duel, +8 in Attack stance; slow and plain otherwise.",
+      "combos": "After a winning opener; Victory Rum.",
+      "activation": "You won the previous duel",
+      "retained": true,
+      "counter": "Needs a won previous duel and has SPD 4: after it wins, play Defense stance (Defense beats Attack) or a high-SPD fighter for the tie-break."
+    },
+    "pirate_salt_scout": {
+      "role": "Scout",
+      "budget": "Total 21 (weak): +2 SPD against a defending opponent.",
+      "combos": "Pirate → Ninja pair; Speed stance against Knights.",
+      "activation": "The opponent submits Defense stance",
+      "retained": true,
+      "counter": "Only reacts to Defense stance: choose Attack (Attack beats Speed) or Speed."
+    },
+    "pirate_cutlass_brawler": {
+      "role": "Brawler",
+      "budget": "Total 21 (weak): high stats; +1 ATK in Attack stance (+2 Duel Power). Balance iteration 1 (approved 2026-12-10): 9/7/6 → 8/7/6 (weak cards at 21).",
+      "combos": "Blood Moon; Pirate tiers.",
+      "activation": "You submit Attack stance",
+      "retained": false,
+      "counter": "Only gains in Attack stance: Defense stance beats it."
+    },
+    "pirate_powder_monkey": {
+      "role": "Saboteur",
+      "budget": "Total 17 (strong): opponent −3 DEF every duel at the cost of −1 own DEF.",
+      "combos": "Strong against Knights; Armor Shatter for a second blow.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "DEF -3 is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); fighters that do not rely on DEF lose little, and Powder Keg also costs it DEF 1."
+    },
+    "pirate_gold_tooth": {
+      "role": "Plunderer",
+      "budget": "Total 18 (strong): steals 2 ATK every duel, a 4-point swing. Its ability was renamed from Plunder to Gilded Grab on 2026-12-10 so that it no longer shares a name with the Pirate magic card Plunder; effect and values unchanged.",
+      "combos": "Pirate tiers; Attack stance.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "The ATK steal is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); low-ATK, high-DEF fighters lose little."
+    },
+    "pirate_kraken_caller": {
+      "role": "Gambler",
+      "budget": "Total 16 (exceptional): the opponent loses 4 of one stat drawn at random during resolution, −8 if it is the stat of its stance.",
+      "combos": "Any roster; a Spell Shield answers it.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "The random curse is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) or ability suppression (Hex Binder, Void Oracle); balanced fighters lose least to a random stat."
+    },
+    "pirate_mutineer": {
+      "role": "Comeback attacker",
+      "budget": "Total 19 (moderate): +3 ATK while behind in the set.",
+      "combos": "Late in a set after losses; previous-defeat cards of other factions.",
+      "activation": "You are behind in the set",
+      "retained": false,
+      "counter": "Only active while its player is behind in the set: keep the score level, or expect it after you lead and play Defense stance."
+    },
+    "pirate_corsair_duelist": {
+      "role": "Counter duelist",
+      "budget": "Total 21 (weak): its counter bonus is 7 instead of 4 when it counters.",
+      "combos": "Prediction play; Pirate tiers.",
+      "activation": "Your final stance counters the opponent's",
+      "retained": false,
+      "counter": "Its bonus needs a successful counter: avoid the stance it is likely to counter. Cancelling the counter bonus (Moon Veil, Shield Maiden, Smoke Screen) removes Riposte too, because cancellation wins over a bonus change (specification 7.7)."
+    },
+    "pirate_harpoon_hunter": {
+      "role": "Anti-speed hunter",
+      "budget": "Total 19 (moderate): steals 2 SPD from fighters with printed SPD 8 or more (most Ninjas).",
+      "combos": "Against Ninja-heavy decks; Pirate tiers.",
+      "activation": "The opponent's printed SPD is at least 8",
+      "retained": false,
+      "counter": "Only works against printed SPD 8 or more: send a slower fighter; protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) stops the steal."
+    },
+    "pirate_sea_witch": {
+      "role": "Magic disruptor",
+      "budget": "Total 19 (moderate): suppresses the opponent's committed magic (which is still consumed).",
+      "combos": "Against Mages; decisive duels where magic is likely.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Suppresses only magic: commit no magic against it (keep the card for a later duel), or win on stats; ability suppression (Hex Binder, Void Oracle) removes its ability."
+    },
+    "pirate_iron_hook": {
+      "role": "Siege fighter",
+      "budget": "Total 21 (weak): opponent −2 DEF (−4 Duel Power) when the opponent defends.",
+      "combos": "Against Knights; Pirate tiers.",
+      "activation": "The opponent submits Defense stance",
+      "retained": false,
+      "counter": "Only reacts to Defense stance: choose Attack or Speed, or stop the DEF -2 with protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield)."
+    },
+    "pirate_dread_admiral": {
+      "role": "Pirate flagship",
+      "budget": "Total 15 (exceptional): steals 2 ATK and gains +1 ATK per Pirate in the roster (1–5).",
+      "combos": "Pirate tier II/III and the Pirate chain.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "The steal is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); with few drafted Pirates its 5/5/5 is low; ability suppression (Hex Binder, Void Oracle)."
+    },
+    "knight_iron_guard": {
+      "role": "Wall (formation)",
+      "budget": "Total 19 (moderate): +2 DEF with three or more Knights in the roster.",
+      "combos": "Knight tier II; Defense stance.",
+      "activation": "Your roster has 3+ Knights",
+      "retained": true,
+      "counter": "Needs three drafted Knights; its SPD 4 loses to Speed stance (Speed beats Defense)."
+    },
+    "knight_sun_lancer": {
+      "role": "Attacking knight",
+      "budget": "Total 20 (moderate): +2 ATK after a Knight.",
+      "combos": "Knight → Knight pair (Shield Wall) and Knight chains.",
+      "activation": "Your previous fighter this set was a Knight",
+      "retained": true,
+      "counter": "Only after a Knight: the battle order warns you; Defense stance beats its Attack."
+    },
+    "knight_stone_wall": {
+      "role": "Immovable wall",
+      "budget": "Total 19 (moderate): its stance cannot be changed by the opponent, and +1 DEF. Balance iteration 1 (approved 2026-12-10): 5/10/6 weak → 4/10/5 moderate; the stance lock is judged a moderate ability, and the first proposal won 72% of its duels (64% even under random play).",
+      "combos": "The answer to Ninja and Mage stance tricks; Defense stance.",
+      "activation": "Every duel",
+      "retained": true,
+      "counter": "Its lock stops only stance changes: Speed stance beats its Defense, and stat curses or steals still work."
+    },
+    "knight_dawn_sentinel": {
+      "role": "Protector",
+      "budget": "Total 20 (moderate): a one-charge shield against the first harmful opposing effect, and +1 DEF.",
+      "combos": "Against Pirate thieves and curses; Knight–Mage partnership.",
+      "activation": "Every duel",
+      "retained": true,
+      "counter": "Its one protection charge absorbs only the first harmful opposing effect: lead with a cheap one, or win on stats; Speed stance beats its Defense line."
+    },
+    "knight_ash_paladin": {
+      "role": "Comeback defender",
+      "budget": "Total 19 (moderate): +2 ATK and +2 DEF after a lost duel.",
+      "combos": "Late in a set; Knight tiers.",
+      "activation": "You lost the previous duel",
+      "retained": true,
+      "counter": "Needs a lost previous duel: after it loses, expect ATK +2 DEF +2; ability suppression (Hex Binder, Void Oracle); its SPD 4 loses tie-breaks."
+    },
+    "knight_bastion_warden": {
+      "role": "Defense specialist",
+      "budget": "Total 18 (strong): +3 DEF in Defense stance (+6 Duel Power); predictable, so Speed answers it.",
+      "combos": "Knight tiers; Iron Fortress.",
+      "activation": "You submit Defense stance",
+      "retained": false,
+      "counter": "Only gains in Defense stance: Speed stance beats it."
+    },
+    "knight_shield_maiden": {
+      "role": "Anti-counter defender",
+      "budget": "Total 21 (weak): cancels the opponent's counter bonus when countered. Balance iteration 1 (approved 2026-12-10): 6/9/6 → 6/8/7, so Speed punishes it a little more.",
+      "combos": "Knight tiers; a safe pick into uncertainty.",
+      "activation": "The opponent's final stance counters yours",
+      "retained": false,
+      "counter": "Cancels only your counter bonus: win on stats with a high-total fighter, or stop the cancellation with protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield)."
+    },
+    "knight_banner_bearer": {
+      "role": "Formation anchor",
+      "budget": "Total 17 (strong): +1 DEF per Knight in the roster (1–5).",
+      "combos": "Knight tier II/III; Rally Banner.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Scales with drafted Knights; its SPD 4 loses to Speed stance; ability suppression (Hex Binder, Void Oracle)."
+    },
+    "knight_oathkeeper": {
+      "role": "Last line",
+      "budget": "Total 21 (weak): +2 ATK and +2 DEF when the opponent is one win from the set.",
+      "combos": "Kept for the decisive duels.",
+      "activation": "The opponent has exactly 2 duel wins",
+      "retained": false,
+      "counter": "Only when its opponent has exactly 2 duel wins: expect it at 2–x and plan Speed stance or ability suppression (Hex Binder, Void Oracle)."
+    },
+    "knight_grail_seeker": {
+      "role": "Event specialist",
+      "budget": "Total 21 (weak): +2 ATK under Knight's Kingdom or Blood Moon.",
+      "combos": "The loser's event choice.",
+      "activation": "The event is Knight's Kingdom or the event is Blood Moon",
+      "retained": false,
+      "counter": "Only active under Knight's Kingdom or Blood Moon: the loser choosing the event can avoid offering them."
+    },
+    "knight_gate_breaker": {
+      "role": "Siege knight",
+      "budget": "Total 19 (moderate): in Attack stance the opponent loses 2 DEF.",
+      "combos": "Knight → Knight pair; against defenders.",
+      "activation": "You submit Attack stance",
+      "retained": false,
+      "counter": "Only in Attack stance: Defense stance beats it, and protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield) stops the DEF -2."
+    },
+    "knight_silver_templar": {
+      "role": "Spell breaker",
+      "budget": "Total 19 (moderate): suppresses the opponent's committed magic.",
+      "combos": "Against Mages and magic-heavy finishes; Knight–Mage partnership.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Suppresses only magic: commit no magic against it, or win on stats; ability suppression (Hex Binder, Void Oracle) removes its ability."
+    },
+    "knight_iron_charger": {
+      "role": "Fast knight",
+      "budget": "Total 21 (weak): +1 ATK and +1 SPD after a Mage. Balance iteration 1 (approved 2026-12-10): 7/8/7 → 7/8/6; DEF stays its highest stat.",
+      "combos": "Mage → Knight pair (Warded Charge) and the Knight → Mage → Knight chain.",
+      "activation": "Your previous fighter this set was a Mage",
+      "retained": false,
+      "counter": "Only after a Mage: the battle order warns you; Speed stance beats its Defense line."
+    },
+    "knight_lionheart": {
+      "role": "Champion",
+      "budget": "Total 16 (exceptional): DEF ×1.5 (after additive changes) and +2 ATK.",
+      "combos": "Knight tiers and Iron Fortress (multiplied).",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Multiplies DEF, so it wants Defense stance: Speed stance beats it; ability suppression (Hex Binder, Void Oracle) removes the multiplication (Duel Lab N1, N3)."
+    },
+    "knight_vow_keeper": {
+      "role": "Guardian",
+      "budget": "Total 15 (exceptional): a two-charge shield and +3 DEF.",
+      "combos": "Against effect-heavy Pirate and Mage decks.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Its two protection charges absorb harmful effects but not stats: win on stats, and Speed stance beats its Defense line (SPD 3)."
+    },
+    "mage_flame_weaver": {
+      "role": "Spell amplifier",
+      "budget": "Total 19 (moderate): own magic gains +2 on every helpful amount; nothing without magic.",
+      "combos": "Flame Blade, Arcane Surge, Plunder-style cards; save magic for it.",
+      "activation": "Every duel",
+      "retained": true,
+      "counter": "Only amplifies its magic: magic suppression (Sea Witch, Silver Templar, Null Weaver, Counterspell, Void Oracle) leaves it a plain 9/4/6."
+    },
+    "mage_frost_seer": {
+      "role": "Slower (anti-speed)",
+      "budget": "Total 19 (moderate): both fighters' SPD becomes the lower of the two; with printed SPD 4 that almost always slows the opponent.",
+      "combos": "Against Ninjas and Speed stance.",
+      "activation": "Every duel",
+      "retained": true,
+      "counter": "Lowers your SPD only if yours is higher: stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); a slow fighter loses nothing."
+    },
+    "mage_rune_keeper": {
+      "role": "Warded defender",
+      "budget": "Total 21 (weak): a one-charge shield.",
+      "combos": "Knight–Mage partnership; against curses.",
+      "activation": "Every duel",
+      "retained": true,
+      "counter": "Its one protection charge absorbs only the first harmful opposing effect: win on stats; Speed stance beats its high DEF."
+    },
+    "mage_star_sage": {
+      "role": "Comeback caster",
+      "budget": "Total 20 (moderate): +3 ATK after a lost duel.",
+      "combos": "After a lost duel; Mage tiers.",
+      "activation": "You lost the previous duel",
+      "retained": true,
+      "counter": "Needs a lost previous duel: after it loses, expect ATK +3 and play Defense stance or ability suppression (Hex Binder, Void Oracle)."
+    },
+    "mage_storm_caller": {
+      "role": "Burst attacker",
+      "budget": "Total 18 (strong): ATK ×1.5 after additive changes (8 becomes 12, more with boosts).",
+      "combos": "Flame Blade and Blood Moon before the multiplication; Mage tiers.",
+      "activation": "Every duel",
+      "retained": true,
+      "counter": "Multiplies ATK, so it wants Attack stance: Defense stance beats it; ability suppression (Hex Binder, Void Oracle)."
+    },
+    "mage_arcane_scholar": {
+      "role": "Magic user",
+      "budget": "Total 21 (weak): +1 ATK and +1 DEF when it commits magic. Balance iteration 1 (approved 2026-12-10): 8/7/7 → 8/6/7 (weak cards at 21).",
+      "combos": "Any magic; Mage → Mage pair.",
+      "activation": "You commit magic this duel",
+      "retained": false,
+      "counter": "Only with committed magic: magic suppression switches the magic and its bonus off."
+    },
+    "mage_null_weaver": {
+      "role": "Counter-caster",
+      "budget": "Total 19 (moderate): suppresses the opponent's committed magic.",
+      "combos": "Decisive duels; Counterspell for a second answer.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Suppresses only magic: commit no magic against it, or win on stats; ability suppression (Hex Binder, Void Oracle)."
+    },
+    "mage_hex_binder": {
+      "role": "Ability breaker",
+      "budget": "Total 19 (moderate): suppresses the opposing fighter's ability.",
+      "combos": "Against exceptional abilities (Paper Crane, Dread Admiral, Lionheart).",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Suppresses only abilities: rely on stats, stance and magic with it on the other side."
+    },
+    "mage_mirror_mage": {
+      "role": "Transformer",
+      "budget": "Total 20 (moderate): swaps the opponent's ATK and DEF; strong against lopsided fighters, risky against balanced ones.",
+      "combos": "Against Pirate brutes and Knight walls.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "The swap is stopped by protection (Dawn Ward, Runic Ward, Holy Bulwark, Aegis, Spell Shield); fighters with equal ATK and DEF lose nothing."
+    },
+    "mage_alchemist": {
+      "role": "Converter",
+      "budget": "Total 18 (strong): converts all its SPD into ATK (7 becomes 12 ATK, SPD 0): +5 in Attack stance, but tie-breaks are lost.",
+      "combos": "Attack stance; Arcane Surge after the conversion is not possible (one multiplication, transformations in order).",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Converts SPD into ATK and plays Attack: Defense stance beats it; ability suppression (Hex Binder, Void Oracle)."
+    },
+    "mage_battle_mage": {
+      "role": "Spellblade",
+      "budget": "Total 21 (weak): +3 Duel Power when it counters.",
+      "combos": "Prediction play; Mage tiers.",
+      "activation": "Your final stance counters the opponent's",
+      "retained": false,
+      "counter": "Its bonus needs a successful counter: avoid the stance it is likely to counter. Moon Veil, Shield Maiden or Smoke Screen cancel its counter bonus but not its own Duel Power +3; ability suppression (Hex Binder, Void Oracle) does."
+    },
+    "mage_ley_walker": {
+      "role": "Event specialist (fast mage)",
+      "budget": "Total 21 (weak): +3 ATK under Chaotic Battlefield or Heavy Fog.",
+      "combos": "The loser's event choice.",
+      "activation": "The event is Chaotic Battlefield or the event is Heavy Fog",
+      "retained": false,
+      "counter": "Only active under Chaotic Battlefield or Heavy Fog: the loser choosing the event can avoid offering them."
+    },
+    "mage_archmage": {
+      "role": "Master caster",
+      "budget": "Total 16 (exceptional): +2 ATK and +2 DEF always, and own magic +2.",
+      "combos": "Every magic card; Mage tier II/III.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Its magic amplification is switched off by magic suppression; its SPD 4 loses tie-breaks and Speed stance pressures its DEF line."
+    },
+    "mage_chronomancer": {
+      "role": "Late-set caster",
+      "budget": "Total 17 (strong): +1 ATK plus 1 per duel already played this set (+1 in duel 1, +5 in duel 5).",
+      "combos": "Kept for late duels.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Grows with the duels played: meet it early in a set, or play Defense stance against its Attack line."
+    },
+    "mage_void_oracle": {
+      "role": "Null zone",
+      "budget": "Total 15 (exceptional): suppresses both the opposing ability and the opposing magic.",
+      "combos": "Against exceptional abilities and decisive magic.",
+      "activation": "Every duel",
+      "retained": false,
+      "counter": "Its own stats are low (5/6/4): send a high-total fighter whose ability does not matter, and commit no magic into it."
+    }
+  },
+  "magic": {
+    "ninja-shadow-feint": {
+      "role": "Random stance manipulation: spoils the opponent's prediction.",
+      "eligibility": "Ninja fighters only.",
+      "balance": "The random change is shieldable; +1 SPD keeps it useful when blocked.",
+      "retained": false
+    },
+    "ninja-smoke-screen": {
+      "role": "Counter cancellation: a safe play when a counter is expected.",
+      "eligibility": "Ninja fighters only.",
+      "balance": "Worth 4 when countered, +2 DEF otherwise.",
+      "retained": false
+    },
+    "ninja-assassins-mark": {
+      "role": "Conditional power: +5 if the own fighter is faster after stat changes.",
+      "eligibility": "Ninja fighters only.",
+      "balance": "Above the +3 anchor because it can fail; SPD debuffs and Frost Seer stop it.",
+      "retained": false
+    },
+    "pirate-plunder": {
+      "role": "Stat stealing: 2 ATK from the opponent.",
+      "eligibility": "Pirate fighters only.",
+      "balance": "A 4-point swing, more in Attack stance; the strongest faction card at 3 (decisive in 32% of its duels), reduced to 2 in balance iteration 1 (approved 2026-12-10).",
+      "retained": false
+    },
+    "pirate-broadside": {
+      "role": "Direct power reduction.",
+      "eligibility": "Pirate fighters only.",
+      "balance": "Flat −4, independent of stances; shieldable.",
+      "retained": false
+    },
+    "pirate-victory-rum": {
+      "role": "Momentum: +2 ATK, +4 ATK after a won duel.",
+      "eligibility": "Pirate fighters only.",
+      "balance": "Rewards the Pirate momentum plan.",
+      "retained": false
+    },
+    "knight-aegis": {
+      "role": "Magic protection with two charges.",
+      "eligibility": "Knight fighters only.",
+      "balance": "Two harmful effects blocked; +1 DEF keeps it useful against plain stat decks.",
+      "retained": false
+    },
+    "knight-hold-the-line": {
+      "role": "Stance lock and +3 DEF.",
+      "eligibility": "Knight fighters only.",
+      "balance": "The universal +3 anchor plus immunity to stance tricks.",
+      "retained": false
+    },
+    "knight-rally-banner": {
+      "role": "Formation: +1 DEF plus 1 per Knight in the roster (2–6).",
+      "eligibility": "Knight fighters only.",
+      "balance": "Below the anchor in a mixed roster, above it in a Knight formation.",
+      "retained": false
+    },
+    "mage-arcane-surge": {
+      "role": "Stat multiplication: ATK ×1.5.",
+      "eligibility": "Mage fighters only.",
+      "balance": "+3 to +5 for typical Mage ATK; conflicts with Storm Caller (one multiplication per stat).",
+      "retained": false
+    },
+    "mage-counterspell": {
+      "role": "Magic negation: suppresses the opposing magic; +1 ATK.",
+      "eligibility": "Mage fighters only.",
+      "balance": "Value depends on the opponent committing magic; +1 ATK otherwise.",
+      "retained": false
+    },
+    "mage-transmutation": {
+      "role": "Stat conversion on the opponent: up to 3 ATK become DEF.",
+      "eligibility": "Mage fighters only.",
+      "balance": "A prediction card: −3 against an attacking opponent, a gift to a defending one.",
+      "retained": false
+    },
+    "flame-blade": {
+      "role": "+3 ATK",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    },
+    "iron-fortress": {
+      "role": "+3 DEF",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    },
+    "lightning-dash": {
+      "role": "+3 SPD",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    },
+    "mirror-curse": {
+      "role": "Swap the opponent's ATK and DEF",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    },
+    "weakening-curse": {
+      "role": "Opponent −3 ATK",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    },
+    "armor-shatter": {
+      "role": "Opponent −3 DEF",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    },
+    "time-snare": {
+      "role": "Opponent −3 SPD",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    },
+    "spell-shield": {
+      "role": "Blocks the first harmful opposing effect",
+      "eligibility": "Any fighter.",
+      "balance": "Retained universal card at its prototype-2 value; rebalanced with the universal magic in wave 4.",
+      "retained": true
+    }
+  },
+  "synergies": {
+    "ninja-pack-i": "as prototype-2",
+    "ninja-pack-ii": "prototype-2 gave +2 SPD; SPD budgeted (P3)",
+    "ninja-pack-iii": "new",
+    "pirate-crew-i": "as prototype-2",
+    "pirate-crew-ii": "as prototype-2",
+    "pirate-crew-iii": "new",
+    "knight-guard-i": "as prototype-2",
+    "knight-guard-ii": "as prototype-2",
+    "knight-guard-iii": "new",
+    "mage-circle-i": "as prototype-2",
+    "mage-circle-ii": "as prototype-2",
+    "mage-circle-iii": "new",
+    "raiders-accord-ninja": "new, partnership 1",
+    "raiders-accord-pirate": "new, partnership 1",
+    "warded-arcanum-knight": "new, partnership 2",
+    "warded-arcanum-mage": "new, partnership 2",
+    "shadow-relay": "new same-faction pair",
+    "boarding-wave": "new same-faction pair",
+    "shield-wall": "new same-faction pair",
+    "arcane-resonance": "new same-faction pair",
+    "surprise-raid": "as prototype-2",
+    "tide-ambush": "prototype-2 gave +2 SPD; SPD budgeted (P3)",
+    "warded-charge": "as prototype-2",
+    "shielded-casting": "as prototype-2",
+    "hundred-shadows": "same faction",
+    "full-broadside": "same faction",
+    "unbroken-line": "same faction; balance iteration 1 (approved 2026-12-10) removed its shield: DEF +3 stays one point above Shield Wall (DEF +2), the margin of most Wave 1 chains",
+    "grand-ritual": "same faction",
+    "hit-and-run": "two factions",
+    "spellguard-formation": "two factions",
+    "arcane-ambush": "three factions",
+    "silent-vanguard": "three factions"
+  }
+}
