@@ -9,6 +9,7 @@ import com.arcclash.backend.game.v3.engine.ResolutionV3;
 import com.arcclash.backend.game.v3.engine.SideSetup;
 import com.arcclash.backend.game.v3.engine.SourceRef;
 import com.arcclash.backend.game.v3.engine.StepV3;
+import com.arcclash.backend.game.v3.model.Condition;
 import com.arcclash.backend.game.v3.model.PartnershipMap;
 import com.arcclash.backend.game.v3.model.SourceKind;
 import com.arcclash.backend.game.v3.model.SynergyShape;
@@ -60,6 +61,14 @@ final class V3Collector {
     static final String ABILITY_ACTED = "ability acted: ";
     static final String ABILITY_DECISIVE = "ability decisive: ";
     static final String MAGIC_DECISIVE = "magic decisive: ";
+    // Events (E5 wave 4): per event and per event category.
+    static final String EVENT_CHOOSER_WINS = "event chooser wins: ";
+    static final String CATEGORY_CHOOSER_WINS = "event chooser wins, category ";
+    static final String EVENT_HIGHER_TOTAL_WINS = "event: higher stat total wins ";
+    static final String CATEGORY_HIGHER_TOTAL_WINS = "event: higher stat total wins, category ";
+    static final String EVENT_FAVOURED_WINS = "faction event: favoured faction wins ";
+    static final String CATEGORY_EVENT_ABILITY_ACTED = "event-conditioned ability acted, category ";
+    static final String SET_DUEL_ONE_WINNER = "set: duel 1 winner wins the set";
 
     // Counts.
     static final String DUELS_PER_SET = "duels per set";
@@ -96,6 +105,8 @@ final class V3Collector {
     static final String M_EFFECTS_ON_FIGHTER = "applied effects on a fighter";
     static final String M_SOURCES_APPLIED = "own sources with an applied effect";
     static final String M_DUELS = "duels per set";
+    static final String M_MARGIN_CATEGORY = "power margin, category ";
+    static final String M_COUNTER_BONUS = "counter bonus of a countering fighter";
 
     /** The synergy types, in report order. */
     static final List<String> SYNERGY_TYPES = List.of("tier I", "tier II", "tier III", "partnership",
@@ -159,6 +170,9 @@ final class V3Collector {
         for (V3QuickDuel.DuelRecord duel : game.duels()) {
             duel(duel, tally);
         }
+        if (!game.duels().isEmpty()) {
+            tally.hit(SET_DUEL_ONE_WINNER, game.duels().getFirst().resolution().winner() == winner);
+        }
     }
 
     /** Whether the roster's two factions with two or more fighters are partners (only then one qualifies). */
@@ -183,10 +197,33 @@ final class V3Collector {
         tally.count(TIE_BREAK, resolution.tieBreak().name());
         tally.count(CYCLE, resolution.counterCycleReversed() ? "reversed" : "normal");
         tally.count(EVENT_ACTIVE, duel.event().id());
+        String eventId = duel.event().id();
+        String category = duel.event().category();
         if (duel.chooser() != null) {
             tally.hit(DUEL_CHOOSER_WINS, winner == duel.chooser());
-            tally.count(EVENT_CHOSEN, duel.event().id());
+            tally.hit(EVENT_CHOOSER_WINS + eventId, winner == duel.chooser());
+            tally.hit(CATEGORY_CHOOSER_WINS + category, winner == duel.chooser());
+            tally.count(EVENT_CHOSEN, eventId);
             duel.offered().forEach(event -> tally.count(EVENT_OFFERED, event.id()));
+        }
+        // How often the fighter with the higher printed stat total still wins: how much an event
+        // category decides duels instead of the commitments (equal totals are left out).
+        int one = total(duel.sides().playerOne().fighter());
+        int two = total(duel.sides().playerTwo().fighter());
+        if (one != two) {
+            PlayerSide higher = one > two ? PlayerSide.PLAYER_ONE : PlayerSide.PLAYER_TWO;
+            tally.hit(EVENT_HIGHER_TOTAL_WINS + eventId, winner == higher);
+            tally.hit(CATEGORY_HIGHER_TOTAL_WINS + category, winner == higher);
+        }
+        // A faction event: the side whose fighter is of the favoured faction, when only one side is.
+        String favoured = favouredFaction(duel.event());
+        if (favoured != null) {
+            boolean oneFavoured = duel.sides().playerOne().fighter().faction().equals(favoured);
+            boolean twoFavoured = duel.sides().playerTwo().fighter().faction().equals(favoured);
+            if (oneFavoured != twoFavoured) {
+                tally.hit(EVENT_FAVOURED_WINS + eventId,
+                        winner == (oneFavoured ? PlayerSide.PLAYER_ONE : PlayerSide.PLAYER_TWO));
+            }
         }
 
         List<PlayerSide> bonus = resolution.steps().stream().filter(StepV3.CounterBonusApplied.class::isInstance)
@@ -208,6 +245,13 @@ final class V3Collector {
         tally.observe(M_POWER_MARGIN, won.power() - lost.power());
         tally.max(M_POWER_WINNER, won.power());
         tally.max(M_POWER_MARGIN, won.power() - lost.power());
+        tally.observe(M_MARGIN_CATEGORY + category, won.power() - lost.power());
+        for (FighterResultV3 fighter : List.of(won, lost)) {
+            if (fighter.countered() && !fighter.counterBonusCancelled()) {
+                tally.observe(M_COUNTER_BONUS, fighter.counterBonus());
+                tally.max(M_COUNTER_BONUS, fighter.counterBonus());
+            }
+        }
         for (FighterResultV3 fighter : List.of(won, lost)) {
             tally.count(POWER_FINAL, String.format(Locale.ROOT, "%03d", fighter.power()));
         }
@@ -235,7 +279,11 @@ final class V3Collector {
         tally.hit(DUEL_TOTAL + total, won);
         tally.hit(DUEL_STANCE + setup.stance().name(), won);
         if (fighter.ability() != null) {
-            tally.hit(ABILITY_ACTED + fighter.id(), abilityActed(resolution, fighter.id(), side));
+            boolean acted = abilityActed(resolution, fighter.id(), side);
+            tally.hit(ABILITY_ACTED + fighter.id(), acted);
+            if (eventConditioned(fighter)) {
+                tally.hit(CATEGORY_EVENT_ABILITY_ACTED + duel.event().category(), acted);
+            }
             V3Counterfactual.Outcome without = duel.withoutAbility().get(side);
             counterfactual(tally, ABILITY_DECISIVE + fighter.id(), "ability", without, resolution.winner());
             counterfactual(tally, DECISIVE_ABILITY, "own ability", without, resolution.winner());
@@ -327,6 +375,37 @@ final class V3Collector {
             case StepV3.SourceAmplified s -> List.of(s.by());
             case StepV3.SourceSuppressed s -> s.by();
             default -> List.of();
+        };
+    }
+
+    static int total(CharacterCard card) {
+        return card.stats().getAttack() + card.stats().getDefense() + card.stats().getSpeed();
+    }
+
+    /** The faction a faction event favours: the faction named among its tags; null for other events. */
+    static String favouredFaction(com.arcclash.backend.game.v3.model.SourceDefinition event) {
+        if (!"faction".equals(event.category())) {
+            return null;
+        }
+        return List.of("Ninja", "Pirate", "Knight", "Mage", "Samurai", "Demon", "Undead", "Beast", "Celestial", "Mech",
+                "Dragon", "Spirit").stream().filter(f -> event.tags().contains(f.toLowerCase(Locale.ROOT)))
+                .findFirst().orElse(null);
+    }
+
+    /** Whether an ability's activation depends on the active event (event id, category or tag). */
+    static boolean eventConditioned(CharacterCard card) {
+        return card.ability().clauses().stream().anyMatch(clause -> eventCondition(clause.condition()));
+    }
+
+    private static boolean eventCondition(Condition condition) {
+        return switch (condition) {
+            case Condition.EventIs ignored -> true;
+            case Condition.EventCategory ignored -> true;
+            case Condition.EventTag ignored -> true;
+            case Condition.AllOf all -> all.conditions().stream().anyMatch(V3Collector::eventCondition);
+            case Condition.AnyOf any -> any.conditions().stream().anyMatch(V3Collector::eventCondition);
+            case Condition.Not not -> eventCondition(not.condition());
+            default -> false;
         };
     }
 
