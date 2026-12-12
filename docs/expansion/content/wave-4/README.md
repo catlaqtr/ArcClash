@@ -1,10 +1,13 @@
 # E5 Content Wave 4 (universal magic, events, the last chains)
 
-> **Provisional proposal for the owner's review (2026-12-12), not approved.** It exists only as the
-> local development pack `dev-e5-wave4`: nothing is published, `expansion-1` does not exist,
-> `prototype-2` stays the default for new matches, and the approved packs `dev-e5-wave1`,
-> `dev-e5-wave2`, `dev-e5-wave3` and the Wave 1 comparison packs stay exactly as they were and remain
-> playable. The open decisions are W4-1 to W4-8 in the [final review](final-review.md).
+> **Approved development content (owner, 2026-12-12)**, together with the complete collection,
+> subject to future comprehensive balancing (E7, E10) with the complete collection and improved CPU
+> strategies; the eight decisions W4-1 to W4-8 are recorded in the [final review](final-review.md).
+> All 420 gameplay definitions of the expansion are implemented. It exists only as the local
+> development pack `dev-e5-wave4`: nothing is published, `expansion-1` does not exist (publishing it
+> is a separate decision), `prototype-2` stays the default for new matches, and the approved packs
+> `dev-e5-wave1`, `dev-e5-wave2`, `dev-e5-wave3` and the Wave 1 comparison packs stay exactly as they
+> were and remain playable.
 
 ## What the wave contains
 
@@ -34,8 +37,9 @@ by hand): [catalog](catalog.md), [universal magic](universal-magic.md), [events]
 [chains](chains.md), [category coverage](magic-category-coverage.md), [decks](decks.md) and the
 [Duel Lab scenarios](duel-lab-scenarios.md).
 
-Reviewing: [final review](final-review.md) (checklist, the eight decisions, rules interactions,
-E7/E10 backlog additions), [simulation findings](simulation-findings.md) (with the refinement made
+Reviewing: [final review](final-review.md) (checklist, the eight approved decisions, the final
+targeted review with the suppression checks and measured versus constructed Duel Power, E7/E10
+backlog additions), [simulation findings](simulation-findings.md) (with the refinement made
 during the wave) and the [playtesting guide](playtesting.md).
 
 ## Design rules followed
@@ -48,8 +52,8 @@ during the wave) and the [playtesting guide](playtesting.md).
   Footing), a *trade-off* (Berserker Draught, Reckless Charge, Siphon after I1), or an *answer* to a
   specific threat (Silencing Seal, Eye of Calm, Rebound, Provoke). No new card is a retained card
   with a larger number.
-- **The retained cards keep their identities and values.** Measured weak cards (Mirror Curse, Spell
-  Shield) are an owner decision (W4-1), not a silent buff. Because a retained card *could* change in
+- **The retained cards keep their identities and values** (W4-1). The measured weak cards (Mirror
+  Curse, Spell Shield) are revisited in comprehensive balancing, not silently buffed. Because a retained card *could* change in
   a later wave, **Copy to…** now lists any magic card whose name or rules text differs in the target
   pack before and after the copy (none differ between Wave 3 and Wave 4).
 - **Faction magic is unchanged**, as are all approved characters, tiers, partnerships, pairs and the
@@ -62,7 +66,7 @@ during the wave) and the [playtesting guide](playtesting.md).
   are not part of decks.
 - **One budget per faction event:** about three stat points to the faction's own fighters, shaped to
   the faction's identity (Heaven's Gate: a purification charge and DEF; Ley Line Convergence: ATK and
-  power with own magic). This is why Wind Festival moves from SPD +1 to +3 (W4-2).
+  power with own magic). This is why Wind Festival moves from SPD +1 to +3 in Wave 4 (W4-2); the historical packs keep +1.
 - **High-risk events create decisions** rather than coin flips: their chances are printed ("each 1 in
   3") so a player can choose a balanced fighter, a stance that avoids the risky stat, or an answer
   (Eye of Calm, Sky Tyrant, Temple Keeper).

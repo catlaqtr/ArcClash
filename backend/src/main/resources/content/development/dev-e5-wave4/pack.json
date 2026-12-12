@@ -1,6 +1,6 @@
 {
-  "label": "E5 Wave 4 (provisional proposal)",
-  "description": "Provisional E5 Wave 4 proposal, the complete collection: the approved Waves 1 to 3 unchanged (180 characters, 36 faction magic, 36 tiers, 24 partnerships, 60 pairs, 22 chains), plus 16 new universal magic cards beside the 8 retained ones, 31 new battlefield events beside the 5 retained ones (Wind Festival rebalanced) and the last 2 chains. Local development content only, not published; every Wave 4 value is provisional until the owner approves the wave.",
+  "label": "E5 Wave 4 (approved development content)",
+  "description": "E5 Wave 4, approved development content (owner, 2026-12-12), the complete collection: the approved Waves 1 to 3 unchanged (180 characters, 36 faction magic, 36 tiers, 24 partnerships, 60 pairs, 22 chains), plus 16 new universal magic cards beside the 8 retained ones, 31 new battlefield events beside the 5 retained ones (Wind Festival rebalanced, decision W4-2) and the last 2 chains: 420 gameplay definitions. Local development content only, not published; every value remains subject to comprehensive balancing.",
   "deck": {
     "name": "Crusade Arsenal",
     "characterIds": [

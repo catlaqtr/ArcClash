@@ -1,6 +1,6 @@
 # E5 Wave 4 decks
 
-> **Provisional proposal, not approved, not published.** Every Wave 4 value (universal magic, events, the two last chains) is provisional until the owner approves the wave; the approved Wave 1 to 3 content is copied unchanged and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 4 (universal magic, events, the last two chains) and the complete collection as development content with decisions W4-1 to W4-8; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 to 3 content is copied unchanged apart from the approved Wind Festival adjustment, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
 
 Legal decks of the pack: 21 characters and 8 magic each, no duplicates (`ContentValidator.validateDeck`, checked by `Wave4CatalogExportTest`). Development matches and the CPU use the pack's ready deck until E7. Stats are ATK / DEF / SPD.
 

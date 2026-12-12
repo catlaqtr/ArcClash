@@ -115,8 +115,8 @@ cd backend
 
 ### Content wave 4: `Wave4Simulation`
 
-The same harness on the cumulative Wave 4 pack `dev-e5-wave4` (the complete collection; a
-provisional proposal, not approved; opt-in, measurement only):
+The same harness on the cumulative Wave 4 pack `dev-e5-wave4` (the complete collection; approved
+development content since 2026-12-12; opt-in, measurement only):
 
 ```bash
 cd backend
@@ -130,7 +130,8 @@ cd backend
   event category the chooser's (previous loser's) duel win rate, the rate at which the fighter with
   the higher printed stat total wins, the margin, the favoured faction's win rate under its own
   faction event and the activation of event-conditioned abilities; the duel-1 winner's set win rate
-  (deliberate-loss check) and the counter bonus of countering fighters.
+  (deliberate-loss check), the counter bonus of countering fighters and the highest winner's Duel
+  Power under each event (where the measured extremes happened).
 - Output: `backend/target/simulation/wave4/report.md` and `metrics.json`. The committed reports
   (first proposal, refined proposal and the Wave 3 pack rerun with the event measures) are in
   `docs/expansion/content/wave-4/simulation/`, the comparison in `simulation-findings.md`.

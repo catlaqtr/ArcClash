@@ -1,6 +1,6 @@
 # The twenty-four chains
 
-> **Provisional proposal, not approved, not published.** Every Wave 4 value (universal magic, events, the two last chains) is provisional until the owner approves the wave; the approved Wave 1 to 3 content is copied unchanged and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 4 (universal magic, events, the last two chains) and the complete collection as development content with decisions W4-1 to W4-8; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 to 3 content is copied unchanged apart from the approved Wind Festival adjustment, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
 
 A chain is the battle order of the last three fighters played; it replaces the pair of its last two factions and must be stronger than that pair (specification 10, ADR-0008). The 22 approved chains are unchanged; Wave 4 adds the last two, both three-faction chains for the factions with the fewest chains.
 

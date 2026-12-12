@@ -42,8 +42,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class Wave4Simulation {
 
     static final long DEFAULT_MASTER_SEED = 20_261_211L;
-    static final String DISCLAIMER = "Provisional Wave 4 proposal (universal magic, events, the last two chains) on the"
-            + " approved Wave 1 to 3 development content, all subject to comprehensive balancing. Bot strategies play"
+    static final String DISCLAIMER = "Approved Wave 4 development content (2026-12-12: universal magic, events, the last"
+            + " two chains) on the approved Wave 1 to 3 development content, all subject to comprehensive balancing. Bot strategies play"
             + " complete Quick Duels with a limited CPU; the numbers point at candidates for human playtesting and are"
             + " not balance decisions.";
     static final List<String> FACTIONS = List.of("Ninja", "Pirate", "Knight", "Mage", "Samurai", "Demon", "Undead",

@@ -1,6 +1,6 @@
 # Wave 4 universal magic
 
-> **Provisional proposal, not approved, not published.** Every Wave 4 value (universal magic, events, the two last chains) is provisional until the owner approves the wave; the approved Wave 1 to 3 content is copied unchanged and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 4 (universal magic, events, the last two chains) and the complete collection as development content with decisions W4-1 to W4-8; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 to 3 content is copied unchanged apart from the approved Wind Festival adjustment, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
 
 Twenty-four universal cards, usable by any fighter: the eight retained prototype cards and sixteen new ones. The anchor is Flame Blade (+3 to one stat: +6 Duel Power in its stance, +3 elsewhere). New cards are tactical alternatives — a different condition, target, stance or risk — never a strictly stronger copy of a retained card. The 36 faction cards are unchanged.
 
@@ -11,13 +11,13 @@ Twenty-four universal cards, usable by any fighter: the eight retained prototype
 | **Flame Blade** `flame-blade` | Your fighter gets ATK +3. | The anchor of the collection (+3 to one stat); measured at the anchor in Wave 3 (decisive 18-26%). Kept unchanged. |
 | **Iron Fortress** `iron-fortress` | Your fighter gets DEF +3. | Anchor; decisive 20-23% in Wave 3. Kept unchanged. |
 | **Lightning Dash** `lightning-dash` | Your fighter gets SPD +3. | Anchor; decisive 21-29% in Wave 3. Kept unchanged. |
-| **Mirror Curse** `mirror-curse` | The opposing fighter swaps ATK and DEF. | Below the anchor in Wave 3 (decisive 10-15%): a swap only matters when the opposing stance uses ATK or DEF and the two differ. Reviewed in Wave 4. |
+| **Mirror Curse** `mirror-curse` | The opposing fighter swaps ATK and DEF. | Below the anchor in Wave 3 (decisive 10-15%): a swap only matters when the opposing stance uses ATK or DEF and the two differ. Reviewed in Wave 4 and kept unchanged (approved decision W4-1); to be revisited in comprehensive balancing. |
 | **Weakening Curse** `weakening-curse` | The opposing fighter gets ATK -3. | Anchor; decisive 20-24% in Wave 3. Kept unchanged. |
 | **Armor Shatter** `armor-shatter` | The opposing fighter gets DEF -3. | Anchor; decisive 18-23% in Wave 3. Kept unchanged. |
 | **Time Snare** `time-snare` | The opposing fighter gets SPD -3. | Anchor; decisive 18-23% in Wave 3. Kept unchanged. |
-| **Spell Shield** `spell-shield` | Your fighter is protected from the next harmful opposing effect. | Below the anchor in Wave 3 (decisive 3-12%): it needs an opposing curse, which the bots play in under a third of duels. Reviewed in Wave 4. |
+| **Spell Shield** `spell-shield` | Your fighter is protected from the next harmful opposing effect. | Below the anchor in Wave 3 (decisive 3-12%): it needs an opposing curse, which the bots play in under a third of duels. Reviewed in Wave 4 and kept unchanged (approved decision W4-1); to be revisited in comprehensive balancing. |
 
-No retained card changes in this proposal: their identities and values are kept exactly. The measured weak cards (Mirror Curse, Spell Shield) are listed as open decision W4-1 in the final review.
+No retained card changes (approved decision W4-1): their identities and values are kept exactly. The measured weak cards (Mirror Curse, Spell Shield) are revisited in comprehensive balancing.
 
 ## New cards
 

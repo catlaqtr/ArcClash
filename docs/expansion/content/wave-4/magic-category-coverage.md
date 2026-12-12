@@ -1,6 +1,6 @@
 # Magic category coverage
 
-> **Provisional proposal, not approved, not published.** Every Wave 4 value (universal magic, events, the two last chains) is provisional until the owner approves the wave; the approved Wave 1 to 3 content is copied unchanged and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 4 (universal magic, events, the last two chains) and the complete collection as development content with decisions W4-1 to W4-8; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 to 3 content is copied unchanged apart from the approved Wind Festival adjustment, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.
 
 The twenty magic categories of specification 8.4, read from each card's effects (the scheme of `Wave4PackTest.categories`: a card can fall into several). Before Wave 4 the 44 cards lacked five categories; the new universal cards fill them.
 

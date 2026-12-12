@@ -35,10 +35,12 @@ class Wave4CatalogExportTest {
     static final Path DIR = Path.of("..", "docs", "expansion", "content", "wave-4");
     static final List<String> FACTIONS = Wave4PackTest.FACTIONS;
     static final List<String> EVENT_CATEGORIES = List.of("universal-stat", "faction", "special-mechanic", "high-risk");
-    static final String BANNER = "> **Provisional proposal, not approved, not published.** Every Wave 4 value"
-            + " (universal magic, events, the two last chains) is provisional until the owner approves the wave; the"
-            + " approved Wave 1 to 3 content is copied unchanged and `expansion-1` is not published. Generated from"
-            + " the development pack `dev-e5-wave4` by `Wave4CatalogExportTest`; do not edit by hand.\n\n";
+    static final String BANNER = "> **Approved development content (2026-12-12), not published.** The owner approved"
+            + " Wave 4 (universal magic, events, the last two chains) and the complete collection as development content"
+            + " with decisions W4-1 to W4-8; every value remains subject to comprehensive balancing (expansion roadmap"
+            + " E7, E10), the approved Wave 1 to 3 content is copied unchanged apart from the approved Wind Festival"
+            + " adjustment, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave4` by"
+            + " `Wave4CatalogExportTest`; do not edit by hand.\n\n";
 
     @Test
     void theCommittedSheetsMatchThePack() throws IOException {
@@ -89,7 +91,7 @@ class Wave4CatalogExportTest {
         md.append("The development pack `dev-e5-wave4` is the complete expansion collection: the approved Waves 1"
                 + " to 3 unchanged (180 characters with abilities, 36 faction magic, 36 tiers, 24 partnerships, 60"
                 + " battle-order pairs, 22 chains; listed in the [Wave 1](../wave-1/catalog.md), [Wave 2]"
-                + "(../wave-2/catalog.md) and [Wave 3](../wave-3/catalog.md) catalogs) plus the Wave 4 proposal: 16"
+                + "(../wave-2/catalog.md) and [Wave 3](../wave-3/catalog.md) catalogs) plus Wave 4: 16"
                 + " universal magic cards beside the 8 retained ones, 31 battlefield events beside the 5 retained ones"
                 + " and the last 2 chains. Design reasoning: [universal magic](universal-magic.md), [events]"
                 + "(events.md), [chains](chains.md), [magic category coverage](magic-category-coverage.md) and"
@@ -151,9 +153,9 @@ class Wave4CatalogExportTest {
                     .append(cell(RulesText.of(magic))).append(" | ").append(cell(note.get("balance").asString()))
                     .append(" |\n");
         }
-        md.append("\nNo retained card changes in this proposal: their identities and values are kept exactly. The"
-                + " measured weak cards (Mirror Curse, Spell Shield) are listed as open decision W4-1 in the final"
-                + " review.\n\n## New cards\n\n");
+        md.append("\nNo retained card changes (approved decision W4-1): their identities and values are kept exactly."
+                + " The measured weak cards (Mirror Curse, Spell Shield) are revisited in comprehensive balancing."
+                + "\n\n## New cards\n\n");
         for (SourceDefinition magic : wave.magic()) {
             if (magic.faction() != null || Wave4PackTest.RETAINED_MAGIC.contains(magic.id())) {
                 continue;

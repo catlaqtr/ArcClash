@@ -1,6 +1,8 @@
 # Wave 4 simulation findings
 
-> **Provisional proposal, not approved.** These are measurements of the local development pack
+> **Approved development content (owner, 2026-12-12), subject to comprehensive balancing.** The
+> measurements below were taken for the proposal; the approved pack is the refined proposal
+> unchanged (content hash `fd2e747e0752…`). They are measurements of the local development pack
 > `dev-e5-wave4` with the limited development CPUs. They are evidence for the owner's review and for
 > human playtesting, not balance verdicts. The previously approved content (all 180 characters, the
 > 36 faction magic cards, the tiers, partnerships, pairs and the 22 earlier chains) was measured but
@@ -29,10 +31,11 @@ cd backend
   - [`first-proposal-report-2000-seeds.md`](simulation/first-proposal-report-2000-seeds.md):
     the first proposal (content hash `b3edb760cca6…`);
   - [`report-2000-seeds.md`](simulation/report-2000-seeds.md): the proposal after refinement I1
-    (content hash `fd2e747e0752…`, the committed pack);
+    (content hash `fd2e747e0752…`, the approved pack), rerun in the final targeted review with one
+    added column, the highest winner's Duel Power under each event (every other number identical);
   - [`wave3-reference-report-2000-seeds.md`](simulation/wave3-reference-report-2000-seeds.md): the
     approved Wave 3 pack (`a50c36a1b4cf…`) rerun with the extended harness, so that every new
-    measure has a Wave 3 value.
+    measure has a Wave 3 value (the per-event Duel Power column included).
 
 ## Reading the bots: known CPU limits
 
@@ -72,14 +75,16 @@ this wave, the content was **not** tuned towards perfect balance with these CPUs
 3. **High-risk events add variance, as intended.** They have the lowest "higher total wins" (58.3%
    random) and the widest margins (mean 6.8, sd 5.4, against 5.4–5.7 and sd 4.3–4.5 for the other
    categories), with the chooser at 47–49%: risky for both, profitable for neither.
-4. **Stacking reaches further than before:** Duel Power 94 (Wave 3: 72), counter bonus 12 (Wave 3:
-   10). The counter bonus maximum comes from Fateful Clash (+4) on top of the existing counter
-   sources (Interaction test: Fateful Clash and War Horn give 10). The Duel Power maximum is
-   attributed to **Titan's Forge**: it is the only Wave 4 source that doubles a whole stat, and an
-   event resolves after synergies in the stat phase, so a high-ATK fighter with ATK tiers and a
-   chain doubles all of it and counts it twice in Attack stance. The report does not break maxima
-   down by event, so this attribution is reasoned from the resolution order, not measured. Win rates
-   under Titan's Forge are ordinary (higher total wins 58% / 50% / 54%). Decision W4-3.
+4. **Stacking reaches further than before:** measured Duel Power 94 (Wave 3: 72), counter bonus 12
+   (Wave 3: 10). **Measured, per event:** the six highest pairing maxima of the winner's Duel Power
+   (94, 90, 82, 80, 79, 76) all occurred under **Titan's Forge**; under every other event the highest
+   is 72 (War Drums), equal to Wave 3's measured maximum (72, Knight's Kingdom and Blood Moon). Titan's
+   Forge doubles ATK after the additions (synergy tiers and chains included) and Attack stance counts
+   ATK twice. Win rates under it are ordinary (higher total wins 58% / 50% / 54%). The report does not
+   break the counter-bonus maximum down by event, so the 12 is not attributed to a source. **Constructed**
+   (engine-verified examples, not proven maximums): Duel Power 105 under Titan's Forge, 78 without it,
+   and a Samurai counter bonus of 16 under Fateful Clash (final review). Theoretical maximums are not
+   established. Decision W4-3.
 5. **Faction balance is unchanged.** The spread of faction win rates matches Wave 3. Knight,
    Celestial and Dragon are played twice as often because the ready deck uses them.
 
@@ -240,7 +245,7 @@ no approved character was changed.
 
 ## Candidates for human playtesting (not changed)
 
-- **Titan's Forge** with high-ATK synergy rosters (the Duel Power maximum, W4-3).
+- **Titan's Forge** with high-ATK synergy rosters (every measured Duel Power above 72, W4-3, B4-1).
 - **Infernal Eclipse**: the favoured Demon still wins 75–93% (n ≤ 60); a second refinement would
   need larger samples or human play.
 - **Underdog's Arena** and the deliberate-loss question in human play: humans may value choosing the

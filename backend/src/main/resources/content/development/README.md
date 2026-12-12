@@ -38,7 +38,7 @@ approved chains). As for Wave 2, the pack is the source and `Wave3CatalogExportT
 sheets from it and `docs/expansion/content/wave-3/design-notes.json`. Its ready deck, *Final
 Banners*, uses only the four new factions; the CPU plays it in development matches until E7.
 
-`dev-e5-wave4` is **E5 Wave 4, a provisional proposal** (2026-12-12, not approved,
+`dev-e5-wave4` is **E5 Wave 4, approved development content** (2026-12-12,
 `docs/expansion/content/wave-4/`): the complete expansion collection. Its Waves 1 to 3 part is
 copied unchanged from `dev-e5-wave3` (`Wave4PackTest` compares every definition; the reviewed
 retained event Wind Festival is the one intended difference), and it adds 16 universal magic cards,

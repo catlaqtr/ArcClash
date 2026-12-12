@@ -6,8 +6,9 @@ owner decisions and the partnership map incorporated (specification v1.0, sectio
 **Status:** E0–E4 done and merged; E5 wave 1 approved as development content and merged into
 `main` on 2026-12-10 (PR #14); E6 done and merged into `main` on 2026-12-11 (PR #15); E5 wave 2
 approved as development content and merged into `main` on 2026-12-12 (PR #16); E5 wave 3 approved as
-development content and merged into `main` on 2026-12-12 (PR #17); E5 wave 4 proposed for review
-on 2026-12-12 (branch `feature/e5-content-wave-4`, not approved). Every later milestone is
+development content and merged into `main` on 2026-12-12 (PR #17); E5 wave 4 approved as development
+content on 2026-12-12 (branch `feature/e5-content-wave-4`, not yet merged): all 420 gameplay
+definitions are implemented. Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -129,11 +130,13 @@ factions, documents in `docs/expansion/content/wave-3/`, the seven review decisi
 approved, 22 of the 24 chains (wave 4 adds the final two, chosen for faction coverage and strategic
 diversity), subject to comprehensive balancing (Wave 3 additions to the E7/E10 backlog in its
 `final-review.md`); nothing is published. Merged into `main` on 2026-12-12 (PR #17). Wave 4
-(universal magic, events, the last two chains) **proposed for the owner's review** on 2026-12-12
-(branch `feature/e5-content-wave-4`): cumulative development pack `dev-e5-wave4`, the complete
-collection (24 universal and 36 faction magic, 36 events, 24 chains), documents in
-`docs/expansion/content/wave-4/` with eight open decisions W4-1 to W4-8 and proposed E7/E10 backlog
-additions; not approved, nothing is published.
+(universal magic, events, the last two chains) **approved as development content** on 2026-12-12
+together with the complete collection (branch `feature/e5-content-wave-4`): cumulative development
+pack `dev-e5-wave4` (all 420 gameplay definitions: 24 universal and 36 faction magic, 36 events, 24
+chains beside the approved characters and synergies), documents in `docs/expansion/content/wave-4/`,
+the eight review decisions W4-1 to W4-8 approved, subject to comprehensive balancing with the complete
+collection and improved CPU strategies (Wave 4 additions to the E7/E10 backlog in its
+`final-review.md`); nothing is published, and publishing `expansion-1` is a separate decision.
 
 | Wave | Content |
 |---|---|

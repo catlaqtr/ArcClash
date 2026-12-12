@@ -1,6 +1,7 @@
 # Wave 4 local playtesting guide
 
-> Wave 4 is a **provisional proposal**, not approved: development content only, not published.
+> Wave 4 is **approved development content** (owner, 2026-12-12), subject to comprehensive
+> balancing; development content only and not published.
 > Development matches never count in statistics, and the simulation is no substitute for human
 > play: these sessions are where the wave is judged.
 
@@ -8,7 +9,7 @@
 
 | Pack (menu label) | Id | Use |
 |---|---|---|
-| E5 Wave 4 (provisional proposal) | `dev-e5-wave4` | **Wave 4**: the complete collection, the approved Waves 1 to 3 plus 24 universal magic cards, 36 events and 24 chains |
+| E5 Wave 4 (approved development content) | `dev-e5-wave4` | **Wave 4**: the complete collection, the approved Waves 1 to 3 plus 24 universal magic cards, 36 events and 24 chains |
 | E5 Wave 3 (approved development content) | `dev-e5-wave3` | the approved twelve-faction content with the 8 retained universal cards and 5 retained events, for comparison |
 | E5 Wave 2 / Wave 1 (approved development content) | `dev-e5-wave2`, `dev-e5-wave1` | unchanged |
 | Wave 1 comparison packs | `dev-e5-wave1-baseline-1`, `-r3b`, `-r3c`, `-held` | unchanged; see the [Wave 1 guide](../wave-1/playtesting.md) |
@@ -30,7 +31,7 @@ decks saved in the browser.
 ## Full matches against the CPU
 
 1. In the main menu, under **Development content**, choose **Development pack → E5 Wave 4
-   (provisional proposal)**.
+   (approved development content)**.
 2. Keep **Your deck** on the ready-made deck, or choose one of your Wave 4 decks.
 3. Press **New development match**. The CPU plays the ready deck *Crusade Arsenal* (7 Knight,
    7 Celestial, 7 Dragon; Dual Momentum, Winter's Grasp, Battle Hymn, Provoke, Eye of Calm, Siphon,
@@ -51,7 +52,7 @@ decks saved in the browser.
 - **Earlier decks:** in **Decks**, press **Copy to…** on a Wave 1, 2 or 3 deck and choose
   *E5 Wave 4*. Before copying, the panel says which magic cards work differently in Wave 4, with the
   old and the new text, or "Every magic card of this deck works the same in E5 Wave 4 …" (true for
-  every earlier deck in this proposal: no retained card changed). **Copy as a new deck** creates a
+  every earlier deck: no retained card changed). **Copy as a new deck** creates a
   new deck; the original is never changed.
 - [decks.md](decks.md) lists the ready deck with its intended plan.
 
@@ -74,19 +75,19 @@ request and seed always give the same result, random event draws included.
 
 | Area | Try | Question |
 |---|---|---|
-| Event choice | lose a duel on purpose, then choose the event | Is the choice ever worth a lost duel (W4-5)? The bots say no (chooser wins 47–49%). |
+| Event choice | lose a duel on purpose, then choose the event | Is the choice ever worth a lost duel (W4-5, B4-9)? The bots say no (chooser wins 47–49%), which is evidence, not proof. |
 | Comebacks | Underdog's Arena, Second Wind | Do they reward falling behind too much? |
-| High-risk events | Wild Surge, Meteor Shower, Gambler's Moon, Dimensional Rift, Titan's Forge, Fateful Clash | Do players read the chances and adapt fighter and stance, or ignore them? |
-| Faction events | your faction's event from a mixed roster; Infernal Eclipse with Demons | Is a ~3-point faction event a reason to choose it, and is any one too strong (B4-5)? |
-| Answer cards | Silencing Seal, Eye of Calm, Rebound, Spell Shield, Awakening | The bots never aim them: are they good when held for the right moment (B4-3)? |
+| High-risk events | Wild Surge, Meteor Shower, Gambler's Moon, Dimensional Rift, Titan's Forge, Fateful Clash | Do players read the chances and adapt fighter and stance, or ignore them? (B4-8) |
+| Faction events | your faction's event from a mixed roster; Infernal Eclipse with Demons | Is a ~3-point faction event a reason to choose it, and is any one too strong (B4-2, B4-3)? |
+| Answer cards | Silencing Seal, Eye of Calm, Rebound, Spell Shield, Awakening | The bots never aim them: are they good when held for the right moment (B4-7)? |
 | Stacking | Titan's Forge with an ATK tier III and a chain; Fateful Clash with Samurai counter sources | Does Duel Power 90+ feel like a highlight or a broken duel (B4-1)? |
-| Event-based characters | Storm Shuriken, Grail Seeker, Ley Walker, Ancient Dragon | With 36 events their conditions rarely hold: are they still worth a pick (B4-2)? |
+| Event-based characters | Storm Shuriken, Grail Seeker, Ley Walker, Ancient Dragon | With 36 events their conditions rarely hold: are they still worth a pick (B4-4 to B4-6)? |
 | Readability | every new rules text and draw message | Is any card or event unclear without the sheet? |
 
 ## Feedback that helps
 
 For each session: the deck(s), the result, the cards or events that felt too strong, too weak or
-unclear, and the moment it happened (the replay shows each step). The open decisions and the backlog
+unclear, and the moment it happened (the replay shows each step). The approved decisions and the backlog
 are in the [final review](final-review.md#the-eight-decisions).
 
 ## Re-running the checks after changes
