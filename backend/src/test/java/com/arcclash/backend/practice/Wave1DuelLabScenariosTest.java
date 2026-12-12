@@ -167,7 +167,7 @@ class Wave1DuelLabScenariosTest {
         return step.get("side").asString().equals("PLAYER_ONE") ? "P1" : "P2";
     }
 
-    private static String name(JsonNode source) {
+    static String name(JsonNode source) {
         if (source == null || source.isNull()) {
             return "?";
         }
