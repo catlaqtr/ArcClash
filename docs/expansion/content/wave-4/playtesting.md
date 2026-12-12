@@ -38,7 +38,7 @@ decks saved in the browser.
 4. **Events:** the first event of each set is drawn by the server; after each duel the loser picks
    one of two offered events. Every event shows its full rules before commitment, including the
    chance of each random outcome ("one at random (each 1 in 3) of: …"). After the reveal the duel log
-   names each draw ("*Wild Surge: the server drew 2 of 3 — …*").
+   names each draw ("*Wild Surge (battlefield event): the server drew 2 of 3 — stat change.*").
 5. Under **Silent Sanctum** magic is disabled at submission with its reason; nothing is consumed.
 
 ## Building and copying decks

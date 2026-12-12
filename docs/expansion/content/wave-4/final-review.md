@@ -88,6 +88,17 @@ fixture and one Duel Lab fixture were updated for the new event wording.
 - Database (Docker volume `arcclash_postgres_data`, before this review's verification runs): 493
   matches (49 development); ruleset documents `dev-e4-lab` `8c2bb977b754…`, `dev-e5-wave1`
   `4ea886fb9fbf…` and `0605e7ba1dd1…`, `dev-e5-wave2` `c47a7e5c4843…`, `dev-e5-wave3`
-  `a50c36a1b4cf…`, all unchanged. The full-stack tests add new matches and the `dev-e5-wave4`
-  document only.
+  `a50c36a1b4cf…`, all unchanged. After the verification runs: 520 matches (56 development; only
+  new test matches added), the same five documents unchanged plus `dev-e5-wave4` `fd2e747e0752…`.
+- Branches (the 14 earlier ones and this one), `stash@{0}` and the volume are intact; the Docker
+  stack was rebuilt with `docker compose --profile app up --build -d` and keeps running.
 - `prototype-2` stays `StarterContent.FOR_NEW_MATCHES`; `expansion-1` is not created.
+
+## Verification (2026-12-12)
+
+| Check | Result |
+|---|---|
+| `./mvnw verify` (unit and PostgreSQL integration tests) | BUILD SUCCESS, 1323 tests, 0 failures, 0 errors; coverage 96.6% of instructions, 89.4% of branches |
+| Frontend `format:check`, `lint`, `typecheck`, `npm test`, `build` | all pass; 254 unit tests in 37 files |
+| Playwright `preview` | 12 passed |
+| Playwright `fullstack` (rebuilt Docker backend, development content enabled) | 37 passed: 36 in the full run; the Wave 4 draw-message test failed there on its own regex (the log names the source as "Wild Surge (battlefield event)") and passed after the fix (all 4 Wave 4 specs) |

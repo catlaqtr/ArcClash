@@ -101,7 +101,9 @@ test('every event states its rules and the chance of each random outcome before 
   await expect(page.getByTestId('lab-summary')).toContainText(/wins \d+ to \d+/);
   await page.getByRole('button', { name: 'Skip to the result' }).click();
   // The draw is the server's, recorded in the duel log with its outcome number.
-  await expect(page.getByText(/Wild Surge: the server drew [1-3] of 3/).first()).toBeVisible();
+  await expect(
+    page.getByText(/Wild Surge \(battlefield event\): the server drew [1-3] of 3/).first(),
+  ).toBeVisible();
 });
 
 test('a Wave 3 deck copied into Wave 4 keeps every card, says its magic works the same and leaves the original', async ({

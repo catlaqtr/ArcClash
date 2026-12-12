@@ -74,7 +74,7 @@ during the wave) and the [playtesting guide](playtesting.md).
 
 - **Rules text** states the chance of each random event outcome ("one at random (each 1 in 3) of:
   …", "a random stance (each 1 in 2)"); approved cards in the player's voice are unchanged.
-- The duel log narrates each draw: "*Wild Surge: the server drew 2 of 3 — …*".
+- The duel log narrates each draw: "*Wild Surge (battlefield event): the server drew 2 of 3 — stat change.*".
 - **Copy to…** shows "Changed in *pack*: …" with the old and new text, or "Every magic card of this
   deck works the same in *pack*.", before copying; the original deck is never changed.
 - Placeholder artwork as in the earlier waves; no new art.
