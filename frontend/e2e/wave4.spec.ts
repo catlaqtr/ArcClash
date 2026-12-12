@@ -3,7 +3,7 @@ import { expect, request, test, type Page } from '@playwright/test';
 import { chooseMagic, draftTeam, MATCH_URL, playToTheEnd } from './play';
 
 /*
- * E5 Wave 4 (provisional proposal) against the real backend: the complete 240-card collection with
+ * E5 Wave 4 (approved development content) against the real backend: the complete 240-card collection with
  * its universal and faction magic filters, the 36 events with the chances of their random outcomes
  * stated before commitment, a server-drawn random outcome in the Duel Lab log, an approved Wave 3
  * deck copied into Wave 4 (every magic card works the same; the original is unchanged), and the
@@ -103,6 +103,49 @@ test('every event states its rules and the chance of each random outcome before 
   // The draw is the server's, recorded in the duel log with its outcome number.
   await expect(
     page.getByText(/Wild Surge \(battlefield event\): the server drew [1-3] of 3/).first(),
+  ).toBeVisible();
+});
+
+test('simultaneous suppression is explained in the duel log and a certain suppression is refused', async ({
+  page,
+}) => {
+  await page.goto('/practice/duel-lab');
+  await page.getByRole('combobox', { name: 'Development pack' }).selectOption(WAVE_4);
+  const one = page.getByRole('group', { name: 'Player one', exact: true });
+  await one.getByRole('checkbox', { checked: true }).first().uncheck();
+  await one.getByRole('checkbox', { name: /^Sky Tyrant/ }).check();
+  await one
+    .getByRole('combobox', { name: 'Fighter', exact: true })
+    .selectOption({ label: 'Sky Tyrant' });
+
+  // Null Field and Sky Tyrant suppress each other (specification 7.4, rule 3).
+  await page.getByRole('combobox', { name: 'Battlefield event' }).selectOption('null-field');
+  await page.getByRole('button', { name: 'Resolve duel' }).click();
+  await expect(page.getByTestId('lab-summary')).toContainText(/wins \d+ to \d+/);
+  await page.getByRole('button', { name: 'Skip to the result' }).click();
+  await expect(
+    page
+      .getByText(
+        /Null Field \(battlefield event\) is suppressed by .+: it has no effect this duel\./,
+      )
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByText(/Sky Tyrant.* is suppressed by Null Field: it has no effect this duel\./)
+      .first(),
+  ).toBeVisible();
+
+  // Silent Sanctum certainly suppresses any magic: the server refuses it and says nothing was used.
+  await page.getByRole('combobox', { name: 'Battlefield event' }).selectOption('silent-sanctum');
+  await one
+    .getByRole('combobox', { name: 'Magic', exact: true })
+    .selectOption({ label: 'Flame Blade' });
+  await page.getByRole('button', { name: 'Resolve duel' }).click();
+  await expect(
+    page.getByText(
+      'The active battlefield event would suppress this magic card with your chosen fighter and stance. Nothing was used.',
+    ),
   ).toBeVisible();
 });
 
