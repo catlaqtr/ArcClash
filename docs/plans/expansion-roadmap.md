@@ -120,8 +120,11 @@ remaining factions and advanced CPU strategies (E10); nothing is published. Merg
 (proposed 2026-12-11, branch `feature/e5-content-wave-2`): cumulative development pack `dev-e5-wave2`
 with all eight factions, documents in `docs/expansion/content/wave-2/`, the seven review decisions
 W2-1 to W2-7 approved, subject to comprehensive balancing (E7/E10 review backlog in its
-`final-review.md`); nothing is published. Merged into `main` on 2026-12-12 (PR #16). Waves 3–4 not
-started.
+`final-review.md`); nothing is published. Merged into `main` on 2026-12-12 (PR #16). Wave 3
+(Celestial, Mech, Dragon, Spirit) **proposed** on 2026-12-12 (branch `feature/e5-content-wave-3`, not
+merged): cumulative development pack `dev-e5-wave3` with all twelve factions, documents in
+`docs/expansion/content/wave-3/`, 22 of the 24 chains (the last two left for wave 4, decision W3-1),
+awaiting the owner's review. Wave 4 not started.
 
 | Wave | Content |
 |---|---|
