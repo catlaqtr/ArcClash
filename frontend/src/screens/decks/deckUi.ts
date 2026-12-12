@@ -78,7 +78,7 @@ export const STATE_LABEL: Record<DeckState, string> = {
 
 /**
  * The ruleset's factions in the app's usual order (Ninja, Pirate, Knight, Mage, then Samurai, Demon,
- * Undead, Beast), then any others.
+ * Undead, Beast, then Celestial, Mech, Dragon, Spirit), then any others.
  */
 export function orderedFactions(factions: readonly string[]): string[] {
   const known: readonly string[] = ALL_FACTION_ORDER;

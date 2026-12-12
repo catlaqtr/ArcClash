@@ -21,12 +21,17 @@ describe('faction presentation', () => {
       'Demon',
       'Undead',
       'Beast',
+      'Celestial',
+      'Mech',
+      'Dragon',
+      'Spirit',
     ]);
     for (const faction of ALL_FACTION_ORDER) {
       expect(factionStyle(faction).key).toBe(faction);
       expect(FACTION_STYLES[faction].motto).not.toBe('');
     }
-    expect(factionStyle('Dragon').key).toBe('Neutral');
+    expect(factionStyle('Wizard').key).toBe('Neutral');
+    expect(factionStyle(undefined).key).toBe('Neutral');
   });
 
   it('keeps the CSS faction scopes in step with the styles', () => {
