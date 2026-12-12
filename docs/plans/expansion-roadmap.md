@@ -159,6 +159,9 @@ review (branch `feature/e5-content-wave-2`, development pack `dev-e5-wave2`, doc
   simulation with Normal beating `greedy-power`, personality distinctness, latency, reproducibility).
 - **Owner decisions:** none (Q-5 and Q-19 approved); latency targets are engineering and reported.
   The 24 decks are content and are approved with the wave that completes them.
+- **Input:** the CPU gaps the content waves measured (stance of the highest printed stat, no stance
+  prediction, no battle-order or chain planning), recorded in `docs/expansion/content/wave-1/final-review.md`
+  and `docs/expansion/content/wave-2/final-review.md`.
 
 ### E8 — Championship · M (independent: can be scheduled anywhere after E0)
 
@@ -184,6 +187,9 @@ review (branch `feature/e5-content-wave-2`, development pack `dev-e5-wave2`, doc
   P1–P9 measured again; event swing and chooser advantage; the value of losing on
   purpose; a human playtest protocol and notes; the owner's decisions published as a new ruleset
   version.
+- **Input:** the systemic concerns recorded by the content-wave reviews (same-faction roster
+  dominance, defensive stance bias, rare cross-faction chains and the others in
+  `docs/expansion/content/wave-1/final-review.md` and `docs/expansion/content/wave-2/final-review.md`).
 
 ### E11 — Artwork, sound and presentation · XL (parallel track from E1, integrated here)
 

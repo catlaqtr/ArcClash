@@ -89,7 +89,7 @@ Does suppressing an exceptional ability make Abyss Lord a reliable answer to it?
 
 ### D3. Pact Broker amplifies Blood Pact
 
-Is the amplified sacrifice (+8 ATK, -2 DEF, -1 DEF) worth a magic card?
+Is the amplified sacrifice (ATK +9 in all: Blood Pact +5 amplified to +7 and Pact Broker +2; DEF -2 and -1) worth a magic card?
 
 - Event: `blood-moon`
 - Player one: fighter `demon_pact_broker` in ATTACK with `demon-blood-pact`; roster `demon_archfiend`, `demon_abyss_lord`, `demon_pact_broker`, `demon_malice_seer`, `demon_blood_reaver`

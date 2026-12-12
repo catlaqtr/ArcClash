@@ -1,6 +1,8 @@
 # E5 Content Wave 2 (Samurai, Demon, Undead, Beast)
 
-> **Provisional proposal for the owner's review (2026-12-11), not approved.** Every Wave 2 value is
+> **Provisional proposal for the owner's review (2026-12-11), not approved.** Owner's preliminary
+> decisions (2026-12-12): W2-1 provisionally accepted, W2-4 approved; the other five are open in the
+> [final review](final-review.md). Every Wave 2 value is
 > PROVISIONAL. It exists only as the local development pack `dev-e5-wave2`: nothing is published,
 > `expansion-1` does not exist, `prototype-2` stays the default for new matches, and the approved
 > Wave 1 pack `dev-e5-wave1` and its comparison packs stay as they were and remain playable.

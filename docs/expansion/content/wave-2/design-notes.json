@@ -503,7 +503,7 @@
     "demon_pact_broker": {
       "role": "Caster (amplifier)",
       "budget": "Total 19 (moderate): +2 ATK for -1 DEF every duel, and +2 to its magic card's beneficial amounts when it plays one (Flame Weaver gives +2 always).",
-      "combos": "Blood Pact (+8 ATK), Hex of Ruin, Forbidden Arts with Mage.",
+      "combos": "Blood Pact (ATK +9 in all: +5, amplified +2, and its own +2), Hex of Ruin, Forbidden Arts with Mage.",
       "activation": "Always (ATK and DEF); you played a magic card (amplification)",
       "retained": false,
       "counter": "Suppress its magic card; its DEF 5 after the bargain is easy to break."
@@ -835,7 +835,7 @@
     "demon-blood-pact": {
       "role": "Sacrifice: +5 ATK for -2 DEF.",
       "eligibility": "Demon fighters only.",
-      "balance": "+3 net stats with a weaker guard; with Pact Broker +8 ATK (amplification raises only the beneficial part).",
+      "balance": "+3 net stats with a weaker guard; with Pact Broker ATK +7 from the card and +9 in all (amplification raises only the beneficial part).",
       "retained": false
     },
     "demon-hex-of-ruin": {

@@ -136,7 +136,7 @@
 | Rules text | Infernal Bargain: Your fighter gets ATK +2, DEF -1. If you played a magic card: the beneficial amounts of your magic card get +2. |
 | Role | Caster (amplifier) |
 | Stat budget | Total 19 (moderate): +2 ATK for -1 DEF every duel, and +2 to its magic card's beneficial amounts when it plays one (Flame Weaver gives +2 always). |
-| Synergy combinations | Blood Pact (+8 ATK), Hex of Ruin, Forbidden Arts with Mage. |
+| Synergy combinations | Blood Pact (ATK +9 in all: +5, amplified +2, and its own +2), Hex of Ruin, Forbidden Arts with Mage. |
 | Intended counter-play | Suppress its magic card; its DEF 5 after the bargain is easy to break. |
 
 ## Chaos Imp `demon_chaos_imp` — new
@@ -271,7 +271,7 @@
 
 | Card | Category | Rules text | Role | Balance note |
 |---|---|---|---|---|
-| **Blood Pact** `demon-blood-pact` | enhancement | Your fighter gets ATK +5, DEF -2. Only Demon fighters can use this card. | Sacrifice: +5 ATK for -2 DEF. | +3 net stats with a weaker guard; with Pact Broker +8 ATK (amplification raises only the beneficial part). |
+| **Blood Pact** `demon-blood-pact` | enhancement | Your fighter gets ATK +5, DEF -2. Only Demon fighters can use this card. | Sacrifice: +5 ATK for -2 DEF. | +3 net stats with a weaker guard; with Pact Broker ATK +7 from the card and +9 in all (amplification raises only the beneficial part). |
 | **Hex of Ruin** `demon-hex-of-ruin` | curse | The opposing fighter gets ATK -2, DEF -2. Only Demon fighters can use this card. | Curse: -2 ATK and -2 DEF on the opponent. | Four stat points, above the universal -3 curses because it needs a Demon; shieldable. |
 | **Damnation** `demon-damnation` | negation | The opposing fighter's ability is suppressed; your fighter gets ATK +2, DEF -1. Only Demon fighters can use this card. | Ability negation with a sacrifice: suppresses the opposing ability; +2 ATK, -1 DEF. | Value depends on the opposing ability; +2/-1 keeps it useful against plain fighters. |
 

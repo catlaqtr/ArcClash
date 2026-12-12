@@ -48,7 +48,7 @@ are associations shaped by when the bots play a card, not causal effects.
 1. **The engine and content hold.** Every set kept the locked rules (the harness checks its
    invariants on every set), all 60 new abilities act in bot games (lowest: Revenant 8.5%, which
    needs two lost duels in a row), and every new faction magic card is decisive in 11–27% of the
-   duels it is committed in (Wave 1 faction cards 6–45%).
+   duels it is committed in (Wave 1 faction cards 7–45% in the same run).
 2. **The new factions sit inside the Wave 1 spread.** Under random play: Samurai 49.3%, Demon
    49.8%, Undead 52.4%, Beast 46.2%, against Wave 1's 44.0–54.1% in the same run. Under the
    stance-biased bots Undead (59.2% greedy, 53.4% synergy) follows the Knights (59.4%, 64.8%), and
@@ -148,6 +148,6 @@ balance):
 | Pack Call | 106 | 65.1% | 19.8% |
 | Savage Bite | 122 | 70.5% | 16.4% |
 
-For comparison in the same run: Flame Blade (the +3 anchor) 63.3% and 19.8%; Wave 1 faction cards
-55–81% and 6–45%. Focused Strike is the weakest new card in bot play because its +4 needs a counter,
+For comparison in the same run: Flame Blade (the +3 anchor) 63.0% and 18.5%; Wave 1 faction cards
+42–81% and 7–45%. Focused Strike is the weakest new card in bot play because its +4 needs a counter,
 which no bot plans for.
