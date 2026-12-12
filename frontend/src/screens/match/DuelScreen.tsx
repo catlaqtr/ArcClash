@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { MatchView, PlayerSide } from '../../api/schemas';
 import { useCounterBonus } from '../../app/useContent';
+import { withArticle } from '../../art/factions';
 import { useMagicLook } from '../../app/useMagicLook';
 import { Battlefield, type DuelChoice } from '../../board/Battlefield';
 import { Notice } from '../../components/Notice';
@@ -66,7 +67,7 @@ export function DuelScreen({ view }: { view: MatchView }) {
       case null:
         return null;
       case 'magic-faction-mismatch':
-        return `${name} can only be used by a ${card?.faction ?? 'matching'} fighter.`;
+        return `${name} can only be used by ${withArticle(card?.faction ?? 'matching')} fighter.`;
       case 'magic-suppressed-by-event':
         return `${view.activeEvent?.name ?? 'The battlefield event'} would suppress ${name} with this fighter and stance.`;
       default:

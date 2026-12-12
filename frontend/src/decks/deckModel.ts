@@ -45,8 +45,17 @@ export function isComplete(deck: DeckIds, rules: DeckRules): boolean {
   return deck.characterIds.length === rules.characters && deck.magicIds.length === rules.magic;
 }
 
-/** Card ids the collection does not have (retired by a later ruleset, or never part of it). */
-export function unknownIds(deck: DeckIds, collection: Collection): string[] {
+/** The card lists of a collection or of a development pack: enough to know which ids exist. */
+export interface CardIds {
+  readonly characters: readonly { readonly id: string }[];
+  readonly magic: readonly { readonly id: string }[];
+}
+
+/**
+ * Card ids the collection does not have (retired by a later ruleset, or never part of it). A deck
+ * is copied to another ruleset only when the target has every card.
+ */
+export function unknownIds(deck: DeckIds, collection: CardIds): string[] {
   const characters = new Set(collection.characters.map((c) => c.id));
   const magic = new Set(collection.magic.map((m) => m.id));
   return [

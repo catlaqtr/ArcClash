@@ -54,21 +54,21 @@ The game screens play a complete PvE Quick Duel against the server's CPU. Every 
 player's match view from the server. The server decides the offers, the events, the CPU's choices,
 every duel and the winner; the client only shows legal choices and sends them.
 
-| Screen          | URL                              | What it does                                                                                                                                                  |
-| --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main menu       | `/`                              | New Quick Duel, Continue (the latest unfinished match), Starter deck, Match history, Settings, and the server connection state                                |
-| Draft           | `/match/<id>`                    | Five picks of one from three offered cards, the private roster tray and its synergies as the server reports them                                              |
-| Magic selection | `/match/<id>`                    | Choose 2 of the 8 magic cards for the set                                                                                                                     |
-| Event choice    | `/match/<id>`                    | After losing a duel, choose the next duel's event from the two the server offered                                                                             |
-| Battlefield     | `/match/<id>`                    | Event announcement, score and priority marker, the opponent's hidden hand, fought fighters and used magic, your team, stance and optional magic, then lock in |
-| Reveal          | `/match/<id>`                    | The server's resolution of the duel, step by step (play, step, skip, speed, text log), or the result at once                                                  |
-| Result          | `/match/<id>`                    | Victory or defeat, the duel score, every duel of the match with a replay link                                                                                 |
-| Duel replay     | `/match/<id>/duels/<set>/<duel>` | A resolved duel replayed from the stored steps                                                                                                                |
-| Starter deck    | `/deck`                          | The current content (`GET /api/content/current`): how a duel is decided, factions and synergies, characters, magic, events                                    |
-| Decks           | `/decks`, `/decks/<id>`          | E6: decks saved in this browser (new, copy of the ready-made deck, import, export, duplicate, delete) and the builder: collection, deck, analysis             |
-| Collection      | `/collection`                    | E6: every card of a development pack, with filters, sorting and full card details                                                                             |
-| History         | `/history`                       | The matches this browser holds keys for: continue, view the result, forget one                                                                                |
-| Settings        | `/settings`                      | Motion (follow the system, reduced, full), duel replay speed (1×, 2×, instant), forget all matches                                                            |
+| Screen          | URL                              | What it does                                                                                                                                                                                                  |
+| --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main menu       | `/`                              | New Quick Duel, Continue (the latest unfinished match), Starter deck, Match history, Settings, and the server connection state                                                                                |
+| Draft           | `/match/<id>`                    | Five picks of one from three offered cards, the private roster tray and its synergies as the server reports them                                                                                              |
+| Magic selection | `/match/<id>`                    | Choose 2 of the 8 magic cards for the set                                                                                                                                                                     |
+| Event choice    | `/match/<id>`                    | After losing a duel, choose the next duel's event from the two the server offered                                                                                                                             |
+| Battlefield     | `/match/<id>`                    | Event announcement, score and priority marker, the opponent's hidden hand, fought fighters and used magic, your team, stance and optional magic, then lock in                                                 |
+| Reveal          | `/match/<id>`                    | The server's resolution of the duel, step by step (play, step, skip, speed, text log), or the result at once                                                                                                  |
+| Result          | `/match/<id>`                    | Victory or defeat, the duel score, every duel of the match with a replay link                                                                                                                                 |
+| Duel replay     | `/match/<id>/duels/<set>/<duel>` | A resolved duel replayed from the stored steps                                                                                                                                                                |
+| Starter deck    | `/deck`                          | The current content (`GET /api/content/current`): how a duel is decided, factions and synergies, characters, magic, events                                                                                    |
+| Decks           | `/decks`, `/decks/<id>`          | E6: decks saved in this browser (new, copy of the ready-made deck, import, export, duplicate, delete) and the builder: collection, deck, analysis; **Copy to…** copies a deck into another pack as a new deck |
+| Collection      | `/collection`                    | E6: every card of a development pack, with filters, sorting and full card details                                                                                                                             |
+| History         | `/history`                       | The matches this browser holds keys for: continue, view the result, forget one                                                                                                                                |
+| Settings        | `/settings`                      | Motion (follow the system, reduced, full), duel replay speed (1×, 2×, instant), forget all matches                                                                                                            |
 
 - **Routing follows the server.** `/match/<id>` shows the screen for the view's `awaiting`. A
   reload, a browser restart or a second tab continues where the match stands. The address carries
@@ -236,6 +236,10 @@ that the draft and magic come from it and the CPU's revealed fighters from the r
 then edits the deck and checks the finished match is unchanged. It also refuses malformed,
 unknown-card and other-ruleset imports, builds by keyboard alone on a phone viewport, and times
 search and sort over a 180-character collection.
+
+`e2e/wave2.spec.ts` (E5 Wave 2 proposal) browses the 120-card `dev-e5-wave2` collection and its new
+faction filters, copies a Wave 1 deck into Wave 2 with **Copy to…** (a new deck; the original is
+unchanged) and imports, analyses and plays a Wave 2 partnership deck in a complete Quick Duel.
 
 Each run creates new matches in the local database; nothing is deleted.
 

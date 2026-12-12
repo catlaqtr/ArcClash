@@ -52,6 +52,41 @@ describe('deck store', () => {
     expect(store.list().map((d) => d.id)).toEqual([copy.id, a.id]);
   });
 
+  it('copies a deck to another ruleset as a new deck and never changes the original', () => {
+    const store = new DeckStore(memoryStore(), counter());
+    const original = store.create(deck)!;
+    const copy = store.copyToRuleset(original.id, {
+      rulesetVersion: 'dev-e5-wave2',
+      contentHash: 'w'.repeat(64),
+      name: 'E5 Wave 2',
+    })!;
+
+    expect(copy).toMatchObject({
+      name: 'Four Banners (E5 Wave 2)',
+      rulesetVersion: 'dev-e5-wave2',
+      contentHash: 'w'.repeat(64),
+      characterIds: ['a', 'b'],
+      magicIds: ['m'],
+    });
+    expect(copy.id).not.toBe(original.id);
+    expect(store.get(original.id)).toEqual(original);
+    expect(store.list()).toHaveLength(2);
+
+    const long = store.create({ ...deck, name: 'x'.repeat(40) })!;
+    const named = store.copyToRuleset(long.id, {
+      rulesetVersion: 'dev-e5-wave2',
+      contentHash: null,
+      name: 'E5 Wave 2',
+    })!;
+    expect(named.name).toHaveLength(40);
+    expect(named.name.endsWith(' (E5 Wave 2)')).toBe(true);
+
+    expect(
+      store.copyToRuleset('gone', { rulesetVersion: 'dev-e5-wave2', contentHash: null, name: 'x' }),
+    ).toBeNull();
+    expect(store.lastFailure).toBe('missing');
+  });
+
   it('tells subscribers about every change', () => {
     const store = new DeckStore(memoryStore());
     let calls = 0;
