@@ -300,7 +300,8 @@ final class V3Collector {
     /**
      * Whether the fighter's ability changed the duel, as the log shows it: a stat, power, stance or
      * counter change, a transformation, an amplification or suppression it caused, a stance change its
-     * lock blocked, or an effect its protection negated. A shield or lock that met nothing does not count.
+     * lock blocked, an effect its protection negated or its redirect turned, or event effects it removed
+     * from its fighter. A shield, redirect or lock that met nothing does not count.
      */
     static boolean abilityActed(ResolutionV3 resolution, String abilityId, PlayerSide side) {
         return resolution.steps().stream().anyMatch(step -> actingSources(step).stream()
@@ -320,6 +321,8 @@ final class V3Collector {
             case StepV3.CounterBonusCancelled s -> List.of(s.source());
             case StepV3.CounterBonusChanged s -> List.of(s.source());
             case StepV3.EffectNegated s -> List.of(s.protection());
+            case StepV3.EffectRedirected s -> List.of(s.redirect());
+            case StepV3.EventEffectsRemoved s -> List.of(s.by());
             case StepV3.StanceChangeBlocked s -> List.of(s.lock());
             case StepV3.SourceAmplified s -> List.of(s.by());
             case StepV3.SourceSuppressed s -> s.by();

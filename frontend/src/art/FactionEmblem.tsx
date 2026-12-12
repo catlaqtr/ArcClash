@@ -14,7 +14,8 @@ interface EmblemProps {
  * Original faction emblems (placeholder art, no third-party marks or religious symbols):
  * Ninja crescent and shuriken, Pirate compass wheel, Knight shield and sword, Mage rune circle and
  * crystal; for the development content's expansion factions, Samurai blade before a sun, Demon
- * horns over a flame, Undead skull under a pale crescent, Beast claw marks.
+ * horns over a flame, Undead skull under a pale crescent, Beast claw marks; Celestial radiant ring,
+ * Mech gear with a glowing core, Dragon horned eye with a slit pupil, Spirit three circling wisps.
  */
 export function FactionEmblem({ faction, size = 48, title, className }: EmblemProps) {
   const id = useSvgId('em');
@@ -192,6 +193,77 @@ function Glyph({
               {...stroke}
             />
           ))}
+        </g>
+      );
+    case 'Celestial':
+      return (
+        <g>
+          {Array.from({ length: 8 }, (_, i) => (
+            <path
+              key={i}
+              transform={`rotate(${String(i * 45 + 22.5)} 32 32)`}
+              d="M32 4l3.2 12h-6.4Z"
+              fill={glow}
+              {...stroke}
+            />
+          ))}
+          <circle cx="32" cy="32" r="15" fill="none" stroke={fill} strokeWidth="6" />
+          <circle cx="32" cy="32" r="15" fill="none" stroke={deep} strokeWidth="1" />
+          <path
+            d="M32 24l2.4 5.6L40 32l-5.6 2.4L32 40l-2.4-5.6L24 32l5.6-2.4Z"
+            fill={glow}
+            {...stroke}
+          />
+        </g>
+      );
+    case 'Mech':
+      return (
+        <g>
+          {Array.from({ length: 8 }, (_, i) => (
+            <rect
+              key={i}
+              transform={`rotate(${String(i * 45)} 32 32)`}
+              x="27.5"
+              y="5"
+              width="9"
+              height="10"
+              rx="1.5"
+              fill={fill}
+              {...stroke}
+            />
+          ))}
+          <circle cx="32" cy="32" r="19" fill={fill} {...stroke} />
+          <circle cx="32" cy="32" r="9" fill={deep} />
+          <circle cx="32" cy="32" r="5" fill={glow} />
+        </g>
+      );
+    case 'Dragon':
+      return (
+        <g>
+          <path d="M14 26C10 16 12 9 18 5c-1 7 1 13 6 17Z" fill={fill} {...stroke} />
+          <path d="M50 26c4-10 2-17-4-21 1 7-1 13-6 17Z" fill={fill} {...stroke} />
+          <path
+            d="M6 38c8-12 18-16 26-16s18 4 26 16c-8 12-18 16-26 16S14 50 6 38Z"
+            fill={fill}
+            {...stroke}
+          />
+          <ellipse cx="32" cy="38" rx="11" ry="11" fill={glow} {...stroke} />
+          <path d="M32 28c-3 4-3 16 0 20 3-4 3-16 0-20Z" fill={deep} />
+        </g>
+      );
+    case 'Spirit':
+      return (
+        <g>
+          {[0, 120, 240].map((angle) => (
+            <path
+              key={angle}
+              transform={`rotate(${String(angle)} 32 32)`}
+              d="M32 8c9 3 13 11 9 18-3 5-9 6-13 3 5 0 8-3 8-7 0-5-2-9-4-14Z"
+              fill={angle === 0 ? glow : fill}
+              {...stroke}
+            />
+          ))}
+          <circle cx="32" cy="32" r="5" fill={glow} {...stroke} />
         </g>
       );
     default:

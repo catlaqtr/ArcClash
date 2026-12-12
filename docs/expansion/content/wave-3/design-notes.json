@@ -1,0 +1,974 @@
+{
+  "factions": {
+    "Celestial": "Blessings, protection, purification and comebacks. Celestials are sturdy and even (average DEF about 6.8); their abilities protect them from harmful effects (purification prevents eligible effects before they apply, it never removes a resolved one), cancel counter bonuses, and grow when their side is behind or has just lost a duel.",
+    "Mech": "Adaptation, upgrades, stat conversion and tactical adjustment. Mechs have the most even stat lines of the wave; their abilities grow with the duels played, convert one stat into another for the chosen stance, copy or answer the revealed opponent, and disable the opponent's synergies.",
+    "Dragon": "Battlefield dominance and conditional power. Dragons have the highest average printed ATK of all twelve factions (7.6) and low SPD; their abilities answer the active event (or cancel it), reward printed ATK above the opponent's, reach power thresholds, and pay for their largest gains with SPD or DEF.",
+    "Spirit": "Illusions, redirection, counter disruption and magic negation. Spirits are the fastest faction of the wave and the most fragile (average SPD about 7.7, DEF about 5.2); their abilities change the opponent's stance at random, turn harmful effects back on the opponent, lower or cancel counter bonuses, suppress curses, magic or abilities, and draw some of their bonuses at random. Nothing hides or falsifies revealed information."
+  },
+  "decks": {
+    "Final Banners (the pack's ready deck)": {
+      "description": "The four new factions (Celestial 6 / Mech 5 / Dragon 5 / Spirit 5) with one faction card each: the deck development matches use for both players.",
+      "characterIds": [
+        "celestial_dawn_acolyte",
+        "celestial_halo_guard",
+        "celestial_star_pilgrim",
+        "celestial_mercy_cleric",
+        "celestial_hope_bearer",
+        "celestial_sanctum_guardian",
+        "mech_scrap_drone",
+        "mech_gear_scout",
+        "mech_logic_core",
+        "mech_sentry_turret",
+        "mech_siege_frame",
+        "dragon_ember_hatchling",
+        "dragon_scale_guard",
+        "dragon_flame_wyvern",
+        "dragon_bronze_dragon",
+        "dragon_sky_tyrant",
+        "spirit_will_o_wisp",
+        "spirit_mist_maiden",
+        "spirit_dream_walker",
+        "spirit_phantom_dancer",
+        "spirit_mirror_spirit"
+      ],
+      "magicIds": [
+        "celestial-purify",
+        "mech-adaptive-shift",
+        "dragon-dragonfire",
+        "spirit-mind-fog",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Sacred Oath": {
+      "description": "Knight–Celestial partnership (11 + 10): protection and blessings, the defensive comeback core (Holy Vanguard, Blessed Shield).",
+      "characterIds": [
+        "celestial_dawn_acolyte",
+        "celestial_halo_guard",
+        "celestial_sunlit_lancer",
+        "celestial_star_pilgrim",
+        "celestial_choir_herald",
+        "celestial_mercy_cleric",
+        "celestial_lumen_priestess",
+        "celestial_temple_keeper",
+        "celestial_hope_bearer",
+        "celestial_seraph_blade",
+        "celestial_sanctum_guardian",
+        "knight_iron_guard",
+        "knight_sun_lancer",
+        "knight_stone_wall",
+        "knight_dawn_sentinel",
+        "knight_ash_paladin",
+        "knight_bastion_warden",
+        "knight_shield_maiden",
+        "knight_banner_bearer",
+        "knight_oathkeeper",
+        "knight_grail_seeker"
+      ],
+      "magicIds": [
+        "celestial-purify",
+        "celestial-divine-blessing",
+        "knight-aegis",
+        "knight-hold-the-line",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Halo and Veil": {
+      "description": "Celestial–Spirit partnership (11 + 10): purification and redirection (Purified Spirit, Spirit Light, the Sacred Mist chain).",
+      "characterIds": [
+        "spirit_will_o_wisp",
+        "spirit_mist_maiden",
+        "spirit_fox_spirit",
+        "spirit_whispering_shade",
+        "spirit_dream_walker",
+        "spirit_phantom_dancer",
+        "spirit_mirror_spirit",
+        "spirit_spirit_medium",
+        "spirit_yurei",
+        "spirit_moon_hare",
+        "spirit_grand_illusionist",
+        "celestial_dawn_acolyte",
+        "celestial_halo_guard",
+        "celestial_sunlit_lancer",
+        "celestial_star_pilgrim",
+        "celestial_choir_herald",
+        "celestial_mercy_cleric",
+        "celestial_lumen_priestess",
+        "celestial_temple_keeper",
+        "celestial_hope_bearer",
+        "celestial_seraph_blade"
+      ],
+      "magicIds": [
+        "spirit-phantom-ward",
+        "spirit-mind-fog",
+        "celestial-purify",
+        "celestial-last-light",
+        "flame-blade",
+        "iron-fortress",
+        "weakening-curse",
+        "spell-shield"
+      ]
+    },
+    "Arcane Engine": {
+      "description": "Mage–Mech partnership (11 + 10): transformations and conversion (Runic Circuit, Calibrated Spell).",
+      "characterIds": [
+        "mech_scrap_drone",
+        "mech_rivet_trooper",
+        "mech_gear_scout",
+        "mech_steam_golem",
+        "mech_signal_relay",
+        "mech_logic_core",
+        "mech_power_converter",
+        "mech_sentry_turret",
+        "mech_field_engineer",
+        "mech_signal_jammer",
+        "mech_tactical_analyzer",
+        "mage_flame_weaver",
+        "mage_frost_seer",
+        "mage_rune_keeper",
+        "mage_star_sage",
+        "mage_storm_caller",
+        "mage_arcane_scholar",
+        "mage_null_weaver",
+        "mage_hex_binder",
+        "mage_mirror_mage",
+        "mage_alchemist"
+      ],
+      "magicIds": [
+        "mech-overclock",
+        "mech-countermeasure",
+        "mage-arcane-surge",
+        "mage-counterspell",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Dragon Blade": {
+      "description": "Samurai–Dragon partnership (11 + 10): precision and conditional power (Tempered Fang, Dragon's Edge).",
+      "characterIds": [
+        "dragon_ember_hatchling",
+        "dragon_drake_rider",
+        "dragon_scale_guard",
+        "dragon_sky_wyrmling",
+        "dragon_hoard_keeper",
+        "dragon_flame_wyvern",
+        "dragon_arena_drake",
+        "dragon_bronze_dragon",
+        "dragon_jade_serpent",
+        "dragon_ash_wyrm",
+        "dragon_blood_drake",
+        "samurai_ronin_drifter",
+        "samurai_bamboo_sentinel",
+        "samurai_dojo_disciple",
+        "samurai_blossom_duelist",
+        "samurai_lantern_watch",
+        "samurai_stance_master",
+        "samurai_echo_blade",
+        "samurai_parry_master",
+        "samurai_yumi_archer",
+        "samurai_clan_bannerman"
+      ],
+      "magicIds": [
+        "dragon-dragonfire",
+        "dragon-tyrants-roar",
+        "samurai-focused-strike",
+        "samurai-unwavering-blade",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Iron Pack": {
+      "description": "Beast–Mech partnership (11 + 10): upgrades and consecutive attacks (Iron Instinct, Cybernetic Claws, the Iron Dominion chain with a Dragon).",
+      "characterIds": [
+        "mech_scrap_drone",
+        "mech_rivet_trooper",
+        "mech_gear_scout",
+        "mech_steam_golem",
+        "mech_signal_relay",
+        "mech_logic_core",
+        "mech_power_converter",
+        "mech_sentry_turret",
+        "mech_field_engineer",
+        "mech_signal_jammer",
+        "mech_tactical_analyzer",
+        "beast_grey_wolf",
+        "beast_iron_rhino",
+        "beast_dire_jackal",
+        "beast_cave_bear",
+        "beast_wild_boar",
+        "beast_sabertooth",
+        "beast_hunting_panther",
+        "beast_den_mother",
+        "beast_venom_serpent",
+        "beast_howling_warg"
+      ],
+      "magicIds": [
+        "mech-adaptive-shift",
+        "mech-overclock",
+        "beast-feral-rage",
+        "beast-savage-bite",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Restless Souls": {
+      "description": "Undead–Spirit partnership (11 + 10): attrition that confuses (Restless Dead, Haunted Grave).",
+      "characterIds": [
+        "spirit_will_o_wisp",
+        "spirit_mist_maiden",
+        "spirit_fox_spirit",
+        "spirit_whispering_shade",
+        "spirit_dream_walker",
+        "spirit_phantom_dancer",
+        "spirit_mirror_spirit",
+        "spirit_spirit_medium",
+        "spirit_yurei",
+        "spirit_moon_hare",
+        "spirit_grand_illusionist",
+        "undead_skeleton_sentry",
+        "undead_grave_digger",
+        "undead_restless_shade",
+        "undead_crypt_guard",
+        "undead_bone_archer",
+        "undead_ghoul",
+        "undead_plague_bearer",
+        "undead_wraith",
+        "undead_revenant",
+        "undead_necro_acolyte"
+      ],
+      "magicIds": [
+        "spirit-spirit-silence",
+        "spirit-mind-fog",
+        "undead-grave-chill",
+        "undead-deathless",
+        "flame-blade",
+        "iron-fortress",
+        "weakening-curse",
+        "spell-shield"
+      ]
+    },
+    "Primal Dominion": {
+      "description": "Beast–Dragon partnership (11 + 10): strength and battlefield dominance (Primal Roar, Dragon's Pack).",
+      "characterIds": [
+        "dragon_ember_hatchling",
+        "dragon_drake_rider",
+        "dragon_scale_guard",
+        "dragon_sky_wyrmling",
+        "dragon_hoard_keeper",
+        "dragon_flame_wyvern",
+        "dragon_arena_drake",
+        "dragon_bronze_dragon",
+        "dragon_jade_serpent",
+        "dragon_ash_wyrm",
+        "dragon_blood_drake",
+        "beast_grey_wolf",
+        "beast_iron_rhino",
+        "beast_dire_jackal",
+        "beast_cave_bear",
+        "beast_wild_boar",
+        "beast_sabertooth",
+        "beast_hunting_panther",
+        "beast_den_mother",
+        "beast_venom_serpent",
+        "beast_howling_warg"
+      ],
+      "magicIds": [
+        "dragon-dragonscale",
+        "dragon-dragonfire",
+        "beast-feral-rage",
+        "beast-savage-bite",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Twelve Banners": {
+      "description": "Every faction (2 of each, Demon, Undead and Beast 1): partnerships among the eight factions with two fighters are possible, tiers I only; universal magic only.",
+      "characterIds": [
+        "celestial_dawn_acolyte",
+        "celestial_halo_guard",
+        "mech_scrap_drone",
+        "mech_rivet_trooper",
+        "dragon_ember_hatchling",
+        "dragon_drake_rider",
+        "spirit_will_o_wisp",
+        "spirit_mist_maiden",
+        "ninja_shadow_blade",
+        "ninja_mist_runner",
+        "pirate_storm_captain",
+        "pirate_reef_warden",
+        "knight_iron_guard",
+        "knight_sun_lancer",
+        "mage_flame_weaver",
+        "mage_frost_seer",
+        "samurai_ronin_drifter",
+        "samurai_bamboo_sentinel",
+        "demon_imp_trickster",
+        "undead_skeleton_sentry",
+        "beast_grey_wolf"
+      ],
+      "magicIds": [
+        "flame-blade",
+        "iron-fortress",
+        "lightning-dash",
+        "mirror-curse",
+        "weakening-curse",
+        "armor-shatter",
+        "time-snare",
+        "spell-shield"
+      ]
+    }
+  },
+  "characters": {
+    "celestial_dawn_acolyte": {
+      "role": "Defender (comeback)",
+      "budget": "Total 21 (weak): +2 DEF and +1 SPD only while behind in the set, so it never helps a side that is winning.",
+      "combos": "Heavenly Host tiers; Sacred Oath with Knight; Divine Blessing doubles its comeback.",
+      "activation": "You are behind in the set",
+      "retained": false,
+      "counter": "Keep the score level or ahead; Speed beats its Defense, and Armor Shatter undoes its gain."
+    },
+    "celestial_halo_guard": {
+      "role": "Defender (purification)",
+      "budget": "Total 21 (weak; 7/8/7 = 22 in the first proposal, the strongest weak line of the run, and 7/7/7 in the first refinement, which the stance-rule bots then played in Attack stance): prevents one harmful opposing stat effect (a curse, a tier or pair reduction); it does nothing against power, stance or counter effects, and nothing when the opponent has no curse.",
+      "combos": "Heavenly Host III (a second stat purification); Halo and Veil with Spirit.",
+      "activation": "Always (one charge, stat effects only)",
+      "retained": false,
+      "counter": "Use power reductions (Broadside), stance tricks or two curses: only the first stat effect is prevented; its ATK is 6."
+    },
+    "celestial_sunlit_lancer": {
+      "role": "Attacker (against Demons and Undead)",
+      "budget": "Total 21 (weak): +3 ATK only against two of the twelve factions, the identities Celestials oppose (the approved map makes them non-partners).",
+      "combos": "Heavenly Host tiers; Blessed Blade with Samurai.",
+      "activation": "The opposing fighter is a Demon or an Undead",
+      "retained": false,
+      "counter": "Do not send a Demon or an Undead into it; against them, Defense stance answers its Attack."
+    },
+    "celestial_star_pilgrim": {
+      "role": "All-rounder (mixed rosters)",
+      "budget": "Total 21 (weak): +1 DEF and +1 SPD when the drafted roster spans at least three factions, a reward for the mixed rosters that rarely get synergies.",
+      "combos": "Mixed and partnership decks; Twelve Banners.",
+      "activation": "You drafted fighters of at least 3 factions",
+      "retained": false,
+      "counter": "A plain 6/8/9 line at most; Time Snare and Armor Shatter undo it."
+    },
+    "celestial_choir_herald": {
+      "role": "Support (synergy amplifier)",
+      "budget": "Total 18 (strong; a weak 7/7/7 in the first proposal, where it won 67–78% of its duels, and a moderate 6/7/6 in the first refinement, still 75% with the synergy bot): every beneficial amount of the own active synergies gets +1 (tier, partnership, pair or chain), so a tier II alone is worth two more stat points; nothing without a synergy.",
+      "combos": "Heavenly Host II and III, Guardian Choir, Heavenly Chorus, Sacred Oath.",
+      "activation": "Always (needs an active synergy of your own)",
+      "retained": false,
+      "counter": "Suppress its synergies (Seraph Blade, Signal Jammer) or its ability; in a mixed roster it is a plain 6/6/6."
+    },
+    "celestial_mercy_cleric": {
+      "role": "Defender (purification)",
+      "budget": "Total 19 (moderate): prevents the next two harmful opposing stat or power effects and +1 DEF; Dawn Sentinel blocks one effect of any kind at 20.",
+      "combos": "Heavenly Host tiers; Purify for four charges against curse-heavy decks.",
+      "activation": "Always (two charges, stat and power effects)",
+      "retained": false,
+      "counter": "Stance changes, swaps, conversions and counter effects pass; or suppress its ability."
+    },
+    "celestial_lumen_priestess": {
+      "role": "All-rounder (protection magic)",
+      "budget": "Total 19 (moderate): +2 ATK and +1 DEF when it plays a protection or enhancement card (Spell Shield, Purify, Divine Blessing, Flame Blade, Iron Fortress, Lightning Dash), so the card also becomes a stat card. The first proposal accepted protection cards only and acted in 7–9% of its duels; Arcane Scholar (Mage, weak) gives +1/+1 for any magic card.",
+      "combos": "Purify, Divine Blessing, Spell Shield, Iron Fortress; Heavenly Host tiers.",
+      "activation": "You played a protection or enhancement magic card",
+      "retained": false,
+      "counter": "Suppress its magic (the ability still counts the card, but the shield is gone) or its ability; it needs a magic card every time."
+    },
+    "celestial_temple_keeper": {
+      "role": "Defender (battlefield shelter)",
+      "budget": "Total 20 (moderate): under weather or chaos (Heavy Fog, Wind Festival, Chaotic Battlefield) the event no longer affects it and it gets +2 DEF; the event still applies to the opponent.",
+      "combos": "Heavenly Host tiers; strongest under Heavy Fog and Chaotic Battlefield.",
+      "activation": "The event has the tag weather or chaos",
+      "retained": false,
+      "counter": "Choose Blood Moon or Knight's Kingdom after winning; ability suppression."
+    },
+    "celestial_hope_bearer": {
+      "role": "All-rounder (comeback)",
+      "budget": "Total 19 (moderate): +4 Duel Power after a lost duel, from duel 2; Ash Paladin gets +2/+2 for the same condition.",
+      "combos": "Last Light and Divine Blessing; Heavenly Host tiers.",
+      "activation": "You lost the previous duel this set",
+      "retained": false,
+      "counter": "Win the duel after it has been played, or play it after its side won; Broadside cancels the bonus."
+    },
+    "celestial_seraph_blade": {
+      "role": "Disruptor (battle order)",
+      "budget": "Total 19 (moderate): the opponent's pair or chain of this duel is suppressed, and +1 ATK; nothing more against a side without a battle-order synergy.",
+      "combos": "Blessed Blade with Samurai; answers same-faction chains.",
+      "activation": "Always (acts when the opponent has a pair or chain)",
+      "retained": false,
+      "counter": "Play out of order (no pair to lose); ability suppression; its 8/6/6 line is ordinary."
+    },
+    "celestial_sanctum_guardian": {
+      "role": "Defender (unbreakable)",
+      "budget": "Total 17 (strong): the opponent never gets a counter bonus against it, and it gets +2 DEF; its low ATK and SPD keep its own power modest. The first proposal (a one-charge shield instead of the DEF) won 27–37% of its duels, because the shield rarely met a harmful effect; the first refinement (5/9/4) overshot to 70% with the synergy bot.",
+      "combos": "Heavenly Host tiers; Sacred Oath with Knight; Iron Fortress.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Win on stats: it is a 5/8/4 fighter; Speed stance beats its Defense on SPD (only the bonus is gone); ability suppression removes both parts."
+    },
+    "celestial_dawn_valkyrie": {
+      "role": "Striker (comeback)",
+      "budget": "Total 18 (strong): +5 Duel Power only while behind in the set; it is an 18-total fighter otherwise. Measured for deliberate losing (specification 11).",
+      "combos": "Divine Blessing, Last Light; Blessed Hunt with Beast.",
+      "activation": "You are behind in the set",
+      "retained": false,
+      "counter": "Stay level or ahead; Broadside and power reductions; ability suppression."
+    },
+    "celestial_radiant_archon": {
+      "role": "Disruptor (comeback)",
+      "budget": "Total 18 (strong; 17 in the first proposal, 33% of its duels under random play): +2 ATK every duel, and after a lost duel the opposing ability is suppressed.",
+      "combos": "Hope Bearer and Dawn Valkyrie in a comeback order; Heavenly Host tiers.",
+      "activation": "Always (ATK); you lost the previous duel this set (suppression)",
+      "retained": false,
+      "counter": "Send a fighter whose value is in its stats rather than its ability; it is a 9/6/5 line."
+    },
+    "celestial_seraphim": {
+      "role": "All-rounder (blessed)",
+      "budget": "Total 16 (exceptional): +2 ATK, +1 DEF, +1 SPD and protection from the next two harmful opposing effects of any kind, every duel.",
+      "combos": "Heavenly Host tiers; Purify for four charges; Halo and Veil.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "It is a 7/7/6 fighter after the bonus: win on stats; ability suppression removes the protection."
+    },
+    "celestial_aurora_empress": {
+      "role": "Commander (comeback)",
+      "budget": "Total 16 (exceptional): +2 ATK every duel (an 8/5/5 line), and +2 to every stat while behind (10/7/7).",
+      "combos": "Divine Blessing; Sacred Oath and Blessed Blade.",
+      "activation": "Always (ATK); you are behind in the set (every stat)",
+      "retained": false,
+      "counter": "Keep the lead before it is played; multi-stat curses; ability suppression."
+    },
+    "mech_scrap_drone": {
+      "role": "Speedster (upgrades over the set)",
+      "budget": "Total 21 (weak): +1 SPD per duel already played (0 in duel 1, up to +4 in duel 5).",
+      "combos": "Mech Assembly tiers; Iron Pack with Beast; Overclock.",
+      "activation": "Always (grows from duel 2)",
+      "retained": false,
+      "counter": "Meet it early; Time Snare and SPD reductions; Defense stance against its Speed."
+    },
+    "mech_rivet_trooper": {
+      "role": "Defender (reacts to magic)",
+      "budget": "Total 21 (weak): +2 DEF when the opponent commits a magic card.",
+      "combos": "Mech Assembly tiers; Salvage Crew with Pirate.",
+      "activation": "The opponent played a magic card",
+      "retained": false,
+      "counter": "Hold your magic for another duel; Speed beats its Defense."
+    },
+    "mech_gear_scout": {
+      "role": "Speedster (conversion)",
+      "budget": "Total 21 (weak): in Speed stance it moves up to 2 DEF into SPD, a net +2 Duel Power there and nothing in the other stances.",
+      "combos": "Mech Assembly tiers; Lightning Dash.",
+      "activation": "You chose Speed stance",
+      "retained": false,
+      "counter": "Attack counters its Speed; DEF reductions shrink what it can convert."
+    },
+    "mech_steam_golem": {
+      "role": "Defender (follow-up)",
+      "budget": "Total 21 (weak): +2 ATK when its side's previous fighter this set ended in Defense stance.",
+      "combos": "After a Celestial or Knight defender; Assembly Line.",
+      "activation": "Your previous final stance this set was Defense",
+      "retained": false,
+      "counter": "Its order is visible from the duel history; Speed beats its Defense."
+    },
+    "mech_signal_relay": {
+      "role": "All-rounder (follow-up)",
+      "budget": "Total 21 (weak): +1 to every stat after another Mech, from duel 2.",
+      "combos": "Assembly Line and Full Assembly; Mech Assembly tiers.",
+      "activation": "Your previous fighter this set was a Mech",
+      "retained": false,
+      "counter": "Its order is predictable; multi-stat curses undo it."
+    },
+    "mech_logic_core": {
+      "role": "Speedster (tactical)",
+      "budget": "Total 20 (moderate): +3 Duel Power when its SPD after every stat change is higher than the opponent's.",
+      "combos": "Lightning Dash, Overclock with Scrap Drone; Arcane Engine with Mage.",
+      "activation": "After stats are set, your fighter's current SPD is more than the opposing fighter's",
+      "retained": false,
+      "counter": "Time Snare or Heavy Fog; fast Ninjas and Spirits outpace it."
+    },
+    "mech_power_converter": {
+      "role": "Attacker (conversion)",
+      "budget": "Total 19 (moderate): in Attack stance it moves up to 3 DEF into ATK, a net +3 Duel Power there (10/4/5).",
+      "combos": "Adaptive Shift; Mech Assembly tiers; Salvage Crew.",
+      "activation": "You chose Attack stance",
+      "retained": false,
+      "counter": "Defense counters its Attack; DEF reductions leave less to convert."
+    },
+    "mech_sentry_turret": {
+      "role": "Defender (anti-speed)",
+      "budget": "Total 20 (moderate; 19 in the first proposal, 29–41% of its duels): -3 SPD on an opponent in Speed stance, the stance that beats its Defense.",
+      "combos": "Mech Assembly tiers; Countermeasure.",
+      "activation": "The opponent chose Speed stance",
+      "retained": false,
+      "counter": "Attack or Defense stance ignore it; Spell Shield blocks the reduction."
+    },
+    "mech_field_engineer": {
+      "role": "Support (comeback upgrades)",
+      "budget": "Total 19 (moderate): after a lost duel +1 to every stat and +1 to the beneficial amounts of its magic card.",
+      "combos": "Overclock and Adaptive Shift; Arcane Engine with Mage.",
+      "activation": "You lost the previous duel this set",
+      "retained": false,
+      "counter": "Win before it is played; magic suppression removes half of it."
+    },
+    "mech_signal_jammer": {
+      "role": "Disruptor (roster synergies)",
+      "budget": "Total 20 (moderate): the opponent's faction tier and partnership are suppressed in this duel; nothing against a roster without synergies.",
+      "combos": "Answers same-faction formations; Necro-Engine with Undead.",
+      "activation": "Always (acts when the opponent has a roster synergy)",
+      "retained": false,
+      "counter": "Mixed rosters lose little; ability suppression; it is a plain 6/7/7."
+    },
+    "mech_tactical_analyzer": {
+      "role": "All-rounder (late set)",
+      "budget": "Total 19 (moderate): +2 ATK and +2 DEF from duel 3 of a set.",
+      "combos": "Mech Assembly tiers; Full Assembly chain in duel 3.",
+      "activation": "The duel number is at least 3",
+      "retained": false,
+      "counter": "Its value comes late: force it out early or answer it with curses."
+    },
+    "mech_assimilator": {
+      "role": "Adapter (copies the opponent)",
+      "budget": "Total 18 (strong): copies the opposing ATK and DEF when they are printed higher than its own 6, after every additive change (so it also copies the opponent's buffs).",
+      "combos": "Mech Assembly tiers; strongest against Dragons and Knights.",
+      "activation": "The opposing fighter's printed ATK (DEF) is more than your fighter's",
+      "retained": false,
+      "counter": "Send a fighter with ATK and DEF of 6 or less, or win on SPD; ability suppression."
+    },
+    "mech_siege_frame": {
+      "role": "Adapter (reads the opponent's stance)",
+      "budget": "Total 18 (strong): +4 DEF against an Attack stance and +4 ATK against a Speed stance, the stats of the stances that counter them, and nothing against Defense. The first proposal (7/6/4 with +3) and the first refinement (7/7/4 with +3) won 29% and 33% of their duels under random play.",
+      "combos": "Mech Assembly tiers; Iron Pack with Beast.",
+      "activation": "The opponent chose Attack stance (DEF) or Speed stance (ATK)",
+      "retained": false,
+      "counter": "Defense stance gives it nothing; its SPD 4 loses ties."
+    },
+    "mech_omega_prototype": {
+      "role": "Commander (late set)",
+      "budget": "Total 16 (exceptional): +1 ATK and +1 DEF, and +1 more of each per duel already played (7/6/5 in duel 1, 11/10/5 in duel 5).",
+      "combos": "Overclock; Necro-Engine with Undead; the Full Assembly chain.",
+      "activation": "Always (grows over the set)",
+      "retained": false,
+      "counter": "Force it out early; Defense and Speed stance against its Attack; ability suppression."
+    },
+    "mech_colossus_zero": {
+      "role": "Attacker (all-in)",
+      "budget": "Total 16 (exceptional): +2 ATK and +2 DEF every duel, and in Attack stance all its SPD becomes ATK (14/6/0). The first proposal (7/4/4, +3 DEF only) won 30% of its duels: outside Attack stance it had almost nothing.",
+      "combos": "Adaptive Shift; Salvage Crew with Pirate; Mech Assembly tiers.",
+      "activation": "Always (DEF); you chose Attack stance (conversion)",
+      "retained": false,
+      "counter": "Defense counters its Attack; with SPD 0 it loses every tie; Time Snare leaves less to convert."
+    },
+    "dragon_ember_hatchling": {
+      "role": "Attacker (open battlefields)",
+      "budget": "Total 21 (weak): +2 ATK under a universal stat event (Blood Moon, Heavy Fog: two of the five retained events).",
+      "combos": "Dragon Roost tiers; Dragonfire.",
+      "activation": "The event is a universal-stat event",
+      "retained": false,
+      "counter": "Choose a faction or special event after winning; Defense beats its Attack."
+    },
+    "dragon_drake_rider": {
+      "role": "Attacker (fast charge)",
+      "budget": "Total 21 (weak): +2 SPD in Attack stance, enough to win ties there.",
+      "combos": "Dragon Roost tiers; Wyvern Riders with Knight.",
+      "activation": "You chose Attack stance",
+      "retained": false,
+      "counter": "Defense counters its Attack; Time Snare."
+    },
+    "dragon_scale_guard": {
+      "role": "Defender (against strong attackers)",
+      "budget": "Total 21 (weak): +2 DEF against opponents printed with more ATK than its 7.",
+      "combos": "Wyvern Riders with Knight; Dragonscale.",
+      "activation": "The opposing fighter's printed ATK is more than your fighter's",
+      "retained": false,
+      "counter": "Answer it with a fighter of ATK 7 or less, or with Speed stance."
+    },
+    "dragon_sky_wyrmling": {
+      "role": "Speedster (weather)",
+      "budget": "Total 21 (weak): +3 SPD under a weather event (Heavy Fog, Wind Festival), which also makes up for the fog.",
+      "combos": "Dragon Roost tiers; Dragon Blade with Samurai.",
+      "activation": "The event has the tag weather",
+      "retained": false,
+      "counter": "Choose another event; Attack counters its Speed."
+    },
+    "dragon_hoard_keeper": {
+      "role": "Defender (protects a lead)",
+      "budget": "Total 21 (weak): +1 ATK and +2 DEF while ahead in the set.",
+      "combos": "Dragon Roost tiers; Primal Dominion with Beast.",
+      "activation": "You are ahead in the set",
+      "retained": false,
+      "counter": "Level the score first; Speed beats its Defense."
+    },
+    "dragon_flame_wyvern": {
+      "role": "Attacker (armour breaker)",
+      "budget": "Total 19 (moderate): -2 DEF on the opponent every duel; Malice Seer gives -1/-1 at 19.",
+      "combos": "Infernal Wyrm with Demon; Tyrant's Roar.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Spell Shield, purification; its DEF 5 loses to Speed and Attack."
+    },
+    "dragon_arena_drake": {
+      "role": "All-rounder (special battlefields)",
+      "budget": "Total 20 (moderate): +2 ATK and +2 DEF under a faction or special-mechanic event (three of the five retained events).",
+      "combos": "Dragon Roost tiers; strongest under Chaotic Battlefield (the swap moves its bonus with the stats).",
+      "activation": "The event is a special-mechanic event or a faction event",
+      "retained": false,
+      "counter": "Choose Blood Moon or Heavy Fog after winning; multi-stat curses."
+    },
+    "dragon_bronze_dragon": {
+      "role": "Attacker (dominance)",
+      "budget": "Total 19 (moderate): +3 Duel Power against opponents printed with less ATK than its 8 (most of the collection).",
+      "combos": "Dragon Roost tiers; Dragon Blade with Samurai.",
+      "activation": "Your fighter's printed ATK is more than the opposing fighter's",
+      "retained": false,
+      "counter": "Answer it with ATK 8 or more (Pirates, Beasts, Dragons); its SPD 4 loses ties."
+    },
+    "dragon_jade_serpent": {
+      "role": "Disruptor (momentum)",
+      "budget": "Total 20 (moderate): -2 ATK and -1 DEF on the opponent after a won duel.",
+      "combos": "After Bronze Dragon or Dragon Emperor; Dragon Roost tiers.",
+      "activation": "You won the previous duel this set",
+      "retained": false,
+      "counter": "Win the duel before it; Spell Shield and purification block it."
+    },
+    "dragon_ash_wyrm": {
+      "role": "Attacker (answers strength)",
+      "budget": "Total 19 (moderate): +3 ATK against opponents printed with ATK 8 or more.",
+      "combos": "Dragon Roost tiers; Primal Dominion with Beast.",
+      "activation": "The opposing fighter's printed ATK is at least 8",
+      "retained": false,
+      "counter": "Send a fighter with ATK 7 or less; Defense beats its Attack; its DEF 5 is thin."
+    },
+    "dragon_blood_drake": {
+      "role": "Attacker (reckless)",
+      "budget": "Total 19 (moderate): in Attack stance +3 ATK for -2 DEF, a net +4 Duel Power with a weaker guard.",
+      "combos": "Infernal Wyrm with Demon; Dragonfire.",
+      "activation": "You chose Attack stance",
+      "retained": false,
+      "counter": "Defense counters its Attack; DEF reductions on top of its own drawback."
+    },
+    "dragon_sky_tyrant": {
+      "role": "Commander (battlefield dominance)",
+      "budget": "Total 18 (strong): the event has no effect in this duel, for both fighters (it is still the active event), and +2 ATK.",
+      "combos": "Takes Knight's Kingdom away from Knights and Wind Festival from Ninjas; Dragon Roost tiers.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Ability suppression keeps the event; its SPD 4 loses ties; Defense beats its Attack."
+    },
+    "dragon_elder_wyrm": {
+      "role": "Attacker (threshold)",
+      "budget": "Total 17 (strong): +1 ATK (9), and +4 Duel Power once its ATK after every stat change reaches 10 (a tier, a pair, Blood Moon or a magic card).",
+      "combos": "Dragon Roost I or more, Wing and Claw, Flame Blade, Blood Moon.",
+      "activation": "Always (ATK); after stats are set, your fighter's current ATK is at least 10",
+      "retained": false,
+      "counter": "ATK reductions keep it under 10 (Weakening Curse); its SPD 3 loses ties."
+    },
+    "dragon_ancient_dragon": {
+      "role": "Attacker (overwhelming)",
+      "budget": "Total 15 (exceptional): +4 ATK and +3 DEF for -3 SPD every duel (11/8/0), and +3 Duel Power under a universal stat event.",
+      "combos": "Dragon Roost tiers; Primal Dominion with Beast.",
+      "activation": "Always; the event is a universal-stat event (power)",
+      "retained": false,
+      "counter": "With SPD 0 it loses every tie and Speed stance gains nothing; Defense beats its Attack; ability suppression."
+    },
+    "dragon_dragon_emperor": {
+      "role": "Commander (dominance)",
+      "budget": "Total 16 (exceptional): +2 DEF (8/6/4), and +5 Duel Power against opponents printed with less ATK than its 8.",
+      "combos": "Jade Serpent after it; Dragon Roost tiers.",
+      "activation": "Always (DEF); your fighter's printed ATK is more than the opposing fighter's (power)",
+      "retained": false,
+      "counter": "Answer it with ATK 8 or more; its SPD 4 loses ties; ability suppression."
+    },
+    "spirit_will_o_wisp": {
+      "role": "Disruptor (against attackers)",
+      "budget": "Total 21 (weak): an opponent in Attack stance changes to Defense or Speed at random, drawn during resolution.",
+      "combos": "Veiled Path with Ninja; Spirit Veil tiers.",
+      "activation": "The opponent chose Attack stance",
+      "retained": false,
+      "counter": "Defense or Speed are not affected; a stance lock (Stone Wall, Hold the Line) blocks it."
+    },
+    "spirit_mist_maiden": {
+      "role": "Disruptor (redirection)",
+      "budget": "Total 21 (weak): the next harmful opposing stat effect on it is turned on the opposing fighter; nothing against an opponent without one.",
+      "combos": "Halo and Veil with Celestial; Spirit Veil tiers.",
+      "activation": "Always (one charge, stat effects only)",
+      "retained": false,
+      "counter": "Power and stance effects pass; play no curse against it; ability suppression."
+    },
+    "spirit_fox_spirit": {
+      "role": "All-rounder (unpredictable)",
+      "budget": "Total 21 (weak): +2 to one stat drawn at random during resolution (doubled when it matches its stance).",
+      "combos": "Spirit Veil tiers; Veiled Path with Ninja.",
+      "activation": "Always (outcome drawn at resolution)",
+      "retained": false,
+      "counter": "Its expected value is small: win on its DEF 5."
+    },
+    "spirit_whispering_shade": {
+      "role": "Disruptor (anti-curse)",
+      "budget": "Total 21 (weak): an opposing curse magic card is suppressed (and still consumed); other magic is unaffected.",
+      "combos": "Astral Weave with Mage; Spirit Veil tiers.",
+      "activation": "The opponent played a curse magic card",
+      "retained": false,
+      "counter": "Use enhancement or strike magic against it."
+    },
+    "spirit_dream_walker": {
+      "role": "Speedster (follow-up)",
+      "budget": "Total 21 (weak): +2 SPD after a Spirit or a Ninja, from duel 2.",
+      "combos": "Vanishing Act (Ninja → Spirit), Haunting Procession, Spirit Parade.",
+      "activation": "Your previous fighter this set was a Spirit or a Ninja",
+      "retained": false,
+      "counter": "Attack counters its Speed; Time Snare."
+    },
+    "spirit_phantom_dancer": {
+      "role": "Disruptor (after a defeat)",
+      "budget": "Total 20 (moderate): after a lost duel the opponent changes to one of its two other stances at random, and +1 SPD; Smoke Dancer randomizes every duel at 19.",
+      "combos": "Restless Souls with Undead; Spirit Veil tiers.",
+      "activation": "You lost the previous duel this set",
+      "retained": false,
+      "counter": "A stance lock; win the duel before it."
+    },
+    "spirit_mirror_spirit": {
+      "role": "Disruptor (redirection)",
+      "budget": "Total 19 (moderate): the next harmful opposing effect of any kind on it is turned on the opposing fighter, and +1 SPD.",
+      "combos": "Halo and Veil with Celestial; Phantom Ward.",
+      "activation": "Always (one charge)",
+      "retained": false,
+      "counter": "Make the first harmful effect a small one; protection on your own fighter blocks the redirected effect; ability suppression."
+    },
+    "spirit_spirit_medium": {
+      "role": "Disruptor (counter bonus)",
+      "budget": "Total 19 (moderate): the opposing counter bonus is 2 lower (never below 0) in every duel, and +1 SPD.",
+      "combos": "Astral Weave with Mage; Spirit Veil tiers.",
+      "activation": "Always (acts when the opponent counters)",
+      "retained": false,
+      "counter": "Win on stats rather than by countering; it is a 6/6/8 fighter."
+    },
+    "spirit_yurei": {
+      "role": "Striker (after a defeat)",
+      "budget": "Total 19 (moderate): after a lost duel it steals up to 2 ATK from the opponent (a 4-point swing).",
+      "combos": "Restless Souls with Undead; Spirit Veil tiers.",
+      "activation": "You lost the previous duel this set",
+      "retained": false,
+      "counter": "Win the duel before it; its DEF 4 loses to Speed and Attack."
+    },
+    "spirit_moon_hare": {
+      "role": "Speedster (guarded)",
+      "budget": "Total 19 (moderate; 20 in the first proposal, 67–71% of its duels with the stance-rule bots, which always play its SPD 9 in Speed stance): +1 SPD and +2 DEF in Speed stance.",
+      "combos": "Spirit Veil tiers; Halo and Veil.",
+      "activation": "You chose Speed stance",
+      "retained": false,
+      "counter": "Attack counters its Speed; its ATK 6 is low."
+    },
+    "spirit_grand_illusionist": {
+      "role": "Disruptor (stance and magic)",
+      "budget": "Total 18 (strong; 17 in the first proposal, 32% of its duels under random play): the opponent changes to one of its two other stances at random and its magic card is suppressed; both are the moderate Smoke Dancer and Null Weaver effects at once.",
+      "combos": "Astral Weave with Mage; Spirit Veil tiers.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "A stance lock keeps the stance; ability suppression; it is a 6/5/7 fighter."
+    },
+    "spirit_wind_kami": {
+      "role": "Disruptor (redirection)",
+      "budget": "Total 18 (strong): the next two harmful opposing effects on it are turned on the opposing fighter, and +1 SPD.",
+      "combos": "Halo and Veil with Celestial; Restless Souls with Undead.",
+      "activation": "Always (two charges)",
+      "retained": false,
+      "counter": "Win on stats without curses; ability suppression; its DEF 4."
+    },
+    "spirit_shapeshifter": {
+      "role": "All-rounder (unpredictable)",
+      "budget": "Total 17 (strong): +4 to one stat drawn at random during resolution; in a given stance one draw in three is doubled.",
+      "combos": "Spirit Veil tiers; Mind Fog.",
+      "activation": "Always (outcome drawn at resolution)",
+      "retained": false,
+      "counter": "Plan for the average (+4 to a stat): its printed line is 6/5/6."
+    },
+    "spirit_nine_tailed_fox": {
+      "role": "Disruptor (illusion)",
+      "budget": "Total 16 (exceptional): the opponent changes to one of its two other stances at random, and it gets +1 to every stat (a 6/5/8 line). The first proposal cancelled the opposing counter bonus instead of the stats and won 21% of its duels under random play (two disruptions on a 5/4/7 body); the first refinement gave +2 to every stat and overshot (64% random, 86% synergy).",
+      "combos": "Spirit Veil tiers; Veiled Path with Ninja.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "A stance lock keeps the stance; ability suppression removes both parts and leaves a 5/4/7 fighter."
+    },
+    "spirit_spirit_sovereign": {
+      "role": "Disruptor (control)",
+      "budget": "Total 16 (exceptional): the opposing ability is suppressed, and the next two harmful opposing effects on it (from magic or synergies) are turned on the opposing fighter.",
+      "combos": "Halo and Veil with Celestial; Restless Souls with Undead.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Win on stats: it is a 5/5/6 fighter; play no curse against it."
+    }
+  },
+  "magic": {
+    "celestial-divine-blessing": {
+      "role": "Blessing: +1 to every stat, +2 to every stat while behind.",
+      "eligibility": "Celestial fighters only.",
+      "balance": "The universal +3 anchor spread over three stats; twice the anchor only while behind (comeback).",
+      "retained": false
+    },
+    "celestial-purify": {
+      "role": "Purification: prevents the next two harmful opposing stat, power or transformation effects; +1 DEF.",
+      "eligibility": "Celestial fighters only.",
+      "balance": "Two filtered charges instead of Spell Shield's one of any kind; stance and counter effects pass. It prevents effects, it never removes one that has already resolved (Q-24).",
+      "retained": false
+    },
+    "celestial-last-light": {
+      "role": "Comeback strike: +2 Duel Power, +5 after a lost duel.",
+      "eligibility": "Celestial fighters only.",
+      "balance": "Below the anchor normally, above it after a defeat; Broadside-sized only when the side needs it.",
+      "retained": false
+    },
+    "mech-overclock": {
+      "role": "Upgrade: +1 ATK and +1 more per duel already played (1–5).",
+      "eligibility": "Mech fighters only.",
+      "balance": "Below the anchor in duels 1–2, at it in duel 3, above it late; Chronomancer's ability as a card.",
+      "retained": false
+    },
+    "mech-adaptive-shift": {
+      "role": "Conversion: moves up to 3 SPD into ATK, then +1 ATK.",
+      "eligibility": "Mech fighters only.",
+      "balance": "+5 Duel Power in Attack stance, +1 in Defense, -2 in Speed: an Attack-stance card the player must commit to.",
+      "retained": false
+    },
+    "mech-countermeasure": {
+      "role": "Tactical adjustment: both fighters' ATK become the lower of the two; +2 DEF.",
+      "eligibility": "Mech fighters only.",
+      "balance": "Worth the ATK gap against strong attackers, nothing against weak ones; +2 DEF keeps it useful in Defense stance.",
+      "retained": false
+    },
+    "dragon-dragonfire": {
+      "role": "Strike: +3 Duel Power, +5 under a universal stat event.",
+      "eligibility": "Dragon fighters only.",
+      "balance": "At the anchor normally, above it under Blood Moon or Heavy Fog (two of the five retained events).",
+      "retained": false
+    },
+    "dragon-dragonscale": {
+      "role": "Armour: +4 DEF for -1 SPD.",
+      "eligibility": "Dragon fighters only.",
+      "balance": "One point above Iron Fortress with a small speed drawback.",
+      "retained": false
+    },
+    "dragon-tyrants-roar": {
+      "role": "Dominance curse: -2 ATK and -2 DEF on an opponent printed with less ATK.",
+      "eligibility": "Dragon fighters only.",
+      "balance": "Hex of Ruin's four points, but only when the Dragon already has the higher printed ATK.",
+      "retained": false
+    },
+    "spirit-phantom-ward": {
+      "role": "Redirection: the next harmful opposing effect on your fighter is turned on the opposing fighter; +2 SPD.",
+      "eligibility": "Spirit fighters only.",
+      "balance": "Spell Shield that also hurts the opponent, plus +2 SPD so it is never empty; the first proposal (the redirect alone) was decisive in 3–6% of its duels, like Spell Shield.",
+      "retained": false
+    },
+    "spirit-spirit-silence": {
+      "role": "Ability negation: the opposing ability is suppressed; +1 SPD.",
+      "eligibility": "Spirit fighters only.",
+      "balance": "Value depends on the opposing ability; Damnation's negation without its sacrifice, with a smaller bonus.",
+      "retained": false
+    },
+    "spirit-mind-fog": {
+      "role": "Illusion: the opponent changes to one of its two other stances at random; -2 SPD on the opponent.",
+      "eligibility": "Spirit fighters only.",
+      "balance": "Shadow Feint with the SPD change on the opponent; a stance lock blocks the stance change.",
+      "retained": false
+    }
+  },
+  "synergies": {
+    "celestial-host-i": "new",
+    "celestial-host-ii": "new",
+    "celestial-host-iii": "new",
+    "mech-assembly-i": "new",
+    "mech-assembly-ii": "new",
+    "mech-assembly-iii": "new",
+    "dragon-roost-i": "new",
+    "dragon-roost-ii": "new",
+    "dragon-roost-iii": "new",
+    "spirit-veil-i": "new",
+    "spirit-veil-ii": "new",
+    "spirit-veil-iii": "new",
+    "veiled-path-ninja": "new, partnership 4",
+    "veiled-path-spirit": "new, partnership 4",
+    "salvage-crew-pirate": "new, partnership 8",
+    "salvage-crew-mech": "new, partnership 8",
+    "sacred-oath-knight": "new, partnership 9",
+    "sacred-oath-celestial": "new, partnership 9",
+    "wyvern-riders-knight": "new, partnership 11",
+    "wyvern-riders-dragon": "new, partnership 11",
+    "astral-weave-mage": "new, partnership 12",
+    "astral-weave-spirit": "new, partnership 12",
+    "arcane-engine-mage": "new, partnership 13",
+    "arcane-engine-mech": "new, partnership 13",
+    "dragon-blade-samurai": "new, partnership 15",
+    "dragon-blade-dragon": "new, partnership 15",
+    "blessed-blade-samurai": "new, partnership 16",
+    "blessed-blade-celestial": "new, partnership 16",
+    "infernal-wyrm-demon": "new, partnership 18",
+    "infernal-wyrm-dragon": "new, partnership 18",
+    "restless-souls-undead": "new, partnership 19",
+    "restless-souls-spirit": "new, partnership 19",
+    "necro-engine-undead": "new, partnership 20",
+    "necro-engine-mech": "new, partnership 20",
+    "primal-dominion-beast": "new, partnership 21",
+    "primal-dominion-dragon": "new, partnership 21",
+    "sacred-grove-beast": "new, partnership 22",
+    "sacred-grove-celestial": "new, partnership 22",
+    "iron-pack-beast": "new, partnership 23",
+    "iron-pack-mech": "new, partnership 23",
+    "halo-and-veil-celestial": "new, partnership 24",
+    "halo-and-veil-spirit": "new, partnership 24",
+    "guardian-choir": "new",
+    "assembly-line": "new",
+    "wing-and-claw": "new",
+    "haunting-procession": "new",
+    "vanishing-act": "new",
+    "phantom-strike": "new",
+    "scrap-haul": "new",
+    "targeting-data": "new",
+    "holy-vanguard": "new",
+    "blessed-shield": "new",
+    "lance-of-the-wyrm": "new",
+    "dragon-guard": "new",
+    "spirit-binding": "new",
+    "ethereal-focus": "new",
+    "runic-circuit": "new",
+    "calibrated-spell": "new",
+    "tempered-fang": "new",
+    "dragons-edge": "new",
+    "guarded-prayer": "new",
+    "blessed-stance": "new",
+    "hellfire-breath": "new",
+    "scorched-pact": "new",
+    "restless-dead": "new",
+    "haunted-grave": "new",
+    "reanimated-parts": "new",
+    "galvanized-dead": "new",
+    "primal-roar": "new",
+    "dragons-pack": "new",
+    "grove-blessing": "new",
+    "blessed-hunt": "new",
+    "iron-instinct": "new",
+    "cybernetic-claws": "new",
+    "purified-spirit": "new",
+    "spirit-light": "new",
+    "heavenly-chorus": "new",
+    "full-assembly": "new",
+    "dragonflight": "new",
+    "spirit-parade": "new",
+    "sacred-mist": "new",
+    "iron-dominion": "new"
+  }
+}

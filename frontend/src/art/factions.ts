@@ -1,6 +1,17 @@
 /** Presentation metadata for the factions the content defines. Unknown factions fall back. */
 export type FactionKey =
-  'Ninja' | 'Pirate' | 'Knight' | 'Mage' | 'Samurai' | 'Demon' | 'Undead' | 'Beast';
+  | 'Ninja'
+  | 'Pirate'
+  | 'Knight'
+  | 'Mage'
+  | 'Samurai'
+  | 'Demon'
+  | 'Undead'
+  | 'Beast'
+  | 'Celestial'
+  | 'Mech'
+  | 'Dragon'
+  | 'Spirit';
 
 /**
  * The four factions of the standard game (prototype-2), in the order the title screen and the
@@ -10,7 +21,7 @@ export const FACTION_ORDER: readonly FactionKey[] = ['Ninja', 'Pirate', 'Knight'
 
 /**
  * Every faction with its own style, in the order collections, decks and analyses list them: the
- * standard four, then the development content's expansion factions (Wave 2).
+ * standard four, then the development content's expansion factions (Wave 2, then Wave 3).
  */
 export const ALL_FACTION_ORDER: readonly FactionKey[] = [
   ...FACTION_ORDER,
@@ -18,6 +29,10 @@ export const ALL_FACTION_ORDER: readonly FactionKey[] = [
   'Demon',
   'Undead',
   'Beast',
+  'Celestial',
+  'Mech',
+  'Dragon',
+  'Spirit',
 ];
 
 export interface FactionStyle {
@@ -129,6 +144,54 @@ export const FACTION_STYLES: Record<FactionKey, FactionStyle> = {
       deep: '#1c130a',
       glow: '#ffd98a',
       metal: '#8c6b45',
+    },
+  },
+  Celestial: {
+    key: 'Celestial',
+    label: 'Celestial',
+    motto: 'Light answers every prayer',
+    colors: {
+      primary: '#f2c94c',
+      secondary: '#f5efe0',
+      deep: '#1d1a30',
+      glow: '#fff4c2',
+      metal: '#cbb67a',
+    },
+  },
+  Mech: {
+    key: 'Mech',
+    label: 'Mech',
+    motto: 'Every part upgrades the whole',
+    colors: {
+      primary: '#22b5e8',
+      secondary: '#5d6b78',
+      deep: '#0c1720',
+      glow: '#a6ecff',
+      metal: '#93a3b1',
+    },
+  },
+  Dragon: {
+    key: 'Dragon',
+    label: 'Dragon',
+    motto: 'The sky bows to the crown',
+    colors: {
+      primary: '#2e9e5b',
+      secondary: '#d6a73a',
+      deep: '#0b1f14',
+      glow: '#a8f0c0',
+      metal: '#7a9466',
+    },
+  },
+  Spirit: {
+    key: 'Spirit',
+    label: 'Spirit',
+    motto: 'Nothing is quite where it seems',
+    colors: {
+      primary: '#9db4ff',
+      secondary: '#e9e4ff',
+      deep: '#141633',
+      glow: '#e6ecff',
+      metal: '#a9aed6',
     },
   },
 };

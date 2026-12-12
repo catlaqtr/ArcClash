@@ -241,6 +241,11 @@ search and sort over a 180-character collection.
 faction filters, copies a Wave 1 deck into Wave 2 with **Copy to…** (a new deck; the original is
 unchanged) and imports, analyses and plays a Wave 2 partnership deck in a complete Quick Duel.
 
+`e2e/wave3.spec.ts` (E5 Wave 3) does the same on the 180-card `dev-e5-wave3`
+collection of all twelve factions: the four new faction filters, a Wave 2 deck copied into Wave 3
+(the original unchanged), and a Wave 3 partnership deck (Sacred Oath) imported, analysed and played
+in a complete Quick Duel.
+
 Each run creates new matches in the local database; nothing is deleted.
 
 ## Project layout

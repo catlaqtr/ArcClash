@@ -93,6 +93,26 @@ cd backend
   the comparison with the Wave 1 rerun are in `docs/expansion/content/wave-2/simulation/` and
   `simulation-findings.md`.
 
+### Content wave 3: `Wave3Simulation`
+
+The same harness and measures on the cumulative Wave 3 pack `dev-e5-wave3` (all twelve factions,
+approved development content since 2026-12-12; opt-in, measurement only):
+
+```bash
+cd backend
+./mvnw test -Dtest=Wave3Simulation -Dsimulation.wave3.seeds=2000 -Djacoco.skip=true
+```
+
+- Deck archetypes as in Wave 2 over 180 cards: the pack's `ready` deck (the four new factions), a
+  `duo` of one of the 24 partnerships, a non-partner `pair-duo`, a `quad` of four random factions
+  and `random` (21 of the 180). Master seed 20261211, as for Wave 2, so the committed Wave 2 report
+  is the reference.
+- An ability *acted* (`V3Collector.abilityActed`) also when its redirect turned an effect or it
+  removed event effects from its fighter (Wave 3 is the first content with either).
+- Output: `backend/target/simulation/wave3/report.md` and `metrics.json`. The committed reports
+  (first proposal, first refinement, final) and the comparison with Wave 2 are in
+  `docs/expansion/content/wave-3/simulation/` and `simulation-findings.md`.
+
 ## How it works
 
 Code: `backend/src/test/java/com/arcclash/backend/simulation/`.
