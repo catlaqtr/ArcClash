@@ -5,7 +5,7 @@ import type {
   DeckValidation,
 } from '../../api/deckSchemas';
 import type { Card } from '../../api/schemas';
-import { FACTION_ORDER } from '../../art/factions';
+import { ALL_FACTION_ORDER } from '../../art/factions';
 import type { MagicTone } from '../../art/magicTone';
 import { isComplete, type CardKind } from '../../decks/deckModel';
 import type { SavedDeck } from '../../decks/deckStore';
@@ -76,9 +76,12 @@ export const STATE_LABEL: Record<DeckState, string> = {
   unchecked: 'Not checked',
 };
 
-/** The ruleset's factions in the app's usual order (Ninja, Pirate, Knight, Mage), then any others. */
+/**
+ * The ruleset's factions in the app's usual order (Ninja, Pirate, Knight, Mage, then Samurai, Demon,
+ * Undead, Beast), then any others.
+ */
 export function orderedFactions(factions: readonly string[]): string[] {
-  const known: readonly string[] = FACTION_ORDER;
+  const known: readonly string[] = ALL_FACTION_ORDER;
   return [
     ...known.filter((f) => factions.includes(f)),
     ...factions.filter((f) => !known.includes(f)),

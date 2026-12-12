@@ -76,6 +76,23 @@ cd backend
   so `-Dsimulation.wave1.base=baseline -Dsimulation.wave1.experiments=I1` reproduces the current
   pack; `Wave1BaselineTest` checks that the pack equals the baseline with `I1`.
 
+### Content wave 2: `Wave2Simulation`
+
+The same harness and measures on the cumulative Wave 2 pack `dev-e5-wave2` (eight factions,
+approved development content since 2026-12-12; opt-in, measurement only):
+
+```bash
+cd backend
+./mvnw test -Dtest=Wave2Simulation -Dsimulation.wave2.seeds=2000 -Djacoco.skip=true
+```
+
+- Deck archetypes as in Wave 1 over 120 cards: the pack's `ready` deck (the four new factions), a
+  `duo` of one of the nine available partnerships, a non-partner `pair-duo`, a `quad` of four random
+  factions and `random` (21 of the 120). Master seed 20261211.
+- Output: `backend/target/simulation/wave2/report.md` and `metrics.json`. The committed reports and
+  the comparison with the Wave 1 rerun are in `docs/expansion/content/wave-2/simulation/` and
+  `simulation-findings.md`.
+
 ## How it works
 
 Code: `backend/src/test/java/com/arcclash/backend/simulation/`.

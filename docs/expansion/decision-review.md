@@ -461,3 +461,34 @@ major architectural changes, new external services or dependencies, irreversible
 - Roadmap v0.2: approval points, the development path in E4, waves with ready-made decks and chains,
   the Arena scope in E9, procedural placeholders from E4, the tie-break re-evaluation in E10.
 - PR #10 stays a separate milestone; the expansion documents live only on `feature/expansion-spec`.
+
+---
+
+## Part 6 — Content-wave decisions
+
+Each content wave is approved once, as a whole (Q-26); the approval and the decisions taken with it
+are recorded in specification 0.1 and in the wave's final review.
+
+**Wave 1 (2026-12-10):** approved as development content with balance iteration 1 and the Gilded
+Grab rename (`docs/expansion/content/wave-1/final-review.md`).
+
+**Wave 2 (2026-12-12):** the complete collection approved as development content, subject to future
+comprehensive balancing, with these decisions (`docs/expansion/content/wave-2/final-review.md`):
+
+| # | Decision |
+|---|---|
+| W2-1 | Blood Pact, Dread Marquis, Alpha Wolf and Chaos Imp approved with their current values: abilities above +4 are acceptable when justified by meaningful drawbacks, activation conditions, randomness and appropriate stat budgets; no universal +4 cap |
+| W2-2 | Perfect Parry revised: cancels the opponent's counter bonus and gives ATK +2 (it no longer adds to the counter-bonus stack; other +10 combinations remain on the backlog) |
+| W2-3 | Demon and Undead tier III count an opponent reduction as a stat point, keeping the 1 / 2 / 3 progression |
+| W2-4 | *Four New Banners* (the four new factions) is the ready-made Wave 2 development deck |
+| W2-5 | Crimson Ambush (Demon → Ninja → Samurai) and Final Hunt (Undead → Beast → Samurai): three-faction chains that do not follow partnerships |
+| W2-6 | Identical base stat distributions are allowed when the abilities provide meaningful strategic differences |
+| W2-7 | Rules text uses "an" before vowel-initial factions ("an Undead") |
+
+Also recorded: the E7 and E10 review backlog (Pack Call in the formation, Archfiend's multiplication
+with Blood Pact, Woolly Mammoth at 78 Duel Power, Samurai counter bonuses reaching +10 through other
+combinations, same-faction roster dominance, defensive stance bias, weak mixed-faction rosters, rare
+cross-faction chains, underperforming specialised characters). Highest Duel Power values from the
+search are observations, not proven maximums or approved limits. A collection-wide rules-text
+readability review should distinguish the current duel from previous duels; approved Wave 1 text
+and historical content are not changed before it.

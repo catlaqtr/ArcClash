@@ -1,8 +1,24 @@
 /** Presentation metadata for the factions the content defines. Unknown factions fall back. */
-export type FactionKey = 'Ninja' | 'Pirate' | 'Knight' | 'Mage';
+export type FactionKey =
+  'Ninja' | 'Pirate' | 'Knight' | 'Mage' | 'Samurai' | 'Demon' | 'Undead' | 'Beast';
 
-/** The order in which the four factions are presented everywhere. */
+/**
+ * The four factions of the standard game (prototype-2), in the order the title screen and the
+ * starter content present them.
+ */
 export const FACTION_ORDER: readonly FactionKey[] = ['Ninja', 'Pirate', 'Knight', 'Mage'];
+
+/**
+ * Every faction with its own style, in the order collections, decks and analyses list them: the
+ * standard four, then the development content's expansion factions (Wave 2).
+ */
+export const ALL_FACTION_ORDER: readonly FactionKey[] = [
+  ...FACTION_ORDER,
+  'Samurai',
+  'Demon',
+  'Undead',
+  'Beast',
+];
 
 export interface FactionStyle {
   readonly key: FactionKey | 'Neutral';
@@ -67,6 +83,54 @@ export const FACTION_STYLES: Record<FactionKey, FactionStyle> = {
       metal: '#3fa58f',
     },
   },
+  Samurai: {
+    key: 'Samurai',
+    label: 'Samurai',
+    motto: 'One cut, perfectly timed',
+    colors: {
+      primary: '#e2557a',
+      secondary: '#2f3e66',
+      deep: '#1a1424',
+      glow: '#ffd1dc',
+      metal: '#a7a9b8',
+    },
+  },
+  Demon: {
+    key: 'Demon',
+    label: 'Demon',
+    motto: 'All power has a price',
+    colors: {
+      primary: '#e0602b',
+      secondary: '#7a1f12',
+      deep: '#1c0a08',
+      glow: '#ffb36b',
+      metal: '#6e3b2a',
+    },
+  },
+  Undead: {
+    key: 'Undead',
+    label: 'Undead',
+    motto: 'What falls rises again',
+    colors: {
+      primary: '#8fb36a',
+      secondary: '#4c5a46',
+      deep: '#10160f',
+      glow: '#d8f0b8',
+      metal: '#7d8676',
+    },
+  },
+  Beast: {
+    key: 'Beast',
+    label: 'Beast',
+    motto: 'The pack hunts as one',
+    colors: {
+      primary: '#c58b2a',
+      secondary: '#6b4a26',
+      deep: '#1c130a',
+      glow: '#ffd98a',
+      metal: '#8c6b45',
+    },
+  },
 };
 
 const NEUTRAL: FactionStyle = {
@@ -91,4 +155,9 @@ export function factionStyle(faction: string | undefined): FactionStyle {
 /** The faction a card is themed by: its first listed faction. */
 export function primaryFaction(factions: readonly string[]): string {
   return factions[0] ?? 'Neutral';
+}
+
+/** A faction name with its indefinite article: "a Ninja", "an Undead". */
+export function withArticle(faction: string): string {
+  return `${/^[AEIOU]/i.test(faction) ? 'an' : 'a'} ${faction}`;
 }

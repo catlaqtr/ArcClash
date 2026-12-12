@@ -5,7 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Services } from '../../app/services';
 import { exportDeck } from '../../decks/deckFile';
-import { TEST_HASH, TEST_RULESET, deckHandlers, testCollection } from '../../test/deckFixtures';
+import {
+  TEST_HASH,
+  TEST_RULESET,
+  deckHandlers,
+  testCollection,
+  testPack,
+} from '../../test/deckFixtures';
 import { contentHandler, renderApp, testServices } from '../../test/renderApp';
 import { server } from '../../test/server';
 
@@ -68,6 +74,64 @@ describe('deck list', () => {
     await waitFor(() => {
       expect(services.decks.list().map((d) => d.name)).toEqual(['Alpha (copy)']);
     });
+  });
+
+  it('copies a deck to another ruleset only when that ruleset has every card', async () => {
+    const wider = {
+      ...testPack,
+      id: 'dev-test-wider',
+      label: 'Wider test (synthetic)',
+      rulesetVersion: 'dev-test-wider',
+      contentHash: 'b'.repeat(64),
+    };
+    const narrower = {
+      ...testPack,
+      id: 'dev-test-narrower',
+      label: 'Narrower test (synthetic)',
+      rulesetVersion: 'dev-test-narrower',
+      contentHash: 'c'.repeat(64),
+      characters: testPack.characters.slice(1),
+    };
+    server.use(
+      http.get('*/api/development/content', () =>
+        HttpResponse.json({ packs: [testPack, wider, narrower] }),
+      ),
+    );
+    const original = saveDeck({ name: 'Banners', characterIds: [...readyMade.characterIds] });
+    renderApp('/decks', services);
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Copy Banners to another ruleset' }),
+    );
+    const group = screen.getByRole('group', { name: 'Copy Banners to another ruleset' });
+    await userEvent.selectOptions(
+      within(group).getByRole('combobox', { name: 'Target ruleset' }),
+      'dev-test-narrower',
+    );
+    await userEvent.click(within(group).getByRole('button', { name: 'Copy as a new deck' }));
+    expect(
+      await screen.findByText(/“Banners” was not copied: Narrower test does not have/),
+    ).toBeInTheDocument();
+    expect(services.decks.list()).toHaveLength(1);
+
+    await userEvent.selectOptions(
+      within(group).getByRole('combobox', { name: 'Target ruleset' }),
+      'dev-test-wider',
+    );
+    await userEvent.click(within(group).getByRole('button', { name: 'Copy as a new deck' }));
+    expect(
+      await screen.findByText(
+        '“Banners (Wider test)” was created for Wider test. The original deck is unchanged.',
+      ),
+    ).toBeInTheDocument();
+    const copy = services.decks.list().find((d) => d.id !== original.id)!;
+    expect(copy).toMatchObject({
+      name: 'Banners (Wider test)',
+      rulesetVersion: 'dev-test-wider',
+      contentHash: 'b'.repeat(64),
+      characterIds: readyMade.characterIds,
+    });
+    expect(services.decks.get(original.id)).toEqual(original);
   });
 
   it('imports a pasted export and refuses a malformed one', async () => {

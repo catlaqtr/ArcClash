@@ -75,6 +75,7 @@ the fighter being played (section 6.3); they never create persistent ability eff
 | Wave | Decision | Date | State |
 |---|---|---|---|
 | 1 (Ninja, Pirate, Knight, Mage) | approved as development content (`dev-e5-wave1`: the first proposal with balance iteration 1 and Gold Tooth's ability renamed Gilded Grab), subject to future comprehensive balancing after the remaining factions and advanced CPU strategies; not published, `expansion-1` not created (`docs/expansion/content/wave-1/`) | 2026-12-10 | **approved** (development content) |
+| 2 (Samurai, Demon, Undead, Beast) | approved as development content (`dev-e5-wave2`, cumulative with the approved Wave 1 content unchanged; the seven review decisions W2-1 to W2-7 approved, including abilities above +4 when justified by drawbacks, conditions, randomness and stat budgets, with no universal +4 cap), subject to future comprehensive balancing (E7/E10 review backlog); not published, `expansion-1` not created (`docs/expansion/content/wave-2/`) | 2026-12-12 | **approved** (development content) |
 
 ### 0.2 Working agreement (owner, 2026-12-06)
 

@@ -71,6 +71,26 @@
   --mage-deep: #052421;
   --mage-glow: #8ff5ff;
   --mage-metal: #3fa58f;
+  --samurai-primary: #e2557a;
+  --samurai-secondary: #2f3e66;
+  --samurai-deep: #1a1424;
+  --samurai-glow: #ffd1dc;
+  --samurai-metal: #a7a9b8;
+  --demon-primary: #e0602b;
+  --demon-secondary: #7a1f12;
+  --demon-deep: #1c0a08;
+  --demon-glow: #ffb36b;
+  --demon-metal: #6e3b2a;
+  --undead-primary: #8fb36a;
+  --undead-secondary: #4c5a46;
+  --undead-deep: #10160f;
+  --undead-glow: #d8f0b8;
+  --undead-metal: #7d8676;
+  --beast-primary: #c58b2a;
+  --beast-secondary: #6b4a26;
+  --beast-deep: #1c130a;
+  --beast-glow: #ffd98a;
+  --beast-metal: #8c6b45;
 
   --neutral-primary: #8f88b5;
   --neutral-secondary: #d9a441;
@@ -157,6 +177,34 @@
   --f-deep: var(--mage-deep);
   --f-glow: var(--mage-glow);
   --f-metal: var(--mage-metal);
+}
+[data-faction='Samurai'] {
+  --f-primary: var(--samurai-primary);
+  --f-secondary: var(--samurai-secondary);
+  --f-deep: var(--samurai-deep);
+  --f-glow: var(--samurai-glow);
+  --f-metal: var(--samurai-metal);
+}
+[data-faction='Demon'] {
+  --f-primary: var(--demon-primary);
+  --f-secondary: var(--demon-secondary);
+  --f-deep: var(--demon-deep);
+  --f-glow: var(--demon-glow);
+  --f-metal: var(--demon-metal);
+}
+[data-faction='Undead'] {
+  --f-primary: var(--undead-primary);
+  --f-secondary: var(--undead-secondary);
+  --f-deep: var(--undead-deep);
+  --f-glow: var(--undead-glow);
+  --f-metal: var(--undead-metal);
+}
+[data-faction='Beast'] {
+  --f-primary: var(--beast-primary);
+  --f-secondary: var(--beast-secondary);
+  --f-deep: var(--beast-deep);
+  --f-glow: var(--beast-glow);
+  --f-metal: var(--beast-metal);
 }
 
 [data-stance='ATTACK'] {

@@ -104,7 +104,7 @@ class Wave1DuelLabScenariosTest {
                 .as("regenerate %s with -Darcclash.wave1.write=true", SHEET).isEqualTo(sheet);
     }
 
-    private static DuelLabRequest request(String pack, JsonNode scenario) {
+    static DuelLabRequest request(String pack, JsonNode scenario) {
         List<DuelLabRequest.HistoryDuel> history = new ArrayList<>();
         for (JsonNode duel : scenario.get("history")) {
             history.add(new DuelLabRequest.HistoryDuel(PlayerSide.valueOf(duel.get("winner").asString()),
@@ -125,7 +125,7 @@ class Wave1DuelLabScenariosTest {
                 node.has("magicId") ? node.get("magicId").asString() : null);
     }
 
-    private static String side(String label, JsonNode node) {
+    static String side(String label, JsonNode node) {
         List<String> roster = new ArrayList<>();
         node.get("roster").forEach(id -> roster.add("`" + id.asString() + "`"));
         return "- " + label + ": fighter `" + node.get("fighterId").asString() + "` in " + node.get("stance").asString()
@@ -133,14 +133,14 @@ class Wave1DuelLabScenariosTest {
                 + "; roster " + String.join(", ", roster) + "\n";
     }
 
-    private static String synergies(FighterPreviewView preview) {
+    static String synergies(FighterPreviewView preview) {
         List<String> names = Stream.of(preview.tier(), preview.partnership(), preview.battleOrder())
                 .filter(Objects::nonNull).map(SynergyInfoView::name).toList();
         return names.isEmpty() ? "none" : String.join(", ", names);
     }
 
     /** The steps a playtester looks for: thefts, negations, suppressions, stance changes and counters. */
-    private static String keySteps(JsonNode steps) {
+    static String keySteps(JsonNode steps) {
         List<String> notes = new ArrayList<>();
         for (JsonNode step : steps) {
             String type = step.get("type").asString();

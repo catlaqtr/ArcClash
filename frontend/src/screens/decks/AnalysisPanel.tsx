@@ -1,5 +1,6 @@
 import type { Collection, DeckAnalysisResponse } from '../../api/deckSchemas';
 import { FactionEmblem } from '../../art/FactionEmblem';
+import { withArticle } from '../../art/factions';
 import { categoryLabel } from '../../decks/filters';
 import { percent } from './deckUi';
 import styles from './Decks.module.css';
@@ -193,7 +194,7 @@ export function AnalysisPanel({
         items={crossPairs.map((p) => ({
           id: p.synergyId,
           label: `${p.from} → ${p.to}`,
-          note: `a ${p.to} fighter after a ${p.from} fighter`,
+          note: `${withArticle(p.to)} fighter after ${withArticle(p.from)} fighter`,
           rules: synergy(p.synergyId)?.rulesText,
           name: synergy(p.synergyId)?.name,
         }))}

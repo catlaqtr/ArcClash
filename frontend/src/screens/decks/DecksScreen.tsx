@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import type { Collection } from '../../api/deckSchemas';
+import type { DevelopmentPack } from '../../api/practiceSchemas';
 import { useServices } from '../../app/servicesContext';
 import { useDevelopmentContent } from '../../app/useContent';
 import { FactionEmblem } from '../../art/FactionEmblem';
@@ -11,7 +12,7 @@ import { PlaqueButton } from '../../components/Plaque';
 import { StatusPanel } from '../../components/StatusPanel';
 import { checkImport, MAX_IMPORT_BYTES, parseDeckFile } from '../../decks/deckFile';
 import { storeFailureText, type SavedDeck } from '../../decks/deckStore';
-import { isComplete } from '../../decks/deckModel';
+import { isComplete, unknownIds } from '../../decks/deckModel';
 import { useCollection, useDecks } from '../../decks/hooks';
 import page from '../page.module.css';
 import { copyDeck, downloadDeck } from './exportDeck';
@@ -180,6 +181,7 @@ export function DecksScreen() {
                     .find((p) => p.rulesetVersion === deck.rulesetVersion)
                     ?.characters.find((c) => c.id === id)?.factions[0]
                 }
+                packs={packs}
                 onMessage={setMessage}
               />
             ))}
@@ -190,21 +192,64 @@ export function DecksScreen() {
   );
 }
 
+/** A pack's label without its parenthesised note: "E5 Wave 2 (provisional proposal)" → "E5 Wave 2". */
+function shortLabel(pack: DevelopmentPack): string {
+  return pack.label.replace(/\s*\(.*\)$/, '');
+}
+
 function DeckItem({
   deck,
   label,
   factionsOf,
+  packs,
   onMessage,
 }: {
   deck: SavedDeck;
   label: string;
   factionsOf: (id: string) => string | undefined;
+  packs: readonly DevelopmentPack[];
   onMessage: (message: string) => void;
 }) {
   const services = useServices();
   const collection = useCollection(deck.rulesetVersion);
   const rules = collection.data?.deckRules;
   const [confirming, setConfirming] = useState(false);
+  const targets = packs.filter((p) => p.rulesetVersion !== deck.rulesetVersion);
+  const [copying, setCopying] = useState(false);
+  const [targetId, setTargetId] = useState<string | null>(null);
+  const target = targets.find((p) => p.id === targetId) ?? targets[targets.length - 1];
+
+  /** Copies the deck to the chosen ruleset only if it has every card; the original stays as it is. */
+  const copyToTarget = () => {
+    if (target === undefined) {
+      return;
+    }
+    const missing = unknownIds(deck, target);
+    if (missing.length > 0) {
+      const source = packs.find((p) => p.rulesetVersion === deck.rulesetVersion);
+      const names = missing.map(
+        (id) =>
+          source?.characters.find((c) => c.id === id)?.name ??
+          source?.magic.find((m) => m.id === id)?.name ??
+          id,
+      );
+      onMessage(
+        `“${deck.name}” was not copied: ${shortLabel(target)} does not have ${names.join(', ')}. The deck is unchanged.`,
+      );
+      return;
+    }
+    const copy = services.decks.copyToRuleset(deck.id, {
+      rulesetVersion: target.rulesetVersion,
+      contentHash: target.contentHash,
+      name: shortLabel(target),
+    });
+    setCopying(false);
+    onMessage(
+      copy === null
+        ? storeFailureText(services.decks.lastFailure)
+        : `“${copy.name}” was created for ${shortLabel(target)}. The original deck is unchanged.`,
+    );
+  };
   const counts = new Map<string, number>();
   deck.characterIds.forEach((id) => {
     const faction = factionsOf(id);
@@ -258,6 +303,19 @@ function DeckItem({
         >
           Duplicate
         </button>
+        {targets.length > 0 && (
+          <button
+            type="button"
+            className={styles.smallButton}
+            aria-expanded={copying}
+            onClick={() => {
+              setCopying((v) => !v);
+            }}
+            aria-label={`Copy ${deck.name} to another ruleset`}
+          >
+            Copy to…
+          </button>
+        )}
         <button
           type="button"
           className={styles.smallButton}
@@ -286,6 +344,30 @@ function DeckItem({
         >
           Copy code
         </button>
+        {copying && target !== undefined && (
+          <span
+            className={styles.inlineConfirm}
+            role="group"
+            aria-label={`Copy ${deck.name} to another ruleset`}
+          >
+            <select
+              aria-label="Target ruleset"
+              value={target.id}
+              onChange={(e) => {
+                setTargetId(e.target.value);
+              }}
+            >
+              {targets.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            <button type="button" className={styles.smallButton} onClick={copyToTarget}>
+              Copy as a new deck
+            </button>
+          </span>
+        )}
         {confirming ? (
           <span className={styles.inlineConfirm} role="group" aria-label={`Delete ${deck.name}?`}>
             <span>Delete for good?</span>

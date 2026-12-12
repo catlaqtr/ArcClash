@@ -4,8 +4,8 @@
 owner decisions and the partnership map incorporated (specification v1.0, section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
 **Status:** E0–E4 done and merged; E5 wave 1 approved as development content and merged into
-`main` on 2026-12-10 (PR #14); E6 implemented on the branch `feature/e6-deck-builder`
-(2026-12-10; final targeted review 2026-12-11; pull request into `main`, not merged). Every later milestone is
+`main` on 2026-12-10 (PR #14); E6 done and merged into `main` on 2026-12-11 (PR #15); E5 wave 2
+approved as development content on 2026-12-12. Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -116,7 +116,11 @@ frontend.
 Grab rename, design sheets, catalog, simulation findings, final content review and playtesting guide
 in `docs/expansion/content/wave-1/`. Its values remain subject to comprehensive balancing after the
 remaining factions and advanced CPU strategies (E10); nothing is published. Merged into `main` on
-2026-12-10 (PR #14). Waves 2–4 not started.
+2026-12-10 (PR #14). Wave 2 (Samurai, Demon, Undead, Beast) **approved as development content** on 2026-12-12
+(proposed 2026-12-11, branch `feature/e5-content-wave-2`): cumulative development pack `dev-e5-wave2`
+with all eight factions, documents in `docs/expansion/content/wave-2/`, the seven review decisions
+W2-1 to W2-7 approved, subject to comprehensive balancing (E7/E10 review backlog in its
+`final-review.md`); nothing is published. Waves 3–4 not started.
 
 | Wave | Content |
 |---|---|
@@ -135,7 +139,7 @@ remaining factions and advanced CPU strategies (E10); nothing is published. Merg
 - **Owner decisions:** the partnerships before wave 2, and the approval of each complete wave (Q-2,
   Q-14, Q-21, Q-22 and Q-26 approved).
 
-### E6 — Deck builder and card catalog · L (starts after wave 1) · **implemented, in review** (2026-12-10, final review 2026-12-11; branch `feature/e6-deck-builder`, pull request into `main`, not merged)
+### E6 — Deck builder and card catalog · L (starts after wave 1) · **done** (2026-12-10, final review 2026-12-11; approved and merged into `main` on 2026-12-11, PR #15 as `4cb79db`)
 
 - **Status:** custom decks for the rulesets new matches can pin with a custom deck, which today are
   the development packs (Wave 1 included); `prototype-2` keeps its fixed starter deck. Plan,
@@ -157,6 +161,9 @@ remaining factions and advanced CPU strategies (E10); nothing is published. Merg
   simulation with Normal beating `greedy-power`, personality distinctness, latency, reproducibility).
 - **Owner decisions:** none (Q-5 and Q-19 approved); latency targets are engineering and reported.
   The 24 decks are content and are approved with the wave that completes them.
+- **Input:** the CPU gaps the content waves measured (stance of the highest printed stat, no stance
+  prediction, no battle-order or chain planning), recorded in `docs/expansion/content/wave-1/final-review.md`
+  and `docs/expansion/content/wave-2/final-review.md`.
 
 ### E8 — Championship · M (independent: can be scheduled anywhere after E0)
 
@@ -182,6 +189,9 @@ remaining factions and advanced CPU strategies (E10); nothing is published. Merg
   P1–P9 measured again; event swing and chooser advantage; the value of losing on
   purpose; a human playtest protocol and notes; the owner's decisions published as a new ruleset
   version.
+- **Input:** the systemic concerns recorded by the content-wave reviews (same-faction roster
+  dominance, defensive stance bias, rare cross-faction chains and the others in
+  `docs/expansion/content/wave-1/final-review.md` and `docs/expansion/content/wave-2/final-review.md`).
 
 ### E11 — Artwork, sound and presentation · XL (parallel track from E1, integrated here)
 

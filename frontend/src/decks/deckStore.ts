@@ -167,6 +167,33 @@ export class DeckStore {
     });
   }
 
+  /**
+   * A new deck with the same cards for another ruleset, named after it. The original deck is never
+   * changed (spec 16.2); the caller first checks that the target has every card
+   * ({@link unknownIds}), and the builder re-validates the copy with the server.
+   */
+  copyToRuleset(
+    id: string,
+    target: {
+      readonly rulesetVersion: string;
+      readonly contentHash: string | null;
+      readonly name: string;
+    },
+  ): SavedDeck | null {
+    const source = this.get(id);
+    if (source === null) {
+      this.lastFailure = 'missing';
+      return null;
+    }
+    const suffix = ` (${target.name})`.slice(0, DECK_NAME_MAX - 1);
+    return this.create({
+      ...source,
+      rulesetVersion: target.rulesetVersion,
+      contentHash: target.contentHash,
+      name: source.name.slice(0, DECK_NAME_MAX - suffix.length) + suffix,
+    });
+  }
+
   /** False when storage refused the change (the deck is still there). */
   remove(id: string): boolean {
     return this.write(this.read().filter((d) => d.id !== id));

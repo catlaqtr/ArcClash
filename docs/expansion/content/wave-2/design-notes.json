@@ -1,0 +1,944 @@
+{
+  "factions": {
+    "Samurai": "Precision, counter bonuses, anti-counter effects and stance mastery. Samurai are even-statted (average total about 19, SPD about 6.3): their power comes from winning the stance game, by changing or locking their own stance, raising their counter bonus and denying the opponent's, and from reading the opponent's printed stats and the set score.",
+    "Demon": "Curses, sacrifice, disruption and high-risk power. Demons carry the highest printed ATK of the wave and the lowest DEF; many abilities trade their own DEF or SPD for power, curse the opponent's stats, suppress its ability, or gamble.",
+    "Undead": "Attrition, weakening, previous defeats and comeback mechanics. Undead are slow and sturdy (average SPD about 5.9, DEF about 6.7); their abilities grow with the duels played, the duels they lost and the opponent's wins, and weaken the opposing fighter rather than raise their own.",
+    "Beast": "Pack synergy, aggression and raw strength. Beasts have the highest stat totals of the wave (more weak abilities) and high ATK; their abilities reward Beast rosters and follow-ups, consecutive attacks, won duels and raw ATK multiplication."
+  },
+  "decks": {
+    "Four New Banners (the pack's ready deck)": {
+      "description": "The four new factions (Samurai 6 / Demon 5 / Undead 5 / Beast 5) with one faction card each: the deck development matches use for both players.",
+      "characterIds": [
+        "samurai_ronin_drifter",
+        "samurai_dojo_disciple",
+        "samurai_stance_master",
+        "samurai_parry_master",
+        "samurai_oath_duelist",
+        "samurai_twin_sword_ronin",
+        "demon_imp_trickster",
+        "demon_malice_seer",
+        "demon_blood_reaver",
+        "demon_night_terror",
+        "demon_hellfire_warlock",
+        "undead_grave_digger",
+        "undead_crypt_guard",
+        "undead_ghoul",
+        "undead_wraith",
+        "undead_banshee",
+        "beast_grey_wolf",
+        "beast_dire_jackal",
+        "beast_hunting_panther",
+        "beast_howling_warg",
+        "beast_alpha_wolf"
+      ],
+      "magicIds": [
+        "samurai-perfect-parry",
+        "demon-hex-of-ruin",
+        "undead-raise-the-fallen",
+        "beast-feral-rage",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Code of Honor": {
+      "description": "Knight–Samurai partnership (11 + 10): Guarded Strike and Honor Guard pairs; counters and protection.",
+      "characterIds": [
+        "samurai_ronin_drifter",
+        "samurai_bamboo_sentinel",
+        "samurai_dojo_disciple",
+        "samurai_blossom_duelist",
+        "samurai_lantern_watch",
+        "samurai_stance_master",
+        "samurai_echo_blade",
+        "samurai_parry_master",
+        "samurai_yumi_archer",
+        "samurai_clan_bannerman",
+        "samurai_oath_duelist",
+        "knight_iron_guard",
+        "knight_sun_lancer",
+        "knight_stone_wall",
+        "knight_dawn_sentinel",
+        "knight_ash_paladin",
+        "knight_bastion_warden",
+        "knight_shield_maiden",
+        "knight_banner_bearer",
+        "knight_oathkeeper",
+        "knight_grail_seeker"
+      ],
+      "magicIds": [
+        "samurai-perfect-parry",
+        "samurai-focused-strike",
+        "knight-aegis",
+        "knight-hold-the-line",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Silent Steel": {
+      "description": "Ninja–Samurai partnership (10 + 11): Ninja stance tricks set up Samurai counters (Opening Feint, Blade Cover).",
+      "characterIds": [
+        "ninja_shadow_blade",
+        "ninja_mist_runner",
+        "ninja_silent_fang",
+        "ninja_ember_step",
+        "ninja_moon_veil",
+        "ninja_steel_leaf",
+        "ninja_twin_kunai",
+        "ninja_paper_crane",
+        "ninja_smoke_dancer",
+        "ninja_night_hawk",
+        "samurai_ronin_drifter",
+        "samurai_bamboo_sentinel",
+        "samurai_dojo_disciple",
+        "samurai_blossom_duelist",
+        "samurai_lantern_watch",
+        "samurai_stance_master",
+        "samurai_echo_blade",
+        "samurai_parry_master",
+        "samurai_yumi_archer",
+        "samurai_clan_bannerman",
+        "samurai_oath_duelist"
+      ],
+      "magicIds": [
+        "ninja-smoke-screen",
+        "ninja-shadow-feint",
+        "samurai-focused-strike",
+        "samurai-unwavering-blade",
+        "flame-blade",
+        "lightning-dash",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Shadow Pact": {
+      "description": "Ninja–Demon partnership (10 + 11): ambushes deliver curses (Poisoned Ambush, Hellish Haste) and the Crimson Ambush chain.",
+      "characterIds": [
+        "demon_imp_trickster",
+        "demon_cinder_fiend",
+        "demon_shade_cultist",
+        "demon_brimstone_brute",
+        "demon_malice_seer",
+        "demon_blood_reaver",
+        "demon_pact_broker",
+        "demon_chaos_imp",
+        "demon_night_terror",
+        "demon_doom_herald",
+        "demon_hellfire_warlock",
+        "ninja_shadow_blade",
+        "ninja_mist_runner",
+        "ninja_silent_fang",
+        "ninja_ember_step",
+        "ninja_moon_veil",
+        "ninja_steel_leaf",
+        "ninja_twin_kunai",
+        "ninja_paper_crane",
+        "ninja_smoke_dancer",
+        "ninja_night_hawk"
+      ],
+      "magicIds": [
+        "demon-hex-of-ruin",
+        "demon-blood-pact",
+        "ninja-assassins-mark",
+        "ninja-shadow-feint",
+        "flame-blade",
+        "weakening-curse",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Forbidden Arts": {
+      "description": "Mage–Demon partnership (11 + 10): amplified magic fuelled by sacrifice (Dark Ritual, Blood Magic, Pact Broker).",
+      "characterIds": [
+        "demon_imp_trickster",
+        "demon_cinder_fiend",
+        "demon_shade_cultist",
+        "demon_brimstone_brute",
+        "demon_malice_seer",
+        "demon_blood_reaver",
+        "demon_pact_broker",
+        "demon_chaos_imp",
+        "demon_night_terror",
+        "demon_doom_herald",
+        "demon_hellfire_warlock",
+        "mage_flame_weaver",
+        "mage_frost_seer",
+        "mage_rune_keeper",
+        "mage_star_sage",
+        "mage_storm_caller",
+        "mage_arcane_scholar",
+        "mage_null_weaver",
+        "mage_hex_binder",
+        "mage_mirror_mage",
+        "mage_alchemist"
+      ],
+      "magicIds": [
+        "demon-blood-pact",
+        "demon-damnation",
+        "mage-arcane-surge",
+        "mage-counterspell",
+        "flame-blade",
+        "iron-fortress",
+        "weakening-curse",
+        "spell-shield"
+      ]
+    },
+    "Unholy Covenant": {
+      "description": "Demon–Undead partnership (11 + 10): curses and attrition (Raised by Fire, Grave Offering, Cycle of Damnation).",
+      "characterIds": [
+        "undead_skeleton_sentry",
+        "undead_grave_digger",
+        "undead_restless_shade",
+        "undead_crypt_guard",
+        "undead_bone_archer",
+        "undead_ghoul",
+        "undead_plague_bearer",
+        "undead_wraith",
+        "undead_revenant",
+        "undead_necro_acolyte",
+        "undead_grave_warden",
+        "demon_imp_trickster",
+        "demon_cinder_fiend",
+        "demon_shade_cultist",
+        "demon_brimstone_brute",
+        "demon_malice_seer",
+        "demon_blood_reaver",
+        "demon_pact_broker",
+        "demon_chaos_imp",
+        "demon_night_terror",
+        "demon_doom_herald"
+      ],
+      "magicIds": [
+        "undead-grave-chill",
+        "undead-raise-the-fallen",
+        "demon-hex-of-ruin",
+        "demon-blood-pact",
+        "iron-fortress",
+        "weakening-curse",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Ghost Ship": {
+      "description": "Pirate–Undead partnership (10 + 11): theft and attrition (Drowned Crew, Ghostly Boarding).",
+      "characterIds": [
+        "undead_skeleton_sentry",
+        "undead_grave_digger",
+        "undead_restless_shade",
+        "undead_crypt_guard",
+        "undead_bone_archer",
+        "undead_ghoul",
+        "undead_plague_bearer",
+        "undead_wraith",
+        "undead_revenant",
+        "undead_necro_acolyte",
+        "undead_grave_warden",
+        "pirate_storm_captain",
+        "pirate_reef_warden",
+        "pirate_tide_raider",
+        "pirate_blackwake",
+        "pirate_salt_scout",
+        "pirate_cutlass_brawler",
+        "pirate_powder_monkey",
+        "pirate_gold_tooth",
+        "pirate_kraken_caller",
+        "pirate_mutineer"
+      ],
+      "magicIds": [
+        "undead-deathless",
+        "undead-grave-chill",
+        "pirate-plunder",
+        "pirate-broadside",
+        "flame-blade",
+        "iron-fortress",
+        "weakening-curse",
+        "spell-shield"
+      ]
+    },
+    "Wild Raiders": {
+      "description": "Pirate–Beast partnership (10 + 11): aggression and raw strength (Unleashed, Feral Raid, Feeding Frenzy).",
+      "characterIds": [
+        "beast_grey_wolf",
+        "beast_iron_rhino",
+        "beast_dire_jackal",
+        "beast_cave_bear",
+        "beast_wild_boar",
+        "beast_sabertooth",
+        "beast_hunting_panther",
+        "beast_den_mother",
+        "beast_venom_serpent",
+        "beast_howling_warg",
+        "beast_silverback",
+        "pirate_storm_captain",
+        "pirate_reef_warden",
+        "pirate_tide_raider",
+        "pirate_blackwake",
+        "pirate_salt_scout",
+        "pirate_cutlass_brawler",
+        "pirate_powder_monkey",
+        "pirate_gold_tooth",
+        "pirate_kraken_caller",
+        "pirate_mutineer"
+      ],
+      "magicIds": [
+        "beast-feral-rage",
+        "beast-pack-call",
+        "pirate-victory-rum",
+        "pirate-plunder",
+        "flame-blade",
+        "iron-fortress",
+        "armor-shatter",
+        "spell-shield"
+      ]
+    },
+    "Eight Banners": {
+      "description": "Every available faction (3 of each new faction, Ninja 3, Pirate, Knight and Mage 2): many partnership options, few tiers; universal magic only.",
+      "characterIds": [
+        "samurai_ronin_drifter",
+        "samurai_bamboo_sentinel",
+        "samurai_dojo_disciple",
+        "demon_imp_trickster",
+        "demon_cinder_fiend",
+        "demon_shade_cultist",
+        "undead_skeleton_sentry",
+        "undead_grave_digger",
+        "undead_restless_shade",
+        "beast_grey_wolf",
+        "beast_iron_rhino",
+        "beast_dire_jackal",
+        "ninja_shadow_blade",
+        "ninja_mist_runner",
+        "ninja_silent_fang",
+        "pirate_storm_captain",
+        "pirate_reef_warden",
+        "knight_iron_guard",
+        "knight_sun_lancer",
+        "mage_flame_weaver",
+        "mage_frost_seer"
+      ],
+      "magicIds": [
+        "flame-blade",
+        "iron-fortress",
+        "lightning-dash",
+        "mirror-curse",
+        "weakening-curse",
+        "armor-shatter",
+        "time-snare",
+        "spell-shield"
+      ]
+    }
+  },
+  "characters": {
+    "samurai_ronin_drifter": {
+      "role": "Speedster (stance reader)",
+      "budget": "Total 21 (weak): -2 ATK on the opponent only in Speed stance, the stance Attack counters, so it softens the duels it would lose.",
+      "combos": "Samurai → Ninja pair (Blade Cover); Silent Steel partnership with Ninja.",
+      "activation": "You chose Speed stance",
+      "retained": false,
+      "counter": "Defense stance is not affected (its ATK reduction matters little there); a Speed opponent ignores it, or suppress the ability."
+    },
+    "samurai_bamboo_sentinel": {
+      "role": "Defender (counter insurance)",
+      "budget": "Total 22 (weak): halves the opposing counter bonus only when it is countered (about a third of duels); Moon Veil cancels it fully at 21.",
+      "combos": "Code of Honor with Knight; Samurai tiers.",
+      "activation": "The opponent's final stance counters yours",
+      "retained": false,
+      "counter": "Play a stance it does not expect: its reduction only works when you counter it; plain stat gains are untouched."
+    },
+    "samurai_dojo_disciple": {
+      "role": "All-rounder (momentum)",
+      "budget": "Total 21 (weak): +1 ATK and +1 SPD only after a won duel, from duel 2.",
+      "combos": "Flowing Blades and Thousand Cuts after another Samurai; Samurai tiers.",
+      "activation": "You won the previous duel this set",
+      "retained": false,
+      "counter": "Win the duel before it, or play it after a loss; Weakening effects outweigh +1/+1."
+    },
+    "samurai_blossom_duelist": {
+      "role": "Duelist (counter specialist)",
+      "budget": "Total 22 (weak): +2 counter bonus only when it counters (about a third of duels); Corsair Duelist gets +3 at 21.",
+      "combos": "Samurai counter tools: Perfect Parry, Focused Strike, the Samurai pair and chain.",
+      "activation": "Your final stance counters the opponent's",
+      "retained": false,
+      "counter": "Avoid being countered: mirror its likely stance (Attack, its highest stat) or cancel counter bonuses (Smoke Screen, Moonlit Escape)."
+    },
+    "samurai_lantern_watch": {
+      "role": "Defender (weather)",
+      "budget": "Total 21 (weak): +2 DEF and +1 ATK only under a weather event (Heavy Fog, Wind Festival; two of the five retained events).",
+      "combos": "Samurai tiers; Code of Honor with Knight.",
+      "activation": "The event has the tag weather",
+      "retained": false,
+      "counter": "Choose another event after winning; under weather it is a 7/9/7 line, beaten by Speed."
+    },
+    "samurai_stance_master": {
+      "role": "Attacker (stance mastery)",
+      "budget": "Total 19 (moderate): its stance cannot be changed, and +2 ATK in Attack stance (doubled by the stance).",
+      "combos": "Knight → Samurai pair (Guarded Strike); Samurai tiers.",
+      "activation": "Always (stance lock); you chose Attack stance (ATK)",
+      "retained": false,
+      "counter": "Defense beats its Attack; ability suppression removes the lock and the bonus."
+    },
+    "samurai_echo_blade": {
+      "role": "Attacker (follow-up)",
+      "budget": "Total 19 (moderate): +2 ATK from duel 2 after a Samurai or a Knight, its partner faction.",
+      "combos": "Flowing Blades (Samurai → Samurai), Guarded Strike (Knight → Samurai), Thousand Cuts.",
+      "activation": "Your previous fighter this set was a Samurai or a Knight",
+      "retained": false,
+      "counter": "Its order is predictable; Defense beats its Attack."
+    },
+    "samurai_parry_master": {
+      "role": "Defender (anti-counter)",
+      "budget": "Total 19 (moderate): when countered it cancels the bonus and gains +2 power (a 6-point swing in about a third of duels).",
+      "combos": "Samurai tiers; Code of Honor with Knight.",
+      "activation": "The opponent's final stance counters yours",
+      "retained": false,
+      "counter": "Do not counter it: win on stats instead (its 6/7/6 line is modest), or suppress the ability."
+    },
+    "samurai_yumi_archer": {
+      "role": "Striker (against light armour)",
+      "budget": "Total 19 (moderate): +3 ATK against opponents printed with DEF 6 or less (most fighters outside the Knight and Undead lines).",
+      "combos": "Silent Steel with Ninja; Samurai tiers.",
+      "activation": "The opposing fighter's printed DEF is at most 6",
+      "retained": false,
+      "counter": "Answer it with a high-DEF fighter (Knights, Undead); its DEF 4 loses to Speed and Attack."
+    },
+    "samurai_clan_bannerman": {
+      "role": "All-rounder (formation)",
+      "budget": "Total 19 (moderate): +1 to every stat with three or more Samurai drafted.",
+      "combos": "Samurai tiers II and III; a Samurai-heavy deck.",
+      "activation": "You drafted at least 3 Samurai fighters",
+      "retained": false,
+      "counter": "In a mixed roster it is a 6/7/6 fighter; multi-stat reductions (Malediction, Wail) undo it."
+    },
+    "samurai_oath_duelist": {
+      "role": "All-rounder (even score)",
+      "budget": "Total 20 (moderate): +2 ATK and +1 DEF while the set score is level (duel 1 and every tied score).",
+      "combos": "Samurai tiers; Silent Steel and Code of Honor.",
+      "activation": "The set score is level",
+      "retained": false,
+      "counter": "Take the lead before it is played; Defense beats its Attack."
+    },
+    "samurai_twin_sword_ronin": {
+      "role": "Attacker (all-in)",
+      "budget": "Total 18 (strong): +2 ATK and +2 SPD in Attack stance, worth +6 Duel Power there and nothing in the other stances.",
+      "combos": "Guarded Strike and Opening Feint pairs; Samurai tiers.",
+      "activation": "You chose Attack stance",
+      "retained": false,
+      "counter": "Defense counters its only good stance; its DEF 4 punishes Speed and Attack curses."
+    },
+    "samurai_sword_saint": {
+      "role": "Duelist (reads the opponent)",
+      "budget": "Total 18 (strong): changes its own stance to counter an opponent in Defense or Attack, so it counters in about two thirds of duels; its even 6/6/6 line loses little when its stance changes.",
+      "combos": "Samurai counter tools (Perfect Parry, Focused Strike); Samurai tiers.",
+      "activation": "The opponent chose Defense stance (it changes to Speed) or Attack stance (it changes to Defense)",
+      "retained": false,
+      "counter": "Choose Speed: it then keeps its own stance and Attack would counter it; suppress the ability; Smoke Screen or Moonlit Escape cancel its counter bonus."
+    },
+    "samurai_kensei": {
+      "role": "Attacker (unshakable)",
+      "budget": "Total 16 (exceptional): the opponent never gets a counter bonus against it, and +3 ATK every duel.",
+      "combos": "Samurai tiers; Flowing Blades and Thousand Cuts.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Win on stats: its line is 10/4/5 after the bonus; DEF reductions and Defense stance beat it; ability suppression."
+    },
+    "samurai_shogun": {
+      "role": "Commander (formation)",
+      "budget": "Total 16 (exceptional): +1 ATK and +1 more per Samurai drafted (2–6) and a stance lock; modest outside a Samurai roster.",
+      "combos": "Samurai tier III, Clan Bannerman, the Samurai chain.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Its value is in the roster: in a mixed deck it is about an 8/5/5 fighter; ATK reductions and Defense stance."
+    },
+    "demon_imp_trickster": {
+      "role": "Attacker (reckless)",
+      "budget": "Total 21 (weak): in Attack stance +2 ATK for -1 DEF, a net +3 Duel Power with a weaker guard.",
+      "combos": "Demon tiers; Shadow Pact with Ninja.",
+      "activation": "You chose Attack stance",
+      "retained": false,
+      "counter": "Defense stance counters its Attack; its DEF 3 after the ability is easy to exploit."
+    },
+    "demon_cinder_fiend": {
+      "role": "All-rounder (punishes attackers)",
+      "budget": "Total 21 (weak): -2 ATK on an opponent in Attack stance (-4 Duel Power in that stance).",
+      "combos": "Demon tiers; Unholy Covenant with Undead.",
+      "activation": "The opponent chose Attack stance",
+      "retained": false,
+      "counter": "Play Speed or Defense against it; protection blocks the reduction."
+    },
+    "demon_shade_cultist": {
+      "role": "Caster (curses)",
+      "budget": "Total 21 (weak): +3 ATK only in a duel in which it plays a curse magic card (two magic per set).",
+      "combos": "Curse magic: Hex of Ruin, Grave Chill, Savage Bite and the universal curses; Forbidden Arts with Mage.",
+      "activation": "You played a curse magic card",
+      "retained": false,
+      "counter": "Suppress its magic (Counterspell, Null Weaver) to stop both the curse and the bonus."
+    },
+    "demon_brimstone_brute": {
+      "role": "Attacker (front-runner)",
+      "budget": "Total 22 (weak): +2 ATK only while its side leads the set.",
+      "combos": "Demon tiers; Hellfire Procession after another Demon.",
+      "activation": "You are ahead in the set",
+      "retained": false,
+      "counter": "Keep the score level or ahead; Defense counters its Attack."
+    },
+    "demon_malice_seer": {
+      "role": "Curser (steady)",
+      "budget": "Total 19 (moderate): -1 ATK and -1 DEF on every opponent, at least -3 Duel Power against any stance but Speed.",
+      "combos": "Demon tiers; Unholy Covenant with Undead.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Protection (Spell Shield, Dawn Ward, Aegis) absorbs it; Speed stance loses only 2."
+    },
+    "demon_blood_reaver": {
+      "role": "Attacker (sacrifice)",
+      "budget": "Total 19 (moderate): +3 ATK for -2 DEF every duel; +4 Duel Power in Attack, -1 in Defense.",
+      "combos": "Blood Magic (Demon → Mage), Demon tiers.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Defense counters its Attack and its DEF 2 is easy to break; stance changes away from Attack waste it."
+    },
+    "demon_pact_broker": {
+      "role": "Caster (amplifier)",
+      "budget": "Total 19 (moderate): +2 ATK for -1 DEF every duel, and +2 to its magic card's beneficial amounts when it plays one (Flame Weaver gives +2 always).",
+      "combos": "Blood Pact (ATK +9 in all: +5, amplified +2, and its own +2), Hex of Ruin, Forbidden Arts with Mage.",
+      "activation": "Always (ATK and DEF); you played a magic card (amplification)",
+      "retained": false,
+      "counter": "Suppress its magic card; its DEF 5 after the bargain is easy to break."
+    },
+    "demon_chaos_imp": {
+      "role": "Gambler",
+      "budget": "Total 19 (moderate): an even draw between +5 and -1 Duel Power, +2 on average.",
+      "combos": "Demon tiers; any deck that accepts variance.",
+      "activation": "Always (drawn during resolution)",
+      "retained": false,
+      "counter": "Nothing to predict: suppress the ability or play a fighter that wins either way."
+    },
+    "demon_night_terror": {
+      "role": "All-rounder (night)",
+      "budget": "Total 19 (moderate): +2 ATK and +2 DEF under Blood Moon or Chaotic Battlefield (two of five events).",
+      "combos": "Demon tiers; Shadow Pact with Ninja.",
+      "activation": "The event has the tag night or the tag chaos",
+      "retained": false,
+      "counter": "Choose another event after winning a duel; outside those events it is a plain 7/5/7."
+    },
+    "demon_doom_herald": {
+      "role": "Breaker (against defenders)",
+      "budget": "Total 19 (moderate): -3 DEF on an opponent printed with more DEF than its own 5 (most Knight and Undead fighters).",
+      "combos": "Demon tiers; Unholy Covenant with Undead; Hellfire Procession.",
+      "activation": "The opposing fighter's printed DEF is more than your fighter's",
+      "retained": false,
+      "counter": "Light-armoured fighters ignore it; protection blocks it."
+    },
+    "demon_hellfire_warlock": {
+      "role": "Curser (armour breaker)",
+      "budget": "Total 17 (strong): halves the opposing DEF (rounded down) after the additive changes: -3 to -5 against defenders.",
+      "combos": "Doom Herald and Demon curses; Forbidden Arts with Mage.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Low-DEF opponents lose little; protection (transformations) blocks it; ability suppression."
+    },
+    "demon_soul_taker": {
+      "role": "Thief (DEF)",
+      "budget": "Total 18 (strong): steals up to 2 DEF, a 4-point DEF swing every duel (Gold Tooth steals ATK at the same total).",
+      "combos": "Demon tiers; Unholy Covenant.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Protection blocks the theft; Attack and Speed stances care less about DEF."
+    },
+    "demon_dread_marquis": {
+      "role": "Bruiser (high risk)",
+      "budget": "Total 18 (strong): +6 Duel Power every duel for -2 SPD, which costs ties and the Speed stance.",
+      "combos": "Demon tiers; Hellish Haste (Demon → Ninja) restores tempo.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Win ties on SPD; Speed-stance and SPD-reliant fighters exploit its SPD 4; power reductions (Broadside)."
+    },
+    "demon_archfiend": {
+      "role": "Bruiser (all-in)",
+      "budget": "Total 15 (exceptional): ATK doubled after the additive changes (6 → 12) for its whole DEF; +12 Duel Power in Attack stance, little in Defense.",
+      "combos": "Blood Pact and Feral Rage before the doubling; Demon tier III.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Defense stance counters its Attack; ATK reductions before the doubling are doubled too; ability suppression."
+    },
+    "demon_abyss_lord": {
+      "role": "Disruptor",
+      "budget": "Total 16 (exceptional): suppresses the opposing ability and gives -3 ATK every duel.",
+      "combos": "Demon tiers; Unholy Covenant.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Its own 6/5/5 line is low: magic and synergies still work against it; protection blocks the ATK reduction."
+    },
+    "undead_skeleton_sentry": {
+      "role": "Defender",
+      "budget": "Total 21 (weak): in Defense stance -2 SPD on the opponent, blunting the Speed stance that counters Defense.",
+      "combos": "Undead tiers; Endless March after another Undead.",
+      "activation": "You chose Defense stance",
+      "retained": false,
+      "counter": "Attack is countered by it anyway; a large SPD lead still wins in Speed stance."
+    },
+    "undead_grave_digger": {
+      "role": "Defender (comeback)",
+      "budget": "Total 21 (weak): +3 DEF only after a lost duel, from duel 2.",
+      "combos": "Undead tiers; Ghost Ship with Pirate.",
+      "activation": "You lost the previous duel this set",
+      "retained": false,
+      "counter": "Play it after a win of its side, or use Speed stance against its Defense."
+    },
+    "undead_restless_shade": {
+      "role": "Speedster (attrition)",
+      "budget": "Total 21 (weak): -1 SPD on the opponent per duel already played (0 in duel 1, up to -4 in duel 5).",
+      "combos": "Undead tiers; Death Shepherd and Grave Chill also grow with the set.",
+      "activation": "Always (grows with the duels played)",
+      "retained": false,
+      "counter": "Play it out early, or answer it with ATK and DEF rather than SPD."
+    },
+    "undead_crypt_guard": {
+      "role": "Defender (formation)",
+      "budget": "Total 22 (weak): +1 ATK and +1 DEF after another Undead, from duel 2.",
+      "combos": "Endless March and Army of the Dead; Undead tiers.",
+      "activation": "Your previous fighter this set was an Undead",
+      "retained": false,
+      "counter": "Speed counters its Defense; its bonus is small."
+    },
+    "undead_bone_archer": {
+      "role": "Attacker (gloom)",
+      "budget": "Total 21 (weak): +2 ATK under Blood Moon, Heavy Fog or Wind Festival (three of five events).",
+      "combos": "Ghost Ship with Pirate (Ghostly Boarding); Undead tiers.",
+      "activation": "The event has the tag night or the tag weather",
+      "retained": false,
+      "counter": "Defense counters its Attack; the bonus is small."
+    },
+    "undead_ghoul": {
+      "role": "Attacker (comeback)",
+      "budget": "Total 19 (moderate): +1 ATK and +1 per duel its side lost this set (1–3).",
+      "combos": "Undead tiers; Raise the Fallen; Unholy Covenant.",
+      "activation": "Always (grows with your defeats)",
+      "retained": false,
+      "counter": "Win early; Defense counters its Attack."
+    },
+    "undead_plague_bearer": {
+      "role": "Defender (leveller)",
+      "budget": "Total 19 (moderate): both fighters' ATK become their average: against an ATK 9 opponent, 9 and 5 become 7 and 7.",
+      "combos": "Undead tiers; Endless March.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Low-ATK opponents lose nothing; protection (transformations) blocks it."
+    },
+    "undead_wraith": {
+      "role": "Curser (revenge)",
+      "budget": "Total 19 (moderate): -3 ATK on the opponent after a lost duel, from duel 2.",
+      "combos": "Undead tiers; Unholy Covenant.",
+      "activation": "You lost the previous duel this set",
+      "retained": false,
+      "counter": "Play Speed or Defense against it; protection blocks it; win the duel before."
+    },
+    "undead_revenant": {
+      "role": "All-rounder (last resort)",
+      "budget": "Total 19 (moderate): +3 ATK and +3 DEF only after at least two defeats in a row, a 0–2 or 1–3 rescue.",
+      "combos": "Undead tiers; Ghoul and Lich also grow with defeats.",
+      "activation": "You lost at least 2 duels in a row just before this one",
+      "retained": false,
+      "counter": "It needs two lost duels in a row: lose one in between, or keep your lead and accept one hard duel."
+    },
+    "undead_necro_acolyte": {
+      "role": "Caster (comeback)",
+      "budget": "Total 19 (moderate): unless its side leads, +2 ATK and +2 to its magic card's beneficial amounts.",
+      "combos": "Raise the Fallen, Grave Chill; Ghost Ship and Unholy Covenant.",
+      "activation": "You are not ahead in the set",
+      "retained": false,
+      "counter": "Take the lead before it is played; suppress its magic."
+    },
+    "undead_grave_warden": {
+      "role": "Defender (attrition)",
+      "budget": "Total 18 (strong): -2 ATK on the opponent and -1 more per duel the opponent won this set (-2 to -4).",
+      "combos": "Undead tiers; Endless March.",
+      "activation": "Always (grows with the opponent's wins)",
+      "retained": false,
+      "counter": "Speed counters its Defense and its SPD is 4; protection blocks it."
+    },
+    "undead_banshee": {
+      "role": "Curser",
+      "budget": "Total 18 (strong): -2 ATK and -2 DEF on every opponent.",
+      "combos": "Undead tiers; Unholy Covenant with Demon curses.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Protection absorbs it; Speed stance loses least."
+    },
+    "undead_gravebound_champion": {
+      "role": "All-rounder (holds the line)",
+      "budget": "Total 18 (strong): unless its side leads, +2 ATK, +2 DEF and no counter bonus for the opponent.",
+      "combos": "Undead tiers; Ghost Ship with Pirate.",
+      "activation": "You are not ahead in the set",
+      "retained": false,
+      "counter": "Take the lead before it is played; ability suppression."
+    },
+    "undead_lich": {
+      "role": "All-rounder (grows with defeats)",
+      "budget": "Total 15 (exceptional): +1 ATK and +1 DEF, and +1 each per duel its side lost (+1/+1 to +3/+3).",
+      "combos": "Raise the Fallen; Undead tiers; Necro Acolyte.",
+      "activation": "Always (grows with your defeats)",
+      "retained": false,
+      "counter": "Win the early duels so it stays small; Speed counters its Defense; its SPD is 4."
+    },
+    "undead_death_shepherd": {
+      "role": "Curser (attrition)",
+      "budget": "Total 15 (exceptional): -1 ATK and -1 DEF on the opponent, and -1 more each per duel already played (-1/-1 in duel 1, -5/-5 in duel 5).",
+      "combos": "Restless Shade and Grave Chill also grow with the set; Undead tiers.",
+      "activation": "Always (grows with the duels played)",
+      "retained": false,
+      "counter": "Force it out early (it is a 5/5/5 fighter in duel 1); protection blocks it."
+    },
+    "beast_grey_wolf": {
+      "role": "Attacker (pack)",
+      "budget": "Total 22 (weak): +1 ATK after another Beast, from duel 2.",
+      "combos": "Pack Hunt and Stampede; Beast tiers.",
+      "activation": "Your previous fighter this set was a Beast",
+      "retained": false,
+      "counter": "A plain 9/6/7 line: Defense counters its Attack."
+    },
+    "beast_iron_rhino": {
+      "role": "Bruiser",
+      "budget": "Total 21 (weak): +2 ATK against opponents printed with less DEF than its 8 (most of them).",
+      "combos": "Beast tiers; Wild Raiders with Pirate.",
+      "activation": "Your fighter's printed DEF is more than the opposing fighter's",
+      "retained": false,
+      "counter": "High-DEF opponents (Knights, Undead) switch it off; Speed beats its SPD 4."
+    },
+    "beast_dire_jackal": {
+      "role": "Attacker (momentum)",
+      "budget": "Total 21 (weak): +2 ATK after a won duel, from duel 2 (Twin Kunai gets +3 at 19).",
+      "combos": "Savage Bite; Beast tiers; Feral Raid.",
+      "activation": "You won the previous duel this set",
+      "retained": false,
+      "counter": "Win the duel before it; Defense counters its Attack."
+    },
+    "beast_cave_bear": {
+      "role": "Defender (counter-attacker)",
+      "budget": "Total 21 (weak): +2 ATK in Defense stance, where ATK counts once.",
+      "combos": "Beast tiers; Wild Pack II.",
+      "activation": "You chose Defense stance",
+      "retained": false,
+      "counter": "Speed counters its Defense and its SPD is 4."
+    },
+    "beast_wild_boar": {
+      "role": "Bruiser (night)",
+      "budget": "Total 21 (weak): +3 ATK and +2 DEF only under Blood Moon (one of five events).",
+      "combos": "Beast tiers; Pack Hunt.",
+      "activation": "The event has the tag night",
+      "retained": false,
+      "counter": "Choose another event after winning; Defense counters its Attack."
+    },
+    "beast_sabertooth": {
+      "role": "Attacker (consecutive attacks)",
+      "budget": "Total 19 (moderate): +3 ATK right after an Attack-stance duel of its side (+6 Duel Power if it attacks again).",
+      "combos": "Twin Sword Ronin, Blood Reaver and other Attack fighters before it; Beast tiers.",
+      "activation": "Your previous final stance this set was Attack",
+      "retained": false,
+      "counter": "Its bonus is public after the previous duel: Defense counters its Attack."
+    },
+    "beast_hunting_panther": {
+      "role": "Hunter (against Speed)",
+      "budget": "Total 19 (moderate): +2 ATK and +1 SPD against an opponent in Speed stance, which its Attack counters.",
+      "combos": "Beast tiers; Wild Raiders.",
+      "activation": "The opponent chose Speed stance",
+      "retained": false,
+      "counter": "Play Attack or Defense against it."
+    },
+    "beast_den_mother": {
+      "role": "Defender (formation)",
+      "budget": "Total 20 (moderate): with three or more Beasts drafted, protection from the next harmful opposing effect and +1 ATK.",
+      "combos": "Beast tiers; Beast King and Alpha Wolf rosters.",
+      "activation": "You drafted at least 3 Beast fighters",
+      "retained": false,
+      "counter": "A plain 6/8/6 fighter in a mixed roster; send two effects at it."
+    },
+    "beast_venom_serpent": {
+      "role": "Hunter (against strong attackers)",
+      "budget": "Total 19 (moderate): -3 ATK on opponents printed with ATK 7 or more (about half of all fighters).",
+      "combos": "Beast tiers; Wild Raiders with Pirate.",
+      "activation": "The opposing fighter's printed ATK is at least 7",
+      "retained": false,
+      "counter": "Low-ATK opponents ignore it; protection blocks it."
+    },
+    "beast_howling_warg": {
+      "role": "Attacker (follow-up)",
+      "budget": "Total 19 (moderate): +3 ATK after a Pirate or a Beast, from duel 2 (Echo Blade gets +2 after its own faction or its partner).",
+      "combos": "Unleashed (Pirate → Beast), Pack Hunt, Feeding Frenzy.",
+      "activation": "Your previous fighter this set was a Pirate or a Beast",
+      "retained": false,
+      "counter": "Its order is predictable; Defense counters its Attack."
+    },
+    "beast_silverback": {
+      "role": "Bruiser (comeback)",
+      "budget": "Total 20 (moderate): +2 ATK and +1 DEF while its side is behind.",
+      "combos": "Beast tiers; Wild Raiders.",
+      "activation": "You are behind in the set",
+      "retained": false,
+      "counter": "Keep the score level; Defense counters its Attack."
+    },
+    "beast_alpha_wolf": {
+      "role": "Leader (pack)",
+      "budget": "Total 18 (strong): +5 Duel Power with three or more Beasts drafted; nothing otherwise.",
+      "combos": "Beast-heavy decks; Beast tiers II and III; Den Mother.",
+      "activation": "You drafted at least 3 Beast fighters",
+      "retained": false,
+      "counter": "Draft-dependent: in a mixed roster it is a 7/5/6; power reductions (Broadside)."
+    },
+    "beast_woolly_mammoth": {
+      "role": "Bruiser (charge)",
+      "budget": "Total 18 (strong): ATK ×1.5 in Attack stance (8 → 12, +8 Duel Power there).",
+      "combos": "ATK gains before the multiplication (Feral Rage, Wild Pack); Beast tiers.",
+      "activation": "You chose Attack stance",
+      "retained": false,
+      "counter": "Defense counters its Attack; its SPD is 3; ability suppression."
+    },
+    "beast_primal_behemoth": {
+      "role": "Bruiser",
+      "budget": "Total 15 (exceptional): +3 ATK and -2 DEF on the opponent every duel.",
+      "combos": "Beast tiers; Pack Hunt.",
+      "activation": "Always",
+      "retained": false,
+      "counter": "Its SPD 4 loses ties and Speed duels; protection blocks the reduction."
+    },
+    "beast_beast_king": {
+      "role": "Leader (pack)",
+      "budget": "Total 15 (exceptional): +1 ATK and +1 DEF per Beast drafted (+1/+1 to +5/+5).",
+      "combos": "Beast tier III; Alpha Wolf and Den Mother.",
+      "activation": "Always (grows with the Beasts drafted)",
+      "retained": false,
+      "counter": "In a mixed roster it is small; reductions and Speed stance."
+    }
+  },
+  "magic": {
+    "samurai-perfect-parry": {
+      "role": "Counter insurance: the opponent gets no counter bonus; +2 ATK.",
+      "eligibility": "Samurai fighters only.",
+      "balance": "Below the +3 anchor in stats, plus 4 whenever the opponent counters (about a third of duels).",
+      "retained": false
+    },
+    "samurai-focused-strike": {
+      "role": "Conditional power: +1 ATK, and +4 Duel Power when your stance counters.",
+      "eligibility": "Samurai fighters only.",
+      "balance": "+4 above the anchor only when it counters (Sword Saint makes that likely); +1 ATK otherwise.",
+      "retained": false
+    },
+    "samurai-unwavering-blade": {
+      "role": "Stance lock and +3 ATK.",
+      "eligibility": "Samurai fighters only.",
+      "balance": "The universal +3 anchor in ATK plus immunity to stance tricks (Hold the Line does the same for DEF).",
+      "retained": false
+    },
+    "demon-blood-pact": {
+      "role": "Sacrifice: +5 ATK for -2 DEF.",
+      "eligibility": "Demon fighters only.",
+      "balance": "+3 net stats with a weaker guard; with Pact Broker ATK +7 from the card and +9 in all (amplification raises only the beneficial part).",
+      "retained": false
+    },
+    "demon-hex-of-ruin": {
+      "role": "Curse: -2 ATK and -2 DEF on the opponent.",
+      "eligibility": "Demon fighters only.",
+      "balance": "Four stat points, above the universal -3 curses because it needs a Demon; shieldable.",
+      "retained": false
+    },
+    "demon-damnation": {
+      "role": "Ability negation with a sacrifice: suppresses the opposing ability; +2 ATK, -1 DEF.",
+      "eligibility": "Demon fighters only.",
+      "balance": "Value depends on the opposing ability; +2/-1 keeps it useful against plain fighters.",
+      "retained": false
+    },
+    "undead-grave-chill": {
+      "role": "Attrition curse: -1 ATK and -1 more per duel already played (-1 to -5).",
+      "eligibility": "Undead fighters only.",
+      "balance": "Below the anchor early, above it late; the Undead plan is to hold it.",
+      "retained": false
+    },
+    "undead-raise-the-fallen": {
+      "role": "Comeback: +2 ATK and +1 per duel your side lost (2–4).",
+      "eligibility": "Undead fighters only.",
+      "balance": "At the anchor after one defeat; with Lich and Ghoul it carries a losing set.",
+      "retained": false
+    },
+    "undead-deathless": {
+      "role": "Protection; +3 DEF while behind.",
+      "eligibility": "Undead fighters only.",
+      "balance": "Spell Shield plus a comeback DEF bonus.",
+      "retained": false
+    },
+    "beast-feral-rage": {
+      "role": "+2 ATK and +2 SPD.",
+      "eligibility": "Beast fighters only.",
+      "balance": "Four stat points; SPD +2 is the largest SPD gain of the wave, measured for P3.",
+      "retained": false
+    },
+    "beast-pack-call": {
+      "role": "Formation: +1 ATK plus 1 per Beast drafted (2–6).",
+      "eligibility": "Beast fighters only.",
+      "balance": "Rally Banner for ATK: below the anchor in a mixed roster, above it in a Beast pack.",
+      "retained": false
+    },
+    "beast-savage-bite": {
+      "role": "Momentum curse: -2 DEF on the opponent, -4 after a won duel.",
+      "eligibility": "Beast fighters only.",
+      "balance": "Mirrors Victory Rum as a curse.",
+      "retained": false
+    }
+  },
+  "synergies": {
+    "samurai-dojo-i": "new",
+    "samurai-dojo-ii": "new",
+    "samurai-dojo-iii": "new",
+    "demon-legion-i": "new",
+    "demon-legion-ii": "new",
+    "demon-legion-iii": "new",
+    "undead-horde-i": "new",
+    "undead-horde-ii": "new",
+    "undead-horde-iii": "new",
+    "beast-wild-pack-i": "new",
+    "beast-wild-pack-ii": "new",
+    "beast-wild-pack-iii": "new",
+    "silent-steel-ninja": "new, partnership 3",
+    "silent-steel-samurai": "new, partnership 3",
+    "shadow-pact-ninja": "new, partnership 5",
+    "shadow-pact-demon": "new, partnership 5",
+    "ghost-ship-pirate": "new, partnership 6",
+    "ghost-ship-undead": "new, partnership 6",
+    "wild-raiders-pirate": "new, partnership 7",
+    "wild-raiders-beast": "new, partnership 7",
+    "code-of-honor-knight": "new, partnership 10",
+    "code-of-honor-samurai": "new, partnership 10",
+    "forbidden-arts-mage": "new, partnership 14",
+    "forbidden-arts-demon": "new, partnership 14",
+    "unholy-covenant-demon": "new, partnership 17",
+    "unholy-covenant-undead": "new, partnership 17",
+    "flowing-blades": "new",
+    "hellfire-procession": "new",
+    "endless-march": "new",
+    "pack-hunt": "new",
+    "opening-feint": "new",
+    "blade-cover": "new",
+    "poisoned-ambush": "new",
+    "hellish-haste": "new",
+    "drowned-crew": "new",
+    "ghostly-boarding": "new",
+    "unleashed": "new",
+    "feral-raid": "new",
+    "guarded-strike": "new",
+    "honor-guard": "new",
+    "dark-ritual": "new",
+    "blood-magic": "new",
+    "raised-by-fire": "new",
+    "grave-offering": "new",
+    "thousand-cuts": "new",
+    "infernal-rite": "new",
+    "army-of-the-dead": "new",
+    "stampede": "new",
+    "cycle-of-damnation": "new",
+    "feeding-frenzy": "new",
+    "crimson-ambush": "new",
+    "final-hunt": "new"
+  }
+}

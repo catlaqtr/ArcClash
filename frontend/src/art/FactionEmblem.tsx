@@ -13,7 +13,8 @@ interface EmblemProps {
 /**
  * Original faction emblems (placeholder art, no third-party marks or religious symbols):
  * Ninja crescent and shuriken, Pirate compass wheel, Knight shield and sword, Mage rune circle and
- * crystal.
+ * crystal; for the development content's expansion factions, Samurai blade before a sun, Demon
+ * horns over a flame, Undead skull under a pale crescent, Beast claw marks.
  */
 export function FactionEmblem({ faction, size = 48, title, className }: EmblemProps) {
   const id = useSvgId('em');
@@ -132,6 +133,65 @@ function Glyph({
           <path d="M32 11 41 27 32 53 23 27Z" fill={fill} {...stroke} />
           <path d="M32 11v42M23 27h18" stroke={deep} strokeWidth="1" opacity="0.6" />
           <path d="M32 11 41 27H32Z" fill={glow} opacity="0.55" />
+        </g>
+      );
+    case 'Samurai':
+      return (
+        <g>
+          <circle cx="32" cy="32" r="17" fill={fill} {...stroke} />
+          <path d="M12 52 49 15l3.2 3.2L15.2 55.2Z" fill={glow} {...stroke} />
+          <path d="M16.4 40.8l6.8 6.8-3.2 3.2-6.8-6.8Z" fill={deep} />
+          <ellipse
+            cx="21.6"
+            cy="42.4"
+            rx="6"
+            ry="2.4"
+            transform="rotate(-45 21.6 42.4)"
+            fill={glow}
+            {...stroke}
+          />
+        </g>
+      );
+    case 'Demon':
+      return (
+        <g>
+          <path d="M14 10c-4 12 0 22 12 24-6-6-8-14-12-24Z" fill={fill} {...stroke} />
+          <path d="M50 10c4 12 0 22-12 24 6-6 8-14 12-24Z" fill={fill} {...stroke} />
+          <path
+            d="M32 20c8 9 12 15 12 22a12 12 0 0 1-24 0c0-5 3-9 6-12 0 5 2 8 5 9-2-7 0-13 1-19Z"
+            fill={glow}
+            {...stroke}
+          />
+          <path d="M32 40c3 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7Z" fill={deep} />
+        </g>
+      );
+    case 'Undead':
+      return (
+        <g>
+          <path d="M41 6a15 15 0 1 0 10 23A12 12 0 1 1 41 6Z" fill={glow} opacity="0.7" />
+          <path
+            d="M32 16c-10 0-17 7-17 16 0 6 3 10 7 12v7h20v-7c4-2 7-6 7-12 0-9-7-16-17-16Z"
+            fill={fill}
+            {...stroke}
+          />
+          <circle cx="25.5" cy="33" r="4.2" fill={deep} />
+          <circle cx="38.5" cy="33" r="4.2" fill={deep} />
+          <path d="M32 38l-2.4 4.4h4.8Z" fill={deep} />
+          <path d="M27 51v-5M32 51v-5M37 51v-5" stroke={deep} strokeWidth="1.4" />
+        </g>
+      );
+    case 'Beast':
+      return (
+        <g>
+          {[-11, 0, 11].map((dx) => (
+            <path
+              key={dx}
+              transform={`translate(${String(dx)} 0)`}
+              d="M27 8c4 10 7 22 6 48-3-12-7-24-10-34-1-5 1-10 4-14Z"
+              fill={dx === 0 ? glow : fill}
+              {...stroke}
+            />
+          ))}
         </g>
       );
     default:
