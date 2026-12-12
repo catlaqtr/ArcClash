@@ -37,3 +37,12 @@ adds Celestial, Mech, Dragon and Spirit with their faction magic and synergies (
 approved chains). As for Wave 2, the pack is the source and `Wave3CatalogExportTest` regenerates the
 sheets from it and `docs/expansion/content/wave-3/design-notes.json`. Its ready deck, *Final
 Banners*, uses only the four new factions; the CPU plays it in development matches until E7.
+
+`dev-e5-wave4` is **E5 Wave 4, a provisional proposal** (2026-12-12, not approved,
+`docs/expansion/content/wave-4/`): the complete expansion collection. Its Waves 1 to 3 part is
+copied unchanged from `dev-e5-wave3` (`Wave4PackTest` compares every definition; the reviewed
+retained event Wind Festival is the one intended difference), and it adds 16 universal magic cards,
+31 events and the last 2 chains (24 universal and 36 faction magic, 36 events, 24 chains). The pack
+is the source and `Wave4CatalogExportTest` regenerates the sheets from it and
+`docs/expansion/content/wave-4/design-notes.json`. Its ready deck, *Crusade Arsenal*, plays eight
+new universal cards; the CPU plays it in development matches until E7.

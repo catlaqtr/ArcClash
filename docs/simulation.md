@@ -113,6 +113,28 @@ cd backend
   (first proposal, first refinement, final) and the comparison with Wave 2 are in
   `docs/expansion/content/wave-3/simulation/` and `simulation-findings.md`.
 
+### Content wave 4: `Wave4Simulation`
+
+The same harness on the cumulative Wave 4 pack `dev-e5-wave4` (the complete collection; a
+provisional proposal, not approved; opt-in, measurement only):
+
+```bash
+cd backend
+./mvnw test -Dtest=Wave4Simulation -Dsimulation.wave4.seeds=2000 -Djacoco.skip=true
+```
+
+- Deck archetypes as in Wave 3, but every archetype draws its universal magic from all 24
+  universal cards (`Wave1Simulation.deck` with a universal pool; the Wave 1 to 3 plans keep the 8
+  retained ones), and the ready deck is *Crusade Arsenal*. Master seed 20261211.
+- Event measures (added to `V3Collector` in this wave, reported for every pack): per event and
+  event category the chooser's (previous loser's) duel win rate, the rate at which the fighter with
+  the higher printed stat total wins, the margin, the favoured faction's win rate under its own
+  faction event and the activation of event-conditioned abilities; the duel-1 winner's set win rate
+  (deliberate-loss check) and the counter bonus of countering fighters.
+- Output: `backend/target/simulation/wave4/report.md` and `metrics.json`. The committed reports
+  (first proposal, refined proposal and the Wave 3 pack rerun with the event measures) are in
+  `docs/expansion/content/wave-4/simulation/`, the comparison in `simulation-findings.md`.
+
 ## How it works
 
 Code: `backend/src/test/java/com/arcclash/backend/simulation/`.

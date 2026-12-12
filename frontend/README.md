@@ -246,6 +246,11 @@ collection of all twelve factions: the four new faction filters, a Wave 2 deck c
 (the original unchanged), and a Wave 3 partnership deck (Sacred Oath) imported, analysed and played
 in a complete Quick Duel.
 
+`e2e/wave4.spec.ts` (E5 Wave 4, provisional proposal) checks the 240-card `dev-e5-wave4` collection
+(60 magic, 24 universal), the 36 events with the published chance of each random outcome and a
+recorded draw in the Duel Lab, a Wave 3 deck copied into Wave 4 with the magic-change notice (the
+original unchanged), and plays the Wave 4 ready deck in a complete Quick Duel.
+
 Each run creates new matches in the local database; nothing is deleted.
 
 ## Project layout
