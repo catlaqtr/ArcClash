@@ -4,7 +4,8 @@
 owner decisions and the partnership map incorporated (specification v1.0, section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
 **Status:** E0–E4 done and merged; E5 wave 1 approved as development content and merged into
-`main` on 2026-12-10 (PR #14); E6 done and merged into `main` on 2026-12-11 (PR #15). Every later milestone is
+`main` on 2026-12-10 (PR #14); E6 done and merged into `main` on 2026-12-11 (PR #15); E5 wave 2
+proposed for review on 2026-12-11. Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -115,7 +116,9 @@ frontend.
 Grab rename, design sheets, catalog, simulation findings, final content review and playtesting guide
 in `docs/expansion/content/wave-1/`. Its values remain subject to comprehensive balancing after the
 remaining factions and advanced CPU strategies (E10); nothing is published. Merged into `main` on
-2026-12-10 (PR #14). Waves 2–4 not started.
+2026-12-10 (PR #14). Wave 2 (Samurai, Demon, Undead, Beast) **proposed** on 2026-12-11 for the owner's
+review (branch `feature/e5-content-wave-2`, development pack `dev-e5-wave2`, documents in
+`docs/expansion/content/wave-2/`); not approved. Waves 3–4 not started.
 
 | Wave | Content |
 |---|---|
