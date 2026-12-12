@@ -12,7 +12,10 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** With the default configuration development content does not exist: no pack, no development match, no Lab. */
+/**
+ * With the default configuration development content does not exist: no pack, no development match,
+ * no Lab, and no custom deck (E6: the deck endpoints and custom-deck matches serve development packs only).
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
 class DevelopmentContentDisabledAcceptanceTest {
@@ -31,7 +34,16 @@ class DevelopmentContentDisabledAcceptanceTest {
                 "playerTwo", Map.of("roster", List.of("a", "b", "c", "d", "e"), "fighterId", "a", "stance", "SPEED")),
                 Map.of());
 
-        for (Response response : List.of(content, match, lab)) {
+        Map<String, Object> deck = Map.of("characterIds", List.of("a"), "magicIds", List.of("b"));
+        Response collection = api.send("GET", "/api/decks/collection/dev-e5-wave1", null, null, Map.of());
+        Response validation = api.send("POST", "/api/decks/validation", null,
+                Map.of("ruleset", "dev-e5-wave1", "characterIds", List.of("a"), "magicIds", List.of()), Map.of());
+        Response analysis = api.send("POST", "/api/decks/analysis", null,
+                Map.of("ruleset", "dev-e5-wave1", "characterIds", List.of("a"), "magicIds", List.of()), Map.of());
+        Response customMatch = api.send("POST", "/api/matches", null,
+                Map.of("mode", "QUICK_DUEL", "developmentPack", "dev-e5-wave1", "deck", deck), Map.of());
+
+        for (Response response : List.of(content, match, lab, collection, validation, analysis, customMatch)) {
             assertThat(response.status()).as(response.raw()).isEqualTo(404);
             assertThat(response.body().get("code").asString()).isEqualTo("development-content-unavailable");
         }

@@ -18,7 +18,13 @@ public enum RuleViolation {
             "This magic card can only be used by a fighter of its faction. Nothing was used."),
     /** Expansion specification 7.4 (Q-25): the public event and your own choice guarantee full suppression. */
     MAGIC_SUPPRESSED_BY_EVENT("magic-suppressed-by-event",
-            "The active battlefield event would suppress this magic card with your chosen fighter and stance. Nothing was used.");
+            "The active battlefield event would suppress this magic card with your chosen fighter and stance. Nothing was used."),
+    /** Expansion specification 4.1 and 4.2: a deck has exactly 21 characters and 8 magic cards. */
+    DECK_SIZE("deck-size", "A deck needs exactly 21 characters and 8 magic cards. No match was created."),
+    /** Expansion specification 4.1 and 4.2: no card twice in one deck. */
+    DUPLICATE_CARD("duplicate-card", "A deck may hold each card only once. No match was created."),
+    /** Expansion specification 4.2: every id must exist in the ruleset the match pins. */
+    UNKNOWN_CARD("unknown-card", "The deck lists a card that this ruleset does not have. No match was created.");
 
     private final String code;
     private final String message;

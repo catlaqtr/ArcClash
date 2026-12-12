@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { createApiClient, type ApiClient } from '../api/client';
 import { failureAction } from '../api/problems';
 import type { MatchView } from '../api/schemas';
+import { DECKS_KEY, DeckStore } from '../decks/deckStore';
 import { PresentationStore } from '../duel/presentationQueue';
 import { createCommandRunner, type CommandRunner } from '../match/commands';
 import { acceptView, matchQueryKey } from '../match/viewOrdering';
@@ -21,6 +22,8 @@ export interface Services {
   readonly credentials: CredentialStore;
   readonly index: MatchIndex;
   readonly pending: PendingCreationStore;
+  /** E6: the player's saved decks (browser storage until accounts exist). */
+  readonly decks: DeckStore;
   /** Which resolved duels this browser has already presented (presentation state only). */
   readonly presentation: PresentationStore;
   readonly locks: LockRunner;
@@ -33,7 +36,7 @@ export interface Services {
   readonly forgetMatch: (matchId: string) => void;
   /**
    * Removes every stored ArcClash match, credential and unfinished creation from this browser.
-   * Presentation preferences (motion, replay speed) are kept.
+   * Presentation preferences (motion, replay speed) and saved decks are kept.
    */
   readonly forgetAll: () => void;
 }
@@ -68,6 +71,7 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
   const credentials = new CredentialStore(store);
   const index = new MatchIndex(store);
   const pending = new PendingCreationStore(store);
+  const decks = new DeckStore(store);
   const presentation = new PresentationStore(store);
   const locks = overrides.locks ?? defaultLocks(store);
   const queryClient = overrides.queryClient ?? createQueryClient();
@@ -84,6 +88,7 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
     credentials,
     index,
     pending,
+    decks,
     presentation,
     locks,
     queryClient,
@@ -97,7 +102,8 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
       queryClient.removeQueries({ queryKey: matchQueryKey(matchId) });
     },
     forgetAll() {
-      forgetEverything(store, [SETTINGS_KEY]);
+      const kept = store.keys().filter((key) => key === SETTINGS_KEY || key.startsWith(DECKS_KEY));
+      forgetEverything(store, kept);
       queryClient.clear();
     },
   };

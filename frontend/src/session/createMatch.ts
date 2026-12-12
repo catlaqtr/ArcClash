@@ -1,4 +1,5 @@
 import type { ApiClient } from '../api/client';
+import type { DeckIds } from '../api/deckSchemas';
 import { ApiError, problemCode } from '../api/errors';
 import { failureAction } from '../api/problems';
 import type { MatchMode, MatchView } from '../api/schemas';
@@ -9,6 +10,14 @@ import type { PendingCreation, PendingCreationStore } from './pendingCreation';
 import type { LockRunner } from './tabLock';
 
 export const CREATION_LOCK = 'arcclash-match-creation';
+
+/** E6: refusals of a custom deck, whose fixed server texts say what to fix. */
+const DECK_PROBLEMS = new Set([
+  'deck-size',
+  'duplicate-card',
+  'unknown-card',
+  'custom-deck-unsupported',
+]);
 
 export interface CreationDeps {
   readonly api: ApiClient;
@@ -40,13 +49,14 @@ export type CreationFailure =
 export class CreationError extends Error {
   readonly reason: CreationFailure;
 
-  constructor(reason: CreationFailure) {
+  /** @param detail a fixed, client-safe server text that says why (E6: a refused deck) */
+  constructor(reason: CreationFailure, detail?: string) {
     super(
       reason === 'unavailable'
         ? 'The server could not be reached. Your new match will be recovered when you try again.'
         : reason === 'unrecoverable'
           ? 'This match could not be recovered. Please start a new match.'
-          : 'The server rejected the new match.',
+          : (detail ?? 'The server rejected the new match.'),
     );
     this.name = 'CreationError';
     this.reason = reason;
@@ -65,12 +75,21 @@ export function createMatch(
   mode: MatchMode = 'QUICK_DUEL',
   /** E4: a local development pack id; absent for Standard content. */
   developmentPack?: string,
+  /** E6: the player's custom deck for the development pack; absent for its ready-made deck. */
+  deck?: DeckIds,
 ): Promise<CreatedMatchResult> {
   return deps.lock(CREATION_LOCK, async () => {
-    const result = await run(
-      deps,
-      developmentPack === undefined ? { mode } : { mode, developmentPack },
-    );
+    const body: PendingCreation['body'] =
+      developmentPack === undefined
+        ? { mode }
+        : deck === undefined
+          ? { mode, developmentPack }
+          : {
+              mode,
+              developmentPack,
+              deck: { characterIds: [...deck.characterIds], magicIds: [...deck.magicIds] },
+            };
+    const result = await run(deps, body);
     if (result === null) {
       throw new CreationError('unavailable');
     }
@@ -179,7 +198,13 @@ async function run(
       }
       if (error instanceof ApiError) {
         deps.pending.clear(pending.key);
-        throw new CreationError('rejected');
+        const code = problemCode(error);
+        throw new CreationError(
+          'rejected',
+          code !== null && DECK_PROBLEMS.has(code) && error.failure.kind === 'problem'
+            ? error.failure.detail
+            : undefined,
+        );
       }
       throw error;
     }

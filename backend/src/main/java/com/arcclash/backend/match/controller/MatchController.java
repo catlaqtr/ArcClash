@@ -24,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import com.arcclash.backend.game.v3.content.ContentDeck;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -56,7 +57,9 @@ public class MatchController {
     public ResponseEntity<CreateMatchResponse> create(
             @Valid @RequestBody CreateMatchRequest request,
             @RequestHeader(name = IDEMPOTENCY_KEY, required = false) String idempotencyKey) {
-        CreatedMatch created = creation.create(request.mode(), request.developmentPack(), idempotencyKey);
+        CreatedMatch created = creation.create(request.mode(), request.developmentPack(),
+                request.deck() == null ? null : new ContentDeck(request.deck().characterIds(), request.deck().magicIds()),
+                idempotencyKey);
         MatchView view = views.viewFor(created.matchId(), created.seat());
         return ResponseEntity.status(created.replayed() ? HttpStatus.OK : HttpStatus.CREATED)
                 .location(URI.create("/api/matches/" + created.matchId()))

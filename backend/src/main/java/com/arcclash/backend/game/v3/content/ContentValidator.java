@@ -751,7 +751,7 @@ public final class ContentValidator {
      * The chance that at least one of {@code k} characters of a faction is among the 15 cards offered
      * from the deck in a set (specification 8.3): {@code 1 − C(n−k, 15) / C(n, 15)}.
      */
-    static double offeredChance(int k, int deckSize) {
+    public static double offeredChance(int k, int deckSize) {
         int n = Math.max(deckSize, OFFERED);
         double none = 1.0;
         for (int i = 0; i < k; i++) {

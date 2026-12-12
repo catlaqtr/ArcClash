@@ -7,7 +7,12 @@ const KEY = `${PREFIX}pending-creation`;
 
 const PendingSchema = z.object({
   key: z.string(),
-  body: z.object({ mode: MatchModeSchema, developmentPack: z.string().optional() }),
+  body: z.object({
+    mode: MatchModeSchema,
+    developmentPack: z.string().optional(),
+    /** E6: the custom deck's card ids, part of the exact body a retry must repeat. */
+    deck: z.object({ characterIds: z.array(z.string()), magicIds: z.array(z.string()) }).optional(),
+  }),
   startedAt: z.number(),
   /** Known once a creation response arrived; its tokens are then stored as candidates. */
   matchId: z.string().optional(),

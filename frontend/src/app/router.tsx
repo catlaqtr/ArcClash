@@ -8,6 +8,7 @@ import { MatchScreen } from '../screens/match/MatchScreen';
 import { NotFound, RouteError } from '../screens/RouteError';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { AppShell } from './AppShell';
+import { LazyCollection, LazyDeckEditor, LazyDecks } from './LazyDecks';
 import { LazyPreview } from './LazyPreview';
 
 /** Every address of the client. Matches are addressed by id only; a token is never in a URL. */
@@ -21,6 +22,9 @@ export const routes: RouteObject[] = [
       { path: 'match/:matchId', element: <MatchScreen /> },
       { path: 'match/:matchId/duels/:setNumber/:duelNumber', element: <MatchScreen /> },
       { path: 'deck', element: <DeckScreen /> },
+      { path: 'decks', element: <LazyDecks /> },
+      { path: 'decks/:deckId', element: <LazyDeckEditor /> },
+      { path: 'collection', element: <LazyCollection /> },
       { path: 'history', element: <HistoryScreen /> },
       { path: 'settings', element: <SettingsScreen /> },
       { path: 'practice/duel-lab', element: <DuelLabScreen /> },
