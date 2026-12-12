@@ -64,6 +64,48 @@ export function unknownIds(deck: DeckIds, collection: CardIds): string[] {
   ];
 }
 
+/** A magic card's name and rules text, as a collection or a development pack serves them. */
+export interface MagicTexts {
+  readonly magic: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly description: string;
+  }[];
+}
+
+/** A magic card of the deck whose name or rules text differs in the target ruleset. */
+export interface MagicChange {
+  readonly id: string;
+  readonly name: string;
+  readonly before: string;
+  readonly after: string;
+}
+
+/**
+ * The deck's magic cards that the target ruleset defines differently (a retained universal card
+ * adjusted by a later wave), in deck order. A copy keeps the ids, so these changes must be shown
+ * to the player before and after copying; the original deck and its ruleset stay as they are.
+ */
+export function changedMagic(deck: DeckIds, source: MagicTexts, target: MagicTexts): MagicChange[] {
+  const before = new Map(source.magic.map((m) => [m.id, m]));
+  const after = new Map(target.magic.map((m) => [m.id, m]));
+  return deck.magicIds.flatMap((id) => {
+    const old = before.get(id);
+    const now = after.get(id);
+    if (old === undefined || now === undefined) {
+      return [];
+    }
+    return old.name === now.name && old.description === now.description
+      ? []
+      : [{ id, name: now.name, before: old.description, after: now.description }];
+  });
+}
+
+/** "Flame Blade (was: “…”; now: “…”)", joined for a message. */
+export function describeChanges(changes: readonly MagicChange[]): string {
+  return changes.map((c) => `${c.name} (was: “${c.before}”; now: “${c.after}”)`).join('; ');
+}
+
 /** Repeated ids in a list (an imported or hand-edited deck; the builder never adds one). */
 export function duplicateIds(ids: readonly string[]): string[] {
   const seen = new Set<string>();
