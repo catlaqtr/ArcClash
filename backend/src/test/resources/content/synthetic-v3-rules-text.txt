@@ -30,7 +30,7 @@ test-rally | If the opponent has at least 1 duel win this set: the beneficial am
 test-banner | The opposing roster synergies are suppressed; the opposing battle-order synergy is suppressed. Only Knight fighters can use this card.
 test-clear-sky | If the event is test-storm: the event has no effect in this duel.
 test-calm | Each fighter gets Duel Power +1 per faction among the fighters its player drafted.
-test-storm | For each fighter, if its player chose Speed stance: it changes to one of the two other stances at random. For each fighter: one at random of: it gets ATK +1 / it gets DEF +1 / it swaps ATK and SPD.
+test-storm | For each fighter, if its player chose Speed stance: it changes to one of the two other stances at random (each 1 in 2). For each fighter: one at random (each 1 in 3) of: it gets ATK +1 / it gets DEF +1 / it swaps ATK and SPD.
 test-mirror | The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack).
 test-hall | Each Knight fighter gets DEF +2; each Mage fighter gets SPD -1. For each fighter, if it is a Knight: it gets ATK +1 per Knight fighter its player drafted.
 test-silence | All magic cards are suppressed.
