@@ -203,3 +203,12 @@ fixture and one Duel Lab fixture were updated for the new event wording.
 - Branches, `stash@{0}` and the volume are intact; the Docker stack is rebuilt with
   `docker compose --profile app up --build -d` and keeps running.
 - `prototype-2` stays `StarterContent.FOR_NEW_MATCHES`; `expansion-1` is not created.
+
+## Verification (2026-12-12, after the approval)
+
+| Check | Result |
+|---|---|
+| `./mvnw verify` (unit and PostgreSQL integration tests) | BUILD SUCCESS, 1336 tests, 0 failures, 0 errors; coverage 96.6% of instructions, 89.4% of branches |
+| Frontend `format:check`, `lint`, `typecheck`, `npm test`, `build` | all pass; 254 unit tests in 37 files |
+| Playwright `preview` | 12 passed |
+| Playwright `fullstack` (Docker backend, development content enabled) | 38 passed, the 5 Wave 4 specs included |
