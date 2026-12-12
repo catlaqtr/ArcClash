@@ -5,7 +5,7 @@ import { expect, request, test, type Page } from '@playwright/test';
 import { chooseMagic, draftTeam, MATCH_URL, playToTheEnd } from './play';
 
 /*
- * E5 Wave 2 (provisional proposal) in the E6 deck builder, against the real backend: the 120-card
+ * E5 Wave 2 (approved development content) in the E6 deck builder, against the real backend: the 120-card
  * collection of eight factions, a Wave 1 deck copied into Wave 2 without changing the original, a
  * Wave 2 partnership deck imported, analysed and played in a complete development Quick Duel against
  * the CPU's ready-made Wave 2 deck.

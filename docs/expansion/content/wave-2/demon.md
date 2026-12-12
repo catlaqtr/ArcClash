@@ -1,6 +1,6 @@
 # Demon — Wave 2 design sheet
 
-> **Provisional proposal, not approved.** Wave 2 (Samurai, Demon, Undead, Beast) is a development proposal for the owner's review; every new value is PROVISIONAL, the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 2 (Samurai, Demon, Undead, Beast) as development content; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
 
 **Identity.** Curses, sacrifice, disruption and high-risk power. Demons carry the highest printed ATK of the wave and the lowest DEF; many abilities trade their own DEF or SPD for power, curse the opponent's stats, suppress its ability, or gamble.
 

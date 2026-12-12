@@ -1,9 +1,9 @@
 # E5 Content Wave 2 (Samurai, Demon, Undead, Beast)
 
-> **Provisional proposal for the owner's review (2026-12-11), not approved.** Owner's preliminary
-> decisions (2026-12-12): W2-1 provisionally accepted, W2-4 approved; the other five are open in the
-> [final review](final-review.md). Every Wave 2 value is
-> PROVISIONAL. It exists only as the local development pack `dev-e5-wave2`: nothing is published,
+> **Approved development content (owner, 2026-12-12).** The owner approved the complete Wave 2
+> collection and all seven review decisions (W2-1 to W2-7, [final review](final-review.md)) as
+> development content. Every value remains subject to comprehensive balancing (roadmap E7, E10).
+> It exists only as the local development pack `dev-e5-wave2`: nothing is published,
 > `expansion-1` does not exist, `prototype-2` stays the default for new matches, and the approved
 > Wave 1 pack `dev-e5-wave1` and its comparison packs stay as they were and remain playable.
 
@@ -31,9 +31,9 @@ Each card lists its stats and total, strength class, ability and category, activ
 the server's own rules text, ability strength, strategic role, stat-budget reasoning, intended
 synergy combinations and intended counter-play.
 
-Reviewing: [final content review](final-review.md) (checklist against the specification, design
-choices to confirm, open questions), [simulation findings](simulation-findings.md) (with the
-refinements made inside the proposal), [Duel Lab scenarios](duel-lab-scenarios.md) and the
+Reviewing: [final content review](final-review.md) (checklist against the specification, the seven
+approved decisions, measured stacking, the balance backlog), [simulation findings](simulation-findings.md)
+(with the refinements made before approval), [Duel Lab scenarios](duel-lab-scenarios.md) and the
 [playtesting guide](playtesting.md).
 
 ## Design rules followed

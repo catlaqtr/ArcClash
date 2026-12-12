@@ -1,6 +1,6 @@
 # E5 Wave 2 catalog
 
-> **Provisional proposal, not approved.** Wave 2 (Samurai, Demon, Undead, Beast) is a development proposal for the owner's review; every new value is PROVISIONAL, the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 2 (Samurai, Demon, Undead, Beast) as development content; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
 
 The cumulative development pack `dev-e5-wave2`: the approved Wave 1 content unchanged (60 characters of Ninja, Pirate, Knight and Mage, their 12 faction magic, the 8 retained universal magic, the 5 retained events and 32 synergies; listed in the [Wave 1 catalog](../wave-1/catalog.md)) plus the new Samurai, Demon, Undead and Beast: 60 characters, 12 faction magic and 52 synergies. Stats are ATK / DEF / SPD. Design reasoning per card: the faction sheets ([Samurai](samurai.md), [Demon](demon.md), [Undead](undead.md), [Beast](beast.md)), [magic and synergies](magic-and-synergies.md) and the [category coverage](category-coverage.md).
 

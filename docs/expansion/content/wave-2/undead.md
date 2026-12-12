@@ -1,6 +1,6 @@
 # Undead — Wave 2 design sheet
 
-> **Provisional proposal, not approved.** Wave 2 (Samurai, Demon, Undead, Beast) is a development proposal for the owner's review; every new value is PROVISIONAL, the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 2 (Samurai, Demon, Undead, Beast) as development content; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
 
 **Identity.** Attrition, weakening, previous defeats and comeback mechanics. Undead are slow and sturdy (average SPD about 5.9, DEF about 6.7); their abilities grow with the duels played, the duels they lost and the opponent's wins, and weaken the opposing fighter rather than raise their own.
 

@@ -1,6 +1,6 @@
 # Beast — Wave 2 design sheet
 
-> **Provisional proposal, not approved.** Wave 2 (Samurai, Demon, Undead, Beast) is a development proposal for the owner's review; every new value is PROVISIONAL, the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 2 (Samurai, Demon, Undead, Beast) as development content; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
 
 **Identity.** Pack synergy, aggression and raw strength. Beasts have the highest stat totals of the wave (more weak abilities) and high ATK; their abilities reward Beast rosters and follow-ups, consecutive attacks, won duels and raw ATK multiplication.
 

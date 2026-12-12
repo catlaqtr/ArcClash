@@ -237,7 +237,7 @@ then edits the deck and checks the finished match is unchanged. It also refuses 
 unknown-card and other-ruleset imports, builds by keyboard alone on a phone viewport, and times
 search and sort over a 180-character collection.
 
-`e2e/wave2.spec.ts` (E5 Wave 2 proposal) browses the 120-card `dev-e5-wave2` collection and its new
+`e2e/wave2.spec.ts` (E5 Wave 2) browses the 120-card `dev-e5-wave2` collection and its new
 faction filters, copies a Wave 1 deck into Wave 2 with **Copy to…** (a new deck; the original is
 unchanged) and imports, analyses and plays a Wave 2 partnership deck in a complete Quick Duel.
 

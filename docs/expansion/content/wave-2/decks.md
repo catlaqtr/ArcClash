@@ -1,6 +1,6 @@
 # E5 Wave 2 decks
 
-> **Provisional proposal, not approved.** Wave 2 (Samurai, Demon, Undead, Beast) is a development proposal for the owner's review; every new value is PROVISIONAL, the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 2 (Samurai, Demon, Undead, Beast) as development content; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
 
 Legal decks of the pack: 21 characters and 8 magic each, no duplicates (`ContentValidator.validateDeck`, checked by `Wave2CatalogExportTest`). Development matches and the CPU use the pack's ready deck (Four New Banners) until E7; a player can build any of the others in the deck builder (each list below can be pasted into its import field as `characterIds` and `magicIds`). Stats are ATK / DEF / SPD.
 

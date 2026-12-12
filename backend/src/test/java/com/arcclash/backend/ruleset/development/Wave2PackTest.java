@@ -41,7 +41,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The E5 Wave 2 proposal as a cumulative development pack (expansion specification 5, 8, 9, 10, 19;
+ * E5 Wave 2 (approved development content, 2026-12-12) as a cumulative development pack (expansion specification 5, 8, 9, 10, 19;
  * roadmap E5 wave 2): the approved Wave 1 content unchanged, plus Samurai, Demon, Undead and Beast.
  * Its new content is PROVISIONAL until the owner approves the wave; these tests check the approved
  * rules it must follow, not its balance.

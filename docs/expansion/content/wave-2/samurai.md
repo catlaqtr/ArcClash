@@ -1,6 +1,6 @@
 # Samurai — Wave 2 design sheet
 
-> **Provisional proposal, not approved.** Wave 2 (Samurai, Demon, Undead, Beast) is a development proposal for the owner's review; every new value is PROVISIONAL, the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 2 (Samurai, Demon, Undead, Beast) as development content; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.
 
 **Identity.** Precision, counter bonuses, anti-counter effects and stance mastery. Samurai are even-statted (average total about 19, SPD about 6.3): their power comes from winning the stance game, by changing or locking their own stance, raising their counter bonus and denying the opponent's, and from reading the opponent's printed stats and the set score.
 

@@ -1,22 +1,32 @@
 # Wave 2 content review (2026-12-12)
 
-> Review of the provisional development pack `dev-e5-wave2` against the approved expansion
-> specification v1.0, the roadmap, the partnership map and the Wave 1 conventions, before the
-> owner's wave review (specification 19, step 7). **The wave is not approved.** Balance is not the
-> goal: comprehensive balancing is E10, and the current CPU strategies cannot judge it.
+> Review of the development pack `dev-e5-wave2` against the approved expansion specification v1.0,
+> the roadmap, the partnership map and the Wave 1 conventions (specification 19, step 7). Balance is
+> not the goal: comprehensive balancing is E10, and the current CPU strategies cannot judge it.
 
-## Owner's preliminary decisions (2026-12-12)
+## Approval (owner, 2026-12-12)
 
-- **W2-1, provisionally accepted:** abilities above +4 are acceptable when justified by meaningful
-  drawbacks, activation conditions, randomness and appropriate stat budgets. There is no universal
-  +4 cap. The owner asked for the evidence on the four cards, which is [below](#w2-1-the-four-cards-above-4).
-- **W2-4, approved:** *Four New Banners* (the four new factions) is the ready-made Wave 2
-  development deck.
-- W2-2, W2-3, W2-5, W2-6 and W2-7 are open; recommendations follow.
+The owner approved the **complete Wave 2 collection as development content**, subject to future
+comprehensive balancing, and all seven decisions below:
+
+- **W2-1:** Blood Pact, Dread Marquis, Alpha Wolf and Chaos Imp with their current values. Abilities
+  above +4 are acceptable when justified by meaningful drawbacks, activation conditions, randomness
+  and appropriate stat budgets; there is no universal +4 cap.
+- **W2-2:** the revised Perfect Parry.
+- **W2-3:** the Demon and Undead tier III progression.
+- **W2-4:** *Four New Banners* as the ready-made development deck.
+- **W2-5:** Crimson Ambush and Final Hunt.
+- **W2-6:** identical base stat distributions when the abilities provide meaningful strategic
+  differences.
+- **W2-7:** the Undead grammar correction ("an Undead").
+
+No balance change follows the approval. The content is unchanged from the reviewed pack (content
+hash `c47a7e5c4843…`); nothing is published, `expansion-1` is not created and `prototype-2` stays
+the default for new matches.
 
 ## Result
 
-The proposal meets every approved rule this review checks. The review found **no content defect**:
+The pack meets every approved rule this review checks. The review found **no content defect**:
 no stat, strength class, effect value, synergy or rules-text change is proposed. It found and fixed
 **four documentation defects** (no content values changed):
 
@@ -49,13 +59,13 @@ no stat, strength class, effect value, synergy or rules-text change is proposed.
 
 | # | Decision | Recommendation | Evidence |
 |---|---|---|---|
-| **W2-1** | Four cards above +4: Blood Pact, Dread Marquis, Alpha Wolf, Chaos Imp | **Keep all four unchanged for playtesting** (owner: provisionally accepted). Each has a drawback, a condition or randomness, and none stacks beyond the approved Wave 1 range | [W2-1](#w2-1-the-four-cards-above-4) |
-| **W2-2** | Perfect Parry: cancel the opponent's counter bonus and ATK +2, instead of the first proposal's own counter bonus +2 | **Accept.** It ended the counter stacking of the first proposal and brought the weakest new magic card into line | first proposal: 45.1% win when committed, decisive 9.8%; now 60.7% and 25.7% (random self-play; the other new faction magic 55–71%). The Samurai counter bonus can still reach +10 without it (below) |
-| **W2-3** | Demon and Undead tier III count an opponent reduction as a stat point (ATK +1 and opponent DEF −2; DEF +1 and opponent ATK −2) | **Accept.** It keeps the approved 1 / 2 / 3 progression; the first proposal's four points broke it | the first proposal's tier III gave 4 points; Wave 2 tier III wins 73.8% of side-duels under random play (Wave 1 80.7%) |
-| **W2-4** | *Four New Banners* as the ready-made deck | **Approved** by the owner | the CPU plays Wave 2 cards in every duel of a development match |
-| **W2-5** | Two three-faction chains that do not follow partnerships (Crimson Ambush Demon → Ninja → Samurai; Final Hunt Undead → Beast → Samurai, which replaces no pair) | **Accept.** Specification 10 Q-8 allows non-partner chains, and they give Samurai its third chain and non-partner mixes a reward | `Wave2SynergyAndMagicTest` selects and resolves both; bots activate three-faction chains in 0.1–0.7% of side-duels, so only human play can judge them |
-| **W2-6** | Shared stat lines inside a faction (Beast 8 / 5 / 6: Sabertooth, Hunting Panther, Howling Warg; Demon 6 / 6 / 7: Malice Seer, Pact Broker, Chaos Imp) | **Accept.** Different conditions and effects, so no card is strictly dominated; Wave 1 has the same pattern after iteration 1 | random self-play: Sabertooth 41.8% (acts 14.6%), Panther 39.4% (29.4%), Warg 37.1% (22.9%); Malice Seer 50.8% (94.0%), Pact Broker 48.1% (99.2%), Chaos Imp 54.4% (97.5%) |
-| **W2-7** | The rules-text article ("an Undead") | **Accept.** A one-line `RulesText` change; correct English for vowel-initial factions; no Wave 1 text changes | Wave 1 sheets regenerate identically; `./mvnw verify` passes |
+| **W2-1** | Four cards above +4: Blood Pact, Dread Marquis, Alpha Wolf, Chaos Imp | **Approved** with current values. Recommendation was: keep all four unchanged for playtesting. Each has a drawback, a condition or randomness, and none stacks beyond the approved Wave 1 range | [W2-1](#w2-1-the-four-cards-above-4) |
+| **W2-2** | Perfect Parry: cancel the opponent's counter bonus and ATK +2, instead of the first proposal's own counter bonus +2 | **Approved.** Recommendation was: accept. It removed **Perfect Parry's own contribution** to counter-bonus stacking (the first proposal's +2 on a Samurai counter, part of the +10 seen in Duel Lab S3); it does not prevent every +10 combination (see stacking, item 3). It also brought the weakest new magic card into line | first proposal: 45.1% win when committed, decisive 9.8%; now 60.7% and 25.7% (random self-play; the other new faction magic 55–71%). The Samurai counter bonus can still reach +10 without it (below) |
+| **W2-3** | Demon and Undead tier III count an opponent reduction as a stat point (ATK +1 and opponent DEF −2; DEF +1 and opponent ATK −2) | **Approved.** Recommendation was: accept. It keeps the approved 1 / 2 / 3 progression; the first proposal's four points broke it | the first proposal's tier III gave 4 points; Wave 2 tier III wins 73.8% of side-duels under random play (Wave 1 80.7%) |
+| **W2-4** | *Four New Banners* as the ready-made deck | **Approved** (preliminary approval 2026-12-12, confirmed) | the CPU plays Wave 2 cards in every duel of a development match |
+| **W2-5** | Two three-faction chains that do not follow partnerships (Crimson Ambush Demon → Ninja → Samurai; Final Hunt Undead → Beast → Samurai, which replaces no pair) | **Approved.** Recommendation was: accept. Specification 10 Q-8 allows non-partner chains, and they give Samurai its third chain and non-partner mixes a reward | `Wave2SynergyAndMagicTest` selects and resolves both; bots activate three-faction chains in 0.1–0.7% of side-duels, so only human play can judge them |
+| **W2-6** | Shared stat lines inside a faction (Beast 8 / 5 / 6: Sabertooth, Hunting Panther, Howling Warg; Demon 6 / 6 / 7: Malice Seer, Pact Broker, Chaos Imp) | **Approved.** Recommendation was: accept. Different conditions and effects, so no card is strictly dominated; Wave 1 has the same pattern after iteration 1 | random self-play: Sabertooth 41.8% (acts 14.6%), Panther 39.4% (29.4%), Warg 37.1% (22.9%); Malice Seer 50.8% (94.0%), Pact Broker 48.1% (99.2%), Chaos Imp 54.4% (97.5%) |
+| **W2-7** | The rules-text article ("an Undead") | **Approved.** Recommendation was: accept. A one-line `RulesText` change; correct English for vowel-initial factions; no Wave 1 text changes | Wave 1 sheets regenerate identically; `./mvnw verify` passes |
 
 ## W2-1: the four cards above +4
 
@@ -82,8 +92,8 @@ drawback.
 **Method.** Each card was searched in the real Duel Lab (`dev-e5-wave2`) over legal setups: the
 roster, up to four earlier duels (battle order, score, previous stances), the event, the stance,
 the magic card and the seed, with the opponent in the stance the card counters. 2,500 random setups
-per card, then hill-climbing from the best six. The figures are the highest **found**, a lower bound
-of the true maximum. Typical Duel Power is in the mid-30s (median of the random setups 33–41).
+per card, then hill-climbing from the best six. The figures are the highest values **found** by this search: observations, not proven maximums
+and not approved global limits (a wider search may find higher values). Typical Duel Power is in the mid-30s (median of the random setups 33–41).
 
 | Card | Highest Duel Power found | How |
 |---|---|---|
@@ -106,39 +116,45 @@ Interactions to watch (none exceeds the approved range, none is proposed for cha
    to +6 in a full formation; this is a five-of-one concern (below), not a separate card defect.
 3. **The Samurai counter bonus reaches +10** without any magic: Blossom Duelist (+2) with Samurai
    Dojo III (+2) and Thousand Cuts (+2) on the base +4, only when it counters. Its highest Duel Power
-   found is 60. Perfect Parry no longer adds to it (W2-2).
+   found is 60. The revised Perfect Parry no longer adds to this stack (W2-2); other combinations
+   still reach +10, which the owner keeps on the backlog.
 
 ## Rules text
 
 All rules text is generated by `RulesText` from the data and was read against the data for every
-new ability, magic card and synergy. It is accurate. Two readability notes, both from wording the
-generator already uses for Wave 1, so a change would also change Wave 1 text and needs approval:
+new ability, magic card and synergy. It is accurate. Two readability concerns remain; both come from
+wording the generator already uses for approved Wave 1 cards. **Recorded for a future
+collection-wide readability review (owner, 2026-12-12); approved Wave 1 rules text and historical
+content are not changed now.**
 
-- "If you played a curse magic card" (Shade Cultist) and "If you played a magic card" (Pact Broker;
-  Wave 1 uses the same wording) mean the card committed **in this duel**; a player could read
-  "played" as earlier in the set.
-- Either-or conditions repeat their subject: "If your previous fighter this set was a Samurai or your
-  previous fighter this set was a Knight" (Echo Blade; also Howling Warg, Night Terror, Bone Archer).
+| # | Concern | Cards |
+|---|---|---|
+| RT-1 | "If you played a curse magic card" / "If you played a magic card" mean the card committed **in this duel**; a player could read "played" as earlier in the set | Shade Cultist, Pact Broker; Wave 1 uses the same wording |
+| RT-2 | Either-or conditions repeat their subject: "If your previous fighter this set was a Samurai or your previous fighter this set was a Knight" | Echo Blade, Howling Warg, Night Terror, Bone Archer |
 
-## Systemic concerns carried to later milestones
+Principle for that review (owner): rules text should clearly distinguish effects and conditions that
+refer to the **current duel** from those that refer to **previous duels** of the set.
 
-These are recorded, not acted on (owner: comprehensive balancing is E10, after the remaining
-factions and the advanced CPU). The Wave 1 entries remain in force
+## E7 and E10 review backlog (owner, 2026-12-12)
+
+Recorded, not acted on: no further balance change at this stage; comprehensive balancing is E10,
+after the remaining factions and the advanced CPU (E7). The Wave 1 entries remain in force
 ([Wave 1 final review](../wave-1/final-review.md#remaining-balance-concerns-for-later-milestones)).
+Highest Duel Power values are search observations, not proven maximums or approved limits.
 
 | Concern | Measure (Wave 2 final run; Wave 1 for comparison) | Where it belongs |
 |---|---|---|
-| **Same-faction roster dominance** (the Wave 1 R3 question) | five-of-one rosters win 78.9% of sets in synergy self-play (Wave 1 75.2%); tier III wins 65.8% of side-duels; Pack Call 90.5% in the formation | human play and E10; the R3 experiments B and C stay available in `dev-e5-wave1-r3b`/`-r3c` |
-| **Defensive stance bias of the CPU** | greedy and synergy bots play the highest printed stat: Defense stance wins 61.4–61.8% (Wave 1 63.2–66.1%), Speed 39.0–41.7%; Knights 64.8% and Undead 53.4% in synergy self-play, Samurai 42.7% | E7 (stance choice and prediction), then E10 |
-| **Rare cross-faction chains** | two-faction chains active in 0.3–0.9% of side-duels and three-faction chains in 0.1–0.7% (Wave 1 0.7–2.4% and 0.1–1.0%): more factions make a given order rarer, and no bot plans orders | E7 (order planning), E10; Duel Lab S4, U4, B4 cover them by hand |
-| **Mixed rosters dilute** | 2+1+1+1 rosters win 14.7% of sets in synergy self-play (Wave 1 25.0%) | deck building; E10 |
-| **Samurai under the current CPUs** | 42.7–49.3%; its tools need stance prediction | E7, human playtesting |
-| **Exceptional cards under random stances** | 38.5% (Wave 1 42.5%); Lich 28.1%, Archfiend 29.2%, Shogun 38.0% | E10 |
-| **Attack-only multipliers** | Woolly Mammoth 94.8% in synergy self-play (n = 97), 26.3% random; Twin Sword Ronin 61.5% / 36.0% | human play: Defense answers them, which the bots never choose deliberately |
-| **Conditional moderate cards in bot play** | Venom Serpent 16.1%, Yumi Archer 27.6%, Pact Broker 31.6%, Necro Acolyte 32.5% in synergy self-play; near 50% under random play | human play |
-| **Low-activation cards by design** | Revenant 8.5%, Shade Cultist 11.6%, Sabertooth 14.6% | human play |
+| **Pack Call in the formation** | 90.5% side wins and decisive 45.2% when committed in synergy self-play (n = 84); 65.1% and 19.8% under random play; ATK up to +6 with five Beasts | E10, with same-faction dominance |
+| **Archfiend's ATK multiplication and Blood Pact stacking** | ATK doubles after every additive change, so Blood Pact, Blood Moon, tiers, pairs and chains count twice: 75 Duel Power found (Archfiend random self-play 29.2%, synergy 64.7%, n = 51) | E10; human playtesting |
+| **Woolly Mammoth reaching 78 Duel Power** | 78 found with five Beasts, Pack Call, Blood Moon and Stampede (equal to the approved Lionheart's 78); 94.8% in synergy self-play (n = 97), 26.3% random | E10; human play (Defense answers it) |
+| **Samurai counter bonus reaching +10 through other combinations** | Blossom Duelist +2, Samurai Dojo III +2 and Thousand Cuts +2 on the base +4, when it counters (60 Duel Power found); the revised Perfect Parry no longer contributes | E10 (with the counter-bonus study at +4 / +6 / +8) |
+| **Same-faction roster dominance** (the Wave 1 R3 question) | five-of-one rosters win 78.9% of sets in synergy self-play (Wave 1 75.2%); tier III wins 65.8% of side-duels | human play and E10; the R3 experiments B and C stay available in `dev-e5-wave1-r3b`/`-r3c` |
+| **Defensive stance bias** | greedy and synergy bots play the highest printed stat: Defense stance wins 61.4–61.8% (Wave 1 63.2–66.1%), Speed 39.0–41.7%; Knights 64.8% and Undead 53.4% in synergy self-play, Samurai 42.7% | E7 (stance choice and prediction), then E10 |
+| **Weak mixed-faction rosters** | 2+1+1+1 rosters win 14.7% of sets in synergy self-play (Wave 1 25.0%) | E7 deck archetypes, E10 |
+| **Rare cross-faction chains** | two-faction chains active in 0.3–0.9% of side-duels and three-faction chains in 0.1–0.7% (Wave 1 0.7–2.4% and 0.1–1.0%); no bot plans battle order | E7 (order planning), E10; Duel Lab S4, U4, B4 cover them by hand |
+| **Underperforming specialised characters** | Samurai under the current CPUs 42.7–49.3%; exceptional cards under random stances 38.5% (Lich 28.1%, Archfiend 29.2%, Shogun 38.0%); conditional moderate cards in synergy self-play (Venom Serpent 16.1%, Yumi Archer 27.6%, Pact Broker 31.6%, Necro Acolyte 32.5%); low activation by design (Revenant 8.5%, Shade Cultist 11.6%, Sabertooth 14.6%); Twin Sword Ronin 36.0% random | E7, E10, human playtesting |
 
-The roadmap's E7 and E10 entries point to these tables.
+The roadmap's E7 and E10 entries point to this backlog.
 
 ## Not in this wave (by instruction)
 

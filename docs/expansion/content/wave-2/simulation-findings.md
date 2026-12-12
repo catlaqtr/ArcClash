@@ -1,10 +1,12 @@
 # Wave 2 simulation findings
 
-> **Provisional proposal, not approved.** Bots played these sets. Their numbers point at cards and
-> combinations for **human playtesting**; they are not balance decisions. Within the wave's own
-> proposal the provisional new content was refined once by the content-wave process (specification
-> 0.2 and 19); the approved Wave 1 content was **not** changed, and nothing here is final until the
-> owner reviews the wave. Comprehensive balancing remains E10 work.
+> **Approved development content (owner, 2026-12-12).** These findings were measured on the content
+> the owner then approved unchanged (content hash `c47a7e5c4843…`); the committed reports carry the
+> proposal title they were run under. Bots played these sets: their numbers point at cards and
+> combinations for **human playtesting** and are not balance decisions. Before approval the new
+> content was refined within the wave by the content-wave process (specification 0.2 and 19); the
+> approved Wave 1 content was **not** changed. Comprehensive balancing remains E10 work; the open
+> items are on the [E7 and E10 review backlog](final-review.md#e7-and-e10-review-backlog-owner-2026-12-12).
 
 ## Run
 
@@ -91,7 +93,7 @@ play: Wave 1 alone 5.4 points, eight factions 10.1 (the low end is Wave 1's Mage
 | pair cross-faction | 16.1% | 55.7% | 16.8% | 56.3% |
 | chain 1-faction | 5.5% | 70.6% | 5.3% | 71.3% |
 
-## Refinements made within the proposal
+## Refinements made before approval
 
 The first proposal (content hash `90bf6b3f2925…`, [report](simulation/first-proposal-report-2000-seeds.md))
 was measured with the same seeds, decks and strategies. Two iterations changed only new Wave 2
@@ -114,7 +116,7 @@ balance):
 | Crypt Guard | 6 / 9 / 7 (22) | 7 / 8 / 7 (22) | same stance effect; 60.7% → 60.1% random, 60.7% → 54.1% synergy |
 | Grey Wolf | 8 / 6 / 8 | 9 / 6 / 7 | Beast identity (raw strength); greedy 31.9% → 43.8% |
 | Hunting Panther | 7 / 5 / 7 | 8 / 5 / 6 | its Attack stance is the one that counters the Speed opponents it hunts |
-| Perfect Parry (magic) | cancel opposing counter bonus; own counter bonus +2 | cancel opposing counter bonus; ATK +2 | 45.1% win when committed, decisive 9.8% → 60.7% and 25.7%; also removes the +10 counter stack seen in the Duel Lab (S3) |
+| Perfect Parry (magic) | cancel opposing counter bonus; own counter bonus +2 | cancel opposing counter bonus; ATK +2 | 45.1% win when committed, decisive 9.8% → 60.7% and 25.7%; also removes Perfect Parry's own +2 from the counter-bonus stack seen in the Duel Lab (S3); other combinations can still reach +10 (final review, stacking item 3) |
 | Demon Legion III | ATK +2, opposing DEF −2 | ATK +1, opposing DEF −2 | four stat points broke the approved 1 / 2 / 3 tier progression |
 | Undead Horde III | DEF +2, opposing ATK −2 | DEF +1, opposing ATK −2 | same |
 

@@ -42,8 +42,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class Wave2Simulation {
 
     static final long DEFAULT_MASTER_SEED = 20_261_211L;
-    static final String DISCLAIMER = "Proposed Wave 2 content (provisional, not approved) beside the approved Wave 1"
-            + " content. Bot strategies play complete Quick Duels; the numbers point at candidates for human playtesting"
+    static final String DISCLAIMER = "Approved Wave 2 development content (2026-12-12) beside the approved Wave 1"
+            + " content, both subject to comprehensive balancing. Bot strategies play complete Quick Duels; the numbers point at candidates for human playtesting"
             + " and are not balance decisions.";
     static final List<String> FACTIONS = List.of("Ninja", "Pirate", "Knight", "Mage", "Samurai", "Demon", "Undead",
             "Beast");
@@ -127,7 +127,7 @@ class Wave2Simulation {
         long masterSeed = Long.parseLong(System.getProperty("simulation.masterSeed", String.valueOf(DEFAULT_MASTER_SEED)));
         DevelopmentPack pack = pack();
         assertThat(pack.report().errors()).isEmpty();
-        String label = "E5 Wave 2 proposal (" + pack.id() + ", " + pack.contentHash().substring(0, 12) + ")";
+        String label = "E5 Wave 2 (" + pack.id() + ", " + pack.contentHash().substring(0, 12) + ")";
         Config config = new Config(label, pack.ruleset(), masterSeed, seeds,
                 V3SimulationRunner.allPairings(V3Strategies.ALL), decks(pack), DISCLAIMER);
         Map<Pairing, Metrics> results = V3SimulationRunner.run(config, true, System.out::println);

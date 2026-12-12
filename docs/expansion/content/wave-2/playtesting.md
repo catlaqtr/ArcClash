@@ -1,6 +1,7 @@
 # Wave 2 local playtesting guide
 
-> Wave 2 is a **provisional proposal** (2026-12-11), not approved and not published. Development
+> Wave 2 is **approved development content** (owner, 2026-12-12), subject to comprehensive balancing,
+> and not published. Development
 > matches never count in statistics, and the simulation is no substitute for human play: these
 > sessions are where the wave is judged.
 
@@ -8,7 +9,7 @@
 
 | Pack (menu label) | Id | Use |
 |---|---|---|
-| E5 Wave 2 (provisional proposal) | `dev-e5-wave2` | **the Wave 2 proposal**: all eight factions, the approved Wave 1 content unchanged plus Samurai, Demon, Undead and Beast |
+| E5 Wave 2 (approved development content) | `dev-e5-wave2` | **the approved Wave 2 content**: all eight factions, the approved Wave 1 content unchanged plus Samurai, Demon, Undead and Beast |
 | E5 Wave 1 (approved development content) | `dev-e5-wave1` | the approved Wave 1 content alone, for comparison |
 | Wave 1 comparison packs | `dev-e5-wave1-baseline-1`, `-r3b`, `-r3c`, `-held` | unchanged; see the [Wave 1 guide](../wave-1/playtesting.md) |
 
@@ -28,7 +29,7 @@ decks saved in the browser.
 ## Full matches against the CPU
 
 1. In the main menu, under **Development content**, choose **Development pack → E5 Wave 2
-   (provisional proposal)**.
+   (approved development content)**.
 2. Keep **Your deck** on the ready-made deck, or choose one of your Wave 2 decks.
 3. Press **New development match**. The CPU always plays the ready deck *Four New Banners*
    (6 Samurai, 5 Demon, 5 Undead, 5 Beast; Perfect Parry, Hex of Ruin, Raise the Fallen, Feral Rage,
@@ -87,7 +88,8 @@ The simulation points at these; each is a question only human play can answer.
 
 For each session: the deck(s), the result, the cards or synergies that felt too strong, too weak or
 unclear, and the moment it happened (the replay shows each step). A short list per faction is
-enough. The [final review](final-review.md) lists the design choices that need your decision.
+enough. Open balance questions are on the
+[E7 and E10 review backlog](final-review.md#e7-and-e10-review-backlog-owner-2026-12-12).
 
 ## Re-running the checks after changes
 

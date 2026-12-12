@@ -38,9 +38,10 @@ class Wave2CatalogExportTest {
     static final List<String> FACTIONS = Wave2PackTest.FACTIONS;
     static final List<String> NEW_FACTIONS = Wave2PackTest.NEW_FACTIONS;
     static final List<String> STRENGTHS = List.of("WEAK", "MODERATE", "STRONG", "EXCEPTIONAL");
-    static final String BANNER = "> **Provisional proposal, not approved.** Wave 2 (Samurai, Demon, Undead, Beast) is a"
-            + " development proposal for the owner's review; every new value is PROVISIONAL, the approved Wave 1"
-            + " content is copied unchanged, and `expansion-1` is not published. Generated from the development pack"
+    static final String BANNER = "> **Approved development content (2026-12-12), not published.** The owner approved"
+            + " Wave 2 (Samurai, Demon, Undead, Beast) as development content; every value remains subject to"
+            + " comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 content is copied unchanged,"
+            + " and `expansion-1` is not published. Generated from the development pack"
             + " `dev-e5-wave2` by `Wave2CatalogExportTest`; do not edit by hand.\n\n";
     /** The four factions waves 3 and 4 add (specification 5.1), for the twelve-faction coverage targets. */
     static final List<String> LATER_FACTIONS = List.of("Dragon", "Spirit", "Mech", "Celestial");

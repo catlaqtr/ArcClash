@@ -78,8 +78,8 @@ cd backend
 
 ### Content wave 2: `Wave2Simulation`
 
-The same harness and measures on the cumulative Wave 2 proposal `dev-e5-wave2` (eight factions,
-opt-in, measurement only):
+The same harness and measures on the cumulative Wave 2 pack `dev-e5-wave2` (eight factions,
+approved development content since 2026-12-12; opt-in, measurement only):
 
 ```bash
 cd backend

@@ -1,6 +1,6 @@
 {
-  "label": "E5 Wave 2 (provisional proposal)",
-  "description": "Provisional E5 Wave 2 proposal: the approved Wave 1 content unchanged, plus Samurai, Demon, Undead and Beast: 60 new characters with abilities, 12 new faction magic, their tiers, the 7 newly available partnerships with their directed pairs, 4 same-faction pairs and 8 new chains. Local development content only, not published; every Wave 2 value is provisional until the owner approves the wave.",
+  "label": "E5 Wave 2 (approved development content)",
+  "description": "E5 Wave 2, approved development content (owner, 2026-12-12): the approved Wave 1 content unchanged, plus Samurai, Demon, Undead and Beast: 60 new characters with abilities, 12 new faction magic, their tiers, the 7 newly available partnerships with their directed pairs, 4 same-faction pairs and 8 new chains. Local development content only, not published; every value remains subject to comprehensive balancing.",
   "deck": {
     "characterIds": [
       "samurai_ronin_drifter",
