@@ -5,7 +5,8 @@ owner decisions and the partnership map incorporated (specification v1.0, sectio
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
 **Status:** E0–E4 done and merged; E5 wave 1 approved as development content and merged into
 `main` on 2026-12-10 (PR #14); E6 done and merged into `main` on 2026-12-11 (PR #15); E5 wave 2
-approved as development content and merged into `main` on 2026-12-12 (PR #16). Every later milestone is
+approved as development content and merged into `main` on 2026-12-12 (PR #16); E5 wave 3 approved as
+development content and merged into `main` on 2026-12-12 (PR #17). Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -122,11 +123,12 @@ with all eight factions, documents in `docs/expansion/content/wave-2/`, the seve
 W2-1 to W2-7 approved, subject to comprehensive balancing (E7/E10 review backlog in its
 `final-review.md`); nothing is published. Merged into `main` on 2026-12-12 (PR #16). Wave 3
 (Celestial, Mech, Dragon, Spirit) **approved as development content** on 2026-12-12 (branch
-`feature/e5-content-wave-3`, not merged): cumulative development pack `dev-e5-wave3` with all twelve
+`feature/e5-content-wave-3`): cumulative development pack `dev-e5-wave3` with all twelve
 factions, documents in `docs/expansion/content/wave-3/`, the seven review decisions W3-1 to W3-7
 approved, 22 of the 24 chains (wave 4 adds the final two, chosen for faction coverage and strategic
 diversity), subject to comprehensive balancing (Wave 3 additions to the E7/E10 backlog in its
-`final-review.md`); nothing is published. Wave 4 not started.
+`final-review.md`); nothing is published. Merged into `main` on 2026-12-12 (PR #17). Wave 4 not
+started.
 
 | Wave | Content |
 |---|---|
