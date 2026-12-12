@@ -252,6 +252,7 @@ class Wave4InteractionTest {
                 plain("pirate_storm_captain", Stance.ATTACK, null));
         assertThat(siphon.playerOne().finalStats().getAttack()).isEqualTo(5 + 2);
         assertThat(siphon.playerTwo().finalStats().getAttack()).isEqualTo(8 - 2);
+        assertThat(siphon.playerOne().finalStats().getDefense()).as("Siphon's cost (I1)").isEqualTo(10 - 1);
         ResolutionV3 equal = duel("heavy-fog", plain("pirate_storm_captain", Stance.ATTACK, "equal-footing"),
                 plain("knight_iron_guard", Stance.DEFENSE, null));
         assertThat(equal.playerTwo().finalStats().getDefense()).isEqualTo(6);
