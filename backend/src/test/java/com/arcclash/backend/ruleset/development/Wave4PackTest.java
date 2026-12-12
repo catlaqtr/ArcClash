@@ -48,9 +48,9 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * E5 Wave 4 (provisional proposal) as the complete development pack (expansion specification 8, 10, 11,
+ * E5 Wave 4 (approved development content, 2026-12-12) as the complete development pack (expansion specification 8, 10, 11,
  * 19; roadmap E5 wave 4): the approved Waves 1 to 3 unchanged, plus 16 universal magic cards, 31
- * battlefield events and the last two chains. Every Wave 4 value is provisional; these tests check
+ * battlefield events and the last two chains. Every value remains subject to balancing; these tests check
  * the approved rules and the exact structure of the complete collection, not its balance.
  */
 class Wave4PackTest {
@@ -207,6 +207,22 @@ class Wave4PackTest {
     }
 
     @Test
+    void oneHundredEightyCharactersWithOneAutomaticAbilityEachCoveringTheSixteenCategories() {
+        assertThat(WAVE.characters()).hasSize(180);
+        assertThat(WAVE.characters()).allSatisfy(c -> assertThat(c.ability()).as(c.id()).isNotNull()
+                .satisfies(a -> assertThat(a.clauses()).isNotEmpty()));
+        for (String faction : FACTIONS) {
+            assertThat(WAVE.characters().stream().filter(c -> c.faction().equals(faction))).as(faction).hasSize(15);
+        }
+        Set<String> categories = WAVE.characters().stream().flatMap(c -> c.ability().tags().stream())
+                .collect(Collectors.toCollection(java.util.TreeSet::new));
+        assertThat(categories).containsExactlyInAnyOrder("anti-counter", "battle-order", "battlefield-event-based",
+                "counter-based", "magic-amplification", "magic-negation", "opponent-based", "passive",
+                "previous-defeat", "previous-victory", "roster-based", "score-based", "stance-based",
+                "stance-manipulation", "stat-based", "stat-manipulation");
+    }
+
+    @Test
     void theApprovedSynergyStructureIsComplete() {
         List<SynergyShape> shapes = WAVE.synergies().stream().map(s -> WAVE.synergyShapes().get(s.id())).toList();
         assertThat(shapes).doesNotContainNull().hasSize(168);
@@ -223,7 +239,7 @@ class Wave4PackTest {
         assertThat(chains.stream().map(c -> c.first() + ">" + c.second() + ">" + c.third())).doesNotHaveDuplicates();
         for (String faction : FACTIONS) {
             assertThat(chains.stream().filter(c -> c.factions().contains(faction))).as(faction)
-                    .hasSizeGreaterThanOrEqualTo(2);
+                    .hasSizeGreaterThanOrEqualTo(3);
         }
         // 180 characters + 60 magic + 36 events + 144 logical synergies = 420 logical definitions.
         long logicalSynergies = 36 + 24 + 12 + 48 + 24;

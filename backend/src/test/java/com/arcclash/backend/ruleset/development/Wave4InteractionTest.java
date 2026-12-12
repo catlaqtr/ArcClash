@@ -223,6 +223,77 @@ class Wave4InteractionTest {
     // ------------------------------------------------------------ multiplication, conversion, theft
 
     @Test
+    void titansForgeDoublesAfterTheAdditionsAndBeforeStealingInTheFixedPhaseOrder() {
+        // Specification 7.2: additions (R5), then single-fighter transformations in source order (the
+        // event before magic), then cross-fighter ones (steal, equalize).
+        ResolutionV3 conversion = duel("titans-forge", plain("knight_iron_guard", Stance.ATTACK, "reckless-charge"),
+                plain("pirate_storm_captain", Stance.DEFENSE, null));
+        assertThat(conversion.playerOne().finalStats().getAttack()).as("5 x 2, then DEF 10 moved to ATK").isEqualTo(20);
+        assertThat(conversion.playerOne().finalStats().getDefense()).isZero();
+        assertThat(conversion.playerTwo().finalStats().getAttack()).isEqualTo(16);
+
+        ResolutionV3 stealing = duel("titans-forge", plain("knight_iron_guard", Stance.ATTACK, "siphon"),
+                plain("pirate_storm_captain", Stance.DEFENSE, null));
+        assertThat(stealing.playerOne().finalStats().getAttack()).as("5 x 2 + 2").isEqualTo(12);
+        assertThat(stealing.playerTwo().finalStats().getAttack()).as("8 x 2 - 2").isEqualTo(14);
+        assertThat(stealing.playerOne().finalStats().getDefense()).as("Siphon's cost is not doubled").isEqualTo(9);
+
+        // Amplification raises an addition, which is then doubled: Storm Captain with three Pirates
+        // has ATK +2 (amplified to +5 by Awakening); the Pirate tier adds its own amount.
+        SideSetup captain = side("pirate_storm_captain", Stance.ATTACK, "awakening",
+                List.of("Pirate", "Pirate", "Pirate", "Knight", "Mage"), List.of());
+        ResolutionV3 amplified = duel("titans-forge", captain, plain("knight_iron_guard", Stance.DEFENSE, null));
+        assertThat(amplified.steps()).anyMatch(st -> st instanceof StepV3.SourceAmplified a
+                && a.target().id().equals("pirate_storm_captain") && a.amount() == 3);
+        StepV3.StatMultiplied doubled = amplified.steps().stream()
+                .filter(st -> st instanceof StepV3.StatMultiplied m && m.side() == PlayerSide.PLAYER_ONE)
+                .map(StepV3.StatMultiplied.class::cast).findFirst().orElseThrow();
+        assertThat(doubled.source().id()).isEqualTo("titans-forge");
+        assertThat(doubled.before()).as("every addition, the amplified +5 included, comes first")
+                .isEqualTo(amplified.playerOne().finalStats().getAttack() / 2);
+        assertThat(doubled.before()).isGreaterThanOrEqualTo(8 + 5);
+        assertThat(amplified.playerOne().finalStats().getAttack()).isEqualTo(doubled.after())
+                .isEqualTo(doubled.before() * 2);
+    }
+
+    @Test
+    void aConstructedSamuraiCounterStackUnderFatefulClashReachesSixteen() {
+        // A constructed case, not a proven maximum: every positive counter-bonus source a Samurai can
+        // combine. Base 4, Fateful Clash +4, Blossom Duelist +2, War Horn +2, Samurai tier III +2 (five
+        // Samurai) and the Thousand Cuts chain +2 (after two Samurai; it replaces the Samurai pair).
+        List<HistoryEntry> twoSamurai = List.of(new HistoryEntry("Samurai", Stance.ATTACK, DuelResult.WON),
+                new HistoryEntry("Samurai", Stance.ATTACK, DuelResult.LOST));
+        SideSetup duelist = side("samurai_blossom_duelist", Stance.SPEED, "war-horn",
+                List.of("Samurai", "Samurai", "Samurai", "Samurai", "Samurai"), twoSamurai);
+        ResolutionV3 r = duel("fateful-clash", duelist, plain("knight_iron_guard", Stance.DEFENSE, null, twoSamurai));
+        assertThat(r.playerOne().countered()).isTrue();
+        assertThat(r.playerOne().counterBonus()).isEqualTo(4 + 4 + 2 + 2 + 2 + 2);
+        assertThat(r.steps()).filteredOn(st -> st instanceof StepV3.CounterBonusChanged c && c.side() == PlayerSide.PLAYER_ONE)
+                .extracting(st -> ((StepV3.CounterBonusChanged) st).source().id())
+                .containsExactlyInAnyOrder("fateful-clash", "samurai_blossom_duelist", "war-horn", "samurai-dojo-iii",
+                        "thousand-cuts");
+    }
+
+    @Test
+    void aConstructedTitansForgeStackReachesDuelPower105() {
+        // The highest Duel Power a constructed search found (every character with a five-of-its-faction
+        // roster, two earlier own-faction duels and every legal magic card, against a countered Iron
+        // Guard): an observation, not a proven maximum. Sabertooth with Pack Call reaches ATK 22, which
+        // Titan's Forge doubles to 44 and Attack stance counts twice. Without Titan's Forge the same
+        // search found 78 (Woolly Mammoth under Blood Moon).
+        List<HistoryEntry> twoBeasts = List.of(new HistoryEntry("Beast", Stance.ATTACK, DuelResult.WON),
+                new HistoryEntry("Beast", Stance.ATTACK, DuelResult.WON));
+        SideSetup sabertooth = side("beast_sabertooth", Stance.ATTACK, "beast-pack-call",
+                List.of("Beast", "Beast", "Beast", "Beast", "Beast"), twoBeasts);
+        List<HistoryEntry> lost = List.of(new HistoryEntry("Knight", Stance.ATTACK, DuelResult.LOST),
+                new HistoryEntry("Samurai", Stance.ATTACK, DuelResult.LOST));
+        ResolutionV3 r = duel("titans-forge", sabertooth, side("knight_iron_guard", Stance.SPEED, null,
+                List.of("Knight", "Samurai", "Demon", "Undead", "Beast"), lost), 1);
+        assertThat(r.playerOne().finalStats().getAttack()).isEqualTo(44);
+        assertThat(r.playerOne().power()).isEqualTo(105);
+    }
+
+    @Test
     void aStatIsMultipliedOnceEvenWithBerserkerDraughtUnderTitansForge() {
         ResolutionV3 r = duel("titans-forge", plain("pirate_storm_captain", Stance.ATTACK, "berserker-draught"),
                 plain("knight_iron_guard", Stance.DEFENSE, null));
