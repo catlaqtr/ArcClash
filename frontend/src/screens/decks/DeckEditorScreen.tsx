@@ -7,7 +7,7 @@ import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
 import { Segmented } from '../../components/Segmented';
 import { StatusPanel } from '../../components/StatusPanel';
 import { addCard, removeCard } from '../../decks/deckModel';
-import { DECK_NAME_MAX, type SavedDeck } from '../../decks/deckStore';
+import { DECK_NAME_MAX, storeFailureText, type SavedDeck } from '../../decks/deckStore';
 import { useCollection, useDeck, useDeckAnalysis } from '../../decks/hooks';
 import type { Collection } from '../../api/deckSchemas';
 import page from '../page.module.css';
@@ -87,15 +87,23 @@ function Editor({ deck, collection }: { deck: SavedDeck; collection: Collection 
   const [name, setName] = useState(deck.name);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const analysis = useDeckAnalysis(deck.rulesetVersion, deck);
   const changedContent = deck.contentHash !== null && deck.contentHash !== collection.contentHash;
 
+  /** Shows why a change was not kept; a change never looks saved when it is not. */
+  const kept = (saved: boolean) => {
+    setProblem(saved ? null : storeFailureText(services.decks.lastFailure));
+    return saved;
+  };
   const save = (ids: { characterIds: readonly string[]; magicIds: readonly string[] }) => {
-    services.decks.update(deck.id, {
-      characterIds: [...ids.characterIds],
-      magicIds: [...ids.magicIds],
-      contentHash: collection.contentHash,
-    });
+    kept(
+      services.decks.update(deck.id, {
+        characterIds: [...ids.characterIds],
+        magicIds: [...ids.magicIds],
+        contentHash: collection.contentHash,
+      }) !== null,
+    );
   };
   const add = (card: CardRef) => {
     save(addCard(deck, card.kind, card.id, collection.deckRules));
@@ -122,7 +130,7 @@ function Editor({ deck, collection }: { deck: SavedDeck; collection: Collection 
               aria-label="Deck name"
               onChange={(e) => {
                 setName(e.target.value);
-                services.decks.update(deck.id, { name: e.target.value });
+                kept(services.decks.update(deck.id, { name: e.target.value }) !== null);
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -139,10 +147,8 @@ function Editor({ deck, collection }: { deck: SavedDeck; collection: Collection 
             className={styles.smallButton}
             onClick={() => {
               const copy = services.decks.duplicate(deck.id);
-              if (copy !== null) {
+              if (kept(copy !== null) && copy !== null) {
                 void navigate(`/decks/${copy.id}`);
-              } else {
-                setMessage('This browser already holds the most decks it can keep.');
               }
             }}
           >
@@ -195,8 +201,11 @@ function Editor({ deck, collection }: { deck: SavedDeck; collection: Collection 
           </p>
           <PlaqueButton
             onClick={() => {
-              services.decks.remove(deck.id);
-              void navigate('/decks');
+              if (kept(services.decks.remove(deck.id))) {
+                void navigate('/decks');
+              } else {
+                setConfirmDelete(false);
+              }
             }}
           >
             Delete deck
@@ -210,6 +219,16 @@ function Editor({ deck, collection }: { deck: SavedDeck; collection: Collection 
             Keep it
           </PlaqueButton>
         </div>
+      )}
+      {problem !== null && (
+        <Notice
+          tone="error"
+          onDismiss={() => {
+            setProblem(null);
+          }}
+        >
+          {problem}
+        </Notice>
       )}
       {message !== null && (
         <Notice
@@ -262,6 +281,7 @@ function Editor({ deck, collection }: { deck: SavedDeck; collection: Collection 
               deck={deck}
               validation={analysis.data?.validation}
               checking={!analysis.current}
+              failed={analysis.isError}
               onRemove={remove}
               onDetails={setDetails}
               onStartFromReadyMade={() => {

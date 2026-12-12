@@ -10,7 +10,7 @@ import { Notice } from '../../components/Notice';
 import { PlaqueButton } from '../../components/Plaque';
 import { StatusPanel } from '../../components/StatusPanel';
 import { checkImport, MAX_IMPORT_BYTES, parseDeckFile } from '../../decks/deckFile';
-import type { SavedDeck } from '../../decks/deckStore';
+import { storeFailureText, type SavedDeck } from '../../decks/deckStore';
 import { isComplete } from '../../decks/deckModel';
 import { useCollection, useDecks } from '../../decks/hooks';
 import page from '../page.module.css';
@@ -48,7 +48,7 @@ export function DecksScreen() {
       magicIds: fromReadyMade ? pack.deck.magicIds : [],
     });
     if (deck === null) {
-      setMessage('This browser already holds the most decks it can keep. Delete one first.');
+      setMessage(storeFailureText(services.decks.lastFailure));
       return;
     }
     void navigate(`/decks/${deck.id}`);
@@ -250,7 +250,7 @@ function DeckItem({
             const copy = services.decks.duplicate(deck.id);
             onMessage(
               copy === null
-                ? 'This browser already holds the most decks it can keep.'
+                ? storeFailureText(services.decks.lastFailure)
                 : `“${copy.name}” was created.`,
             );
           }}
@@ -294,8 +294,11 @@ function DeckItem({
               className={styles.smallButton}
               data-variant="remove"
               onClick={() => {
-                services.decks.remove(deck.id);
-                onMessage(`“${deck.name}” was deleted.`);
+                onMessage(
+                  services.decks.remove(deck.id)
+                    ? `“${deck.name}” was deleted.`
+                    : storeFailureText(services.decks.lastFailure),
+                );
               }}
             >
               Delete
@@ -363,7 +366,7 @@ function ImportPanel({
       }
       const saved = services.decks.create(checked.deck);
       if (saved === null) {
-        setErrors(['This browser already holds the most decks it can keep. Delete one first.']);
+        setErrors([storeFailureText(services.decks.lastFailure)]);
         return;
       }
       onImported(saved, checked.notices);

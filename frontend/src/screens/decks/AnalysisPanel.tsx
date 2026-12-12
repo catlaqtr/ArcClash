@@ -59,6 +59,13 @@ export function AnalysisPanel({
       <h2 id="analysis-title" className={styles.panelTitle}>
         Analysis
       </h2>
+      {(loading || failed) && (
+        <p className={styles.caption} role={failed ? 'alert' : 'status'}>
+          {failed
+            ? 'The analysis could not be updated: it shows the deck as it was before your last change.'
+            : 'Updating for your latest change…'}
+        </p>
+      )}
 
       <h3 className={styles.listTitle}>Factions</h3>
       {a.factions.length === 0 ? (

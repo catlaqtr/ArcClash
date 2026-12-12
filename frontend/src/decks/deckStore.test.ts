@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { memoryStore } from '../session/storage';
-import { DECKS_KEY, DeckStore, UNREADABLE_DECKS_KEY } from './deckStore';
+import { memoryStore, type KeyValueStore } from '../session/storage';
+import { DECKS_KEY, DeckStore, UNREADABLE_DECKS_KEY, storeFailureText } from './deckStore';
 
 const deck = {
   name: 'Four Banners',
@@ -103,5 +103,66 @@ describe('deck store', () => {
       'rulesetVersion',
       'updatedAt',
     ]);
+  });
+
+  it('never reports a change as saved when storage drops it (full or switched off)', () => {
+    const inner = memoryStore();
+    let full = false;
+    // Web storage that is full or disabled drops writes without an error (webStore swallows it).
+    const storage: KeyValueStore = {
+      ...inner,
+      setItem(key, value) {
+        if (!full) {
+          inner.setItem(key, value);
+        }
+      },
+    };
+    const store = new DeckStore(storage);
+    const saved = store.create(deck);
+    expect(saved).not.toBeNull();
+    expect(store.lastFailure).toBeNull();
+
+    full = true;
+    expect(store.create(deck)).toBeNull();
+    expect(store.lastFailure).toBe('storage');
+    expect(store.update(saved?.id ?? '', { name: 'Renamed' })).toBeNull();
+    expect(store.remove(saved?.id ?? '')).toBe(false);
+    expect(store.list().map((d) => d.name)).toEqual(['Four Banners']);
+    expect(storeFailureText(store.lastFailure)).toMatch(/storage is full or switched off/);
+
+    full = false;
+    expect(store.update(saved?.id ?? '', { name: 'Renamed' })?.name).toBe('Renamed');
+    expect(store.lastFailure).toBeNull();
+  });
+
+  it('reports a deck deleted in another tab instead of recreating it', () => {
+    const storage = memoryStore();
+    const here = new DeckStore(storage);
+    const other = new DeckStore(storage);
+    const saved = here.create(deck);
+    other.remove(saved?.id ?? '');
+
+    expect(here.update(saved?.id ?? '', { characterIds: ['a'] })).toBeNull();
+    expect(here.lastFailure).toBe('missing');
+    expect(here.duplicate(saved?.id ?? '')).toBeNull();
+    expect(here.list()).toEqual([]);
+    expect(storeFailureText(here.lastFailure)).toMatch(/another tab/);
+  });
+
+  it('keeps edits made in two tabs to different decks (each write rereads the list)', () => {
+    const storage = memoryStore();
+    const first = new DeckStore(storage);
+    const second = new DeckStore(storage);
+    const a = first.create({ ...deck, name: 'A' });
+    const b = second.create({ ...deck, name: 'B' });
+    first.update(a?.id ?? '', { name: 'A2' });
+    second.update(b?.id ?? '', { name: 'B2' });
+
+    expect(
+      new DeckStore(storage)
+        .list()
+        .map((d) => d.name)
+        .sort(),
+    ).toEqual(['A2', 'B2']);
   });
 });

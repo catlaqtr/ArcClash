@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Services } from '../../app/services';
 import { exportDeck } from '../../decks/deckFile';
@@ -146,6 +147,47 @@ describe('deck builder', () => {
     renderApp(`/decks/${deck.id}`, services);
     expect(await screen.findByRole('textbox', { name: 'Deck name' })).toHaveValue('Shadow Fleet');
     expect(screen.getByLabelText('Characters: 1 of 21')).toBeInTheDocument();
+  });
+
+  it('says so when this browser cannot keep a change, and keeps the deck as it was', async () => {
+    const deck = saveDeck();
+    renderApp(`/decks/${deck.id}`, services);
+    const update = vi.spyOn(services.decks, 'update').mockImplementation(() => {
+      services.decks.lastFailure = 'storage';
+      return null;
+    });
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Add Ninja Tester 1 to the deck' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not save the change');
+    expect(services.decks.get(deck.id)?.characterIds).toEqual([]);
+
+    update.mockRestore();
+    await userEvent.click(screen.getByRole('button', { name: 'Add Ninja Tester 1 to the deck' }));
+    await waitFor(() => {
+      expect(screen.queryByText(/could not save the change/)).toBeNull();
+    });
+    expect(services.decks.get(deck.id)?.characterIds).toEqual(['ninja_test_1']);
+  });
+
+  it('says when the server cannot check the deck instead of checking forever', async () => {
+    const deck = saveDeck({ ...readyMade });
+    renderApp(`/decks/${deck.id}`, services);
+    expect(await screen.findByText('Ready to play', {}, { timeout: 3000 })).toBeInTheDocument();
+
+    server.use(http.post('*/api/decks/analysis', () => HttpResponse.error()));
+    const first = testCollection.characters.find((c) => c.id === readyMade.characterIds[0]);
+    await userEvent.click(
+      screen.getAllByRole('button', { name: `Remove ${first?.name ?? ''} from the deck` })[0]!,
+    );
+
+    expect(await screen.findByText('Not checked', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByText('Ready to play')).toBeNull();
+    expect(screen.getByText(/could not check this deck/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Warnings (they never block a match)')).toBeNull();
+    // The change itself is saved.
+    expect(services.decks.get(deck.id)?.characterIds).toHaveLength(20);
   });
 
   it('starts from the ready-made deck and shows potential, not active, synergies', async () => {

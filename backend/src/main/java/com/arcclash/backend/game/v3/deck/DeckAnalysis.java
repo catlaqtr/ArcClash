@@ -34,8 +34,10 @@ import java.util.TreeMap;
  * roster the deck can supply and some order of play: the analysis enumerates the roster's faction
  * compositions and asks the engine, so no selection rule (tier thresholds, the two-faction
  * partnership condition, pairs replaced by chains) is restated here. A deck with fewer than five
- * characters has no roster and so no potential synergy. Cards the ruleset does not know and repeated ids are left out here; the
- * deck validation reports them. Pure: no Spring, no state.
+ * characters has no roster and so no potential synergy, and neither does a deck with more than
+ * {@link ContentDeck#CHARACTERS} characters (invalid; this also bounds the work for any request).
+ * Cards the ruleset does not know and repeated ids are left out here; the deck validation reports
+ * them. Pure: no Spring, no state.
  */
 public final class DeckAnalysis {
 
@@ -108,7 +110,11 @@ public final class DeckAnalysis {
         magic.stream().filter(m -> m.faction() != null).forEach(m -> magicCounts.merge(m.faction(), 1, Integer::sum));
 
         SynergyCatalog catalog = SynergyCatalog.from(ruleset);
-        Reachable reachable = reachable(catalog, counts);
+        // An oversized deck is invalid (the validation says so) and could only be drafted once trimmed:
+        // it reports no potential synergy, which also bounds the work per request to a legal deck's.
+        Reachable reachable = characters.size() > ContentDeck.CHARACTERS
+                ? new Reachable(Set.of(), Set.of())
+                : reachable(catalog, counts);
         return new Result(characters.size(), magic.size(), factions(counts, magicCounts), stats(characters),
                 abilityCategories(characters), tiers(catalog, reachable, counts), partnerships(catalog, reachable),
                 pairs(catalog, reachable), chains(catalog, reachable), magic(magic, counts));

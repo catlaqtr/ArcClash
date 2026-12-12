@@ -49,7 +49,8 @@ export interface CardRef {
 
 export const percent = (chance: number) => `${(chance * 100).toFixed(1)}%`;
 
-export type DeckState = 'ready' | 'draft' | 'invalid' | 'checking';
+/** `unchecked`: the server could not be asked about the deck as it is now (offline, say). */
+export type DeckState = 'ready' | 'draft' | 'invalid' | 'checking' | 'unchecked';
 
 /** Ready only when the server says the deck is valid; a draft until it has its sizes. */
 export function deckState(
@@ -72,6 +73,7 @@ export const STATE_LABEL: Record<DeckState, string> = {
   draft: 'Draft',
   invalid: 'Needs changes',
   checking: 'Checking…',
+  unchecked: 'Not checked',
 };
 
 /** The ruleset's factions in the app's usual order (Ninja, Pirate, Knight, Mage), then any others. */

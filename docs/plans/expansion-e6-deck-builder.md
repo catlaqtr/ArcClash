@@ -67,7 +67,7 @@ Not in scope (owner): rebalancing Wave 1, Wave 2, advanced CPU (E7), Championshi
 - Collection rendering measured with 180 cards on a phone-sized viewport.
 - `./mvnw verify`, the frontend checks and both Playwright projects pass.
 
-## 5. Result (2026-12-10, branch `feature/e6-deck-builder`, local commits, not pushed)
+## 5. Result (2026-12-10, branch `feature/e6-deck-builder`; final review 2026-12-11)
 
 **Backend.**
 - `GET /api/decks/collection/{ruleset}`, `POST /api/decks/validation` and `POST /api/decks/analysis`
@@ -106,3 +106,60 @@ collection on a 390 × 844 viewport: about 0.5 s against the dev server.
 only for development packs; the CPU always plays the pack's ready-made deck (E7 brings CPU decks);
 the analysis lists what is reachable, not how likely it is in a draft.
 
+
+### Final targeted review (2026-12-11)
+
+Reviewed before the push: deck validation and security, persistence and match integrity, analysis
+correctness and performance, and frontend quality.
+
+**Confirmed and fixed.**
+- **Analysis work for an oversized deck.** The analysis enumerated rosters for any deck the request
+  bounds allow (up to 64 characters): 125 ms for 64 characters over twelve factions. A deck with more
+  than 21 characters is invalid and now reports no potential synergy (its composition, stats and
+  magic are still shown), so every request costs at most what a legal deck costs.
+- **Deck changes the browser could not keep.** Storage that is full or switched off dropped a deck
+  write silently while the screen showed it as saved. The deck store now reads every write back and
+  reports why a change was not kept (storage, the 100-deck limit, or a deck deleted in another
+  tab); the builder and the deck list say so instead of pretending.
+- **"Checking…" forever when offline.** When the server could not check the deck, the builder kept
+  showing "Checking…" and the previous version's warnings. It now shows **Not checked** with an
+  explanation, hides findings that belong to another version of the deck, and the analysis says
+  when it still shows the deck from before the last change.
+
+**Verified without change.**
+- Creation validates every custom deck on the server (size, duplicates, unknown cards) before
+  anything is stored; ids are bounded (64 per list, 80 characters); unknown rulesets and
+  `prototype-2` are 404; the production profile refuses development content (and so custom decks);
+  the CPU decision context never contains the player's deck; the opponent's view holds no deck; a
+  creation retry must repeat the same deck (otherwise `idempotency-key-reused`); a match keeps its
+  pinned deck snapshot and ruleset document when the deck or the pack changes.
+- Exports hold only the format, version, name, ruleset, content hash and card ids; imports refuse
+  extra fields, so a pasted token is refused, not kept.
+- Analysis responses are keyed by the exact deck and only the response for the deck as it is now
+  is presented as current; the menu's deck choice validates the exact ids it will send.
+- Strict CSP: the analysis bars use React style properties (set through the CSSOM, which
+  `style-src 'self'` allows); no console or CSP error in the production build.
+
+**Analysis correctness.** Potential synergies are compared with the real `SynergyEngine` by brute
+force over every five-card roster and every order of up to three fighters: 40 small random Wave 1
+decks, three full 21-card Wave 1 decks (20 349 rosters each) and three full 21-card decks of a
+synthetic twelve-faction, 180-character collection with the approved partnership map. The offered
+chance of faction magic (`1 − C(21−k, 15) / C(21, 15)`) is compared with 20 000 simulated sets
+drawn by the real `QuickDuelRulesV3.draftOffer`, within four standard errors for one to six
+eligible characters. The UI calls every synergy "potential, not active".
+
+**Analysis performance** (single request, warm JVM, developer machine, synthetic twelve-faction
+collection): 1–4 ms for decks of four or five factions, 11–16 ms for 21 characters spread over
+seven to twelve factions (the worst shape measured, at most 4 368 roster compositions), 0.3 ms for
+an oversized 64-character request. Through HTTP on the Docker backend (Wave 1): about 5–6 ms per
+request, median of five, for a legal deck and for a 60-character one. Nothing is cached or
+stored; a regression test bounds the latency of five diverse twelve-faction shapes.
+
+**Verification after the review.** `./mvnw verify`: 791 tests, 0 failures (coverage 96.5% of
+instructions, 89.2% of branches). Frontend: format, lint, typecheck, 247 unit and component tests,
+production build (largest chunk 314 kB, no size warning); Playwright: 12 preview and 27 full-stack
+tests. Docker rebuilt with the database volume kept (no match lost).
+
+**Remaining limitations.** Edits of the same deck in two tabs: the last change wins, and an open
+builder keeps showing the name typed in it until reopened. The JSON request body has no size limit
+of its own (as for every endpoint before E6); the lists are bounded after parsing.

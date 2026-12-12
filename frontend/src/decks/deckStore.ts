@@ -43,6 +43,24 @@ export type DeckChanges = Partial<
   Pick<SavedDeck, 'name' | 'contentHash' | 'characterIds' | 'magicIds'>
 >;
 
+/**
+ * Why the last change could not be kept: the deck limit, a deck no longer stored (deleted in
+ * another tab, say), or storage that is full or switched off.
+ */
+export type DeckStoreFailure = 'limit' | 'missing' | 'storage';
+
+/** The player's words for a {@link DeckStoreFailure}. */
+export function storeFailureText(failure: DeckStoreFailure | null): string {
+  switch (failure) {
+    case 'limit':
+      return `This browser already holds the most decks it can keep (${String(MAX_DECKS)}). Delete one first.`;
+    case 'missing':
+      return 'This deck is no longer saved in this browser; it may have been deleted in another tab.';
+    default:
+      return 'This browser could not save the change: its storage is full or switched off. Export your decks to keep a copy.';
+  }
+}
+
 /** Trims a name to the stored length; an empty name becomes "Untitled deck". */
 export function cleanName(name: string): string {
   const trimmed = name.replace(/\s+/g, ' ').trim().slice(0, DECK_NAME_MAX);
@@ -59,6 +77,8 @@ export class DeckStore {
   private readonly now: () => number;
   private readonly newId: () => string;
   private readonly listeners = new Set<() => void>();
+  /** Why the last create, update or remove returned nothing; null after a success. */
+  lastFailure: DeckStoreFailure | null = null;
 
   constructor(store: KeyValueStore, now: () => number = Date.now, newId: () => string = randomId) {
     this.store = store;
@@ -96,6 +116,7 @@ export class DeckStore {
   create(deck: NewDeck): SavedDeck | null {
     const decks = this.read();
     if (decks.length >= MAX_DECKS) {
+      this.lastFailure = 'limit';
       return null;
     }
     const time = this.now();
@@ -109,8 +130,7 @@ export class DeckStore {
       createdAt: time,
       updatedAt: time,
     };
-    this.write([...decks, saved]);
-    return saved;
+    return this.write([...decks, saved]) ? saved : null;
   }
 
   update(id: string, changes: DeckChanges): SavedDeck | null {
@@ -118,6 +138,7 @@ export class DeckStore {
     const index = decks.findIndex((d) => d.id === id);
     const current = decks[index];
     if (current === undefined) {
+      this.lastFailure = 'missing';
       return null;
     }
     const updated: SavedDeck = {
@@ -130,13 +151,13 @@ export class DeckStore {
     };
     const next = [...decks];
     next[index] = updated;
-    this.write(next);
-    return updated;
+    return this.write(next) ? updated : null;
   }
 
   duplicate(id: string): SavedDeck | null {
     const source = this.get(id);
     if (source === null) {
+      this.lastFailure = 'missing';
       return null;
     }
     const suffix = ' (copy)';
@@ -146,8 +167,9 @@ export class DeckStore {
     });
   }
 
-  remove(id: string): void {
-    this.write(this.read().filter((d) => d.id !== id));
+  /** False when storage refused the change (the deck is still there). */
+  remove(id: string): boolean {
+    return this.write(this.read().filter((d) => d.id !== id));
   }
 
   /**
@@ -184,12 +206,20 @@ export class DeckStore {
     this.store.setItem(key, raw);
   }
 
-  private write(decks: readonly SavedDeck[]): void {
+  /**
+   * Stores the list and reads it back: storage that is full or switched off drops a write without
+   * an error, and a change must never look saved when it is not. Returns whether it was kept.
+   */
+  private write(decks: readonly SavedDeck[]): boolean {
     this.repair();
-    this.store.setItem(DECKS_KEY, JSON.stringify({ version: 1, decks }));
+    const value = JSON.stringify({ version: 1, decks });
+    this.store.setItem(DECKS_KEY, value);
+    const kept = this.store.getItem(DECKS_KEY) === value;
+    this.lastFailure = kept ? null : 'storage';
     this.listeners.forEach((listener) => {
       listener();
     });
+    return kept;
   }
 }
 

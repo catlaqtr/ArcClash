@@ -1,6 +1,10 @@
 package com.arcclash.backend.game.v3.deck;
 
 import com.arcclash.backend.content.data.ContentDocuments;
+import com.arcclash.backend.game.random.SeededRandomSource;
+import com.arcclash.backend.game.v3.SyntheticExpansion;
+import com.arcclash.backend.game.v3.content.ContentValidator;
+import com.arcclash.backend.game.v3.match.QuickDuelRulesV3;
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.v3.content.CharacterCard;
 import com.arcclash.backend.game.v3.content.ContentDeck;
@@ -14,6 +18,7 @@ import com.arcclash.backend.game.v3.synergy.ShapedSynergy;
 import com.arcclash.backend.game.v3.synergy.SynergyCatalog;
 import com.arcclash.backend.game.v3.synergy.SynergyEngine;
 import com.arcclash.backend.game.v3.synergy.SynergySelection;
+import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -22,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -155,38 +161,133 @@ class DeckAnalysisTest {
      */
     @Test
     void potentialSynergiesAreExactlyThoseSomeRosterAndOrderOfTheDeckActivates() {
-        SynergyCatalog catalog = SynergyCatalog.from(WAVE_1);
         Random random = new Random(6);
         for (int round = 0; round < 40; round++) {
             List<CharacterCard> pool = new ArrayList<>(WAVE_1.characters());
             Collections.shuffle(pool, random);
-            List<CharacterCard> deck = pool.subList(0, 5 + random.nextInt(4));
+            assertMatchesEveryRealRoster(WAVE_1, pool.subList(0, 5 + random.nextInt(4)));
+        }
+    }
 
-            Set<String> expected = new HashSet<>();
-            for (List<CharacterCard> roster : subsets(deck, SynergyEngine.ROSTER_SIZE)) {
-                List<String> factions = roster.stream().map(CharacterCard::faction).toList();
-                for (CharacterCard fighter : roster) {
-                    collect(expected, SynergyEngine.select(catalog, factions, List.of(), fighter.faction()), true);
-                    for (CharacterCard first : roster) {
-                        if (first == fighter) {
-                            continue;
-                        }
-                        collect(expected, SynergyEngine.select(catalog, factions, List.of(played(first)),
-                                fighter.faction()), false);
-                        for (CharacterCard second : roster) {
-                            if (second != first && second != fighter) {
-                                collect(expected, SynergyEngine.select(catalog, factions,
-                                        List.of(played(first), played(second)), fighter.faction()), false);
-                            }
+    /** Full 21-card decks: every one of the C(21,5) real rosters and every order, on Wave 1. */
+    @Test
+    void fullWave1DecksMatchEveryRealRosterAndOrder() {
+        Random random = new Random(21);
+        for (int round = 0; round < 3; round++) {
+            List<CharacterCard> pool = new ArrayList<>(WAVE_1.characters());
+            Collections.shuffle(pool, random);
+            assertMatchesEveryRealRoster(WAVE_1, pool.subList(0, ContentDeck.CHARACTERS));
+        }
+    }
+
+    /**
+     * The future collection's size: twelve factions with the approved partnership map, 15 characters
+     * each (synthetic, not game content). Full decks spread over many factions still match the engine.
+     */
+    @Test
+    void fullTwelveFactionDecksMatchEveryRealRosterAndOrder() {
+        ContentRuleset expansion = SyntheticExpansion.ruleset();
+        Random random = new Random(12);
+        for (int round = 0; round < 3; round++) {
+            List<CharacterCard> pool = new ArrayList<>(expansion.characters());
+            Collections.shuffle(pool, random);
+            assertMatchesEveryRealRoster(expansion, pool.subList(0, ContentDeck.CHARACTERS));
+        }
+    }
+
+    @Test
+    void anOversizedDeckReportsNoPotentialSynergyAndStaysCheap() {
+        ContentRuleset expansion = SyntheticExpansion.ruleset();
+        List<String> characters = expansion.characters().stream().limit(64).map(CharacterCard::id).toList();
+        Result result = DeckAnalysis.analyse(expansion, new ContentDeck(characters, List.of()));
+
+        assertThat(result.characterCount()).isEqualTo(64);
+        assertThat(ids(result)).isEmpty();
+    }
+
+    /**
+     * Latency at the future collection's size (twelve factions) for legal decks of diverse faction
+     * shapes; measured at 1–16 ms on a developer machine, bounded generously here.
+     */
+    @Test
+    void legalDecksOfTwelveFactionsAreAnalysedQuickly() {
+        ContentRuleset expansion = SyntheticExpansion.ruleset();
+        List<String> factions = SyntheticExpansion.FACTIONS;
+        int[][] shapes = {{2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1}, {3, 3, 3, 3, 3, 3, 3}, {5, 5, 5, 5, 1},
+                {4, 4, 4, 3, 3, 3}, {3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1}};
+        for (int[] shape : shapes) {
+            List<String> ids = new ArrayList<>();
+            for (int f = 0; f < shape.length; f++) {
+                for (int k = 0; k < shape[f]; k++) {
+                    ids.add(SyntheticExpansion.characterId(factions.get(f), k));
+                }
+            }
+            ContentDeck deck = new ContentDeck(ids, List.of());
+            DeckAnalysis.analyse(expansion, deck);
+            long started = System.nanoTime();
+            DeckAnalysis.analyse(expansion, deck);
+            assertThat((System.nanoTime() - started) / 1_000_000).as("ms for %s", ids).isLessThan(500);
+        }
+    }
+
+    /**
+     * The offered chance (specification 8.3) against the real draft: five offers of three distinct
+     * never-offered characters from a 21-card deck, drawn by {@link QuickDuelRulesV3#draftOffer}.
+     */
+    @Test
+    void theOfferedChanceMatchesTheRealDraftOffers() {
+        List<String> deck = new ArrayList<>();
+        for (int i = 0; i < ContentDeck.CHARACTERS; i++) {
+            deck.add("c" + i);
+        }
+        SeededRandomSource random = new SeededRandomSource(8_3L);
+        int sets = 20_000;
+        int[] hits = new int[7];
+        for (int set = 0; set < sets; set++) {
+            Set<String> offered = new LinkedHashSet<>();
+            for (int pick = 0; pick < 5; pick++) {
+                offered.addAll(QuickDuelRulesV3.draftOffer(deck, offered, random));
+            }
+            for (int k = 1; k <= 6; k++) {
+                // The first k characters stand for the eligible ones.
+                if (deck.subList(0, k).stream().anyMatch(offered::contains)) {
+                    hits[k]++;
+                }
+            }
+        }
+        for (int k = 1; k <= 6; k++) {
+            double expected = ContentValidator.offeredChance(k, ContentDeck.CHARACTERS);
+            double tolerance = 4 * Math.sqrt(expected * (1 - expected) / sets) + 1e-9;
+            assertThat((double) hits[k] / sets).as("k=%d", k).isCloseTo(expected, Offset.offset(tolerance));
+        }
+    }
+
+    private static void assertMatchesEveryRealRoster(ContentRuleset ruleset, List<CharacterCard> deck) {
+        SynergyCatalog catalog = SynergyCatalog.from(ruleset);
+        Set<String> expected = new HashSet<>();
+        for (List<CharacterCard> roster : subsets(deck, SynergyEngine.ROSTER_SIZE)) {
+            List<String> factions = roster.stream().map(CharacterCard::faction).toList();
+            for (CharacterCard fighter : roster) {
+                collect(expected, SynergyEngine.select(catalog, factions, List.of(), fighter.faction()), true);
+                for (CharacterCard first : roster) {
+                    if (first == fighter) {
+                        continue;
+                    }
+                    collect(expected, SynergyEngine.select(catalog, factions, List.of(played(first)),
+                            fighter.faction()), false);
+                    for (CharacterCard second : roster) {
+                        if (second != first && second != fighter) {
+                            collect(expected, SynergyEngine.select(catalog, factions,
+                                    List.of(played(first), played(second)), fighter.faction()), false);
                         }
                     }
                 }
             }
-            Result result = DeckAnalysis.analyse(WAVE_1, new ContentDeck(deck.stream().map(CharacterCard::id).toList(),
-                    List.of()));
-            assertThat(ids(result)).as("deck %s", deck.stream().map(CharacterCard::id).toList())
-                    .containsExactlyInAnyOrderElementsOf(expected);
         }
+        Result result = DeckAnalysis.analyse(ruleset, new ContentDeck(deck.stream().map(CharacterCard::id).toList(),
+                List.of()));
+        assertThat(ids(result)).as("deck %s", deck.stream().map(CharacterCard::id).toList())
+                .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     private static void collect(Set<String> ids, SynergySelection selection, boolean roster) {

@@ -4,8 +4,8 @@
 owner decisions and the partnership map incorporated (specification v1.0, section 0.1)
 **Specification:** `docs/expansion/specification.md` (section numbers below refer to it)
 **Status:** E0–E4 done and merged; E5 wave 1 approved as development content and merged into
-`main` on 2026-12-10 (PR #14); E6 implemented on the local branch `feature/e6-deck-builder`
-(2026-12-10, awaiting the owner's review, not pushed). Every later milestone is
+`main` on 2026-12-10 (PR #14); E6 implemented on the branch `feature/e6-deck-builder`
+(2026-12-10; final targeted review 2026-12-11; pull request into `main`, not merged). Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -135,7 +135,7 @@ remaining factions and advanced CPU strategies (E10); nothing is published. Merg
 - **Owner decisions:** the partnerships before wave 2, and the approval of each complete wave (Q-2,
   Q-14, Q-21, Q-22 and Q-26 approved).
 
-### E6 — Deck builder and card catalog · L (starts after wave 1) · **implemented locally** (2026-12-10, branch `feature/e6-deck-builder`, awaiting the owner's review)
+### E6 — Deck builder and card catalog · L (starts after wave 1) · **implemented, in review** (2026-12-10, final review 2026-12-11; branch `feature/e6-deck-builder`, pull request into `main`, not merged)
 
 - **Status:** custom decks for the rulesets new matches can pin with a custom deck, which today are
   the development packs (Wave 1 included); `prototype-2` keeps its fixed starter deck. Plan,
