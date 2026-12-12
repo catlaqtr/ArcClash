@@ -1,0 +1,39 @@
+{
+  "label": "E5 Wave 2 (provisional proposal)",
+  "description": "Provisional E5 Wave 2 proposal: the approved Wave 1 content unchanged, plus Samurai, Demon, Undead and Beast: 60 new characters with abilities, 12 new faction magic, their tiers, the 7 newly available partnerships with their directed pairs, 4 same-faction pairs and 8 new chains. Local development content only, not published; every Wave 2 value is provisional until the owner approves the wave.",
+  "deck": {
+    "characterIds": [
+      "samurai_ronin_drifter",
+      "samurai_dojo_disciple",
+      "samurai_stance_master",
+      "samurai_parry_master",
+      "samurai_oath_duelist",
+      "samurai_twin_sword_ronin",
+      "demon_imp_trickster",
+      "demon_malice_seer",
+      "demon_blood_reaver",
+      "demon_night_terror",
+      "demon_hellfire_warlock",
+      "undead_grave_digger",
+      "undead_crypt_guard",
+      "undead_ghoul",
+      "undead_wraith",
+      "undead_banshee",
+      "beast_grey_wolf",
+      "beast_dire_jackal",
+      "beast_hunting_panther",
+      "beast_howling_warg",
+      "beast_alpha_wolf"
+    ],
+    "magicIds": [
+      "samurai-perfect-parry",
+      "demon-hex-of-ruin",
+      "undead-raise-the-fallen",
+      "beast-feral-rage",
+      "flame-blade",
+      "iron-fortress",
+      "armor-shatter",
+      "spell-shield"
+    ]
+  }
+}

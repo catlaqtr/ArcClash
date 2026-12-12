@@ -20,3 +20,11 @@ the approved E5 waves.
 and never edited by hand: `dev-e5-wave1-baseline-1` (the first proposal as reviewed), the R3
 experiments `dev-e5-wave1-r3b` and `dev-e5-wave1-r3c`, and the held candidates `dev-e5-wave1-held`.
 They are measurement aids, not proposals.
+
+`dev-e5-wave2` is the **provisional E5 Wave 2 proposal** (`docs/expansion/content/wave-2/`): the
+cumulative pack of all eight available factions. Its Wave 1 part is copied unchanged from
+`dev-e5-wave1` (`Wave2PackTest` compares every definition), and it adds Samurai, Demon, Undead and
+Beast with their faction magic and synergies. The authoring scripts are not in the repository: the
+pack is the source, and `Wave2CatalogExportTest` regenerates the sheets from it and
+`docs/expansion/content/wave-2/design-notes.json`. Its ready deck, *Four New Banners*, uses only the
+four new factions; the CPU plays it in development matches until E7.

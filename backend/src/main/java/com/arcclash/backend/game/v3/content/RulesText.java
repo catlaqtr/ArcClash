@@ -297,8 +297,8 @@ public final class RulesText {
             case Condition.EventIs c -> "the event is " + c.eventId();
             case Condition.EventCategory c -> "the event is a " + c.category() + " event";
             case Condition.EventTag c -> "the event is tagged " + c.tag();
-            case Condition.FighterFaction c -> (c.subject() == Subject.OWN ? ownFighter : otherFighter) + " is a "
-                    + c.faction();
+            case Condition.FighterFaction c -> (c.subject() == Subject.OWN ? ownFighter : otherFighter) + " is "
+                    + article(c.faction());
             case Condition.StatCompare c -> possessive(c.subject() == Subject.OWN ? ownFighter : otherFighter) + " "
                     + (c.basis() == StatBasis.BASE ? "printed " : "current ") + stat(c.stat()) + " is "
                     + comparison(c.comparison()) + " " + (c.otherFighter()
@@ -309,7 +309,7 @@ public final class RulesText {
             case Condition.RosterDistinctFactions c -> you + " drafted fighters of " + comparison(c.comparison()) + " "
                     + count(c.count(), "faction");
             case Condition.PreviousFighterFaction c -> (c.subject() == Subject.OWN ? your : possessive(opponent))
-                    + " previous fighter this set was a " + c.faction();
+                    + " previous fighter this set was " + article(c.faction());
             case Condition.PreviousOwnStance c -> your + " previous final stance this set was " + stance(c.stance());
             case Condition.PreviousOwnResult c -> you + " " + (c.result() == DuelResult.WON ? "won" : "lost")
                     + " the previous duel this set";
