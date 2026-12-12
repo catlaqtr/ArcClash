@@ -1,0 +1,39 @@
+{
+  "label": "E5 Wave 3 (provisional proposal)",
+  "description": "Provisional E5 Wave 3 proposal: the approved Wave 1 and Wave 2 content unchanged, plus Celestial, Mech, Dragon and Spirit: 60 new characters with abilities, 12 new faction magic, their tiers, the 15 remaining partnerships with their directed pairs, 4 same-faction pairs and 6 new chains (22 of the 24; the last 2 are reserved for wave 4). Local development content only, not published; every Wave 3 value is provisional until the owner approves the wave.",
+  "deck": {
+    "characterIds": [
+      "celestial_dawn_acolyte",
+      "celestial_halo_guard",
+      "celestial_star_pilgrim",
+      "celestial_mercy_cleric",
+      "celestial_hope_bearer",
+      "celestial_sanctum_guardian",
+      "mech_scrap_drone",
+      "mech_gear_scout",
+      "mech_logic_core",
+      "mech_sentry_turret",
+      "mech_siege_frame",
+      "dragon_ember_hatchling",
+      "dragon_scale_guard",
+      "dragon_flame_wyvern",
+      "dragon_bronze_dragon",
+      "dragon_sky_tyrant",
+      "spirit_will_o_wisp",
+      "spirit_mist_maiden",
+      "spirit_dream_walker",
+      "spirit_phantom_dancer",
+      "spirit_mirror_spirit"
+    ],
+    "magicIds": [
+      "celestial-purify",
+      "mech-adaptive-shift",
+      "dragon-dragonfire",
+      "spirit-mind-fog",
+      "flame-blade",
+      "iron-fortress",
+      "armor-shatter",
+      "spell-shield"
+    ]
+  }
+}
