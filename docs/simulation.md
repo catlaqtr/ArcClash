@@ -96,7 +96,7 @@ cd backend
 ### Content wave 3: `Wave3Simulation`
 
 The same harness and measures on the cumulative Wave 3 pack `dev-e5-wave3` (all twelve factions,
-provisional proposal; opt-in, measurement only):
+approved development content since 2026-12-12; opt-in, measurement only):
 
 ```bash
 cd backend

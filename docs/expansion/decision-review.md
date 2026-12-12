@@ -492,3 +492,22 @@ cross-faction chains, underperforming specialised characters). Highest Duel Powe
 search are observations, not proven maximums or approved limits. A collection-wide rules-text
 readability review should distinguish the current duel from previous duels; approved Wave 1 text
 and historical content are not changed before it.
+
+**Wave 3 (2026-12-12):** approved as development content, subject to future comprehensive
+balancing, with these decisions (`docs/expansion/content/wave-3/final-review.md`):
+
+| # | Decision |
+|---|---|
+| W3-1 | Keep 22 chains now; wave 4 adds the final two, chosen for faction coverage and strategic diversity, without additional partnership restrictions on three-faction chains |
+| W3-2 | Purification is limited to specific eligible effect types; it prevents harmful effects and never retroactively removes resolved effects |
+| W3-3 | Sky Tyrant cancels event effects for both fighters; Temple Keeper removes event effects from its own fighter only; the active event keeps its identity, and fighter-specific and duel-wide effects stay distinct |
+| W3-4 | Redirection in content, with protection priority, the original effect's provenance, the new target's protection eligibility and at most one redirection per effect |
+| W3-5 | Dawn Valkyrie's and Dragon Emperor's conditional +5 Duel Power |
+| W3-6 | Choir Herald at 6 / 6 / 6, STRONG, with its synergy amplification |
+| W3-7 | *Final Banners* is the ready-made Wave 3 development deck |
+
+Also recorded, as additions to the E7 and E10 review backlog (the earlier entries stay): Spirit stance
+manipulation benefiting from predictable CPU stances, Moon Hare's performance, underperforming Mech
+stat conversion, Choir Herald's amplification and stacking potential, interactions of purification,
+suppression and redirection, event-based activation rates that wave 4 will change, and same-faction
+roster dominance. No further broad balance iteration at this stage.

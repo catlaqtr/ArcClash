@@ -1,6 +1,6 @@
 # Spirit — Wave 3 design sheet
 
-> **Provisional proposal, development content only, not published.** Wave 3 (Celestial, Mech, Dragon, Spirit) awaits the owner's review; every Wave 3 value is PROVISIONAL, the approved Wave 1 and Wave 2 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave3` by `Wave3CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 3 (Celestial, Mech, Dragon, Spirit) as development content with decisions W3-1 to W3-7; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 and Wave 2 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave3` by `Wave3CatalogExportTest`; do not edit by hand.
 
 **Identity.** Illusions, redirection, counter disruption and magic negation. Spirits are the fastest faction of the wave and the most fragile (average SPD about 7.7, DEF about 5.2); their abilities change the opponent's stance at random, turn harmful effects back on the opponent, lower or cancel counter bonuses, suppress curses, magic or abilities, and draw some of their bonuses at random. Nothing hides or falsifies revealed information.
 

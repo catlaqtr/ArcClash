@@ -5,7 +5,7 @@ import { expect, request, test, type Page } from '@playwright/test';
 import { chooseMagic, draftTeam, MATCH_URL, playToTheEnd } from './play';
 
 /*
- * E5 Wave 3 (provisional development content) in the E6 deck builder, against the real backend: the
+ * E5 Wave 3 (approved development content) in the E6 deck builder, against the real backend: the
  * 180-card collection of all twelve factions, a Wave 2 deck copied into Wave 3 without changing the
  * original, a Wave 3 partnership deck imported, analysed and played in a complete development Quick
  * Duel against the CPU's ready-made Wave 3 deck.

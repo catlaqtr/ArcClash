@@ -1,14 +1,14 @@
 # Wave 3 local playtesting guide
 
-> Wave 3 is a **provisional proposal** for the owner's review, development content only and not
-> published. Development matches never count in statistics, and the simulation is no substitute for
+> Wave 3 is **approved development content** (owner, 2026-12-12), subject to comprehensive
+> balancing; development content only and not published. Development matches never count in statistics, and the simulation is no substitute for
 > human play: these sessions are where the wave is judged.
 
 ## Which pack
 
 | Pack (menu label) | Id | Use |
 |---|---|---|
-| E5 Wave 3 (provisional proposal) | `dev-e5-wave3` | **the Wave 3 proposal**: all twelve factions, the approved Wave 1 and Wave 2 content unchanged plus Celestial, Mech, Dragon and Spirit |
+| E5 Wave 3 (approved development content) | `dev-e5-wave3` | **Wave 3**: all twelve factions, the approved Wave 1 and Wave 2 content unchanged plus Celestial, Mech, Dragon and Spirit |
 | E5 Wave 2 (approved development content) | `dev-e5-wave2` | the approved eight-faction content, for comparison |
 | E5 Wave 1 (approved development content) | `dev-e5-wave1` | the approved Wave 1 content alone |
 | Wave 1 comparison packs | `dev-e5-wave1-baseline-1`, `-r3b`, `-r3c`, `-held` | unchanged; see the [Wave 1 guide](../wave-1/playtesting.md) |
@@ -30,7 +30,7 @@ decks saved in the browser.
 ## Full matches against the CPU
 
 1. In the main menu, under **Development content**, choose **Development pack → E5 Wave 3
-   (provisional proposal)**.
+   (approved development content)**.
 2. Keep **Your deck** on the ready-made deck, or choose one of your Wave 3 decks.
 3. Press **New development match**. The CPU always plays the ready deck *Final Banners*
    (6 Celestial, 5 Mech, 5 Dragon, 5 Spirit; Purify, Adaptive Shift, Dragonfire, Mind Fog, Flame
@@ -90,7 +90,7 @@ The simulation points at these; each is a question only human play can answer.
 
 For each session: the deck(s), the result, the cards or synergies that felt too strong, too weak or
 unclear, and the moment it happened (the replay shows each step). A short list per faction is
-enough. The decisions the owner is asked for are in the [final review](final-review.md#decisions-for-the-owner).
+enough. The approved decisions and the E7/E10 backlog are in the [final review](final-review.md#the-seven-decisions).
 
 ## Re-running the checks after changes
 

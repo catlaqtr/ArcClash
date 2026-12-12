@@ -43,10 +43,10 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * E5 Wave 3 (provisional proposal) as a cumulative development pack (expansion specification 5, 8, 9,
- * 10, 19; roadmap E5 wave 3): the approved Wave 1 and Wave 2 content unchanged, plus Celestial, Mech,
- * Dragon and Spirit, the last four factions. Its new content is PROVISIONAL until the owner approves
- * the wave; these tests check the approved rules it must follow, not its balance.
+ * E5 Wave 3 (approved development content, 2026-12-12) as a cumulative development pack (expansion
+ * specification 5, 8, 9, 10, 19; roadmap E5 wave 3): the approved Wave 1 and Wave 2 content unchanged,
+ * plus Celestial, Mech, Dragon and Spirit, the last four factions. Its values remain subject to
+ * comprehensive balancing; these tests check the approved rules it must follow, not its balance.
  */
 class Wave3PackTest {
     static final String ID = "dev-e5-wave3";

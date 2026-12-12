@@ -1,6 +1,6 @@
 # E5 Wave 3 decks
 
-> **Provisional proposal, development content only, not published.** Wave 3 (Celestial, Mech, Dragon, Spirit) awaits the owner's review; every Wave 3 value is PROVISIONAL, the approved Wave 1 and Wave 2 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave3` by `Wave3CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 3 (Celestial, Mech, Dragon, Spirit) as development content with decisions W3-1 to W3-7; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 and Wave 2 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave3` by `Wave3CatalogExportTest`; do not edit by hand.
 
 Legal decks of the pack: 21 characters and 8 magic each, no duplicates (`ContentValidator.validateDeck`, checked by `Wave3CatalogExportTest`). Development matches and the CPU use the pack's ready deck (Final Banners) until E7; a player can build any of the others in the deck builder (each list below can be pasted into its import field as `characterIds` and `magicIds`). Stats are ATK / DEF / SPD.
 

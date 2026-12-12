@@ -1,7 +1,7 @@
 # E5 Content Wave 3 (Celestial, Mech, Dragon, Spirit)
 
-> **Provisional proposal for the owner's review (2026-12-12).** Every Wave 3 value is PROVISIONAL
-> until the owner approves the wave; the decisions it needs are in the [final review](final-review.md).
+> **Approved development content (owner, 2026-12-12)**, subject to future comprehensive balancing
+> (E7, E10), with the seven decisions W3-1 to W3-7 recorded in the [final review](final-review.md).
 > It exists only as the local development pack `dev-e5-wave3`: nothing is published, `expansion-1`
 > does not exist, `prototype-2` stays the default for new matches, and the approved packs
 > `dev-e5-wave1` and `dev-e5-wave2` and the Wave 1 comparison packs stay as they were and remain
@@ -32,7 +32,7 @@ the server's own rules text, ability strength, strategic role, stat-budget reaso
 synergy combinations and intended counter-play.
 
 Reviewing: [final content review](final-review.md) (checklist against the specification, the
-decisions the owner is asked for, the interaction review), [simulation findings](simulation-findings.md)
+approved decisions, the final targeted review, the E7/E10 backlog additions), [simulation findings](simulation-findings.md)
 (with the refinements made during the wave), [Duel Lab scenarios](duel-lab-scenarios.md) and the
 [playtesting guide](playtesting.md).
 
@@ -79,7 +79,8 @@ decisions the owner is asked for, the interaction review), [simulation findings]
   partnership (Sacred Mist: Celestial → Spirit → Celestial) and one three-faction chain (Iron
   Dominion: Mech → Beast → Dragon; three-faction chains carry no partnership restriction). Each new
   faction takes part in two chains. The last two are left for wave 4, whose roadmap entry lists "the
-  remaining chains"; the alternative (all 8 now) is decision W3-1.
+  remaining chains"; approved as decision W3-1 (the final two are chosen in wave 4 for faction
+  coverage and strategic diversity).
 - **New engine capabilities in content** (all were already supported and tested with synthetic
   content in E2/E3; no engine change in this wave): redirection, kind-filtered protection, event
   suppression (for one fighter or the whole duel), suppression of opposing roster synergies and of

@@ -30,7 +30,7 @@ pack is the source, and `Wave2CatalogExportTest` regenerates the sheets from it 
 `docs/expansion/content/wave-2/design-notes.json`. Its ready deck, *Four New Banners*, uses only the
 four new factions; the CPU plays it in development matches until E7.
 
-`dev-e5-wave3` is **E5 Wave 3, a provisional proposal** (2026-12-12, awaiting the owner's review,
+`dev-e5-wave3` is **E5 Wave 3, approved development content** (2026-12-12,
 `docs/expansion/content/wave-3/`): the cumulative pack of all twelve factions. Its Wave 1 and Wave 2
 part is copied unchanged from `dev-e5-wave2` (`Wave3PackTest` compares every definition), and it
 adds Celestial, Mech, Dragon and Spirit with their faction magic and synergies (22 of the 24

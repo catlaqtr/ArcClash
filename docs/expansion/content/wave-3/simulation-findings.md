@@ -1,11 +1,11 @@
 # Wave 3 simulation findings
 
-> **Provisional proposal (2026-12-12).** Measured on the content of this proposal (content hash
+> **Approved development content (owner, 2026-12-12).** Measured on the approved content (content hash
 > `a50c36a1b4cf…`). Bots played these sets: their numbers point at cards and combinations for
 > **human playtesting** and are not balance decisions. The new content was refined within the wave
 > by the content-wave process (specification 0.2 and 19); the approved Wave 1 and Wave 2 content was
 > **not** changed. Comprehensive balancing remains E10 work; the E7 and E10 backlog of Wave 2 is
-> kept unchanged and Wave 3 adds to it ([final review](final-review.md#additions-to-the-e7-and-e10-backlog)).
+> kept unchanged and Wave 3 adds to it ([final review](final-review.md#e7-and-e10-review-backlog-wave-3-additions-owner-2026-12-12)).
 
 ## Run
 
@@ -26,8 +26,10 @@ Win rates are associations shaped by when the bots play a card, not causal effec
 
 **Measurement change.** The harness's *acted* rule (`V3Collector.abilityActed`) now also counts an
 effect turned by the fighter's redirect and event effects removed from its fighter. No Wave 1 or
-Wave 2 card has either effect, so their numbers are unaffected; in the first-proposal report Mist
-Maiden still shows *acted 0.0%* (decisive 6.3%) because of the old rule.
+Wave 2 card has either effect, so their numbers are unaffected, and *win* and *decisive* never used
+the rule. Only the first-proposal report predates the change, and only Mist Maiden is undercounted
+there (*acted 0.0%*, decisive 6.3%; 23.2% acted in the final report): the other redirect cards and
+Temple Keeper have a second component that the old rule already counted.
 
 ## Reading the bots: known CPU limits
 

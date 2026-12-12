@@ -1,6 +1,6 @@
 # Ability-category coverage after Wave 3
 
-> **Provisional proposal, development content only, not published.** Wave 3 (Celestial, Mech, Dragon, Spirit) awaits the owner's review; every Wave 3 value is PROVISIONAL, the approved Wave 1 and Wave 2 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave3` by `Wave3CatalogExportTest`; do not edit by hand.
+> **Approved development content (2026-12-12), not published.** The owner approved Wave 3 (Celestial, Mech, Dragon, Spirit) as development content with decisions W3-1 to W3-7; every value remains subject to comprehensive balancing (expansion roadmap E7, E10), the approved Wave 1 and Wave 2 content is copied unchanged, and `expansion-1` is not published. Generated from the development pack `dev-e5-wave3` by `Wave3CatalogExportTest`; do not edit by hand.
 
 Specification 5.3 asks for at least five categories per faction and every one of the sixteen categories in at least three of the twelve factions. A cell shows how many of the faction's 15 characters carry the category tag (a character may carry two).
 
