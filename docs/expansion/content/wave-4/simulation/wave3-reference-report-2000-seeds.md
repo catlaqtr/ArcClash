@@ -197,13 +197,13 @@ Per side-duel (one side's fighter in one duel; 32508 side-duels). *Selected*: ch
 
 #### Each event
 
-| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins |
-|---|---|---|---|---|---|---|
-| blood-moon | universal-stat | 3128 | 2362 | 48.1% [45.3, 50.9] (n = 2362) | 58.7% [55.9, 61.5] (n = 2433) | – |
-| heavy-fog | universal-stat | 3280 | 2434 | 46.9% [44.2, 49.7] (n = 2434) | 59.2% [56.6, 61.8] (n = 2605) | – |
-| knights-kingdom | faction | 3185 | 2417 | 45.5% [42.7, 48.3] (n = 2417) | 58.5% [55.8, 61.2] (n = 2556) | 66.4% [59.2, 72.9] (n = 351) |
-| wind-festival | faction | 3321 | 2507 | 48.4% [45.7, 51.2] (n = 2507) | 61.8% [59.1, 64.4] (n = 2577) | 58.7% [51.6, 65.5] (n = 407) |
-| chaotic-battlefield | special-mechanic | 3340 | 2534 | 49.9% [47.1, 52.6] (n = 2534) | 63.3% [60.8, 65.8] (n = 2679) | – |
+| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins | Highest winner's power |
+|---|---|---|---|---|---|---|---|
+| blood-moon | universal-stat | 3128 | 2362 | 48.1% [45.3, 50.9] (n = 2362) | 58.7% [55.9, 61.5] (n = 2433) | – | 57 |
+| heavy-fog | universal-stat | 3280 | 2434 | 46.9% [44.2, 49.7] (n = 2434) | 59.2% [56.6, 61.8] (n = 2605) | – | 53 |
+| knights-kingdom | faction | 3185 | 2417 | 45.5% [42.7, 48.3] (n = 2417) | 58.5% [55.8, 61.2] (n = 2556) | 66.4% [59.2, 72.9] (n = 351) | 56 |
+| wind-festival | faction | 3321 | 2507 | 48.4% [45.7, 51.2] (n = 2507) | 61.8% [59.1, 64.4] (n = 2577) | 58.7% [51.6, 65.5] (n = 407) | 58 |
+| chaotic-battlefield | special-mechanic | 3340 | 2534 | 49.9% [47.1, 52.6] (n = 2534) | 63.3% [60.8, 65.8] (n = 2679) | – | 48 |
 
 ### Duel Power
 
@@ -645,13 +645,13 @@ Per side-duel (one side's fighter in one duel; 32086 side-duels). *Selected*: ch
 
 #### Each event
 
-| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins |
-|---|---|---|---|---|---|---|
-| blood-moon | universal-stat | 3082 | 2316 | 49.3% [46.4, 52.1] (n = 2316) | 51.9% [47.8, 55.9] (n = 1174) | – |
-| heavy-fog | universal-stat | 3268 | 2422 | 44.4% [41.7, 47.1] (n = 2422) | 51.6% [47.7, 55.4] (n = 1289) | – |
-| knights-kingdom | faction | 3164 | 2396 | 45.5% [42.7, 48.3] (n = 2396) | 46.5% [42.6, 50.5] (n = 1211) | 85.4% [79.5, 89.8] (n = 355) |
-| wind-festival | faction | 3288 | 2474 | 46.2% [43.6, 48.9] (n = 2474) | 55.2% [51.3, 58.9] (n = 1289) | 56.4% [49.9, 62.7] (n = 468) |
-| chaotic-battlefield | special-mechanic | 3241 | 2435 | 46.7% [43.9, 49.5] (n = 2435) | 53.7% [49.9, 57.4] (n = 1287) | – |
+| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins | Highest winner's power |
+|---|---|---|---|---|---|---|---|
+| blood-moon | universal-stat | 3082 | 2316 | 49.3% [46.4, 52.1] (n = 2316) | 51.9% [47.8, 55.9] (n = 1174) | – | 58 |
+| heavy-fog | universal-stat | 3268 | 2422 | 44.4% [41.7, 47.1] (n = 2422) | 51.6% [47.7, 55.4] (n = 1289) | – | 52 |
+| knights-kingdom | faction | 3164 | 2396 | 45.5% [42.7, 48.3] (n = 2396) | 46.5% [42.6, 50.5] (n = 1211) | 85.4% [79.5, 89.8] (n = 355) | 60 |
+| wind-festival | faction | 3288 | 2474 | 46.2% [43.6, 48.9] (n = 2474) | 55.2% [51.3, 58.9] (n = 1289) | 56.4% [49.9, 62.7] (n = 468) | 53 |
+| chaotic-battlefield | special-mechanic | 3241 | 2435 | 46.7% [43.9, 49.5] (n = 2435) | 53.7% [49.9, 57.4] (n = 1287) | – | 55 |
 
 ### Duel Power
 
@@ -1076,13 +1076,13 @@ Per side-duel (one side's fighter in one duel; 32160 side-duels). *Selected*: ch
 
 #### Each event
 
-| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins |
-|---|---|---|---|---|---|---|
-| blood-moon | universal-stat | 3116 | 2350 | 47.4% [44.7, 50.2] (n = 2350) | 46.1% [43.0, 49.2] (n = 1918) | – |
-| heavy-fog | universal-stat | 3249 | 2403 | 45.9% [43.2, 48.7] (n = 2403) | 48.0% [44.9, 51.1] (n = 1984) | – |
-| knights-kingdom | faction | 3171 | 2403 | 49.0% [46.3, 51.8] (n = 2403) | 47.9% [44.7, 51.1] (n = 1848) | 85.0% [78.8, 89.7] (n = 341) |
-| wind-festival | faction | 3259 | 2445 | 49.8% [47.0, 52.5] (n = 2445) | 47.2% [44.1, 50.2] (n = 1967) | 57.5% [51.1, 63.7] (n = 452) |
-| chaotic-battlefield | special-mechanic | 3285 | 2479 | 46.4% [43.7, 49.1] (n = 2479) | 52.5% [49.4, 55.6] (n = 1952) | – |
+| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins | Highest winner's power |
+|---|---|---|---|---|---|---|---|
+| blood-moon | universal-stat | 3116 | 2350 | 47.4% [44.7, 50.2] (n = 2350) | 46.1% [43.0, 49.2] (n = 1918) | – | 66 |
+| heavy-fog | universal-stat | 3249 | 2403 | 45.9% [43.2, 48.7] (n = 2403) | 48.0% [44.9, 51.1] (n = 1984) | – | 58 |
+| knights-kingdom | faction | 3171 | 2403 | 49.0% [46.3, 51.8] (n = 2403) | 47.9% [44.7, 51.1] (n = 1848) | 85.0% [78.8, 89.7] (n = 341) | 68 |
+| wind-festival | faction | 3259 | 2445 | 49.8% [47.0, 52.5] (n = 2445) | 47.2% [44.1, 50.2] (n = 1967) | 57.5% [51.1, 63.7] (n = 452) | 66 |
+| chaotic-battlefield | special-mechanic | 3285 | 2479 | 46.4% [43.7, 49.1] (n = 2479) | 52.5% [49.4, 55.6] (n = 1952) | – | 51 |
 
 ### Duel Power
 
@@ -1528,13 +1528,13 @@ Per side-duel (one side's fighter in one duel; 61562 side-duels). *Selected*: ch
 
 #### Each event
 
-| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins |
-|---|---|---|---|---|---|---|
-| blood-moon | universal-stat | 5919 | 4387 | 39.9% [37.9, 41.9] (n = 4387) | 71.8% [69.9, 73.6] (n = 4356) | – |
-| heavy-fog | universal-stat | 6109 | 4417 | 40.4% [38.4, 42.5] (n = 4417) | 71.9% [70.0, 73.7] (n = 4453) | – |
-| knights-kingdom | faction | 6073 | 4537 | 40.7% [38.7, 42.7] (n = 4537) | 71.5% [69.6, 73.4] (n = 4459) | 70.8% [66.0, 75.1] (n = 664) |
-| wind-festival | faction | 6345 | 4717 | 41.5% [39.5, 43.4] (n = 4717) | 71.6% [69.8, 73.4] (n = 4610) | 59.8% [55.1, 64.4] (n = 829) |
-| chaotic-battlefield | special-mechanic | 6335 | 4723 | 44.1% [42.1, 46.0] (n = 4723) | 65.3% [63.4, 67.2] (n = 4664) | – |
+| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins | Highest winner's power |
+|---|---|---|---|---|---|---|---|
+| blood-moon | universal-stat | 5919 | 4387 | 39.9% [37.9, 41.9] (n = 4387) | 71.8% [69.9, 73.6] (n = 4356) | – | 58 |
+| heavy-fog | universal-stat | 6109 | 4417 | 40.4% [38.4, 42.5] (n = 4417) | 71.9% [70.0, 73.7] (n = 4453) | – | 53 |
+| knights-kingdom | faction | 6073 | 4537 | 40.7% [38.7, 42.7] (n = 4537) | 71.5% [69.6, 73.4] (n = 4459) | 70.8% [66.0, 75.1] (n = 664) | 55 |
+| wind-festival | faction | 6345 | 4717 | 41.5% [39.5, 43.4] (n = 4717) | 71.6% [69.8, 73.4] (n = 4610) | 59.8% [55.1, 64.4] (n = 829) | 55 |
+| chaotic-battlefield | special-mechanic | 6335 | 4723 | 44.1% [42.1, 46.0] (n = 4723) | 65.3% [63.4, 67.2] (n = 4664) | – | 58 |
 
 ### Duel Power
 
@@ -1980,13 +1980,13 @@ Per side-duel (one side's fighter in one duel; 59740 side-duels). *Selected*: ch
 
 #### Each event
 
-| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins |
-|---|---|---|---|---|---|---|
-| blood-moon | universal-stat | 5732 | 4200 | 36.8% [34.8, 38.9] (n = 4200) | 64.9% [62.8, 66.9] (n = 4337) | – |
-| heavy-fog | universal-stat | 5948 | 4256 | 35.7% [33.7, 37.7] (n = 4256) | 65.1% [63.1, 67.0] (n = 4509) | – |
-| knights-kingdom | faction | 5966 | 4430 | 35.6% [33.7, 37.5] (n = 4430) | 63.8% [61.8, 65.8] (n = 4477) | 70.4% [65.6, 74.9] (n = 653) |
-| wind-festival | faction | 6087 | 4459 | 37.3% [35.4, 39.3] (n = 4459) | 65.9% [64.0, 67.8] (n = 4651) | 57.4% [52.6, 62.1] (n = 768) |
-| chaotic-battlefield | special-mechanic | 6137 | 4525 | 39.8% [37.9, 41.8] (n = 4525) | 62.5% [60.5, 64.4] (n = 4604) | – |
+| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins | Highest winner's power |
+|---|---|---|---|---|---|---|---|
+| blood-moon | universal-stat | 5732 | 4200 | 36.8% [34.8, 38.9] (n = 4200) | 64.9% [62.8, 66.9] (n = 4337) | – | 59 |
+| heavy-fog | universal-stat | 5948 | 4256 | 35.7% [33.7, 37.7] (n = 4256) | 65.1% [63.1, 67.0] (n = 4509) | – | 61 |
+| knights-kingdom | faction | 5966 | 4430 | 35.6% [33.7, 37.5] (n = 4430) | 63.8% [61.8, 65.8] (n = 4477) | 70.4% [65.6, 74.9] (n = 653) | 68 |
+| wind-festival | faction | 6087 | 4459 | 37.3% [35.4, 39.3] (n = 4459) | 65.9% [64.0, 67.8] (n = 4651) | 57.4% [52.6, 62.1] (n = 768) | 68 |
+| chaotic-battlefield | special-mechanic | 6137 | 4525 | 39.8% [37.9, 41.8] (n = 4525) | 62.5% [60.5, 64.4] (n = 4604) | – | 53 |
 
 ### Duel Power
 
@@ -2432,13 +2432,13 @@ Per side-duel (one side's fighter in one duel; 66622 side-duels). *Selected*: ch
 
 #### Each event
 
-| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins |
-|---|---|---|---|---|---|---|
-| blood-moon | universal-stat | 6367 | 4835 | 46.0% [44.1, 47.9] (n = 4835) | 42.2% [40.0, 44.5] (n = 3638) | – |
-| heavy-fog | universal-stat | 6721 | 5029 | 44.4% [42.5, 46.3] (n = 5029) | 44.6% [42.4, 46.9] (n = 3810) | – |
-| knights-kingdom | faction | 6615 | 5079 | 44.8% [42.9, 46.7] (n = 5079) | 41.1% [38.9, 43.4] (n = 3763) | 79.5% [74.9, 83.4] (n = 707) |
-| wind-festival | faction | 6668 | 5040 | 43.4% [41.5, 45.3] (n = 5040) | 44.0% [41.7, 46.2] (n = 3731) | 61.0% [56.7, 65.0] (n = 958) |
-| chaotic-battlefield | special-mechanic | 6940 | 5328 | 44.2% [42.4, 46.1] (n = 5328) | 45.0% [42.9, 47.2] (n = 4044) | – |
+| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins | Favoured faction wins | Highest winner's power |
+|---|---|---|---|---|---|---|---|
+| blood-moon | universal-stat | 6367 | 4835 | 46.0% [44.1, 47.9] (n = 4835) | 42.2% [40.0, 44.5] (n = 3638) | – | 72 |
+| heavy-fog | universal-stat | 6721 | 5029 | 44.4% [42.5, 46.3] (n = 5029) | 44.6% [42.4, 46.9] (n = 3810) | – | 59 |
+| knights-kingdom | faction | 6615 | 5079 | 44.8% [42.9, 46.7] (n = 5079) | 41.1% [38.9, 43.4] (n = 3763) | 79.5% [74.9, 83.4] (n = 707) | 72 |
+| wind-festival | faction | 6668 | 5040 | 43.4% [41.5, 45.3] (n = 5040) | 44.0% [41.7, 46.2] (n = 3731) | 61.0% [56.7, 65.0] (n = 958) | 61 |
+| chaotic-battlefield | special-mechanic | 6940 | 5328 | 44.2% [42.4, 46.1] (n = 5328) | 45.0% [42.9, 47.2] (n = 4044) | – | 58 |
 
 ### Duel Power
 

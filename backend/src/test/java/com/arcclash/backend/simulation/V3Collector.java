@@ -107,6 +107,8 @@ final class V3Collector {
     static final String M_DUELS = "duels per set";
     static final String M_MARGIN_CATEGORY = "power margin, category ";
     static final String M_COUNTER_BONUS = "counter bonus of a countering fighter";
+    /** The highest winner's Duel Power under each event: where the measured extremes happened. */
+    static final String M_POWER_WINNER_EVENT = "power: winner, event ";
 
     /** The synergy types, in report order. */
     static final List<String> SYNERGY_TYPES = List.of("tier I", "tier II", "tier III", "partnership",
@@ -244,6 +246,7 @@ final class V3Collector {
         tally.observe(M_POWER_LOSER, lost.power());
         tally.observe(M_POWER_MARGIN, won.power() - lost.power());
         tally.max(M_POWER_WINNER, won.power());
+        tally.max(M_POWER_WINNER_EVENT + eventId, won.power());
         tally.max(M_POWER_MARGIN, won.power() - lost.power());
         tally.observe(M_MARGIN_CATEGORY + category, won.power() - lost.power());
         for (FighterResultV3 fighter : List.of(won, lost)) {

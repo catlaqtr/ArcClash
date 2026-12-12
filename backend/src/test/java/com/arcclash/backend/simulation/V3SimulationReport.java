@@ -313,14 +313,16 @@ final class V3SimulationReport {
                     ratioOrDash(m, CATEGORY_EVENT_ABILITY_ACTED + category));
         }
         md.append("\n#### Each event\n\n| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins |"
-                + " Favoured faction wins |\n|---|---|---|---|---|---|---|\n");
+                + " Favoured faction wins | Highest winner's power |\n|---|---|---|---|---|---|---|---|\n");
         Map<String, Long> active = m.counts.getOrDefault(EVENT_ACTIVE, Map.of());
         for (var event : config.ruleset().events()) {
             String id = event.id();
             row(md, id, event.category(), String.valueOf(active.getOrDefault(id, 0L)),
                     String.valueOf(m.counts.getOrDefault(EVENT_CHOSEN, Map.of()).getOrDefault(id, 0L)),
                     ratioOrDash(m, EVENT_CHOOSER_WINS + id), ratioOrDash(m, EVENT_HIGHER_TOTAL_WINS + id),
-                    ratioOrDash(m, EVENT_FAVOURED_WINS + id));
+                    ratioOrDash(m, EVENT_FAVOURED_WINS + id),
+                    m.maxima.containsKey(M_POWER_WINNER_EVENT + id)
+                            ? String.valueOf(m.maxima.get(M_POWER_WINNER_EVENT + id)) : "–");
         }
         md.append('\n');
     }
