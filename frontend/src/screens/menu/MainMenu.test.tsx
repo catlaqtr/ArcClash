@@ -52,6 +52,22 @@ describe('main menu', () => {
     expect(services.credentials.token(matchId!)).toBe(backend.match(matchId!).token);
   });
 
+  it('E8: explains both formats and creates a Championship when it is chosen', async () => {
+    const { router } = renderApp('/', services);
+
+    expect(screen.getByTestId('mode-explanation')).toHaveTextContent(/first to win three duels/);
+    await userEvent.click(screen.getByRole('radio', { name: 'Championship' }));
+    expect(screen.getByTestId('mode-explanation')).toHaveTextContent(
+      /Best of three sets with the same deck/,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'New Championship' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/match\/[0-9a-f-]{36}$/);
+    });
+    expect(JSON.parse(backend.creationRequests[0]!.body)).toEqual({ mode: 'CHAMPIONSHIP' });
+  });
+
   it('offers to continue the latest unfinished match this browser can open', async () => {
     const { matchId } = await createMatch(services.creation);
     renderApp('/', services);

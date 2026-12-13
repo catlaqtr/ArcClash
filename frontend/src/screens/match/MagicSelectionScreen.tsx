@@ -12,6 +12,8 @@ import draft from '../../draft/Draft.module.css';
 import { RosterSynergies } from '../../draft/RosterSynergies';
 import { SynergyPreviewPanel } from '../../draft/SynergyPreviewPanel';
 import { RosterTray } from '../../draft/RosterTray';
+import { SetScore } from '../../components/SetScore';
+import { setScore } from '../../match/championship';
 import { useMatchCommand } from '../../match/useMatchCommand';
 import page from '../page.module.css';
 import styles from './MagicSelection.module.css';
@@ -21,6 +23,7 @@ import styles from './MagicSelection.module.css';
  * Selecting a third is not possible; deselect one to change the choice.
  */
 export function MagicSelectionScreen({ view }: { view: MatchView }) {
+  const sets = setScore(view);
   const command = useMatchCommand(view.matchId);
   const look = useMagicLook();
   const [picked, setPicked] = useState<readonly string[]>([]);
@@ -63,6 +66,12 @@ export function MagicSelectionScreen({ view }: { view: MatchView }) {
       <header className={draft.head}>
         <div className={page.header}>
           <p className={page.eyebrow}>Set {view.setNumber} · Magic</p>
+          {sets !== null && (
+            <SetScore
+              score={sets}
+              opponentName={view.opponent.kind === 'CPU' ? 'CPU' : 'Opponent'}
+            />
+          )}
           <h1 className={page.title}>
             Choose {MAGIC_PICKS} magic cards{' '}
             <span className={draft.of}>
@@ -72,6 +81,7 @@ export function MagicSelectionScreen({ view }: { view: MatchView }) {
           <p className={page.lede}>
             Two of your eight magic cards go into this set. Each can be used once, at most one per
             duel. Your opponent sees a card only when you use it.
+            {view.setNumber > 1 && ' Every set you choose again from all eight.'}
           </p>
         </div>
       </header>

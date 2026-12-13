@@ -2,6 +2,7 @@ import type { DuelResult, MatchView } from '../api/schemas';
 import { PREFIX, type KeyValueStore } from '../session/storage';
 
 const KEY = `${PREFIX}presented.`;
+const SETS_KEY = `${PREFIX}sets-shown.`;
 
 /** A match's resolved duels in play order (set, then duel). */
 export function orderedDuels(view: MatchView): DuelResult[] {
@@ -39,8 +40,27 @@ export class PresentationStore {
     this.store.setItem(KEY + matchId, String(Math.max(0, Math.floor(count))));
   }
 
+  /** E8: how many decided sets of a Championship this browser has shown, or null if never recorded. */
+  setsShown(matchId: string): number | null {
+    const raw = this.store.getItem(SETS_KEY + matchId);
+    if (raw === null || !/^\d$/.test(raw)) {
+      return null;
+    }
+    return Number(raw);
+  }
+
+  /** Records `count` decided sets as shown; a lower count than the stored one is ignored. */
+  setSetsShown(matchId: string, count: number): void {
+    const current = this.setsShown(matchId);
+    if (current !== null && current >= count) {
+      return;
+    }
+    this.store.setItem(SETS_KEY + matchId, String(Math.max(0, Math.min(9, Math.floor(count)))));
+  }
+
   forget(matchId: string): void {
     this.store.removeItem(KEY + matchId);
+    this.store.removeItem(SETS_KEY + matchId);
   }
 }
 

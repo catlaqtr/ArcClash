@@ -1,0 +1,49 @@
+.sets {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgb(12 10 24 / 0.7);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sets[data-compact='true'] {
+  padding: 0.1rem 0.5rem;
+}
+
+.label {
+  color: var(--gold-300);
+}
+
+.side {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.pip {
+  width: 0.6rem;
+  height: 0.6rem;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--gold-500);
+  background: rgb(0 0 0 / 0.4);
+}
+
+.pip[data-won='true'] {
+  background: var(--gold-gradient);
+  box-shadow: 0 0 8px rgb(232 194 122 / 0.7);
+}
+
+.value {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}

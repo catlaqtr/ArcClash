@@ -75,6 +75,14 @@ All 26 questions are decided, and the complete partnership map of 9.3 is approve
 | E7-A4 | The 24 CPU decks are approved as development content, unchanged, subject to comprehensive balancing; their composition conventions apply to these prebuilt decks only, never to player decks (12.5) | 2026-12-13 | **approved** |
 | E7-A5 | The E7/E10 balance backlog is preserved without rebalancing any content or CPU deck now (`docs/expansion/cpu/balance-backlog.md`) | 2026-12-13 | **approved** |
 
+**E8 approval (owner, 2026-12-13):** E8 Championship Mode is approved (13.2; `docs/plans/expansion-e8-championship.md`).
+
+| # | Decision | Date | State |
+|---|---|---|---|
+| E8-A1 | Pacing: the approved best-of-three format stays, at most 15 duels; pacing is evaluated later in human playtesting | 2026-12-13 | **approved** |
+| E8-A2 | CPU memory across sets: the CPU may remember the opponent's legally revealed fighters, stances and other permitted public information from earlier sets. All gameplay conditions, resources, synergies and battle-order history reset between sets, and the CPU never reads information that was not revealed (13.2) | 2026-12-13 | **approved** |
+| E8-A3 | Championship is offered for Standard and development matches. `prototype-2` content, historical rulesets and existing Quick Duel behaviour stay unchanged; the frozen `cpu2` strategies are not modified | 2026-12-13 | **approved** |
+
 **Clarification (owner, 2026-12-06):** faction mechanics about momentum, previous victories,
 defeats or consecutive attacks use the battle history as **activation conditions** of the ability of
 the fighter being played (section 6.3); they never create persistent ability effects between duels
@@ -964,6 +972,10 @@ per-set state resets (used fighters, magic usage, battle history, history condit
 each set draws a random event. ENGINEERING (existing behaviour): the tie-priority marker is drawn at random at each set
 start (as stored today); the CPU keeps its deck, difficulty and personality for the whole match.
 The persisted model already has sets; the work is in creation, transitions, views and screens.
+APPROVED (E8-A2, 2026-12-13): only the set score carries over. The CPU's gameplay state (own
+history, magic, remaining fighters, the opponent's history used by conditions) is per set; its
+opponent model may use the opponent's revealed duels of earlier sets, which are public, legally
+revealed information, never a gameplay condition (`docs/plans/expansion-e8-championship.md`).
 
 ### 13.3 Practice (APPROVED: configurable, real engine, separate from records)
 

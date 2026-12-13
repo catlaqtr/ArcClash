@@ -95,6 +95,28 @@ content and frozen: a match keeps the strategy and deck it was created with. Thi
 
 The measurements and the open questions are in `docs/expansion/cpu/` (README, `balance-backlog.md`).
 
+## Championships (E8)
+
+Approved by the owner on 2026-12-13 (E8-A1 to E8-A3): best of three stays, and its pacing is one
+of the things to judge here; the CPU may remember what you revealed in earlier sets, nothing else.
+
+Choose **Championship** under *Match format* in the menu before creating a match; it applies to the
+Standard button and to the development section alike, with every CPU and deck option. A
+Championship is best of three sets with the same deck; every set is a fresh draft of five, a fresh
+choice of two magic, a new random first event and a new priority marker. Only the set score
+carries over. Things to look for:
+
+- **Between sets:** the set result screen (the set, the set score, what resets) appears once after
+  the deciding reveal; "Draft set N" continues. Reload there, during a draft and after the end: the
+  match must resume at the same place, with the same offers and nothing rerolled.
+- **Pacing:** does a best of three (up to 15 duels) feel too long or the right length?
+- **The CPU across sets:** it keeps its deck, difficulty and personality. It remembers what you
+  revealed in earlier sets (public information) but nothing else carries over. Does it adapt
+  believably in sets 2 and 3?
+- **Readability:** is the set score on the draft, magic and duel screens clear next to the duel
+  score of the current set?
+- **History:** a Championship is one entry, with its set score.
+
 ## What to test first
 
 | Area | Try | Question |

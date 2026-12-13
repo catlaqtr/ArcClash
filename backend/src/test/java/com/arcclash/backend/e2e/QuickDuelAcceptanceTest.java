@@ -54,7 +54,9 @@ class QuickDuelAcceptanceTest {
             "setNumber", "duelNumber", "awaiting", "score", "priorityHolder", "activeEvent", "draft", "roster", "magic",
             "yourSynergies", "eventChoice", "opponent", "duels", "winner", "version",
             // E4 (additive): contract-v2 views carry only these two; contract-v3 views add more
-            "contract", "development");
+            "contract", "development",
+            // E8 (additive): every set of the match with its duel score and winner
+            "sets");
     private static final Set<String> OPPONENT_KEYS = Set.of("seat", "kind", "ready", "fightersRemaining",
             "revealedFighters", "revealedMagic");
     private static final PlayerSide HUMAN = PlayerSide.PLAYER_ONE;
@@ -245,17 +247,15 @@ class QuickDuelAcceptanceTest {
     }
 
     @Test
-    void unsupportedModesAreRejectedAndCreateNothing() {
+    void unknownOrMissingModesAreRejectedAndCreateNothing() {
         long before = matches.count();
 
-        Response championship = api.createMatch("CHAMPIONSHIP", null);
         Response unknown = api.createMatch("BEST_OF_NINE", null);
+        Response missing = api.send("POST", "/api/matches", null, Map.of(), Map.of());
 
-        assertThat(championship.status()).isEqualTo(422);
-        assertThat(championship.header("Content-Type")).startsWith("application/problem+json");
-        assertThat(championship.body().get("code").asString()).isEqualTo("unsupported-match-mode");
-        assertThat(championship.body().get("type").asString()).isEqualTo("urn:arcclash:problem:unsupported-match-mode");
         assertThat(unknown.status()).isEqualTo(400);
+        assertThat(missing.status()).isEqualTo(400);
+        assertThat(missing.header("Content-Type")).startsWith("application/problem+json");
         assertThat(matches.count()).isEqualTo(before);
     }
 

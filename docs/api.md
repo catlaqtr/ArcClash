@@ -103,6 +103,10 @@ omitted.
 { "mode": "QUICK_DUEL" }
 ```
 
+`mode` is `QUICK_DUEL` (one set) or `CHAMPIONSHIP` (E8: best of three sets, the first to two set
+wins; every set a fresh draft and magic choice with the same deck, see `sets` in the view). Both
+work for Standard and development matches, with every CPU and deck option.
+
 Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`.
 
 - **It is a credential.** Until your participant token is first used, anyone who presents the
@@ -138,9 +142,10 @@ Optional header: `Idempotency-Key: <32–128 chars of A-Z a-z 0-9 - _>`.
   your first pick. Use the token you have, or create a new match.
 - **422 `idempotency-key-reused`:** the same key with a different body.
 - **400 `idempotency-key-malformed`:** the key doesn't have the required format.
-- **422 `unsupported-match-mode`:** `CHAMPIONSHIP`. Only Quick Duel is playable in Phase 2, and
-  nothing is created.
-- **400:** an unknown mode value.
+- **422 `unsupported-match-mode`:** a mode the server's policy does not offer. Since E8 both modes
+  are offered, so the code is only reachable on a server configured with a narrower policy; nothing
+  is created.
+- **400:** an unknown or missing mode value.
 
 #### Development matches (E4, local only)
 
@@ -404,16 +409,17 @@ All fields are always present (`null` or empty when not applicable).
 | `you` | Your seat (`PLAYER_ONE`) |
 | `setNumber`, `duelNumber` | Current set; current or latest duel of that set (`null` before duel 1) |
 | `awaiting` | What the server waits for from you |
-| `score` | `yourDuelWins`, `opponentDuelWins` (current set), `yourSetWins`, `opponentSetWins` |
+| `score` | `yourDuelWins`, `opponentDuelWins` (current set; reset at every set start), `yourSetWins`, `opponentSetWins` |
 | `priorityHolder` | Who wins the next full tie (alternating marker) |
 | `activeEvent` | The public event of the current/latest duel (`id`, `name`, `description`) |
 | `draft` | Only while drafting: `pickNumber` and your `currentOffer` (3 cards) |
-| `roster` | Your own drafted fighters this set, each with `played` |
+| `roster` | Your own drafted fighters this set, each with `played` (a new set starts with a new draft) |
 | `magic` | `deck` (your 8 cards, only during magic selection) and `selected` (your 2, each with `used`) |
 | `yourSynergies` | Your own synergies, computed by the server (see below). Never opponent data |
 | `eventChoice` | Only when you must choose: your 2 options |
 | `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic`; `cpu` (E7, only for a ladder CPU): `strategy`, `difficulty`, `personality`, `personalityRandomized`, `deck` (`id`, `name`, `archetype`, `primaryFactions`), `deckRandomized`. A randomly drawn personality (and so `strategy`) or deck is `null` until the match is complete |
 | `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, and for both sides `fighter`, `stance` (submitted), `finalStance` (after stance-changing effects), `magic`, `finalStats`, `finalPower`, `counterBonus` and `directPowerModifier`; plus the ordered `steps` explanation log. Results are shown exactly as stored when the duel resolved, never recalculated |
+| `sets` | E8: every set started so far, in order: `setNumber`, `yourDuelWins`, `opponentDuelWins`, `winner` (`null` while the set is open). One entry for a Quick Duel |
 | `winner` | Match winner once complete |
 | `version` | Strictly increases with every change to the match; replays and rejected commands leave it unchanged. Responses can arrive out of order, so keep the view with the highest version |
 

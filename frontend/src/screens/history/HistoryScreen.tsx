@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useServices } from '../../app/servicesContext';
 import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
+import { MODE_LABEL } from '../../match/championship';
 import type { MatchIndexEntry } from '../../session/matchIndex';
 import { formatWhen, isOngoing, phaseLabel } from '../../session/matchLabels';
 import page from '../page.module.css';
@@ -75,7 +76,7 @@ function HistoryRow({
   return (
     <li className={styles.row} data-result={entry.result ?? undefined}>
       <div className={styles.what}>
-        <span className={styles.mode}>{entry.mode === 'QUICK_DUEL' ? 'Quick Duel' : 'Match'}</span>
+        <span className={styles.mode}>{MODE_LABEL[entry.mode]}</span>
         <span className={styles.when}>
           Started {formatWhen(entry.createdAt)} · ruleset {entry.rulesetVersion}
         </span>
@@ -83,11 +84,20 @@ function HistoryRow({
       <div className={styles.state}>
         {outcome !== null && <span className={styles.outcome}>{outcome}</span>}
         <span>{phaseLabel(entry.status, entry.awaiting)}</span>
-        {entry.score !== undefined && (entry.score.you > 0 || entry.score.opponent > 0) && (
+        {entry.mode === 'CHAMPIONSHIP' && entry.sets !== undefined && (
           <span className={styles.score}>
-            Duels {entry.score.you}–{entry.score.opponent}
+            Sets {entry.sets.you}–{entry.sets.opponent}
+            {ongoing && ` · set ${entry.sets.current.toString()}`}
           </span>
         )}
+        {entry.score !== undefined &&
+          (entry.score.you > 0 || entry.score.opponent > 0) &&
+          (entry.mode === 'QUICK_DUEL' || ongoing) && (
+            <span className={styles.score}>
+              Duels {entry.score.you}–{entry.score.opponent}
+              {entry.mode === 'CHAMPIONSHIP' && ' this set'}
+            </span>
+          )}
         {!hasKey && <span className={styles.warning}>No key in this browser</span>}
       </div>
       <div className={styles.actions}>

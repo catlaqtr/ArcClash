@@ -316,7 +316,6 @@ class PveMatchFlowIntegrationTest {
     void unsupportedModeIsRejectedWithoutCreatingAnything() {
         long before = matchRepository.count();
 
-        assertProblem(() -> creation.create(MatchMode.CHAMPIONSHIP, null), MatchProblem.UNSUPPORTED_MATCH_MODE);
         assertProblem(() -> creation.create(null, null), MatchProblem.UNSUPPORTED_MATCH_MODE);
         assertThat(matchRepository.count()).isEqualTo(before);
     }
@@ -361,7 +360,8 @@ class PveMatchFlowIntegrationTest {
                 secondRetry.participantToken()))).hasSize(3);
         assertProblem(() -> views.view(first.matchId(), "Bearer " + first.participantToken()), MatchProblem.MATCH_NOT_FOUND);
         assertProblem(() -> views.view(first.matchId(), "Bearer " + retry.participantToken()), MatchProblem.MATCH_NOT_FOUND);
-        assertProblem(() -> creation.create(MatchMode.CHAMPIONSHIP, key), MatchProblem.UNSUPPORTED_MATCH_MODE);
+        // E8: the same key with another mode is a different request, never a replay.
+        assertProblem(() -> creation.create(MatchMode.CHAMPIONSHIP, key), MatchProblem.IDEMPOTENCY_KEY_REUSED);
         assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, "too-short"), MatchProblem.IDEMPOTENCY_KEY_MALFORMED);
         assertProblem(() -> creation.create(MatchMode.QUICK_DUEL, "0".repeat(40)), MatchProblem.IDEMPOTENCY_KEY_MALFORMED);
 

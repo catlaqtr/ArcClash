@@ -110,6 +110,7 @@ public class ExpansionViewAssembler {
                 status == MatchStatus.EVENT_SELECTION ? eventChoice(state, viewer, set) : List.of(),
                 opponent(state, opponent, set, status),
                 duelResults(state),
+                MatchViewAssembler.setResults(state, viewer),
                 state.match().getWinnerSide(),
                 state.match().getVersion(),
                 "V3",

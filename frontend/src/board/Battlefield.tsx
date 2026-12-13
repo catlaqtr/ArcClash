@@ -21,6 +21,7 @@ import { MagicCard } from '../components/MagicCard';
 import { ScoreBoard, type Seat } from '../components/ScoreBoard';
 import { StancePicker } from '../components/StancePicker';
 import { STANCE_LABEL } from '../components/stances';
+import type { SetScore as SetScoreData } from '../match/championship';
 import styles from './Board.module.css';
 
 /** How long the event announcement stays up unless dismissed. Provisional default (owner, F2). */
@@ -47,6 +48,8 @@ export interface OpponentSeat {
 
 export interface BattlefieldProps {
   readonly setNumber: number;
+  /** E8: the Championship's set score; null or absent for a Quick Duel. */
+  readonly sets?: SetScoreData | null;
   readonly duelNumber: number;
   readonly yourWins: number;
   readonly opponentWins: number;
@@ -89,6 +92,7 @@ export interface BattlefieldProps {
  */
 export function Battlefield({
   setNumber,
+  sets = null,
   duelNumber,
   yourWins,
   opponentWins,
@@ -227,6 +231,7 @@ export function Battlefield({
             opponentWins={opponentWins}
             priority={priority}
             opponentName={opponent.name}
+            sets={sets}
           />
           {event !== null && (
             <div className={styles.eventBox}>

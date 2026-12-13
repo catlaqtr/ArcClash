@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link } from 'react-router';
 
 import type { DuelResult, DuelSide, PlayerSide } from '../../api/schemas';
@@ -39,9 +40,11 @@ export function DuelList({
   title: string;
 }) {
   const opponent: PlayerSide = you === 'PLAYER_ONE' ? 'PLAYER_TWO' : 'PLAYER_ONE';
+  // A Championship result lists one set per section, so each heading needs its own id.
+  const titleId = useId();
   return (
-    <section className={styles.list} aria-labelledby="duel-list-title">
-      <h2 id="duel-list-title" className={styles.title}>
+    <section className={styles.list} aria-labelledby={titleId}>
+      <h2 id={titleId} className={styles.title}>
         {title}
       </h2>
       <ol className={styles.rows}>

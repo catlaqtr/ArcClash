@@ -1,19 +1,38 @@
 import type { DuelResult, MatchView } from '../api/schemas';
+import { completedSets } from './championship';
 
 export type MatchScreenKind =
-  'reveal' | 'draft' | 'magic' | 'event-choice' | 'duel' | 'result' | 'waiting' | 'legacy';
+  | 'reveal'
+  | 'set-result'
+  | 'draft'
+  | 'magic'
+  | 'event-choice'
+  | 'duel'
+  | 'result'
+  | 'waiting'
+  | 'legacy';
 
 /**
  * Which screen a match shows, decided only by the server's view (`awaiting`, `status`) and the
- * presentation queue: a resolved duel that has not been presented yet comes first, so a newer
- * state (the next event, the result) never interrupts its explanation.
+ * presentation state: a resolved duel that has not been presented yet comes first, so a newer
+ * state (the next event, the result) never interrupts its explanation; then, in a Championship,
+ * the result of a set this browser has not shown yet, before the next set's draft.
+ *
+ * @param shownSets how many decided sets this browser has already shown (presentation only)
  */
-export function screenFor(view: MatchView, pendingDuel: DuelResult | null): MatchScreenKind {
+export function screenFor(
+  view: MatchView,
+  pendingDuel: DuelResult | null,
+  shownSets = Number.POSITIVE_INFINITY,
+): MatchScreenKind {
   if (view.status === 'LEGACY') {
     return 'legacy';
   }
   if (pendingDuel !== null) {
     return 'reveal';
+  }
+  if (view.status !== 'MATCH_COMPLETE' && completedSets(view) > shownSets) {
+    return 'set-result';
   }
   switch (view.awaiting) {
     case 'YOUR_DRAFT_PICK':
