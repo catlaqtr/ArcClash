@@ -13,6 +13,7 @@ import { StatusPanel } from '../../components/StatusPanel';
 import { initialQueue, nextPending, type QueueState } from '../../duel/presentationQueue';
 import { nextDuelNumber, screenFor } from '../../match/phase';
 import { useMatchView } from '../../match/useMatchView';
+import { cpuOpponentLabel } from '../../session/matchLabels';
 import { DraftScreen } from './DraftScreen';
 import { DuelScreen } from './DuelScreen';
 import { EventChoiceScreen } from './EventChoiceScreen';
@@ -96,6 +97,11 @@ function MatchLoader({
         <p className={styles.development} role="note" data-testid="development-badge">
           <strong>Development match</strong> · ruleset {query.data.rulesetVersion} · provisional
           test content, not final cards or balance · not counted in any statistics
+        </p>
+      )}
+      {query.data.opponent.cpu !== undefined && (
+        <p className={styles.development} role="note" data-testid="cpu-opponent">
+          {cpuOpponentLabel(query.data.opponent.cpu)}
         </p>
       )}
       {reconnecting && (

@@ -1,4 +1,4 @@
-import type { ApiClient } from '../api/client';
+import type { ApiClient, CpuOpponentChoice } from '../api/client';
 import type { DeckIds } from '../api/deckSchemas';
 import { ApiError, problemCode } from '../api/errors';
 import { failureAction } from '../api/problems';
@@ -17,6 +17,8 @@ const DECK_PROBLEMS = new Set([
   'duplicate-card',
   'unknown-card',
   'custom-deck-unsupported',
+  'cpu-options-unsupported',
+  'cpu-option-unknown',
 ]);
 
 export interface CreationDeps {
@@ -77,18 +79,25 @@ export function createMatch(
   developmentPack?: string,
   /** E6: the player's custom deck for the development pack; absent for its ready-made deck. */
   deck?: DeckIds,
+  /** E7: the CPU opponent for the development pack; absent for the development CPU. */
+  cpu?: CpuOpponentChoice,
 ): Promise<CreatedMatchResult> {
   return deps.lock(CREATION_LOCK, async () => {
     const body: PendingCreation['body'] =
       developmentPack === undefined
         ? { mode }
-        : deck === undefined
-          ? { mode, developmentPack }
-          : {
-              mode,
-              developmentPack,
-              deck: { characterIds: [...deck.characterIds], magicIds: [...deck.magicIds] },
-            };
+        : {
+            mode,
+            developmentPack,
+            ...(deck === undefined
+              ? {}
+              : { deck: { characterIds: [...deck.characterIds], magicIds: [...deck.magicIds] } }),
+            ...(cpu === undefined
+              ? {}
+              : {
+                  cpu: { difficulty: cpu.difficulty, personality: cpu.personality, deck: cpu.deck },
+                }),
+          };
     const result = await run(deps, body);
     if (result === null) {
       throw new CreationError('unavailable');

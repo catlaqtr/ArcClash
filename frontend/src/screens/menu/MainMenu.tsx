@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import type { CpuOpponentChoice } from '../../api/client';
 import type { Card } from '../../api/schemas';
 import { useServices } from '../../app/servicesContext';
 import { useContent, useDevelopmentContent } from '../../app/useContent';
@@ -11,6 +12,8 @@ import { isOngoing, phaseLabel } from '../../session/matchLabels';
 import { DeckChoice } from './DeckChoice';
 import { READY_MADE, type DeckChoiceState } from './deckChoiceState';
 import { MenuLayout } from './MenuLayout';
+import { OpponentChoice } from './OpponentChoice';
+import { defaultOpponent } from './opponentChoiceState';
 import styles from './Menu.module.css';
 
 const SHOWCASE_IDS = [
@@ -45,6 +48,10 @@ export function MainMenu() {
   const creation = useNewQuickDuel();
   const [deckId, setDeckId] = useState(READY_MADE);
   const [deckChoice, setDeckChoice] = useState<DeckChoiceState>({ kind: 'ready-made' });
+  const [opponentChoice, setOpponentChoice] = useState<CpuOpponentChoice | null>(null);
+  const cpuOptions = developmentPack?.cpu;
+  const opponent =
+    cpuOptions === undefined ? undefined : (opponentChoice ?? defaultOpponent(cpuOptions));
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [recovering, setRecovering] = useState(() => services.pending.read() !== null);
@@ -149,6 +156,7 @@ export function MainMenu() {
                 onChange={(e) => {
                   setChosenPackId(e.target.value);
                   setDeckId(READY_MADE);
+                  setOpponentChoice(null);
                 }}
               >
                 {developmentPacks.map((p) => (
@@ -168,13 +176,18 @@ export function MainMenu() {
             value={deckId}
             onChange={setDeckId}
             onState={setDeckChoice}
+            cpuDecks={cpuOptions !== undefined}
           />
+          {cpuOptions !== undefined && opponent !== undefined && (
+            <OpponentChoice options={cpuOptions} value={opponent} onChange={setOpponentChoice} />
+          )}
           <PlaqueButton
             disabled={creation.creating || recovering || deckChoice.kind === 'blocked'}
             onClick={() => {
               void creation.start(
                 developmentPack.id,
                 deckChoice.kind === 'custom' ? deckChoice.deck : undefined,
+                opponent,
               );
             }}
           >

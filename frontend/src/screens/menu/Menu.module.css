@@ -357,3 +357,42 @@
   font-size: 0.8rem;
   color: var(--mist-300);
 }
+
+/* E7: the CPU opponent of a development match. */
+.opponent {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.5rem;
+}
+
+.opponentLegend {
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+.opponentText {
+  margin: 0;
+}
+
+.opponentDeck {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+}
+
+.opponentDeck dt {
+  color: var(--gold-400);
+}
+
+.opponentDeck dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

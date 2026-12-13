@@ -12,6 +12,8 @@ const PendingSchema = z.object({
     developmentPack: z.string().optional(),
     /** E6: the custom deck's card ids, part of the exact body a retry must repeat. */
     deck: z.object({ characterIds: z.array(z.string()), magicIds: z.array(z.string()) }).optional(),
+    /** E7: the CPU opponent, also part of the exact body a retry must repeat. */
+    cpu: z.object({ difficulty: z.string(), personality: z.string(), deck: z.string() }).optional(),
   }),
   startedAt: z.number(),
   /** Known once a creation response arrived; its tokens are then stored as candidates. */
