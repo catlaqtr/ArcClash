@@ -126,7 +126,8 @@ merged.
 
 **Tests:**
 
-- **Backend** (the full `./mvnw verify` total is in `docs/STATUS.md`):
+- **Backend:** `./mvnw verify` 1457 tests, all passing (2 opt-in skipped); coverage 96.4% of
+  instructions, 89.3% of branches. New:
   - `ArenaRulesTest` (18): offer eligibility and distinctness, a legal 21 + 8 deck from every
     seeded draft and when only universal magic qualifies, the difficulty table, opponent draws
     without repeats, every possible record ending at 7 wins or 3 losses within 9 encounters.
@@ -139,10 +140,13 @@ merged.
       the difficulty of every encounter;
     - pinned decks and opponents, resume and concurrent opens, abandonment;
     - the statistics exclusion, no arena link on ordinary matches.
-- **Frontend unit and component tests:** 35 new (12 screen, 23 session and schema).
+- **Frontend unit and component tests:** 23 new (12 screen, 11 session and schema).
 - **Playwright** (`e2e/arena.spec.ts`, full-stack):
   - a whole run with reloads, every encounter, the result and the deck copy;
   - a run abandoned while drafting.
+- **All suites:** frontend format, lint, typecheck, 291 unit and component tests and the production
+  build; 12 preview and 49 full-stack Playwright tests (the 47 existing ones and the 2 arena ones),
+  all passing.
 
 **Verified unchanged:**
 

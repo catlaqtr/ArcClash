@@ -1,15 +1,15 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-13 (E8 Championship) on `feature/e8-championship` with `./mvnw verify`: 1404 tests, all
+**Last verified:** 2026-12-13 (E9 Draft Arena) on `feature/e9-draft-arena` with `./mvnw verify`: 1457 tests, all
 passing (including the smoke and unit tests of the simulation harnesses and the `cpu2` golden
 decisions; large runs are opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.5% of instructions, 89.3% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.4% of instructions, 89.3% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-13 (E8 Championship) on `feature/e8-championship`: format, lint, typecheck,
-268 unit and component tests, production build, 12 preview and 47 full-stack Playwright tests, all
-passing (including complete best-of-three Championships).
+**Frontend last verified:** 2026-12-13 (E9 Draft Arena) on `feature/e9-draft-arena`: format, lint, typecheck,
+291 unit and component tests, production build, 12 preview and 49 full-stack Playwright tests, all
+passing (including complete best-of-three Championships and complete Draft Arena runs).
 - The full-stack tests run against the real backend and PostgreSQL, with local development content
   switched on, both locally and in CI (`fullstack-e2e.yml`).
 - They play complete Quick Duels through the real screens, a complete contract-v3 development
