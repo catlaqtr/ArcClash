@@ -130,9 +130,39 @@ final class DuelPlanner {
      */
     static List<ActionTable.Opponent> modelledOpponents(CpuDuelView view, OpponentModel model, DuelEvaluator evaluator,
                                                         int count, RandomSource random) {
+        return modelledOpponents(view, model, evaluator, count, 0, 0.0, random);
+    }
+
+    /**
+     * The modelled opponents, optionally (Expert) with the magic the opponent may commit and with
+     * fighter weights that follow each fighter's own best Duel Power under the public event.
+     *
+     * @param magicSamples per fighter and stance, this many public magic cards its fighter could use
+     *                     share the opponent's public chance of committing magic ({@link
+     *                     OpponentModel#magicChance()}); the rest of the weight carries no magic
+     * @param eventFocus   0 for plausibility only; otherwise each fighter's weight is multiplied by
+     *                     exp(eventFocus × (its best power against a neutral side − the mean))
+     */
+    static List<ActionTable.Opponent> modelledOpponents(CpuDuelView view, OpponentModel model, DuelEvaluator evaluator,
+                                                        int count, int magicSamples, double eventFocus,
+                                                        RandomSource random) {
         CpuSetState state = view.state();
         List<CharacterCard> fighters = model.representatives(count);
         double[] weights = model.weightsOf(fighters);
+        if (eventFocus > 0 && !fighters.isEmpty()) {
+            double[] power = new double[fighters.size()];
+            double mean = 0;
+            for (int i = 0; i < fighters.size(); i++) {
+                power[i] = ownBestPower(view, evaluator, fighters.get(i), model.simpleRoster(fighters.get(i)));
+                mean += power[i];
+            }
+            mean /= fighters.size();
+            for (int i = 0; i < fighters.size(); i++) {
+                weights[i] *= Math.exp(eventFocus * (power[i] - mean));
+            }
+            weights = Draws.normalized(weights);
+        }
+        double magicChance = magicSamples > 0 ? model.magicChance() : 0;
         List<ActionTable.Opponent> opponents = new ArrayList<>();
         for (int i = 0; i < fighters.size(); i++) {
             CharacterCard fighter = fighters.get(i);
@@ -140,11 +170,39 @@ final class DuelPlanner {
             List<String> roster = model.simpleRoster(fighter);
             long seed = Draws.seed(random);
             for (Stance stance : Stance.values()) {
+                double weight = weights[i] * stances[stance.ordinal()];
+                double plain = weight * (1 - magicChance);
+                for (int k = 0; k < magicSamples && magicChance > 0; k++) {
+                    SourceDefinition magic = model.sampleMagic(fighter, stance, view.event(), random);
+                    double share = weight * magicChance / magicSamples;
+                    if (magic == null) {
+                        plain += share;
+                    } else {
+                        opponents.add(new ActionTable.Opponent(evaluator.side(fighter, stance, magic, roster,
+                                state.opponentHistory(), state.opponentWins()), seed, share));
+                    }
+                }
                 opponents.add(new ActionTable.Opponent(evaluator.side(fighter, stance, null, roster,
-                        state.opponentHistory(), state.opponentWins()), seed, weights[i] * stances[stance.ordinal()]));
+                        state.opponentHistory(), state.opponentWins()), seed, plain));
             }
         }
         return opponents;
+    }
+
+    /** A hypothetical opponent fighter's best own Duel Power under the public event, against a neutral side. */
+    private static double ownBestPower(CpuDuelView view, DuelEvaluator evaluator, CharacterCard fighter,
+                                       List<String> roster) {
+        CpuSetState state = view.state();
+        double best = Double.NEGATIVE_INFINITY;
+        for (Stance stance : Stance.values()) {
+            SideSetup side = evaluator.side(fighter, stance, null, roster, state.opponentHistory(),
+                    state.opponentWins());
+            // Seat the hypothetical fighter on the opponent's side; its power is the negative of the CPU side's margin.
+            DuelEvaluator.Outcome outcome = evaluator.duel(state, view.event(), state.duelNumber(),
+                    DuelEvaluator.neutral(Stance.ATTACK), side, 0L);
+            best = Math.max(best, outcome.ownPower() - outcome.margin());
+        }
+        return best;
     }
 
     /**
@@ -159,9 +217,16 @@ final class DuelPlanner {
     /** Hard's scoring against the {@code modelled} most plausible opponent fighters (Expert models more). */
     static Scored hardScores(CpuDuelView view, PersonalityProfile profile, DuelEvaluator evaluator, int modelled,
                              RandomSource random) {
+        return hardScores(view, profile, evaluator, modelled, 0, 0.0, random);
+    }
+
+    /** Hard's scoring with Expert's optional opponent magic and event focus. */
+    static Scored hardScores(CpuDuelView view, PersonalityProfile profile, DuelEvaluator evaluator, int modelled,
+                             int opponentMagic, double eventFocus, RandomSource random) {
         CpuSetState state = view.state();
         OpponentModel model = OpponentModel.build(view.knowledge(), state, profile.predictionTrust());
-        List<ActionTable.Opponent> opponents = modelledOpponents(view, model, evaluator, modelled, random);
+        List<ActionTable.Opponent> opponents = modelledOpponents(view, model, evaluator, modelled, opponentMagic,
+                eventFocus, random);
         List<OwnAction> actions = ActionSpace.legal(view);
         ActionTable table = ActionTable.evaluate(evaluator, view, actions, opponents);
 

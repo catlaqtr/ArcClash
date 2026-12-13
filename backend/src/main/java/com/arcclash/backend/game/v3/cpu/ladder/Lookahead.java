@@ -41,7 +41,8 @@ final class Lookahead {
 
     static CpuCommitment expert(CpuDuelView view, PersonalityProfile profile, DuelEvaluator evaluator, Budget budget,
                                 RandomSource random) {
-        DuelPlanner.Scored scored = DuelPlanner.hardScores(view, profile, evaluator, budget.expertModelled(), random);
+        DuelPlanner.Scored scored = DuelPlanner.hardScores(view, profile, evaluator, budget.expertModelled(),
+                budget.expertOpponentMagic(), budget.expertEventFocus(), random);
         ActionTable table = scored.table();
         List<Candidate> shortlist = shortlist(view, scored, profile, budget);
 

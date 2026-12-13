@@ -175,7 +175,11 @@ class LadderCpuTest {
                 case EASY -> actions * 2L;
                 case NORMAL -> actions * (Budget.STANDARD.representatives() * 3L + 1);
                 case HARD -> actions * (Budget.STANDARD.modelled() * 3L + 1);
-                case EXPERT -> actions * (Budget.STANDARD.expertModelled() * 3L + 1)
+                // Each modelled fighter in each stance, once plain and once per sampled magic card; the
+                // event focus judges each modelled fighter in its three stances once.
+                case EXPERT -> actions * (Budget.STANDARD.expertModelled() * 3L
+                        * (1 + Budget.STANDARD.expertOpponentMagic()) + 1)
+                        + (Budget.STANDARD.expertEventFocus() > 0 ? Budget.STANDARD.expertModelled() * 3L : 0)
                         + (long) Budget.STANDARD.shortlist() * Budget.STANDARD.worlds() * 5;
             };
             assertThat(evaluator.evaluations()).as(difficulty.id()).isLessThanOrEqualTo(bound);

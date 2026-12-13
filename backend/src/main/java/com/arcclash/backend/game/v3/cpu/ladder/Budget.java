@@ -12,10 +12,15 @@ package com.arcclash.backend.game.v3.cpu.ladder;
  * @param shortlist        Expert: fighter-and-magic candidates taken into the lookahead
  * @param worlds           Expert: sampled hidden opponent states, each played to the end of the set
  * @param equilibriumSteps Expert: fictitious-play steps for the mixed stance
+ * @param expertOpponentMagic Expert: sampled magic cards per modelled opponent fighter (0: the modelled
+ *                         opponents carry no magic, as Hard's)
+ * @param expertEventFocus Expert: how strongly a modelled opponent fighter's weight follows its own best
+ *                         Duel Power under the public event (0: plausibility only, as Hard)
  */
-record Budget(int representatives, int modelled, int expertModelled, int eventSamples, int shortlist, int worlds, int equilibriumSteps) {
+record Budget(int representatives, int modelled, int expertModelled, int eventSamples, int shortlist, int worlds,
+              int equilibriumSteps, int expertOpponentMagic, double expertEventFocus) {
 
-    static final Budget STANDARD = new Budget(6, 10, 20, 12, 5, 16, 64);
+    static final Budget STANDARD = new Budget(6, 10, 20, 12, 5, 16, 64, 2, 0.15);
 
     static double temperature(CpuDifficulty difficulty) {
         return switch (difficulty) {
