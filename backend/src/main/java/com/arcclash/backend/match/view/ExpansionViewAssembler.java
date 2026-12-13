@@ -111,6 +111,7 @@ public class ExpansionViewAssembler {
                 opponent(state, opponent, set, status),
                 duelResults(state),
                 MatchViewAssembler.setResults(state, viewer),
+                MatchViewAssembler.arenaLink(state),
                 state.match().getWinnerSide(),
                 state.match().getVersion(),
                 "V3",

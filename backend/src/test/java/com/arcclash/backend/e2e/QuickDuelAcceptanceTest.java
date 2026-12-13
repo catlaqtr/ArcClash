@@ -56,7 +56,9 @@ class QuickDuelAcceptanceTest {
             // E4 (additive): contract-v2 views carry only these two; contract-v3 views add more
             "contract", "development",
             // E8 (additive): every set of the match with its duel score and winner
-            "sets");
+            "sets",
+            // E9 (additive): the Draft Arena run of an arena encounter (null otherwise)
+            "arena");
     private static final Set<String> OPPONENT_KEYS = Set.of("seat", "kind", "ready", "fightersRemaining",
             "revealedFighters", "revealedMagic");
     private static final PlayerSide HUMAN = PlayerSide.PLAYER_ONE;

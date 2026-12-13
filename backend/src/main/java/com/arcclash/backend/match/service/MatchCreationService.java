@@ -39,6 +39,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Creates PvE matches and delivers the human's participant token.
@@ -240,7 +241,8 @@ public class MatchCreationService {
                 return replay(existing.get(), mode, pack, humanDeck, options);
             }
         }
-        return pack == null ? createNew(mode, keyHash) : createDevelopment(mode, pack, humanDeck, cpu, keyHash);
+        return pack == null ? createNew(mode, keyHash)
+                : createDevelopment(mode, pack, humanDeck, cpu, keyHash, match -> { });
     }
 
     private CreatedMatch createNew(MatchMode mode, String keyHash) {
@@ -266,13 +268,14 @@ public class MatchCreationService {
      * pinned with the ready-made deck, so later edits of the pack never change this match.
      */
     private CreatedMatch createDevelopment(MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck, CpuChoice cpu,
-                                           String keyHash) {
+                                           String keyHash, Consumer<MatchEntity> beforeSave) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         RulesetDocumentStore.StoredRuleset stored = rulesets.store(pack.ruleset(), RulesetPublication.DEVELOPMENT);
         String humanDeckSnapshot = v3Codec.writeDeck(humanDeck, pack.ruleset());
         IssuedToken token = tokens.issue();
         UUID id = UUID.randomUUID();
         MatchEntity match = MatchEntity.createPinned(id, mode, stored.version(), stored.contentHash(), true, keyHash, now);
+        beforeSave.accept(match);
         // E7: the chosen CPU deck's card list is pinned here; later edits of cpu-decks.json never reach it.
         MatchParticipantEntity cpuSeat = cpu == null
                 ? MatchParticipantEntity.cpu(id, CPU_SEAT, DevelopmentCpu.ID, v3Codec.writeDeck(pack.deck(), pack.ruleset()))
@@ -285,6 +288,20 @@ public class MatchCreationService {
         MatchState state = store.load(match);
         progression.startSet(state, 1);
         return new CreatedMatch(id, HUMAN_SEAT, token.token(), false);
+    }
+
+    /**
+     * E9: an encounter of a Draft Arena run: a development Quick Duel with the run's deck as the human's
+     * deck and the CPU the run drew (strategy and CPU deck, both flagged as drawn at random, so the view
+     * hides them until the match is over). It runs in the caller's transaction, the run's, and is
+     * linked to the run before it is stored.
+     */
+    public CreatedMatch createArenaEncounter(DevelopmentPack pack, ContentDeck arenaDeck, LadderStrategyId strategy,
+                                             CpuDeck cpuDeck, UUID runId, int encounterNumber) {
+        ContentDeck deck = requireValid(pack, arenaDeck);
+        CpuChoice cpu = new CpuChoice(strategy, cpuDeck, true, true);
+        return createDevelopment(MatchMode.QUICK_DUEL, pack, deck, cpu, null,
+                match -> match.linkToArena(runId, encounterNumber));
     }
 
     private CreatedMatch replay(UUID matchId, MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck,

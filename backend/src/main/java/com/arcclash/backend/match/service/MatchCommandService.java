@@ -30,6 +30,7 @@ import com.arcclash.backend.match.error.MatchProblemException;
 import com.arcclash.backend.match.model.MatchStatus;
 import com.arcclash.backend.match.repository.MatchRepository;
 import com.arcclash.backend.match.snapshot.GameSnapshotCodec;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -71,12 +72,14 @@ public class MatchCommandService {
     private final Clock clock;
     private final TransactionTemplate transactions;
     private final ExpansionMatchFlow expansion;
+    private final ObjectProvider<MatchCompletionListener> completionListeners;
 
     public MatchCommandService(MatchAccessService access, MatchRepository matches, MatchStateStore store,
                                MatchProgression progression, MatchDuelCoordinator coordinator, GameSnapshotCodec codec,
                                RandomSource random, Clock clock, TransactionTemplate transactions,
-                               ExpansionMatchFlow expansion) {
+                               ExpansionMatchFlow expansion, ObjectProvider<MatchCompletionListener> completionListeners) {
         this.expansion = expansion;
+        this.completionListeners = completionListeners;
         this.access = access;
         this.matches = matches;
         this.store = store;
@@ -266,7 +269,16 @@ public class MatchCommandService {
 
     private ParticipantAccess execute(UUID matchId, String authorization, CommandStep step) {
         ParticipantAccess caller = access.authorize(matchId, authorization);
-        return transactions.execute(status -> step.apply(caller, lockAndLoad(matchId)));
+        return transactions.execute(status -> {
+            MatchState state = lockAndLoad(matchId);
+            boolean wasComplete = state.match().getStatus() == MatchStatus.MATCH_COMPLETE;
+            ParticipantAccess result = step.apply(caller, state);
+            // E9: the completing command's own transaction, so a listener's record is exactly once.
+            if (!wasComplete && state.match().getStatus() == MatchStatus.MATCH_COMPLETE) {
+                completionListeners.orderedStream().forEach(listener -> listener.matchCompleted(state.match()));
+            }
+            return result;
+        });
     }
 
     private MatchState lockAndLoad(UUID matchId) {
