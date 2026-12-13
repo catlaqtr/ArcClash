@@ -65,6 +65,38 @@ class CpuDecksTest {
     }
 
     @Test
+    void theDecksAreBalancedAcrossArchetypesAndCarryOnlyMagicTheirFightersCanUse() throws IOException {
+        DevelopmentPack pack = pack();
+        Map<String, String> factionOf = pack.ruleset().characters().stream()
+                .collect(Collectors.toMap(CharacterCard::id, CharacterCard::faction));
+        Map<String, SourceDefinition> magic = pack.ruleset().magic().stream()
+                .collect(Collectors.toMap(SourceDefinition::id, m -> m));
+        Map<String, Integer> archetypes = new TreeMap<>();
+        Map<String, Set<String>> archetypesOfFaction = new TreeMap<>();
+        for (CpuDeck deck : pack.cpuDecks()) {
+            archetypes.merge(deck.archetype(), 1, Integer::sum);
+            deck.primaryFactions().forEach(f -> archetypesOfFaction.computeIfAbsent(f, k -> new LinkedHashSet<>())
+                    .add(deck.archetype()));
+            Map<String, Long> counts = deck.deck().characterIds().stream()
+                    .collect(Collectors.groupingBy(factionOf::get, Collectors.counting()));
+            long primary = deck.primaryFactions().stream().mapToLong(f -> counts.getOrDefault(f, 0L)).sum();
+            assertThat(primary).as(deck.id() + " primary characters").isGreaterThanOrEqualTo(16);
+            assertThat(counts.keySet()).as(deck.id() + " factions").hasSizeLessThanOrEqualTo(3);
+            for (String id : deck.deck().magicIds()) {
+                String faction = magic.get(id).faction();
+                if (faction != null) {
+                    // Faction magic is usable only by its own faction: at least four of its fighters in the deck.
+                    assertThat(counts.getOrDefault(faction, 0L)).as(deck.id() + " " + id).isGreaterThanOrEqualTo(4);
+                }
+            }
+        }
+        assertThat(archetypes).as("each archetype in three decks").hasSize(8)
+                .allSatisfy((archetype, count) -> assertThat(count).as(archetype).isEqualTo(3));
+        assertThat(archetypesOfFaction).as("a faction's four decks have four archetypes")
+                .allSatisfy((faction, set) -> assertThat(set).as(faction).hasSize(4));
+    }
+
+    @Test
     void anIllegalCpuDeckIsRefused() throws IOException {
         ContentRuleset wave = Wave4PackTest.WAVE;
         String json = DevelopmentPackTest.resource("/content/development/" + Wave4PackTest.ID + "/cpu-decks.json");

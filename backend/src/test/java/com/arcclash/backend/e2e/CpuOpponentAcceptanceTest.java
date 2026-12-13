@@ -307,6 +307,66 @@ class CpuOpponentAcceptanceTest {
         assertThat(response.body().get("code").asString()).isEqualTo(code);
     }
 
+    /** The CPU's submissions of a match: duel number by set → "fighter stance magic at". */
+    private Map<String, String> cpuSubmissions(UUID matchId) {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (var duel : duels.findAllByMatchIdOrderBySetNumberAscDuelNumberAsc(matchId)) {
+            List<String> rows = submissions.findAllByMatchId(matchId).stream()
+                    .filter(s -> s.getDuelId().equals(duel.getId()) && s.getPlayerSide() == CPU)
+                    .map(s -> s.getCharacterId() + " " + s.getStance() + " " + s.getMagicId() + " "
+                            + s.getSubmittedAt().toInstant())
+                    .toList();
+            assertThat(rows).as("one CPU submission per duel").hasSize(1);
+            result.put(duel.getSetNumber() + "/" + duel.getDuelNumber(), rows.getFirst());
+        }
+        return result;
+    }
+
+    /**
+     * Specification 12.2 and E7-D6: the CPU commits when a duel opens, before the human can submit,
+     * and nothing the human does before submitting (reloading the view, retrying the creation request,
+     * which is refused once the token is in use) changes that commitment; resolution never rewrites it.
+     */
+    @Test
+    void theCpuCommitsWhenEachDuelOpensAndReloadsOrRetriesNeverChangeIt() {
+        String key = UUID.randomUUID().toString() + "-e7-commit";
+        Map<String, Object> options = cpu("expert", "random", "random");
+        Player player = player(create(PACK, options, key));
+        Random random = new Random(11);
+        JsonNode view = api.view(player).body();
+        Map<String, String> committed = new LinkedHashMap<>();
+        int duelsSeen = 0;
+        int guard = 0;
+        while (!"NOTHING".equals(view.get("awaiting").asString())) {
+            assertThat(guard++).isLessThan(200);
+            if ("YOUR_DUEL_SUBMISSION".equals(view.get("awaiting").asString())) {
+                String current = view.get("setNumber").asInt() + "/" + view.get("duelNumber").asInt();
+                Map<String, String> before = cpuSubmissions(player.matchId());
+                assertThat(before).as("the CPU has committed duel %s already", current).containsKey(current);
+                api.view(player);
+                api.view(player);
+                // The token is in use, so a creation retry is refused and never reaches the match.
+                Response retry = create(PACK, options, key);
+                assertThat(retry.status()).as(retry.raw()).isEqualTo(409);
+                assertThat(retry.body().get("code").asString()).isEqualTo("creation-replay-expired");
+                assertThat(cpuSubmissions(player.matchId())).isEqualTo(before);
+                committed.putAll(before);
+                duelsSeen++;
+            }
+            Command command = ExpansionDevelopmentAcceptanceTest.nextCommand(view, random);
+            Response response = api.command(player, command.action(), command.body());
+            assertThat(response.status()).as(command + " -> " + response.raw()).isEqualTo(200);
+            view = response.body();
+        }
+        assertThat(duelsSeen).isGreaterThanOrEqualTo(3);
+        // Every commitment seen before the human submitted is the one that was resolved.
+        assertThat(cpuSubmissions(player.matchId())).containsAllEntriesOf(committed);
+        submissions.findAllByMatchId(player.matchId()).stream().filter(s -> s.getPlayerSide() != CPU)
+                .forEach(human -> assertThat(submissions.findAllByMatchId(player.matchId()).stream()
+                        .filter(s -> s.getDuelId().equals(human.getDuelId()) && s.getPlayerSide() == CPU)
+                        .findFirst().orElseThrow().getSubmittedAt()).isBeforeOrEqualTo(human.getSubmittedAt()));
+    }
+
     @Test
     void withoutCpuOptionsADevelopmentMatchKeepsTheDevelopmentCpuAndShowsNoConfiguration() {
         Player player = player(create(PACK, null, null));

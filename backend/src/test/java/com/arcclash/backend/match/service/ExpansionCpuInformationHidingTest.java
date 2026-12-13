@@ -126,7 +126,7 @@ class ExpansionCpuInformationHidingTest {
     }
 
     /**
-     * E7 (ADR-0010): every ladder difficulty decides identically when the human's private deck,
+     * E7 (ADR-0010): every one of the 30 ladder strategies decides identically when the human's private deck,
      * offers, picks and magic differ and everything the CPU may see is equal.
      */
     @Test
@@ -136,9 +136,6 @@ class ExpansionCpuInformationHidingTest {
         List<String> events = PACK.ruleset().events().stream().limit(2).map(SourceDefinition::id).toList();
         UUID id = UUID.fromString("00000000-0000-0000-0000-0000000000e6");
         for (var strategy : com.arcclash.backend.game.v3.cpu.ladder.LadderStrategyId.all()) {
-            if (!strategy.personality().id().equals("tactical") && !strategy.personality().id().equals("adaptive")) {
-                continue;
-            }
             MatchState readyMade = state(0, MatchParticipantEntity.configuredCpu(id, CPU, strategy.id(), "{}",
                     "cpu-test", false, false));
             MatchState custom = state(1, MatchParticipantEntity.configuredCpu(id, CPU, strategy.id(), "{}",
