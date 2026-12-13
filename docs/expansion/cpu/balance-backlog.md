@@ -1,5 +1,9 @@
 # E7 balance backlog: what the stronger CPUs show (record only, 2026-12-13)
 
+> **Preserved by the owner's E7 approval (2026-12-13, E7-A5):** every entry below and in the earlier
+> wave backlogs stays open for E10. No gameplay content and no CPU deck is rebalanced now, and every
+> statistical conclusion stays qualified where samples are small or populations differ.
+
 > **No card, ability, magic, event or synergy value changed in E7.** All comprehensive balancing
 > stays in E10. This page puts the E7 measurements next to the earlier wave findings. The populations
 > differ: earlier rows are from the greedy, synergy and random bots on the Wave 1–4 sim decks; E7 rows
@@ -36,7 +40,27 @@ The earlier backlogs stay in force unchanged:
 | # | Observation | Measure | Where it belongs |
 |---|---|---|---|
 | E7-B1 | **Primary factions under Hard self-play** | Knight 44.4% ± 5.5, Pirate 44.5% ± 6.5, Samurai 43.3% ± 6.3 lowest; Demon 55.4% ± 6.5 highest. Knight led under the earlier bots (55.4–62.1% in W1), which shows how much these figures depend on the players. | E10, with human play |
-| E7-B2 | **Deck archetypes** | countermeasure 37.9% ± 7.3 and gambit 39.9% ± 8.3 weakest; relay 56.4% ± 7.3 and concord 56.0% ± 8.2 strongest. Per deck the intervals are ±12–16 points, so no single deck is established as weak or strong. | E7 deck tuning (owner's choice) or E10 |
-| E7-B3 | **Splash-faction magic in nine decks** | 1–2 faction magic cards usable by only 4–5 splash fighters. They help only when a splash fighter is drafted; the CPU never selects magic its roster cannot use. | E7 deck review (owner's choice) |
-| E7-B4 | **Magic in the CPU decks leans to enhancement** | 92 of 192 slots; Awakening in 18 decks, Berserker Draught and Battle Hymn in 12 each; 50 of the 60 magic cards appear somewhere | E7 deck review, E10 |
-| E7-B5 | **Expert's edge is opponent-specific** | the refined Expert beats Hard by more, but is even with the first Expert head-to-head ([expert-refinement.md](expert-refinement.md)) | a later CPU generation, if ever |
+| E7-B2 | **Deck archetypes** (countermeasure and gambit underperform) | countermeasure 37.9% ± 7.3 and gambit 39.9% ± 8.3 weakest; relay 56.4% ± 7.3 and concord 56.0% ± 8.2 strongest. Per deck the intervals are ±12–16 points, so no single deck is established as weak or strong. | accepted for now (E7-A4); E10 |
+| E7-B3 | **Splash-faction magic compatibility** (nine decks) | 1–2 faction magic cards usable by only 4–5 splash fighters. They help only when a splash fighter is drafted; the CPU never selects magic its roster cannot use. | accepted (E7-A4); E10 |
+| E7-B4 | **Enhancement-heavy CPU decks** (Awakening in 18 decks) | 92 of 192 slots; Awakening in 18 decks, Berserker Draught and Battle Hymn in 12 each; 50 of the 60 magic cards appear somewhere | accepted (E7-A4); E10 |
+| E7-B5 | **Expert's edge is opponent-specific** | the refined Expert beats Hard by about +2.4 ± 1.7 points (pooled) and the first Expert 51.9% ± 1.3 head-to-head ([expert-refinement.md](expert-refinement.md)) | accepted (E7-A2); a later strategy version, if ever |
+| E7-B6 | **Tactical Expert not separated from Tactical Hard** | 51.1% ± 2.3 (2,000 sets); the other five personalities are separated (52.3–55.7%) | accepted (E7-A2); human playtesting, a later strategy version if needed |
+| E7-B7 | **Personality distinctness** | Aggressive and Defensive differ clearly (stance mix total-variation distance 0.224). Tactical, Combo, Gambler and Adaptive have nearly the same stance mix (0.01–0.06) and differ mainly in prediction, synergy, event and magic choices: chains 38.1–48.5%, high-risk events 13.2–22.8% (Hard against `v3-greedy-power`) | human playtesting; a later strategy version if players cannot tell them apart |
+| E7-B8 | **Optional future CPU improvements** | candidates that did not help in the refinement round: magic timing in the lookahead, a level-1 stance model, more modelled fighters | optional; only after human playtesting and comprehensive balancing, as a new strategy version (E7-A3) |
+
+The owner's E7 approval names these items for E10 (each is above or in the earlier backlogs):
+- **Rosters:** fully mixed roster underperformance; same-faction roster advantages.
+- **Stances and chains:** Speed stance underrepresentation; rare cross-faction chains.
+- **CPU decks:**
+  - underperforming countermeasure and gambit archetypes;
+  - enhancement-heavy CPU decks, with Awakening in 18 decks;
+  - splash-faction magic compatibility;
+  - Knight, Pirate and Samurai deck performance.
+- **Cards and events:**
+  - underperforming theft, strike and curse magic;
+  - Pack Call;
+  - Titan's Forge and extreme stacking;
+  - faction-specific event advantages;
+  - event-dependent abilities.
+- **CPU behaviour:** personality distinctness; Expert Tactical's remaining weakness.
+- **Incentives:** potential deliberate-loss incentives.

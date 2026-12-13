@@ -1,7 +1,8 @@
 # E7 — Advanced CPU opponents: implementation plan
 
-> Status: **implemented, awaiting the owner's review** on `feature/e7-advanced-cpu` (owner
-> authorization 2026-12-12; not pushed or merged). Result: section "Result" at the end. Sources:
+> Status: **completed and approved by the owner on 2026-12-13** (specification 0.1 E7-A1 to E7-A5;
+> owner authorization 2026-12-12; implemented on `feature/e7-advanced-cpu`, refined 2026-12-13;
+> pull request into `main`, not merged). Result: section "Result" at the end. Sources:
 > expansion specification 12 (12.1–12.6), roadmap E7, ADR-0003, ADR-0005 (Q-5, Q-19), the E7/E10
 > review backlogs of the four content waves, and the owner's E7 brief (difficulty ladder,
 > personalities, 24 decks, fairness, versioning, interface, performance, evaluation). Routine
@@ -207,8 +208,10 @@ profiles: `docs/expansion/cpu/README.md` (summary), `evaluation.md`, `latency.md
 - **Latency:** every p95 target is met (2026-12-13, after the refinement; that day's machine was
   about 1.65× slower). Expert p95 is 98.7 ms over all decisions and 114 ms over duel commitments,
   at most 186 ms (target 300 ms). The HTTP figures are in `latency-http.md`.
-- **Open for the owner:**
-  - approval of the 24 CPU decks;
-  - whether Expert's refined but still small edge over Hard (about +2 to +5 points by
-    personality) is acceptable, or should get a new strategy generation later (`cpu3`);
-  - the measured backlog concerns, recorded without rebalancing.
+- **Owner decisions (2026-12-13, specification 0.1 E7-A1 to E7-A5):**
+  - E7 is approved;
+  - the refined Expert stays, its modest edge accepted (Tactical not separated);
+  - the 24 CPU decks are approved unchanged;
+  - all 30 `cpu2` strategies are frozen, and later changes are new strategy versions;
+  - the backlog is preserved without rebalancing;
+  - no further Expert optimization and no `cpu3` now.

@@ -65,6 +65,16 @@ Owner decisions on the 26 questions, all approved on 2026-12-06.
 
 All 26 questions are decided, and the complete partnership map of 9.3 is approved (2026-12-06).
 
+**E7 approval (owner, 2026-12-13):**
+
+| # | Decision | Date | State |
+|---|---|---|---|
+| E7-A1 | The E7 implementation is approved: the 30 `cpu2` strategies, five difficulties × six personalities (ADR-0010) | 2026-12-13 | **approved** |
+| E7-A2 | The refined Expert (E7-D13) stays in `cpu2`. The modest gain over Hard is accepted, including Tactical Expert's remaining lack of separation from Tactical Hard. No further Expert optimization or `cpu3` now; future CPU improvements are an optional backlog item, subject to human playtesting and comprehensive balancing | 2026-12-13 | **approved** |
+| E7-A3 | All 30 `cpu2` strategies are frozen from E7's approval; future behavioural changes get new strategy versions (12.4). The disclosed exception before approval is accepted: the Expert golden lines were re-recorded once, and one unfinished local development test match keeps its committed decisions | 2026-12-13 | **approved** |
+| E7-A4 | The 24 CPU decks are approved as development content, unchanged, subject to comprehensive balancing; their composition conventions apply to these prebuilt decks only, never to player decks (12.5) | 2026-12-13 | **approved** |
+| E7-A5 | The E7/E10 balance backlog is preserved without rebalancing any content or CPU deck now (`docs/expansion/cpu/balance-backlog.md`) | 2026-12-13 | **approved** |
+
 **Clarification (owner, 2026-12-06):** faction mechanics about momentum, previous victories,
 defeats or consecutive attacks use the battle history as **activation conditions** of the ability of
 the fighter being played (section 6.3); they never create persistent ability effects between duels
@@ -843,6 +853,12 @@ Knight's Kingdom and Wind Festival faction events; Chaotic Battlefield a special
 
 ## 12. CPU opponents
 
+**E7 approval (owner, 2026-12-13):** E7 is approved: the 30 `cpu2` strategies (five difficulties ×
+six personalities, including the refined Expert, decision E7-D13) and the 24 CPU decks of
+`dev-e5-wave4` as development content, subject to future comprehensive balancing. The remaining
+limitations and the E7/E10 backlog are in `docs/expansion/cpu/balance-backlog.md`; the decisions are
+in 0.1 and in `docs/expansion/decision-review.md`.
+
 ### 12.1 Approved scope
 
 Five difficulties (Beginner, Easy, Normal, Hard, Expert); 24 prebuilt CPU decks under the normal
@@ -882,9 +898,18 @@ revealed, never from the opponent's real roster.
 ### 12.4 Reproducibility, latency and versioning (ENGINEERING)
 
 - All CPU randomness from the injected `RandomSource`; simulation budgets are fixed iteration
-  counts, never wall-clock time, so a seed reproduces every decision.
+  counts, never wall-clock time. With a controlled, seeded `RandomSource` (tests, simulations, the
+  Duel Lab) a seed reproduces every decision. Production matches draw from the server's secure
+  random source and are not replayable from a seed, by design; their decisions are stored with the
+  match instead, so reloads, retries and later code never change them.
 - A strategy id names difficulty, personality and version (for example `cpu2-expert-tactical`, within
   the 40-character column) and is pinned per match; `weighted-v1` stays for old matches.
+- **Strategy versioning (APPROVED, owner 2026-12-13):** all 30 `cpu2` strategies are frozen from E7's
+  approval, pinned by `golden/cpu2-dev-e5-wave4-decisions.txt`. A future behavioural change is a new
+  strategy version (for example `cpu3-…`) that new matches can choose. A pinned strategy is never
+  changed silently. The single exception, before the approval, was the Expert refinement (E7-D13).
+  Only the Expert golden lines were re-recorded. One unfinished local development test match with an
+  Expert strategy existed then; its committed decisions are unchanged.
 - Latency targets (PROVISIONAL, measured on the development machine and later the host): p95 per
   decision ≤ 20 ms up to Normal, ≤ 100 ms Hard, ≤ 300 ms Expert. The CPU decides inside the
   command transaction, so the budget also bounds how long the match row stays locked.
@@ -896,6 +921,22 @@ so every faction is a primary faction in exactly four decks; other factions may 
 strategically useful. CPU decks follow the same unrestricted deck rules as players (21 + 8 unique
 cards, no composition restriction). Each deck has an archetype tag and a suggested personality and is
 pinned like any deck.
+
+**Approved (owner, 2026-12-13):** the 24 decks of `dev-e5-wave4` (`cpu-decks.json`, sheet
+`docs/expansion/content/cpu-decks.md`) as development content, unchanged, subject to future
+comprehensive balancing. The approval accepts several properties; their findings stay on the E10
+backlog:
+- splash-faction magic where enough compatible fighters support it;
+- the enhancement-heavy magic distribution;
+- the suggested-personality distribution;
+- the shared archetype-level strengths and weaknesses;
+- the preliminary differences in archetype performance.
+
+The composition conventions these decks follow are properties of these prebuilt CPU decks only,
+checked on the CPU deck data by `CpuDecksTest`. They are: at least 16 characters of the primary
+factions; at most three factions; faction magic backed by at least four of its fighters; each
+archetype in three decks; a faction's four decks in four archetypes. **They are not deck rules:**
+player-created decks keep the unrestricted rules above.
 
 ### 12.6 Tests
 

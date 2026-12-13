@@ -1,6 +1,6 @@
 # ADR-0010: Advanced CPU ladder (contract v3)
 
-- **Status:** Implemented for development matches (E7, 2026-12-12, branch `feature/e7-advanced-cpu`); awaiting the owner's review. Implements ADR-0005 for contract-v3 matches; nothing changes for `prototype-1`, `prototype-2` or matches pinned to `dev-basic-v3`.
+- **Status:** Accepted (owner, 2026-12-13; implemented 2026-12-12 on `feature/e7-advanced-cpu`, refined 2026-12-13). All 30 `cpu2` strategies and the 24 CPU decks are approved for development matches (specification 0.1 E7-A1 to E7-A5). Implements ADR-0005 for contract-v3 matches; nothing changes for `prototype-1`, `prototype-2` or matches pinned to `dev-basic-v3`.
 - **Context:** Expansion specification 12 asks for five difficulties and six personalities that differ only in their reasoning, never in information, resources or rules. It also asks for 24 prebuilt CPU decks and reproducible decisions within latency budgets. The decisions must be pinned by matches, so a stored match keeps its CPU behaviour when strategies improve. Until E7, contract-v3 development matches used `dev-basic-v3`, a random development CPU with the pack's ready deck.
 
 ## Decision
@@ -8,7 +8,8 @@
 1. **A strategy generation, pinned per match.**
    - Every ladder strategy has the id `cpu2-<difficulty>-<personality>`, 30 in all, stored in `match_participants.strategy_id`.
    - `cpu2` is the generation. A change of behaviour is a new generation (`cpu3-…`), never an edit, because a golden file pins every `cpu2` decision (`golden/cpu2-dev-e5-wave4-decisions.txt`).
-   - One exception before E7 was merged: the owner's refinement round (2026-12-13) refined Expert. Only the `cpu2-expert-*` golden lines were re-recorded, once; the other 24 strategies' lines are byte-identical (E7-D13). `cpu2` is frozen from E7's approval.
+   - One exception before E7 was merged: the owner's refinement round (2026-12-13) refined Expert. Only the `cpu2-expert-*` golden lines were re-recorded, once; the other 24 strategies' lines are byte-identical (E7-D13). The one unfinished local development test match with an Expert strategy keeps its committed decisions (E7-A3).
+   - **Versioning policy (owner, 2026-12-13):** all 30 `cpu2` strategies are frozen from E7's approval. A later behavioural change, in any milestone, is a new strategy version that new matches choose; a pinned strategy is never changed silently.
    - `weighted-v1` (prototype matches) and `dev-basic-v3` (development matches without a CPU choice) are unchanged and still served.
 2. **Pure domain, typed views.**
    - The ladder lives in `game.v3.cpu.ladder`, without Spring, JPA, web, clock or system properties.
@@ -22,7 +23,7 @@
 4. **Determinism and budgets.**
    - All randomness comes from the injected `RandomSource`. Hypothetical duels use `SeededRandomSource` streams seeded from the CPU's own draws, never from the match's future draws.
    - Each decision draws its evaluation seeds once (common random numbers).
-   - Budgets are fixed counts (`Budget.STANDARD`), never wall-clock time or threads, so a seed reproduces every decision on any machine. When a count is reached, the remaining candidates keep their heuristic order.
+   - Budgets are fixed counts (`Budget.STANDARD`), never wall-clock time or threads, so with a controlled, seeded `RandomSource` (tests, simulations) a seed reproduces every decision on any machine. Production matches draw from the server's secure random source and are not replayable from a seed; their decisions are stored with the match. When a count is reached, the remaining candidates keep their heuristic order.
 5. **Commitment timing is unchanged.** The CPU commits its secret choice when the duel opens (`ExpansionMatchFlow.startDuel`), before the human can submit, and decides inside the command transaction after the match row is locked.
 6. **CPU decks are pack data.**
    - The 24 decks (one per approved partnership) are `cpu-decks.json` beside the ruleset of `dev-e5-wave4`. The ruleset hash `fd2e747e0752` is unchanged.

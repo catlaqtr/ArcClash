@@ -1,12 +1,17 @@
 # E7 CPU opponents: algorithms, personalities and measurements
 
-> Development content, implemented 2026-12-12 on `feature/e7-advanced-cpu` and awaiting the owner's review. The
+> **Approved by the owner on 2026-12-13** (specification 0.1 E7-A1 to E7-A5): the 30 `cpu2`
+> strategies, including the refined Expert, and the 24 CPU decks, as development content subject to
+> comprehensive balancing. All 30 strategies are frozen from the approval; a behavioural change is a
+> new strategy version. Implemented 2026-12-12 and refined 2026-12-13 on `feature/e7-advanced-cpu`. The
 > design is ADR-0010 and the plan is `docs/plans/expansion-e7-advanced-cpu.md`; the 24 decks are in
 > `../content/cpu-decks.md`. All numbers here are measurements on development content with
 > development strategies; they are not balance evidence and changed no content.
 
 Files in this folder:
 - `evaluation.md`: the `CpuLadderSimulation` report (500 seeds per match, about 2,000 sets).
+- `expert-refinement.md`: the Expert refinement experiment and its confirmation (E7-D13).
+- `balance-backlog.md`: the E7/E10 balance backlog with the E7 measurements and the remaining limitations.
 - `latency.md` (every decision of complete sets) and `latency-cputurns.md` (the `CpuTurns` path
   from stored rows at duel 1): the latency benchmarks.
 - `latency-http.md`: round trips of the match commands through HTTP and PostgreSQL on the local
@@ -28,7 +33,9 @@ different rule.
 | **Expert** | Hard's judgement, deeper and looking ahead. It scores against 20 modelled fighters and shortlists 5 fighter-and-magic candidates. Unlike Hard, its modelled opponents also commit magic: two public cards the fighter could use share the opponent's public chance of magic. Their fighters are also weighted towards those the public event favours ([refinement](expert-refinement.md)). Each candidate plays out the rest of the set in 16 sampled hidden worlds: opponent rosters and magic consistent with what was revealed, drawn from the public collection with a focus faction. The set-win rate adjusts Hard's utility. The stance is mixed: a blend of the best response to the model (trusted more with every observed duel) and an approximate equilibrium of the 3×3 stance game, so it is hard to read. Drafts, magic and events as Hard. |
 
 Budgets are counts (`Budget.STANDARD`), never time; every random number comes from the match's
-injected `RandomSource`, so a seed reproduces every decision.
+injected `RandomSource`. With a seeded source (tests, simulations) a seed reproduces every decision.
+Production matches use the server's secure random source, so they cannot be replayed from a seed;
+each decision is stored with the match when it is made.
 
 ## Personalities
 

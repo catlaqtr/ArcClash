@@ -140,6 +140,10 @@ cd backend
 
 The E7 evaluation suite measures the CPU ladder (ADR-0010) on `dev-e5-wave4`. It is opt-in and
 measurement only: its results are never a reason to change content or the pinned `cpu2` strategies.
+E7 is approved (owner, 2026-12-13): the 30 `cpu2` strategies are frozen, and a behavioural change is
+a new strategy version (specification 12.4). Every run here uses seeded random sources and is
+reproducible. A production match is not replayable from a seed: it uses the server's secure random
+source and stores every decision instead.
 
 ```bash
 cd backend
@@ -174,7 +178,8 @@ cd backend
   the 30 `cpu2` strategies against `golden/cpu2-dev-e5-wave4-decisions.txt`. The file was recorded
   once with `-Darcclash.cpu2golden.write=true`, which only creates a missing file. Never
   regenerate it: a mismatch means a pinned strategy changed. (Its Expert lines were re-recorded
-  once, before E7 was merged, for the owner's refinement round: E7-D13.)
+  once, before E7's approval, for the owner's refinement round: E7-D13, recorded as the exception in
+  E7-A3. Since the approval the file is frozen.)
 - **Expert refinement experiment** (`ExpertRefinementExperiment`, opt-in): compares Expert variants
   (`ExpertVariants`, test-only fixed budgets) with a baseline variant against Hard, paired by
   seed, plus each variant head-to-head against the baseline:
@@ -182,7 +187,8 @@ cd backend
   -Dsimulation.expert.master=7001 "-Dsimulation.expert.variants=M,ME" -Djacoco.skip=true`
   → `target/simulation/cpu/expert-<master>.md`. Master seed 7001 was used for tuning and
   2026121301 for the one evaluation run (`docs/expansion/cpu/expert-refinement.md`). Do not reuse
-  either for a new selection.
+  either for a new selection. The experiment is closed: `cpu2` is frozen, so a future candidate can
+  only become a new strategy version.
 
 ## How it works
 

@@ -126,7 +126,8 @@ class CpuDecksTest {
         ContentRuleset wave = pack.ruleset();
         SynergyCatalog catalog = SynergyCatalog.from(wave);
         StringBuilder md = new StringBuilder("# E7 CPU decks\n\n");
-        md.append("> **Development content, subject to the owner's content approval and to comprehensive balancing.**"
+        md.append("> **Approved by the owner on 2026-12-13 as development content (specification 0.1 E7-A4),"
+                + " unchanged, subject to future comprehensive balancing.**"
                 + " Generated from `backend/src/main/resources/content/development/dev-e5-wave4/cpu-decks.json` by"
                 + " `CpuDecksTest`; do not edit by hand. The decks are not part of the ruleset (its content hash is"
                 + " unchanged); a match pins the chosen deck's card list, so editing a deck never changes an existing"
@@ -136,6 +137,11 @@ class CpuDecksTest {
                 + " some decks add a few cards of a third faction. Every faction is a primary faction in exactly four"
                 + " decks, and its four decks have four different archetypes. The CPU never knows the player's deck;"
                 + " a player who chooses a CPU deck knows it (decision E7-D9).\n\n");
+        md.append("These composition conventions (at least 16 primary-faction characters, at most three factions,"
+                + " faction magic backed by at least four of its fighters, each archetype in three decks) belong to"
+                + " these prebuilt CPU decks only. They are not deck rules: player-created decks keep the"
+                + " unrestricted rules (21 + 8 unique cards, no composition restriction; specification 12.5)."
+                + " The findings recorded for E10 are in `docs/expansion/cpu/balance-backlog.md`.\n\n");
         md.append("## Overview\n\n| Deck | Primary factions | Splash | Archetype | Suggested personality |"
                 + " Intended chain |\n|---|---|---|---|---|---|\n");
         for (CpuDeck deck : pack.cpuDecks()) {

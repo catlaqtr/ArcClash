@@ -1,8 +1,9 @@
 package com.arcclash.backend.game.v3.cpu.ladder;
 
 /**
- * Fixed computational budgets (expansion specification 12.4): counts, never wall-clock time, so a
- * seed reproduces every decision on any machine. When a budget is reached the remaining candidates
+ * Fixed computational budgets (expansion specification 12.4): counts, never wall-clock time, so with
+ * a seeded {@code RandomSource} (tests, simulations) a seed reproduces every decision on any machine;
+ * production draws from the server's secure source. When a budget is reached the remaining candidates
  * keep their heuristic order (the deterministic fallback).
  *
  * @param representatives  Normal: the most plausible opponent fighters it scores against

@@ -536,3 +536,14 @@ deliberate-loss strategies under an advanced CPU and human play. Comprehensive b
 complete collection and improved CPU strategies. Measured Duel Power values (highest 94, under
 Titan's Forge) are observations, distinct from constructed examples (105 under Titan's Forge) and
 from theoretical maximums, which are not established.
+
+**E7 — advanced CPU opponents (2026-12-13):** approved (specification 0.1 E7-A1 to E7-A5, section
+12; ADR-0010; `docs/plans/expansion-e7-advanced-cpu.md`; `docs/expansion/cpu/`):
+
+| # | Decision |
+|---|---|
+| E7-A1 | The E7 implementation is approved: the 30 `cpu2` strategies (Beginner, Easy, Normal, Hard, Expert × Aggressive, Defensive, Tactical, Combo Specialist, Gambler, Adaptive) |
+| E7-A2 | The refined Expert stays in `cpu2`: its modelled opponents also commit magic and favour the event's fighters (E7-D13). The owner accepts the modest measured gain over Hard (pooled +2.4 ± 1.7 points), including Tactical Expert not being separated from Tactical Hard (51.1% ± 2.3). No further Expert optimization and no `cpu3` now; further CPU improvement is an optional backlog item, subject to human playtesting and comprehensive balancing |
+| E7-A3 | **Strategy versioning:** all 30 `cpu2` strategies are frozen from this approval, pinned by `golden/cpu2-dev-e5-wave4-decisions.txt`; a behavioural change in any later milestone is a new strategy version, never a silent change. **Recorded exception (before approval):** the Expert refinement re-recorded only the 60 `cpu2-expert-*` golden lines (40 changed; the other 180 byte-identical). The one unfinished local match with an Expert strategy, `170eb55e…` (`cpu2-expert-tactical`), is a development test match created before the refinement. Its committed decisions (the CPU's five draft picks; no magic or duel yet) are unchanged |
+| E7-A4 | The 24 CPU decks are approved as development content, unchanged, subject to comprehensive balancing. Accepted: splash-faction magic where enough compatible fighters support it, the enhancement-heavy magic distribution, the suggested-personality distribution, shared archetype-level strengths and weaknesses, and preliminary archetype performance differences. The decks' composition conventions are specific to these prebuilt CPU decks; player decks keep the unrestricted rules |
+| E7-A5 | The complete E7/E10 balance backlog is preserved; no gameplay content or CPU deck is rebalanced now; statistical conclusions stay qualified where samples are small or populations differ |
