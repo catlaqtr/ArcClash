@@ -32,6 +32,10 @@ public enum MatchProblem {
             "Development content is not enabled on this server, or the requested pack does not exist."),
     CUSTOM_DECK_UNSUPPORTED("custom-deck-unsupported", "Custom deck unsupported",
             "Custom decks can be used only with a development pack in this version. No match was created."),
+    CPU_OPTIONS_UNSUPPORTED("cpu-options-unsupported", "CPU options unsupported",
+            "CPU options can be chosen only with a development pack that has CPU decks. No match was created."),
+    CPU_OPTION_UNKNOWN("cpu-option-unknown", "Unknown CPU option",
+            "The difficulty, personality or CPU deck is not offered by this server. No match was created."),
     CONCURRENT_UPDATE("concurrent-update", "Concurrent update",
             "The match was changed by another request at the same time. Reload the match and try again.");
 

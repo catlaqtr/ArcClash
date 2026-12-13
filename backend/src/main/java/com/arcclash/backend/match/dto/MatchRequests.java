@@ -26,16 +26,32 @@ public final class MatchRequests {
      *                        ({@code GET /api/development/content}) for a development match
      * @param deck            E6: the player's own custom deck (card ids), only with a development pack;
      *                        absent for the pack's ready-made deck
+     * @param cpu             E7: the CPU opponent, only with a development pack that has CPU decks;
+     *                        absent for the development CPU and the pack's ready-made deck
      */
     public record CreateMatchRequest(@NotNull MatchMode mode, @Size(max = 40) String developmentPack,
-                                     @Valid DeckIds deck) {
+                                     @Valid DeckIds deck, @Valid CpuOpponent cpu) {
         public CreateMatchRequest(MatchMode mode) {
-            this(mode, null, null);
+            this(mode, null, null, null);
         }
 
         public CreateMatchRequest(MatchMode mode, String developmentPack) {
-            this(mode, developmentPack, null);
+            this(mode, developmentPack, null, null);
         }
+
+        public CreateMatchRequest(MatchMode mode, String developmentPack, DeckIds deck) {
+            this(mode, developmentPack, deck, null);
+        }
+    }
+
+    /**
+     * E7: the CPU opponent ({@code GET /api/development/content} lists the options).
+     *
+     * @param personality a personality id or {@code "random"} (the default)
+     * @param deck        a CPU deck id of the pack or {@code "random"} (the default)
+     */
+    public record CpuOpponent(@NotBlank @Size(max = 20) String difficulty, @Size(max = 20) String personality,
+                              @Size(max = 60) String deck) {
     }
 
     /** A custom deck's card ids; the server validates them against the pinned ruleset (422 if invalid). */

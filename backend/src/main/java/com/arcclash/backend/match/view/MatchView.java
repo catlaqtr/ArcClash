@@ -153,8 +153,27 @@ public record MatchView(
      * @param revealedFighters   fighters the opponent played in resolved duels this set
      * @param revealedMagic      magic the opponent committed in resolved duels this set
      */
+    /** @param cpu E7: the CPU opponent's configuration (only for ladder CPUs; absent otherwise) */
     public record OpponentView(PlayerSide seat, String kind, boolean ready, int fightersRemaining,
-                               List<CardView> revealedFighters, List<MagicCardView> revealedMagic) {
+                               List<CardView> revealedFighters, List<MagicCardView> revealedMagic,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) CpuOpponentView cpu) {
+        public OpponentView(PlayerSide seat, String kind, boolean ready, int fightersRemaining,
+                            List<CardView> revealedFighters, List<MagicCardView> revealedMagic) {
+            this(seat, kind, ready, fightersRemaining, revealedFighters, revealedMagic, null);
+        }
+    }
+
+    /**
+     * E7: what the player chose (or, after the match, what was drawn at random). Never the CPU's
+     * roster, magic or pending choice. A personality or deck the player asked to randomize stays
+     * {@code null} until the match is complete.
+     */
+    public record CpuOpponentView(String strategy, String difficulty, String personality, boolean personalityRandomized,
+                                  CpuDeckSummaryView deck, boolean deckRandomized) {
+    }
+
+    /** A CPU deck's public description (its card list is never sent). */
+    public record CpuDeckSummaryView(String id, String name, String archetype, List<String> primaryFactions) {
     }
 
     public record StatsView(int attack, int defense, int speed) {

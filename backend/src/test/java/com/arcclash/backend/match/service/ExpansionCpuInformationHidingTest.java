@@ -64,12 +64,17 @@ class ExpansionCpuInformationHidingTest {
     }
 
     private static MatchState state(int variant) {
+        return state(variant, MatchParticipantEntity.cpu(UUID.fromString("00000000-0000-0000-0000-0000000000e6"), CPU,
+                DevelopmentCpu.ID, "{}"));
+    }
+
+    private static MatchState state(int variant, MatchParticipantEntity cpuParticipant) {
         UUID id = UUID.fromString("00000000-0000-0000-0000-0000000000e6");
         MatchEntity match = MatchEntity.createPinned(id, MatchMode.QUICK_DUEL, PACK.id(), PACK.contentHash(), true,
                 null, NOW);
         Map<PlayerSide, MatchParticipantEntity> participants = new EnumMap<>(PlayerSide.class);
         participants.put(HUMAN, MatchParticipantEntity.human(id, HUMAN, "h".repeat(64), "{}"));
-        participants.put(CPU, MatchParticipantEntity.cpu(id, CPU, DevelopmentCpu.ID, "{}"));
+        participants.put(CPU, cpuParticipant);
         ContentDeck human = humanDeck(variant);
         Map<PlayerSide, ContentDeck> decks = new EnumMap<>(PlayerSide.class);
         decks.put(HUMAN, human);
@@ -117,6 +122,38 @@ class ExpansionCpuInformationHidingTest {
                     .isEqualTo(cpu.chooseExpansionEvent(readyMade, events, new SeededRandomSource(seed)));
             assertThat(cpu.chooseExpansionDuel(custom, events.getFirst(), new SeededRandomSource(seed)))
                     .isEqualTo(cpu.chooseExpansionDuel(readyMade, events.getFirst(), new SeededRandomSource(seed)));
+        }
+    }
+
+    /**
+     * E7 (ADR-0010): every ladder difficulty decides identically when the human's private deck,
+     * offers, picks and magic differ and everything the CPU may see is equal.
+     */
+    @Test
+    void ladderCpuDecisionsIgnoreTheHumansPrivateData() {
+        CpuTurns cpu = new CpuTurns(new CpuStrategies(List.of(new WeightedCpuStrategy(new SeededRandomSource(1)))));
+        List<String> cpuOffer = PACK.deck().characterIds().subList(15, 18);
+        List<String> events = PACK.ruleset().events().stream().limit(2).map(SourceDefinition::id).toList();
+        UUID id = UUID.fromString("00000000-0000-0000-0000-0000000000e6");
+        for (var strategy : com.arcclash.backend.game.v3.cpu.ladder.LadderStrategyId.all()) {
+            if (!strategy.personality().id().equals("tactical") && !strategy.personality().id().equals("adaptive")) {
+                continue;
+            }
+            MatchState readyMade = state(0, MatchParticipantEntity.configuredCpu(id, CPU, strategy.id(), "{}",
+                    "cpu-test", false, false));
+            MatchState custom = state(1, MatchParticipantEntity.configuredCpu(id, CPU, strategy.id(), "{}",
+                    "cpu-test", false, false));
+            for (long seed = 1; seed <= 3; seed++) {
+                assertThat(cpu.chooseExpansionDraftPick(custom, cpuOffer, new SeededRandomSource(seed)))
+                        .as(strategy.id()).isEqualTo(cpu.chooseExpansionDraftPick(readyMade, cpuOffer,
+                                new SeededRandomSource(seed)));
+                assertThat(cpu.chooseExpansionMagic(custom, 1, new SeededRandomSource(seed)))
+                        .isEqualTo(cpu.chooseExpansionMagic(readyMade, 1, new SeededRandomSource(seed)));
+                assertThat(cpu.chooseExpansionEvent(custom, events, new SeededRandomSource(seed)))
+                        .isEqualTo(cpu.chooseExpansionEvent(readyMade, events, new SeededRandomSource(seed)));
+                assertThat(cpu.chooseExpansionDuel(custom, events.getFirst(), new SeededRandomSource(seed)))
+                        .isEqualTo(cpu.chooseExpansionDuel(readyMade, events.getFirst(), new SeededRandomSource(seed)));
+            }
         }
     }
 }

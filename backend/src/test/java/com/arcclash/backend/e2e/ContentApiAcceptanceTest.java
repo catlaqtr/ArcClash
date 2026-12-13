@@ -123,7 +123,8 @@ class ContentApiAcceptanceTest {
     @Test
     void anExistingMatchKeepsItsPinnedContentAfterTheCurrentContentChanged() {
         MatchCreationService olderContent = new MatchCreationService(matches, participants, store, progression, modes,
-                tokens, codec, transactions, clock, StarterContent.PROTOTYPE_1, development, rulesets, v3Codec);
+                tokens, codec, transactions, clock, StarterContent.PROTOTYPE_1, development, rulesets, v3Codec,
+                new com.arcclash.backend.game.random.SeededRandomSource(1));
         CreatedMatch created = olderContent.create(MatchMode.QUICK_DUEL, null);
         Player player = new Player(created.matchId(), created.participantToken());
 
