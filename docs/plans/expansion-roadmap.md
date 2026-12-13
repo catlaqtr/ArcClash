@@ -10,8 +10,8 @@ development content and merged into `main` on 2026-12-12 (PR #17); E5 wave 4 app
 content and merged into `main` on 2026-12-12 (PR #18): **E5 content authoring is completed**, with
 all 420 logical gameplay definitions approved as development content, subject to comprehensive
 balancing. E7 (advanced CPU opponents) approved by the owner on 2026-12-13 and merged into `main` (PR #19).
-E8 (Championship) approved by the owner on 2026-12-13 (E8-A1 to E8-A3), pending merge from
-`feature/e8-championship`. Every later milestone is
+E8 (Championship) approved by the owner on 2026-12-13 (E8-A1 to E8-A3) and merged into `main`
+(PR #20). E9 (Draft Arena) authorized on 2026-12-13. Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -198,7 +198,7 @@ comprehensive balancing.
   `docs/expansion/content/wave-1/final-review.md`, `docs/expansion/content/wave-2/final-review.md`
   and `docs/expansion/content/wave-3/final-review.md`.
 
-### E8 — Championship · M (independent: can be scheduled anywhere after E0) · **completed, approved, pending merge** (owner, 2026-12-13; `feature/e8-championship`)
+### E8 — Championship · M (independent: can be scheduled anywhere after E0) · **completed, approved, merged** (owner, 2026-12-13; PR #20 as `f6fda3d`)
 
 - **Status:** creation for Standard and development matches, set transitions in the deciding
   duel's transaction, view `sets`, migration V9, set and Championship result screens, statistics
