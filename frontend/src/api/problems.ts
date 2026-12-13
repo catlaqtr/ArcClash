@@ -19,6 +19,7 @@ const LOST_ACCESS_CODES = new Set([
   'participant-token-malformed',
   'match-not-found',
   'legacy-match',
+  'arena-run-not-found',
 ]);
 
 export function failureAction(error: unknown): FailureAction {
@@ -40,7 +41,7 @@ export function failureAction(error: unknown): FailureAction {
       if (REFETCH_CODES.has(failure.code)) {
         return 'refetch';
       }
-      if (failure.code === 'match-finished') {
+      if (failure.code === 'match-finished' || failure.code === 'arena-finished') {
         return 'finished';
       }
       if (LOST_ACCESS_CODES.has(failure.code)) {

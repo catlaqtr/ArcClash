@@ -1,5 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 
+import { ArenaHomeScreen } from '../screens/arena/ArenaHomeScreen';
+import { ArenaRunScreen } from '../screens/arena/ArenaRunScreen';
 import { DeckScreen } from '../screens/deck/DeckScreen';
 import { DuelLabScreen } from '../screens/practice/DuelLabScreen';
 import { HistoryScreen } from '../screens/history/HistoryScreen';
@@ -28,6 +30,8 @@ export const routes: RouteObject[] = [
       { path: 'history', element: <HistoryScreen /> },
       { path: 'settings', element: <SettingsScreen /> },
       { path: 'practice/duel-lab', element: <DuelLabScreen /> },
+      { path: 'arena', element: <ArenaHomeScreen /> },
+      { path: 'arena/:runId', element: <ArenaRunScreen /> },
       { path: '*', element: <NotFound /> },
     ],
   },

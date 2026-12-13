@@ -759,6 +759,11 @@ export const MatchViewSchema = z.object({
   duels: z.array(DuelResultSchema),
   /** E8: every set started so far, in order; absent from older servers. */
   sets: z.array(SetResultSchema).default([]),
+  /** E9: the Draft Arena run this match is an encounter of; absent from older servers. */
+  arena: z
+    .object({ runId: z.uuid(), encounterNumber: z.number().int().positive() })
+    .nullish()
+    .transform((value) => value ?? null),
   winner: PlayerSideSchema.nullable(),
   version: z.number().int().nonnegative(),
   /** E4: the resolution contract of the pinned ruleset; absent from older servers (contract v2). */

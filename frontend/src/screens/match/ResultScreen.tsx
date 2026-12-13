@@ -9,6 +9,7 @@ import { MODE_LABEL, SETS_TO_WIN } from '../../match/championship';
 import { orderedDuels } from '../../duel/presentationQueue';
 import { useNewMatch } from '../../match/useNewMatch';
 import page from '../page.module.css';
+import { ArenaNextStep } from '../arena/ArenaNextStep';
 import { DuelList } from './DuelList';
 import styles from './Result.module.css';
 
@@ -35,7 +36,11 @@ export function ResultScreen({ view }: { view: MatchView }) {
         transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
       >
         <ArcSigil size={72} className={styles.sigil} />
-        <p className={page.eyebrow}>{MODE_LABEL[view.mode]} · complete</p>
+        <p className={page.eyebrow}>
+          {view.arena === null
+            ? `${MODE_LABEL[view.mode]} · complete`
+            : `Draft Arena · encounter ${view.arena.encounterNumber.toString()} complete`}
+        </p>
         <h1 className={styles.title}>{won ? 'Victory' : 'Defeat'}</h1>
         {championship ? (
           <p className={page.lede}>
@@ -102,21 +107,25 @@ export function ResultScreen({ view }: { view: MatchView }) {
         </div>
       )}
 
-      <nav className={styles.actions} aria-label="What next">
-        <PlaqueButton
-          variant="primary"
-          size="lg"
-          disabled={creation.creating}
-          aria-busy={creation.creating || undefined}
-          onClick={() => {
-            void creation.start(view.mode);
-          }}
-        >
-          {creation.creating ? 'Creating the match…' : `New ${MODE_LABEL[view.mode]}`}
-        </PlaqueButton>
-        <PlaqueLink to="/history">Match history</PlaqueLink>
-        <PlaqueLink to="/">Main menu</PlaqueLink>
-      </nav>
+      {view.arena !== null ? (
+        <ArenaNextStep runId={view.arena.runId} />
+      ) : (
+        <nav className={styles.actions} aria-label="What next">
+          <PlaqueButton
+            variant="primary"
+            size="lg"
+            disabled={creation.creating}
+            aria-busy={creation.creating || undefined}
+            onClick={() => {
+              void creation.start(view.mode);
+            }}
+          >
+            {creation.creating ? 'Creating the match…' : `New ${MODE_LABEL[view.mode]}`}
+          </PlaqueButton>
+          <PlaqueLink to="/history">Match history</PlaqueLink>
+          <PlaqueLink to="/">Main menu</PlaqueLink>
+        </nav>
+      )}
       {creation.error !== null && (
         <p className={styles.alert} role="alert">
           {creation.error}

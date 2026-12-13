@@ -76,7 +76,11 @@ function HistoryRow({
   return (
     <li className={styles.row} data-result={entry.result ?? undefined}>
       <div className={styles.what}>
-        <span className={styles.mode}>{MODE_LABEL[entry.mode]}</span>
+        <span className={styles.mode}>
+          {entry.arena === undefined
+            ? MODE_LABEL[entry.mode]
+            : `Arena encounter ${entry.arena.encounterNumber.toString()}`}
+        </span>
         <span className={styles.when}>
           Started {formatWhen(entry.createdAt)} · ruleset {entry.rulesetVersion}
         </span>

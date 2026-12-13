@@ -214,6 +214,9 @@ export function MainMenu() {
           </PlaqueButton>
           <PlaqueLink to="/decks">Deck builder</PlaqueLink>
           <PlaqueLink to="/practice/duel-lab">Duel Lab</PlaqueLink>
+          {developmentPacks.some((p) => p.cpu !== undefined) && (
+            <PlaqueLink to="/arena">Draft Arena</PlaqueLink>
+          )}
         </section>
       )}
       {resumable !== null && (

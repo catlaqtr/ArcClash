@@ -19,6 +19,8 @@ const EntrySchema = z.object({
   score: z.object({ you: z.number(), opponent: z.number() }).optional(),
   /** E8: set wins and the current set; absent from entries written before Championship. */
   sets: z.object({ you: z.number(), opponent: z.number(), current: z.number() }).optional(),
+  /** E9: the Draft Arena run and encounter; absent for ordinary matches and older entries. */
+  arena: z.object({ runId: z.string(), encounterNumber: z.number() }).optional(),
 });
 
 export type MatchIndexEntry = z.infer<typeof EntrySchema>;
@@ -60,6 +62,9 @@ export class MatchIndex {
         opponent: view.score.opponentSetWins,
         current: view.setNumber,
       },
+      ...(view.arena === null
+        ? {}
+        : { arena: { runId: view.arena.runId, encounterNumber: view.arena.encounterNumber } }),
     };
     this.store.setItem(ENTRY + view.matchId, JSON.stringify(entry));
   }

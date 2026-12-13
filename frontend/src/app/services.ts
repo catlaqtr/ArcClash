@@ -7,6 +7,7 @@ import { DECKS_KEY, DeckStore } from '../decks/deckStore';
 import { PresentationStore } from '../duel/presentationQueue';
 import { createCommandRunner, type CommandRunner } from '../match/commands';
 import { acceptView, matchQueryKey } from '../match/viewOrdering';
+import { ArenaRunIndex, type ArenaDeps } from '../session/arenaSession';
 import { CredentialStore } from '../session/credentialStore';
 import { MatchIndex } from '../session/matchIndex';
 import { PendingCreationStore } from '../session/pendingCreation';
@@ -32,6 +33,9 @@ export interface Services {
   /** Stores a server view unless a newer one is cached, and updates the local match index. */
   readonly acceptView: (view: MatchView) => MatchView;
   readonly creation: CreationDeps;
+  /** E9: this browser's Draft Arena runs and what the arena flows need. */
+  readonly runs: ArenaRunIndex;
+  readonly arena: ArenaDeps;
   /** Removes one match's token, candidates, index entry, replay marker and cached view. */
   readonly forgetMatch: (matchId: string) => void;
   /**
@@ -73,6 +77,7 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
   const pending = new PendingCreationStore(store);
   const decks = new DeckStore(store);
   const presentation = new PresentationStore(store);
+  const runs = new ArenaRunIndex(store);
   const locks = overrides.locks ?? defaultLocks(store);
   const queryClient = overrides.queryClient ?? createQueryClient();
 
@@ -95,6 +100,8 @@ export function createServices(overrides: ServiceOverrides = {}): Services {
     commands: createCommandRunner({ api, token: (id) => credentials.token(id), onView: accept }),
     acceptView: accept,
     creation: { api, credentials, index, pending, lock: locks },
+    runs,
+    arena: { api, store, credentials, runs, lock: locks },
     forgetMatch(matchId) {
       credentials.forget(matchId);
       index.remove(matchId);
