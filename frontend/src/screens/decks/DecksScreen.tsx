@@ -12,7 +12,7 @@ import { PlaqueButton } from '../../components/Plaque';
 import { StatusPanel } from '../../components/StatusPanel';
 import { checkImport, MAX_IMPORT_BYTES, parseDeckFile } from '../../decks/deckFile';
 import { storeFailureText, type SavedDeck } from '../../decks/deckStore';
-import { isComplete, unknownIds } from '../../decks/deckModel';
+import { changedMagic, describeChanges, isComplete, unknownIds } from '../../decks/deckModel';
 import { useCollection, useDecks } from '../../decks/hooks';
 import page from '../page.module.css';
 import { copyDeck, downloadDeck } from './exportDeck';
@@ -218,6 +218,11 @@ function DeckItem({
   const [copying, setCopying] = useState(false);
   const [targetId, setTargetId] = useState<string | null>(null);
   const target = targets.find((p) => p.id === targetId) ?? targets[targets.length - 1];
+  // Magic the target defines differently: shown before copying and repeated after, never applied silently.
+  const changes =
+    target === undefined || collection.data == null
+      ? null
+      : changedMagic(deck, collection.data, target);
 
   /** Copies the deck to the chosen ruleset only if it has every card; the original stays as it is. */
   const copyToTarget = () => {
@@ -247,7 +252,10 @@ function DeckItem({
     onMessage(
       copy === null
         ? storeFailureText(services.decks.lastFailure)
-        : `“${copy.name}” was created for ${shortLabel(target)}. The original deck is unchanged.`,
+        : `“${copy.name}” was created for ${shortLabel(target)}. The original deck is unchanged.` +
+            (changes !== null && changes.length > 0
+              ? ` Magic that works differently in ${shortLabel(target)}: ${describeChanges(changes)}.`
+              : ''),
     );
   };
   const counts = new Map<string, number>();
@@ -366,6 +374,13 @@ function DeckItem({
             <button type="button" className={styles.smallButton} onClick={copyToTarget}>
               Copy as a new deck
             </button>
+            {changes !== null && (
+              <span role="note" aria-label="Changed magic">
+                {changes.length > 0
+                  ? `Changed in ${shortLabel(target)}: ${describeChanges(changes)}.`
+                  : `Every magic card of this deck works the same in ${shortLabel(target)}.`}
+              </span>
+            )}
           </span>
         )}
         {confirming ? (

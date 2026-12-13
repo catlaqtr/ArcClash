@@ -134,6 +134,53 @@ describe('deck list', () => {
     expect(services.decks.get(original.id)).toEqual(original);
   });
 
+  it('shows magic that works differently in the target before and after copying', async () => {
+    const magic = testCollection.magic.map((m) => ({
+      id: m.id,
+      name: m.name,
+      description: m.description,
+      faction: m.faction ?? null,
+    }));
+    const adjusted = {
+      ...testPack,
+      id: 'dev-test-adjusted',
+      label: 'Adjusted test (synthetic)',
+      rulesetVersion: 'dev-test-adjusted',
+      contentHash: 'd'.repeat(64),
+      magic: magic.map((m) =>
+        m.id === 'test_guard' ? { ...m, description: 'Protects twice.' } : m,
+      ),
+    };
+    server.use(
+      http.get('*/api/development/content', () =>
+        HttpResponse.json({ packs: [{ ...testPack, magic }, adjusted] }),
+      ),
+    );
+    const original = saveDeck({
+      name: 'Guarded',
+      characterIds: [...readyMade.characterIds],
+      magicIds: [...readyMade.magicIds],
+    });
+    renderApp('/decks', services);
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Copy Guarded to another ruleset' }),
+    );
+    const group = screen.getByRole('group', { name: 'Copy Guarded to another ruleset' });
+    const guard = testCollection.magic.find((m) => m.id === 'test_guard')!;
+    const expected = `Test Guard (was: “${guard.description}”; now: “Protects twice.”)`;
+    expect(within(group).getByRole('note', { name: 'Changed magic' })).toHaveTextContent(
+      `Changed in Adjusted test: ${expected}.`,
+    );
+    await userEvent.click(within(group).getByRole('button', { name: 'Copy as a new deck' }));
+    expect(
+      await screen.findByText(
+        `“Guarded (Adjusted test)” was created for Adjusted test. The original deck is unchanged. Magic that works differently in Adjusted test: ${expected}.`,
+      ),
+    ).toBeInTheDocument();
+    expect(services.decks.get(original.id)).toEqual(original);
+  });
+
   it('imports a pasted export and refuses a malformed one', async () => {
     renderApp('/decks', services);
     await userEvent.click(await screen.findByRole('button', { name: 'Import a deck' }));

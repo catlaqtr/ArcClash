@@ -1,0 +1,433 @@
+{
+  "decks": {
+    "Crusade Arsenal (the pack's ready deck)": {
+      "description": "Knight, Celestial and Dragon (7 each): the Knight-Celestial and Knight-Dragon partnerships and the new Holy Crusade chain; eight new universal cards.",
+      "characterIds": [
+        "knight_sun_lancer",
+        "knight_dawn_sentinel",
+        "knight_shield_maiden",
+        "knight_oathkeeper",
+        "knight_grail_seeker",
+        "knight_silver_templar",
+        "knight_bastion_warden",
+        "celestial_dawn_acolyte",
+        "celestial_sunlit_lancer",
+        "celestial_star_pilgrim",
+        "celestial_mercy_cleric",
+        "celestial_temple_keeper",
+        "celestial_seraph_blade",
+        "celestial_dawn_valkyrie",
+        "dragon_ember_hatchling",
+        "dragon_drake_rider",
+        "dragon_scale_guard",
+        "dragon_sky_wyrmling",
+        "dragon_arena_drake",
+        "dragon_jade_serpent",
+        "dragon_sky_tyrant"
+      ],
+      "magicIds": [
+        "dual-momentum",
+        "winters-grasp",
+        "battle-hymn",
+        "provoke",
+        "eye-of-calm",
+        "siphon",
+        "second-wind",
+        "rebound"
+      ]
+    }
+  },
+  "magic": {
+    "dual-momentum": {
+      "role": "Flexible push: ATK +2 and SPD +2, DEF -1.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "The retired prototype card (+2 ATK, +2 SPD) was strictly better than Flame Blade and Lightning Dash; DEF -1 makes it a trade: +5 Duel Power in Attack or Speed stance, +1 in Defense.",
+      "alternative": "Flame Blade and Lightning Dash give +6 in their own stance and +3 elsewhere; Dual Momentum keeps both Attack and Speed open but is poor in Defense.",
+      "retained": false
+    },
+    "winters-grasp": {
+      "role": "Spread curse: the opposing fighter DEF -2 and SPD -1.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "The retired card (DEF -2, SPD -2) was strictly better than Armor Shatter and Time Snare; SPD -1 keeps three points: -5 against Defense, -4 against Speed, -3 against Attack.",
+      "alternative": "Armor Shatter and Time Snare deal -6 against their stance and -3 elsewhere; Winter's Grasp is the safer guess when the opposing stance is unclear.",
+      "retained": false
+    },
+    "battle-hymn": {
+      "role": "Synergy amplification: the beneficial amounts of your active synergies get +1.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Worth nothing without an active synergy, +2 to +4 with a tier, partnership, pair or chain; charges never grow (as Choir Herald).",
+      "alternative": "A deck-building card for synergy rosters; Flame Blade is better for a fighter without synergies.",
+      "retained": false
+    },
+    "awakening": {
+      "role": "Ability amplification: the beneficial amounts of your fighter's ability get +3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Refined (I1): at +2 it was the least decisive universal card (7-9%, below Spell Shield) because it needs an ability that acts; +3 makes it worth planning around (a +2 ability becomes +5); nothing for an ability that does not act or has no amount.",
+      "alternative": "Rewards committing it with the right fighter; a card to plan around rather than to play every duel.",
+      "retained": false
+    },
+    "provoke": {
+      "role": "Stance manipulation: the opposing fighter changes to Attack stance.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Lets the player plan a Defense counter (+4 and the doubled DEF); nothing if the opponent attacks anyway, and a stance lock stops it.",
+      "alternative": "Mind Fog and Shadow Feint randomise the opposing stance; Provoke fixes it, so the player can counter it, but the opponent knows Provoke exists.",
+      "retained": false
+    },
+    "war-horn": {
+      "role": "Counter enhancement: ATK +1; if your fighter counters, counter bonus +2.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "+2 Duel Power in Attack stance otherwise; +2 more when the stance prediction is right (up to +8 with the +4 bonus).",
+      "alternative": "Rewards reading the opponent instead of raw stats; weak when the counter is missed.",
+      "retained": false
+    },
+    "eye-of-calm": {
+      "role": "Event suppression: the event's effects on your fighter are removed; DEF +1.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Removes a harmful event for one side only (meteors, hail, the other faction's event); it removes helpful effects too, so it is a choice, not a bonus.",
+      "alternative": "Temple Keeper and Sky Tyrant do this as abilities; Eye of Calm gives any fighter the answer to one bad event.",
+      "retained": false
+    },
+    "siphon": {
+      "role": "Stat stealing: take 2 ATK from the opposing fighter; your fighter gets DEF -1.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Refined (I1): the first proposal (steal 2 ATK alone) was a four-point swing and measured above the anchor with every bot (decisive 28-32% against Flame Blade 19-29%); DEF -1 brings it to three points outside Defense stance and makes Defense stance a poor fit.",
+      "alternative": "A swing card between Flame Blade (own +3) and Weakening Curse (opposing -3).",
+      "retained": false
+    },
+    "equal-footing": {
+      "role": "Stat equalisation: both fighters' DEF become the lower of the two.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Worth the DEF gap against a defender (often 3-5, doubled in Defense stance), nothing against a low-DEF fighter or with a defender of your own.",
+      "alternative": "Armor Shatter always takes 3 DEF; Equal Footing takes more from high-DEF fighters and costs a defender its own DEF.",
+      "retained": false
+    },
+    "berserker-draught": {
+      "role": "Stat multiplication: ATK x1.5 (rounded down), DEF -2.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "+3 or +4 ATK on an 7-8 ATK fighter (+6 to +8 in Attack stance) for -2 DEF: an Attack-stance card with a cost.",
+      "alternative": "Better than Flame Blade only on high-ATK fighters in Attack stance; worse in Defense stance.",
+      "retained": false
+    },
+    "reckless-charge": {
+      "role": "Stat conversion: all of your fighter's DEF becomes ATK.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Duel Power +DEF in Attack stance, -DEF in Defense stance, unchanged in Speed: for defenders who attack.",
+      "alternative": "Adaptive Shift (Mech) converts SPD; Reckless Charge empties DEF, so a Defense counter-attack or Armor Shatter no longer matters.",
+      "retained": false
+    },
+    "hex-of-weakness": {
+      "role": "Direct power reduction: the opposing fighter's Duel Power -3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Stance-independent -3, below Broadside's -4 (Pirate).",
+      "alternative": "The stat curses deal -3 to -6 depending on the stance; Hex is the same -3 whatever the opponent does, and purification of power effects stops it.",
+      "retained": false
+    },
+    "second-wind": {
+      "role": "Comeback: SPD +1; after a lost duel also ATK +2 and DEF +2.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Below the anchor normally (+1 to +2), five stat points after a defeat (+7 Duel Power in Attack or Defense stance).",
+      "alternative": "Last Light (Celestial) is the faction comeback strike. Checked for deliberate-loss incentives: losing a duel costs a third of the set, far more than the card returns.",
+      "retained": false
+    },
+    "silencing-seal": {
+      "role": "Ability suppression: the opposing fighter's ability is suppressed.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Worth the opposing ability's effect (0 to 7 Duel Power); an unsuppressible ability ignores it.",
+      "alternative": "Spirit Silence (Spirit) does this for Spirits; Silencing Seal is the universal answer to a feared ability.",
+      "retained": false
+    },
+    "focus": {
+      "role": "Direct power increase: Duel Power +3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Stance-independent +3; the stat cards give +3 to +6 depending on the stance.",
+      "alternative": "Below Flame Blade in its stance, equal elsewhere; immune to stat swaps, conversions and multiplications.",
+      "retained": false
+    },
+    "rebound": {
+      "role": "Redirection: the next harmful opposing stat or power effect on your fighter is turned on the opposing fighter.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Worth twice the curse it turns (it misses and hits), nothing without an opposing curse; protection on the target applies first.",
+      "alternative": "Spell Shield stops one harmful effect of any kind; Rebound turns a stat or power curse back, but cannot stop stance or counter effects.",
+      "retained": false
+    },
+    "flame-blade": {
+      "role": "Stat enhancement: ATK +3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "The anchor of the collection (+3 to one stat); measured at the anchor in Wave 3 (decisive 18-26%). Kept unchanged.",
+      "alternative": "",
+      "retained": true
+    },
+    "iron-fortress": {
+      "role": "Stat enhancement: DEF +3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Anchor; decisive 20-23% in Wave 3. Kept unchanged.",
+      "alternative": "",
+      "retained": true
+    },
+    "lightning-dash": {
+      "role": "Stat enhancement: SPD +3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Anchor; decisive 21-29% in Wave 3. Kept unchanged.",
+      "alternative": "",
+      "retained": true
+    },
+    "mirror-curse": {
+      "role": "Stat swapping: the opposing fighter's ATK and DEF are swapped.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Below the anchor in Wave 3 (decisive 10-15%): a swap only matters when the opposing stance uses ATK or DEF and the two differ. Reviewed in Wave 4 and kept unchanged (approved decision W4-1); to be revisited in comprehensive balancing.",
+      "alternative": "",
+      "retained": true
+    },
+    "weakening-curse": {
+      "role": "Stat reduction: opposing ATK -3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Anchor; decisive 20-24% in Wave 3. Kept unchanged.",
+      "alternative": "",
+      "retained": true
+    },
+    "armor-shatter": {
+      "role": "Stat reduction: opposing DEF -3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Anchor; decisive 18-23% in Wave 3. Kept unchanged.",
+      "alternative": "",
+      "retained": true
+    },
+    "time-snare": {
+      "role": "Stat reduction: opposing SPD -3.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Anchor; decisive 18-23% in Wave 3. Kept unchanged.",
+      "alternative": "",
+      "retained": true
+    },
+    "spell-shield": {
+      "role": "Magic protection: prevents the next harmful opposing effect of any kind.",
+      "eligibility": "Any fighter (universal).",
+      "balance": "Below the anchor in Wave 3 (decisive 3-12%): it needs an opposing curse, which the bots play in under a third of duels. Reviewed in Wave 4 and kept unchanged (approved decision W4-1); to be revisited in comprehensive balancing.",
+      "alternative": "",
+      "retained": true
+    }
+  },
+  "events": {
+    "blood-moon": {
+      "role": "Every fighter ATK +2.",
+      "decision": "Attack stance gains most (+4); favours high-ATK fighters and Attack counters.",
+      "fairness": "Symmetric.",
+      "retained": true
+    },
+    "heavy-fog": {
+      "role": "Every fighter SPD -2.",
+      "decision": "Speed stance loses most (-4); Defense and Attack become safer.",
+      "fairness": "Symmetric.",
+      "retained": true
+    },
+    "hailstorm": {
+      "role": "Every fighter DEF -2.",
+      "decision": "Defense stance loses 4; attackers and runners gain relative value.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "tailwind": {
+      "role": "Every fighter SPD +2.",
+      "decision": "Speed stance gains 4; the opposite of Heavy Fog.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "fortress-ruins": {
+      "role": "Every fighter DEF +2.",
+      "decision": "Defense stance gains 4; the opposite of Hailstorm.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "scorching-sun": {
+      "role": "Every fighter ATK +1 and SPD -1.",
+      "decision": "Shifts value from Speed to Attack stance without changing totals.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "starlit-night": {
+      "role": "Every fighter DEF +1 and SPD +1.",
+      "decision": "Raises both non-Attack stances; Attack stance gains only the +2 total.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "war-drums": {
+      "role": "Every fighter ATK +1 and SPD +1.",
+      "decision": "Raises Attack and Speed stances; Defense gains only the +2 total.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "knights-kingdom": {
+      "role": "Knight fighters DEF +3; Pirate fighters ATK -1.",
+      "decision": "Knights in Defense stance gain 6; the one approved event that also weakens a faction (11, Q-14).",
+      "fairness": "Checked by simulation: the Knight win rate under it and the Pirate penalty.",
+      "retained": true
+    },
+    "wind-festival": {
+      "role": "Ninja fighters SPD +3 (was +1).",
+      "decision": "Ninjas in Speed stance gain 6, like Knights in Defense under Knight's Kingdom.",
+      "fairness": "Rebalanced so every faction event is worth about three stat points to its faction.",
+      "retained": true,
+      "change": "SPD +1 was a third of Knight's Kingdom (+3) and of every new faction event; +3 gives the twelve faction events one budget."
+    },
+    "smugglers-cove": {
+      "role": "Pirate fighters ATK +2 and SPD +1.",
+      "decision": "Pirates in Attack stance gain 5.",
+      "fairness": "Three stat points to one faction.",
+      "retained": false
+    },
+    "ley-line-convergence": {
+      "role": "Mage fighters ATK +2; a Mage fighter with a committed magic card Duel Power +1.",
+      "decision": "Rewards spending a magic card with a Mage this duel.",
+      "fairness": "Two stat points plus one conditional point.",
+      "retained": false
+    },
+    "cherry-blossom-court": {
+      "role": "Samurai fighters ATK +2 and DEF +1.",
+      "decision": "Samurai in Attack stance gain 5. No counter-bonus change, so the Samurai +10 stack (backlog) is not extended.",
+      "fairness": "Three stat points to one faction.",
+      "retained": false
+    },
+    "infernal-eclipse": {
+      "role": "Demon fighters ATK +2 and SPD +1.",
+      "decision": "Demons in Attack stance gain 5.",
+      "fairness": "Refined (I1): ATK +3 alone gave the favoured Demon 76-85% (the highest of the new faction events); split like the other faction events.",
+      "retained": false
+    },
+    "restless-graveyard": {
+      "role": "Undead fighters DEF +3.",
+      "decision": "Undead in Defense stance gain 6.",
+      "fairness": "Three stat points to one faction.",
+      "retained": false
+    },
+    "untamed-wilds": {
+      "role": "Beast fighters ATK +1 and SPD +2.",
+      "decision": "Beasts in Speed stance gain 5.",
+      "fairness": "Three stat points to one faction.",
+      "retained": false
+    },
+    "heavens-gate": {
+      "role": "A Celestial fighter is protected from the next harmful opposing stat or power effect; DEF +2.",
+      "decision": "Purification as the Celestial identity: worth the curse it stops (often 3), plus DEF +2.",
+      "fairness": "Refined (I1): with DEF +1 it was the weakest faction event (favoured Celestial 58-65%), since the shield needs an opposing curse.",
+      "retained": false
+    },
+    "scrap-foundry": {
+      "role": "Mech fighters ATK +1 and DEF +2.",
+      "decision": "Mechs in Defense stance gain 5.",
+      "fairness": "Three stat points to one faction.",
+      "retained": false
+    },
+    "dragons-peak": {
+      "role": "Dragon fighters ATK +2 and DEF +1.",
+      "decision": "Dragons in Attack stance gain 5.",
+      "fairness": "Three stat points to one faction.",
+      "retained": false
+    },
+    "lantern-festival": {
+      "role": "Spirit fighters DEF +1 and SPD +2.",
+      "decision": "Spirits in Speed stance gain 5.",
+      "fairness": "Three stat points to one faction.",
+      "retained": false
+    },
+    "chaotic-battlefield": {
+      "role": "Every fighter's ATK and DEF are swapped.",
+      "decision": "High-DEF fighters attack, high-ATK fighters defend; stances must be re-read.",
+      "fairness": "Symmetric.",
+      "retained": true
+    },
+    "inverted-realm": {
+      "role": "The counter cycle is reversed for this duel (Attack beats Defense, Defense beats Speed, Speed beats Attack).",
+      "decision": "Every stance prediction must be inverted; approved for events only, for their own duel (Q-1).",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "silent-sanctum": {
+      "role": "All magic cards are suppressed.",
+      "decision": "Nobody should spend magic: the server refuses a card that is certain to be suppressed and consumes nothing (Q-25).",
+      "fairness": "Symmetric; a duel of fighters, abilities and synergies only.",
+      "retained": false
+    },
+    "null-field": {
+      "role": "All abilities are suppressed.",
+      "decision": "Raw stats, magic and synergies decide; high-total WEAK fighters gain, EXCEPTIONAL fighters lose their compensation.",
+      "fairness": "Symmetric; measured for strength-class win rates.",
+      "retained": false
+    },
+    "severed-bonds": {
+      "role": "All synergies are suppressed.",
+      "decision": "The answer to tier III rosters for one duel; mixed rosters lose nothing.",
+      "fairness": "Symmetric; the chooser decides when synergy rosters lose their edge.",
+      "retained": false
+    },
+    "even-ground": {
+      "role": "No fighter gets a counter bonus.",
+      "decision": "Stance only doubles a stat; the best stat line wins.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "quicksand": {
+      "role": "Every fighter moves up to 2 SPD into DEF.",
+      "decision": "Speed stance loses 4, Defense gains 4; totals unchanged.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "sacred-ground": {
+      "role": "Every fighter is protected from the next harmful opposing effect.",
+      "decision": "The first curse, power reduction or stance change of each side fails; enhancements and second effects still work.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "underdogs-arena": {
+      "role": "The fighter of the side that is behind in the set gets ATK +1 and DEF +1.",
+      "decision": "A small comeback; checked for deliberate-loss incentives (losing costs a third of the set for two stat points).",
+      "fairness": "Helps the trailing side only; never active at level score.",
+      "retained": false
+    },
+    "mountain-pass": {
+      "role": "A fighter in Defense stance gets DEF +2.",
+      "decision": "Defense becomes +4 safer; Speed counters it still.",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "wild-surge": {
+      "role": "Each fighter gets one at random (1 in 3 each): ATK +3, DEF +3 or SPD +3.",
+      "decision": "A fighter in its own stance gains 6 one time in three; balanced stat lines lose least.",
+      "fairness": "Symmetric in expectation; drawn separately for each fighter.",
+      "retained": false
+    },
+    "titans-forge": {
+      "role": "Every fighter's ATK is doubled.",
+      "decision": "High-ATK fighters in Attack stance gain most (measured highest winner's Duel Power 94; a constructed stack reaches 105); Defense stance, which beats Attack, is the main answer. A multiplication applies once per fighter stat, so Archfiend does not double twice.",
+      "fairness": "Deterministic but extreme; favours ATK-heavy factions (Demon, Dragon).",
+      "retained": false
+    },
+    "fateful-clash": {
+      "role": "Every fighter gets counter bonus +4 (a counter is worth 8).",
+      "decision": "Stance prediction decides. A constructed Samurai stack reaches a counter bonus of 16 (base 4, Fateful Clash 4, Blossom Duelist, War Horn, tier III and Thousand Cuts 2 each; measured maximum in the simulation 12).",
+      "fairness": "Symmetric.",
+      "retained": false
+    },
+    "dimensional-rift": {
+      "role": "Each fighter has one at random (1 in 2 each): ATK and SPD swapped, or DEF and SPD swapped.",
+      "decision": "Speed stance becomes a gamble; fighters with even stats lose least.",
+      "fairness": "Symmetric in expectation; drawn per fighter.",
+      "retained": false
+    },
+    "meteor-shower": {
+      "role": "Each fighter gets one at random (1 in 3 each): ATK -3, DEF -3 or SPD -3.",
+      "decision": "The stance stat is hit one time in three (-6); event suppression (Eye of Calm, Sky Tyrant) is the answer.",
+      "fairness": "Symmetric in expectation; drawn per fighter.",
+      "retained": false
+    },
+    "gamblers-moon": {
+      "role": "Each fighter gets one at random (1 in 2 each): Duel Power +4 or Duel Power -2.",
+      "decision": "A 6-point coin flip per fighter on top of the duel; the stronger commitment still wins most duels (measured).",
+      "fairness": "Symmetric in expectation; drawn per fighter.",
+      "retained": false
+    }
+  },
+  "chains": {
+    "holy-crusade": "Celestial → Knight → Dragon: DEF +2, ATK +1 (three points), stronger than the pair it replaces, Lance of the Wyrm (Knight → Dragon, ATK +2). Celestial and Dragon had the fewest chains (two each, their own included); both now have three, Knight four.",
+    "ghost-in-the-machine": "Spirit → Undead → Mech: SPD +2, DEF +1 (three points), stronger than the pair it replaces, Reanimated Parts (Undead → Mech, DEF +2). Spirit and Mech had the fewest chains (two each, their own included); both now have three, Undead four."
+  }
+}

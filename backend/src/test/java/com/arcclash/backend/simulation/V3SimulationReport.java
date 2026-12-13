@@ -226,7 +226,11 @@ final class V3SimulationReport {
         row(md, "Active", counts(m, EVENT_ACTIVE, duels));
         row(md, "Chosen by the previous loser", counts(m, EVENT_CHOSEN, -1));
         row(md, "The chooser wins the duel", ci(m.estimate(DUEL_CHOOSER_WINS)));
+        row(md, "The winner of duel 1 wins the set", ratioOrDash(m, SET_DUEL_ONE_WINNER));
+        row(md, "Counter bonus of a countering fighter", moments(m, M_COUNTER_BONUS) + "; max "
+                + m.maxima.getOrDefault(M_COUNTER_BONUS, 0L));
         md.append('\n');
+        events(md, m);
 
         md.append("### Duel Power\n\n| Measure | Value |\n|---|---|\n");
         row(md, "Winner's power", moments(m, M_POWER_WINNER) + "; max " + m.maxima.getOrDefault(M_POWER_WINNER, 0L));
@@ -286,6 +290,40 @@ final class V3SimulationReport {
                     String.valueOf(m.counts.get(MAGIC_COMMITTED).get(id)), ci(m.estimate(MAGIC_WIN + id)),
                     ratioOrDash(m, MAGIC_DECISIVE + id));
         });
+        md.append('\n');
+    }
+
+    /**
+     * Per event category and per event (E5 wave 4): whether the chooser (the previous loser) wins, how
+     * often the fighter with the higher printed stat total still wins (how much the event decides
+     * instead of the commitments), the margin, the favoured faction's win rate under its own faction
+     * event, and how often abilities that depend on the event acted.
+     */
+    private void events(StringBuilder md, Metrics m) {
+        List<String> categories = m.ratios.keySet().stream().filter(k -> k.startsWith(CATEGORY_HIGHER_TOTAL_WINS))
+                .map(k -> k.substring(CATEGORY_HIGHER_TOTAL_WINS.length())).sorted().toList();
+        if (categories.isEmpty()) {
+            return;
+        }
+        md.append("#### Events by category\n\n| Category | Chooser wins | Higher stat total wins | Margin |"
+                + " Event-conditioned abilities acted |\n|---|---|---|---|---|\n");
+        for (String category : categories) {
+            row(md, category, ratioOrDash(m, CATEGORY_CHOOSER_WINS + category),
+                    ratioOrDash(m, CATEGORY_HIGHER_TOTAL_WINS + category), moments(m, M_MARGIN_CATEGORY + category),
+                    ratioOrDash(m, CATEGORY_EVENT_ABILITY_ACTED + category));
+        }
+        md.append("\n#### Each event\n\n| Event | Category | Active | Chosen | Chooser wins | Higher stat total wins |"
+                + " Favoured faction wins | Highest winner's power |\n|---|---|---|---|---|---|---|---|\n");
+        Map<String, Long> active = m.counts.getOrDefault(EVENT_ACTIVE, Map.of());
+        for (var event : config.ruleset().events()) {
+            String id = event.id();
+            row(md, id, event.category(), String.valueOf(active.getOrDefault(id, 0L)),
+                    String.valueOf(m.counts.getOrDefault(EVENT_CHOSEN, Map.of()).getOrDefault(id, 0L)),
+                    ratioOrDash(m, EVENT_CHOOSER_WINS + id), ratioOrDash(m, EVENT_HIGHER_TOTAL_WINS + id),
+                    ratioOrDash(m, EVENT_FAVOURED_WINS + id),
+                    m.maxima.containsKey(M_POWER_WINNER_EVENT + id)
+                            ? String.valueOf(m.maxima.get(M_POWER_WINNER_EVENT + id)) : "–");
+        }
         md.append('\n');
     }
 

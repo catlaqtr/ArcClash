@@ -511,3 +511,28 @@ manipulation benefiting from predictable CPU stances, Moon Hare's performance, u
 stat conversion, Choir Herald's amplification and stacking potential, interactions of purification,
 suppression and redirection, event-based activation rates that wave 4 will change, and same-faction
 roster dominance. No further broad balance iteration at this stage.
+
+**Wave 4 (2026-12-12):** approved as development content together with the complete collection
+(all 420 gameplay definitions implemented in `dev-e5-wave4`), subject to future comprehensive
+balancing, with these decisions (`docs/expansion/content/wave-4/final-review.md`):
+
+| # | Decision |
+|---|---|
+| W4-1 | Keep all eight retained universal magic cards unchanged; revisit Mirror Curse and Spell Shield during comprehensive balancing |
+| W4-2 | Wind Festival changes from Ninja SPD +1 to +3, in Wave 4 only (the historical packs keep +1) |
+| W4-3 | Titan's Forge stays at ATK ×2; ×1.5 is recorded as a possible alternative for E10 |
+| W4-4 | The simultaneous suppression interactions are consistent with 7.4, Q-10 and Q-25: Silent Sanctum's suppression stays effective when Sky Tyrant suppresses the event; Silencing Seal suppresses Sky Tyrant's other effects but not its simultaneous event suppression; Null Field and Sky Tyrant suppress each other; one simultaneous pass; suppressed sources contribute nothing else; suppressed, legally committed magic is consumed; certainly suppressed submissions are refused without consumption; unsuppressible sources and bypass conditions are respected; the active event keeps its identity. The approved suppression architecture is unchanged |
+| W4-5 | The preliminary simulation findings on deliberate-loss incentives are accepted, not as definitive proof that no exploit exists |
+| W4-6 | Holy Crusade (Celestial → Knight → Dragon) and Ghost in the Machine (Spirit → Undead → Mech) are the final two chains |
+| W4-7 | All refinements of iteration I1 (Siphon, Awakening, Infernal Eclipse, Heaven's Gate, the two weather tags) |
+| W4-8 | *Crusade Arsenal* is the ready-made Wave 4 development deck |
+
+Also recorded, as additions to the E7 and E10 review backlog (the earlier entries stay): Titan's Forge
+and extreme Attack stacking; Infernal Eclipse's reported 75–93% favoured-fighter win rate; faction
+events possibly giving excessive advantages; Storm Shuriken's activation falling from 34% to 4%;
+Ancient Dragon's win rate falling from 54% to 39%; other event-dependent abilities becoming too
+situational; underperforming tactical answer cards; high-risk event variance; possible
+deliberate-loss strategies under an advanced CPU and human play. Comprehensive balancing must use the
+complete collection and improved CPU strategies. Measured Duel Power values (highest 94, under
+Titan's Forge) are observations, distinct from constructed examples (105 under Titan's Forge) and
+from theoretical maximums, which are not established.

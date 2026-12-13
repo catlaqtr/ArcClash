@@ -2551,7 +2551,7 @@
       "event": {
         "id": "lab-stance-storm",
         "name": "Lab Stance Storm",
-        "description": "For each fighter, if its player chose Defense stance: it changes to one of the two other stances at random."
+        "description": "For each fighter, if its player chose Defense stance: it changes to one of the two other stances at random (each 1 in 2)."
       },
       "winner": "PLAYER_TWO",
       "tieBreak": "NONE",
@@ -3293,7 +3293,7 @@
       "event": {
         "id": "lab-stance-storm",
         "name": "Lab Stance Storm",
-        "description": "For each fighter, if its player chose Defense stance: it changes to one of the two other stances at random."
+        "description": "For each fighter, if its player chose Defense stance: it changes to one of the two other stances at random (each 1 in 2)."
       },
       "winner": "PLAYER_TWO",
       "tieBreak": "NONE",

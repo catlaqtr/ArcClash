@@ -116,6 +116,12 @@ class Wave1Simulation {
      * two factions (one each with four factions) and random universal cards to eight.
      */
     static ContentDeck deck(ContentRuleset ruleset, List<String> factions, int[] counts, RandomSource random) {
+        return deck(ruleset, factions, counts, random, UNIVERSAL);
+    }
+
+    /** As {@link #deck(ContentRuleset, List, int[], RandomSource)}, filling from the given universal cards. */
+    static ContentDeck deck(ContentRuleset ruleset, List<String> factions, int[] counts, RandomSource random,
+                            List<String> universalPool) {
         List<String> characters = new ArrayList<>();
         List<String> magic = new ArrayList<>();
         for (int i = 0; i < factions.size(); i++) {
@@ -130,7 +136,7 @@ class Wave1Simulation {
             int take = factions.size() == 2 ? 2 : 1;
             magic.addAll(factionMagic.subList(0, take));
         }
-        fillUniversal(magic, random);
+        fillUniversal(magic, random, universalPool);
         return new ContentDeck(characters, magic);
     }
 
@@ -144,12 +150,12 @@ class Wave1Simulation {
                     .map(SourceDefinition::id).toList();
             magic.add(factionMagic.get(random.nextInt(factionMagic.size())));
         }
-        fillUniversal(magic, random);
+        fillUniversal(magic, random, UNIVERSAL);
         return new ContentDeck(characters.subList(0, ContentDeck.CHARACTERS), magic);
     }
 
-    private static void fillUniversal(List<String> magic, RandomSource random) {
-        List<String> universal = new ArrayList<>(UNIVERSAL);
+    static void fillUniversal(List<String> magic, RandomSource random, List<String> universalPool) {
+        List<String> universal = new ArrayList<>(universalPool);
         shuffle(universal, random);
         magic.addAll(universal.subList(0, ContentDeck.MAGIC - magic.size()));
     }

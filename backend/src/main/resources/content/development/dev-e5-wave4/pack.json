@@ -1,0 +1,40 @@
+{
+  "label": "E5 Wave 4 (approved development content)",
+  "description": "E5 Wave 4, approved development content (owner, 2026-12-12), the complete collection: the approved Waves 1 to 3 unchanged (180 characters, 36 faction magic, 36 tiers, 24 partnerships, 60 pairs, 22 chains), plus 16 new universal magic cards beside the 8 retained ones, 31 new battlefield events beside the 5 retained ones (Wind Festival rebalanced, decision W4-2) and the last 2 chains: 420 gameplay definitions. Local development content only, not published; every value remains subject to comprehensive balancing.",
+  "deck": {
+    "name": "Crusade Arsenal",
+    "characterIds": [
+      "knight_sun_lancer",
+      "knight_dawn_sentinel",
+      "knight_shield_maiden",
+      "knight_oathkeeper",
+      "knight_grail_seeker",
+      "knight_silver_templar",
+      "knight_bastion_warden",
+      "celestial_dawn_acolyte",
+      "celestial_sunlit_lancer",
+      "celestial_star_pilgrim",
+      "celestial_mercy_cleric",
+      "celestial_temple_keeper",
+      "celestial_seraph_blade",
+      "celestial_dawn_valkyrie",
+      "dragon_ember_hatchling",
+      "dragon_drake_rider",
+      "dragon_scale_guard",
+      "dragon_sky_wyrmling",
+      "dragon_arena_drake",
+      "dragon_jade_serpent",
+      "dragon_sky_tyrant"
+    ],
+    "magicIds": [
+      "dual-momentum",
+      "winters-grasp",
+      "battle-hymn",
+      "provoke",
+      "eye-of-calm",
+      "siphon",
+      "second-wind",
+      "rebound"
+    ]
+  }
+}

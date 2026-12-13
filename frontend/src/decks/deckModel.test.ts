@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { testCollection } from '../test/deckFixtures';
-import { addCard, duplicateIds, hasRoom, isComplete, removeCard, unknownIds } from './deckModel';
+import {
+  addCard,
+  changedMagic,
+  describeChanges,
+  duplicateIds,
+  hasRoom,
+  isComplete,
+  removeCard,
+  unknownIds,
+} from './deckModel';
 
 const rules = testCollection.deckRules;
 const empty = { characterIds: [], magicIds: [] };
@@ -36,5 +45,29 @@ describe('deck model', () => {
       ),
     ).toEqual(['gone', 'old']);
     expect(duplicateIds(['a', 'b', 'a', 'a', 'c', 'b'])).toEqual(['a', 'b']);
+  });
+
+  it('lists the magic of a deck that a target ruleset defines differently', () => {
+    const source = {
+      magic: [
+        { id: 'blade', name: 'Blade', description: 'ATK +3.' },
+        { id: 'shield', name: 'Shield', description: 'Protects once.' },
+        { id: 'unused', name: 'Unused', description: 'Old.' },
+      ],
+    };
+    const target = {
+      magic: [
+        { id: 'blade', name: 'Blade', description: 'ATK +3.' },
+        { id: 'shield', name: 'Shield', description: 'Protects twice.' },
+        { id: 'unused', name: 'Unused', description: 'New.' },
+      ],
+    };
+    const deck = { characterIds: [], magicIds: ['shield', 'blade', 'missing'] };
+    const changes = changedMagic(deck, source, target);
+    expect(changes).toEqual([
+      { id: 'shield', name: 'Shield', before: 'Protects once.', after: 'Protects twice.' },
+    ]);
+    expect(describeChanges(changes)).toBe('Shield (was: “Protects once.”; now: “Protects twice.”)');
+    expect(changedMagic(deck, source, source)).toEqual([]);
   });
 });

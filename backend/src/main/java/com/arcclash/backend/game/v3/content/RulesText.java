@@ -169,7 +169,7 @@ public final class RulesText {
             };
             case EffectSpec.ForceStance e -> target(e.target(), voice) + " changes to " + stance(e.stance()) + " stance";
             case EffectSpec.RandomizeStance e -> target(e.target(), voice)
-                    + " changes to one of the two other stances at random";
+                    + " changes to one of the two other stances at random" + chance(2, voice);
             case EffectSpec.StanceLock e -> "opposing effects cannot change your fighter's stance";
             case EffectSpec.CancelCounterBonus e -> target(e.target(), voice) + " gets no counter bonus";
             case EffectSpec.CounterBonusChange e -> target(e.target(), voice) + " gets counter bonus "
@@ -186,9 +186,19 @@ public final class RulesText {
                 case OWN_ABILITY -> "your fighter's ability";
                 case OWN_SYNERGIES -> "your synergies";
             } + " get +" + e.amount();
-            case EffectSpec.RandomOneOf e -> "one at random of: " + e.outcomes().stream()
+            case EffectSpec.RandomOneOf e -> "one at random" + chance(e.outcomes().size(), voice) + " of: "
+                    + e.outcomes().stream()
                     .map(outcome -> effect(outcome, voice)).collect(Collectors.joining(" / "));
         };
+    }
+
+    /**
+     * The chance of each equally likely random outcome, printed for events only: an event's possible
+     * outcomes and their chances are public before commitment (specification 11, Q-13). Cards keep
+     * their approved text.
+     */
+    private static String chance(int outcomes, Voice voice) {
+        return voice == Voice.PLAYER ? "" : " (each 1 in " + outcomes + ")";
     }
 
     private static String suppress(EffectSpec.Suppress e) {
