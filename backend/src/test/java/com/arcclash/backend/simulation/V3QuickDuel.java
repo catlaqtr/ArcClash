@@ -232,8 +232,11 @@ final class V3QuickDuel {
                 for (int i = 0; i < OFFER_SIZE; i++) {
                     offer.add(neverOffered.remove(draftRandom.nextInt(neverOffered.size())));
                 }
-                CharacterCard chosen = strategy.draftPick(List.copyOf(offer), List.copyOf(roster), ruleset, catalog,
-                        decisions);
+                List<String> offeredIds = new ArrayList<>();
+                offers.forEach(o -> o.forEach(c -> offeredIds.add(c.id())));
+                offer.forEach(c -> offeredIds.add(c.id()));
+                CharacterCard chosen = strategy.draftPick(new V3Strategy.DraftInput(List.copyOf(offer),
+                        List.copyOf(roster), ruleset, catalog, deckCharacters, deckMagic, offeredIds), decisions);
                 if (!offer.contains(chosen)) {
                     throw new IllegalStateException(strategy.id() + " drafted a card that was not offered");
                 }
@@ -244,7 +247,8 @@ final class V3QuickDuel {
         }
 
         void selectMagic() {
-            List<SourceDefinition> chosen = strategy.selectMagic(deckMagic, List.copyOf(roster), decisions);
+            List<SourceDefinition> chosen = strategy.selectMagic(new V3Strategy.MagicInput(deckMagic,
+                    List.copyOf(roster), ruleset, catalog), decisions);
             if (chosen.size() != MAGIC_SELECTED || chosen.stream().distinct().count() != MAGIC_SELECTED
                     || !deckMagic.containsAll(chosen)) {
                 throw new IllegalStateException(strategy.id() + " selected illegal magic");
@@ -294,7 +298,7 @@ final class V3QuickDuel {
                     won ? DuelResult.WON : DuelResult.LOST));
             revealed.add(new V3Strategy.RevealedDuel(number, event.id(), opposing.fighter().id(),
                     opposing.fighter().faction(), resolution.side(opponent.side).finalStance(),
-                    opposing.magic() == null ? null : opposing.magic().id(), won));
+                    opposing.magic() == null ? null : opposing.magic().id(), won, opposing.stance()));
         }
 
         SeatRecord record() {
