@@ -396,3 +396,17 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* E8: Quick Duel or Championship, with what each format is. */
+.mode {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.modeNote {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.85rem;
+  color: var(--mist-300);
+}

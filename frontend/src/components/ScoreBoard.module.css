@@ -117,3 +117,10 @@
     align-items: flex-start;
   }
 }
+
+/* E8: the Championship's set score, under the duel score of the current set. */
+.sets {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2);
+}

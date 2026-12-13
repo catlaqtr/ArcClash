@@ -693,6 +693,14 @@ export const YourSynergiesSchema = z.object({
   ),
 });
 
+/** E8: one set of the match from the viewer's side; `winner` is null while it is played. */
+export const SetResultSchema = z.object({
+  setNumber: z.number().int(),
+  yourDuelWins: z.number().int(),
+  opponentDuelWins: z.number().int(),
+  winner: PlayerSideSchema.nullable(),
+});
+
 export const MatchViewSchema = z.object({
   matchId: z.uuid(),
   mode: MatchModeSchema,
@@ -749,6 +757,8 @@ export const MatchViewSchema = z.object({
       .optional(),
   }),
   duels: z.array(DuelResultSchema),
+  /** E8: every set started so far, in order; absent from older servers. */
+  sets: z.array(SetResultSchema).default([]),
   winner: PlayerSideSchema.nullable(),
   version: z.number().int().nonnegative(),
   /** E4: the resolution contract of the pinned ruleset; absent from older servers (contract v2). */

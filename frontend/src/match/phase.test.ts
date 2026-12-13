@@ -28,6 +28,31 @@ describe('screenFor', () => {
     );
   });
 
+  it('E8: shows a decided set of a Championship once, before the next set, never after the end', () => {
+    const between = view({
+      mode: 'CHAMPIONSHIP',
+      setNumber: 2,
+      score: { yourDuelWins: 0, opponentDuelWins: 0, yourSetWins: 1, opponentSetWins: 0 },
+      sets: [
+        { setNumber: 1, yourDuelWins: 3, opponentDuelWins: 1, winner: 'PLAYER_ONE' },
+        { setNumber: 2, yourDuelWins: 0, opponentDuelWins: 0, winner: null },
+      ],
+    });
+    expect(screenFor(between, null, 0)).toBe('set-result');
+    expect(screenFor(between, null, 1)).toBe('draft');
+    expect(screenFor(between, duel(1, 4), 0)).toBe('reveal');
+    const over = view({
+      ...between,
+      status: 'MATCH_COMPLETE',
+      awaiting: 'NOTHING',
+      sets: [
+        { setNumber: 1, yourDuelWins: 3, opponentDuelWins: 1, winner: 'PLAYER_ONE' },
+        { setNumber: 2, yourDuelWins: 3, opponentDuelWins: 2, winner: 'PLAYER_ONE' },
+      ],
+    });
+    expect(screenFor(over, null, 1)).toBe('result');
+  });
+
   it('presents an unpresented duel before anything newer, even the result', () => {
     const pending = duel(1, 3);
     expect(screenFor(view({ status: 'MATCH_COMPLETE', awaiting: 'NOTHING' }), pending)).toBe(

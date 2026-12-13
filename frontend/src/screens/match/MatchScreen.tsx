@@ -11,6 +11,7 @@ import { Notice } from '../../components/Notice';
 import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
 import { StatusPanel } from '../../components/StatusPanel';
 import { initialQueue, nextPending, type QueueState } from '../../duel/presentationQueue';
+import { completedSets } from '../../match/championship';
 import { nextDuelNumber, screenFor } from '../../match/phase';
 import { useMatchView } from '../../match/useMatchView';
 import { cpuOpponentLabel } from '../../session/matchLabels';
@@ -21,6 +22,7 @@ import { MagicSelectionScreen } from './MagicSelectionScreen';
 import { ReplayScreen } from './ReplayScreen';
 import { ResultScreen } from './ResultScreen';
 import { RevealScreen, type RevealMode } from './RevealScreen';
+import { SetResultScreen } from './SetResultScreen';
 import styles from './Match.module.css';
 
 /** A positive whole number from the address, or null. */
@@ -146,15 +148,21 @@ function MatchPhase({ view }: { view: MatchView }) {
   );
   // The answer to "watch or show the result" for duels resolved before the page opened.
   const [resumeMode, setResumeMode] = useState<RevealMode | null>(null);
+  // E8: decided sets whose result this browser has shown (a match never shown starts with all shown).
+  const [setsShown, setSetsShown] = useState<number>(
+    () => services.presentation.setsShown(matchId) ?? completedSets(view),
+  );
   useEffect(() => {
     // Remember where a match this browser had never presented starts (the store never decreases).
     services.presentation.set(matchId, queue.presented);
-  }, [services, matchId, queue.presented]);
+    services.presentation.setSetsShown(matchId, setsShown);
+  }, [services, matchId, queue.presented, setsShown]);
 
   // Another tab of this browser may have presented duels meanwhile: never show them again here.
   const presented = Math.max(queue.presented, services.presentation.get(matchId) ?? 0);
   const pending = nextPending(view, { ...queue, presented });
-  const screen = screenFor(view, pending?.duel ?? null);
+  const shownSets = Math.max(setsShown, services.presentation.setsShown(matchId) ?? 0);
+  const screen = screenFor(view, pending?.duel ?? null, shownSets);
 
   // A new screen starts at the top with focus at the start of the content (as a navigation does).
   const screenKey = [
@@ -163,6 +171,7 @@ function MatchPhase({ view }: { view: MatchView }) {
     view.duelNumber,
     view.draft?.pickNumber,
     pending?.duel.duelNumber,
+    shownSets,
   ].join(':');
   const shownKey = useRef(screenKey);
   useEffect(() => {
@@ -190,6 +199,19 @@ function MatchPhase({ view }: { view: MatchView }) {
             const next = presented + 1;
             services.presentation.set(matchId, next);
             setQueue((current) => ({ ...current, presented: next }));
+          }}
+        />
+      );
+    case 'set-result':
+      return (
+        <SetResultScreen
+          key={shownSets + 1}
+          view={view}
+          setNumber={shownSets + 1}
+          onContinue={() => {
+            const next = shownSets + 1;
+            services.presentation.setSetsShown(matchId, next);
+            setSetsShown(next);
           }}
         />
       );

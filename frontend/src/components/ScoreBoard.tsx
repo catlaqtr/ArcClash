@@ -1,4 +1,6 @@
 import { ArcSigil } from '../art/ArcSigil';
+import type { SetScore as Score } from '../match/championship';
+import { SetScore } from './SetScore';
 import styles from './ScoreBoard.module.css';
 
 export type Seat = 'you' | 'opponent';
@@ -29,7 +31,10 @@ function Marker() {
   );
 }
 
-/** Set and duel number, duel wins toward the set (first to 3) and who holds the priority marker. */
+/**
+ * Set and duel number, duel wins toward the set (first to 3), who holds the priority marker and,
+ * in a Championship, the set score.
+ */
 export function ScoreBoard({
   setNumber,
   duelNumber,
@@ -38,6 +43,7 @@ export function ScoreBoard({
   winsNeeded = 3,
   priority,
   opponentName = 'Opponent',
+  sets = null,
 }: {
   setNumber: number;
   duelNumber: number | null;
@@ -46,6 +52,8 @@ export function ScoreBoard({
   winsNeeded?: number;
   priority: Seat | null;
   opponentName?: string;
+  /** E8: the Championship's set score; null for a Quick Duel. */
+  sets?: Score | null;
 }) {
   return (
     <section className={styles.frame} aria-label="Score">
@@ -70,6 +78,11 @@ export function ScoreBoard({
           {priority === 'opponent' && <Marker />}
         </div>
       </div>
+      {sets !== null && (
+        <div className={styles.sets}>
+          <SetScore score={sets} opponentName={opponentName} compact />
+        </div>
+      )}
     </section>
   );
 }

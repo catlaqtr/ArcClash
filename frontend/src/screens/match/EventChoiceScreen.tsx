@@ -7,6 +7,7 @@ import { EventCard } from '../../components/EventCard';
 import { Notice } from '../../components/Notice';
 import { PlaqueButton } from '../../components/Plaque';
 import { ScoreBoard } from '../../components/ScoreBoard';
+import { setScore } from '../../match/championship';
 import { nextDuelNumber } from '../../match/phase';
 import { useMatchCommand } from '../../match/useMatchCommand';
 import page from '../page.module.css';
@@ -61,6 +62,7 @@ export function EventChoiceScreen({ view }: { view: MatchView }) {
                   : 'opponent'
             }
             opponentName={opponentName}
+            sets={setScore(view)}
           />
         </div>
       </header>

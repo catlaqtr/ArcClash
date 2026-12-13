@@ -9,6 +9,7 @@ import { Notice } from '../../components/Notice';
 import { PlaqueButton } from '../../components/Plaque';
 import { MAGIC_PICKS } from '../../draft/constants';
 import { duelsOfCurrentSet } from '../../match/phase';
+import { setScore } from '../../match/championship';
 import { useMatchCommand } from '../../match/useMatchCommand';
 import { DuelList } from './DuelList';
 import { nextDuelSynergies } from '../../draft/synergyPreview';
@@ -97,6 +98,7 @@ export function DuelScreen({ view }: { view: MatchView }) {
   return (
     <Battlefield
       setNumber={view.setNumber}
+      sets={setScore(view)}
       duelNumber={duelNumber}
       yourWins={view.score.yourDuelWins}
       opponentWins={view.score.opponentDuelWins}

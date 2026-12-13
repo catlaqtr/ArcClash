@@ -10,12 +10,16 @@ import page from '../page.module.css';
 import styles from './Reveal.module.css';
 
 /** What Continue leads to, named only once the duel has been shown. */
-function continueLabel(view: MatchView, behind: number): string {
+function continueLabel(view: MatchView, behind: number, setNumber: number): string {
   if (behind > 0) {
     return 'Next resolved duel';
   }
   if (view.status === 'MATCH_COMPLETE') {
     return 'See the match result';
+  }
+  // E8: the duel decided its set and the next set has started.
+  if (view.mode === 'CHAMPIONSHIP' && setNumber < view.setNumber) {
+    return 'See the set result';
   }
   switch (view.awaiting) {
     case 'YOUR_EVENT_CHOICE':
@@ -110,7 +114,7 @@ export function RevealScreen({
               onDone(mode);
             }}
           >
-            {continueLabel(view, pending.behind)}
+            {continueLabel(view, pending.behind, duel.setNumber)}
           </PlaqueButton>
         }
       />

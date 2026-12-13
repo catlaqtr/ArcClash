@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import type { CpuOpponentChoice } from '../../api/client';
-import type { Card } from '../../api/schemas';
+import type { Card, MatchMode } from '../../api/schemas';
 import { useServices } from '../../app/servicesContext';
 import { useContent, useDevelopmentContent } from '../../app/useContent';
 import { FACTION_ORDER } from '../../art/factions';
 import { PlaqueButton, PlaqueLink } from '../../components/Plaque';
-import { useNewQuickDuel } from '../../match/useNewQuickDuel';
+import { Segmented } from '../../components/Segmented';
+import { MODE_EXPLANATION, MODE_LABEL } from '../../match/championship';
+import { useNewMatch } from '../../match/useNewMatch';
 import { CreationError, resumePendingCreation } from '../../session/createMatch';
 import { isOngoing, phaseLabel } from '../../session/matchLabels';
 import { DeckChoice } from './DeckChoice';
@@ -33,9 +35,12 @@ function showcase(characters: readonly Card[]): Card[] {
   });
 }
 
+const MODES: readonly MatchMode[] = ['QUICK_DUEL', 'CHAMPIONSHIP'];
+
 /**
- * The title screen: start a Quick Duel against the CPU, continue the latest unfinished match, or
- * open the deck, history and settings. Finishes a match creation that a closed tab left behind.
+ * The title screen: start a Quick Duel or (E8) a Championship against the CPU, continue the latest
+ * unfinished match, or open the deck, history and settings. Finishes a match creation that a closed
+ * tab left behind.
  */
 export function MainMenu() {
   const services = useServices();
@@ -45,7 +50,8 @@ export function MainMenu() {
   const [chosenPackId, setChosenPackId] = useState<string | null>(null);
   const developmentPack =
     developmentPacks.find((p) => p.id === chosenPackId) ?? developmentPacks[0] ?? null;
-  const creation = useNewQuickDuel();
+  const creation = useNewMatch();
+  const [mode, setMode] = useState<MatchMode>('QUICK_DUEL');
   const [deckId, setDeckId] = useState(READY_MADE);
   const [deckChoice, setDeckChoice] = useState<DeckChoiceState>({ kind: 'ready-made' });
   const [opponentChoice, setOpponentChoice] = useState<CpuOpponentChoice | null>(null);
@@ -132,16 +138,27 @@ export function MainMenu() {
         </>
       }
     >
+      <div className={styles.mode}>
+        <Segmented
+          legend="Match format"
+          options={MODES.map((m) => ({ value: m, label: MODE_LABEL[m] }))}
+          value={mode}
+          onChange={setMode}
+        />
+        <p className={styles.modeNote} data-testid="mode-explanation">
+          {MODE_EXPLANATION[mode]}
+        </p>
+      </div>
       <PlaqueButton
         variant="primary"
         size="lg"
         disabled={creation.creating || recovering}
         aria-busy={creation.creating || undefined}
         onClick={() => {
-          void creation.start();
+          void creation.start(mode);
         }}
       >
-        {creation.creating ? 'Creating the match…' : 'New Quick Duel'}
+        {creation.creating ? 'Creating the match…' : `New ${MODE_LABEL[mode]}`}
       </PlaqueButton>
       {developmentPack !== null && (
         <section className={styles.development} aria-labelledby="development-title">
@@ -169,7 +186,8 @@ export function MainMenu() {
           )}
           <p className={styles.developmentNote}>
             {developmentPack.label}: provisional test cards for local testing, not final game
-            content. Development matches never count in statistics.
+            content. Development matches never count in statistics. The match format above applies
+            here too: {MODE_LABEL[mode]}.
           </p>
           <DeckChoice
             pack={developmentPack}
@@ -185,6 +203,7 @@ export function MainMenu() {
             disabled={creation.creating || recovering || deckChoice.kind === 'blocked'}
             onClick={() => {
               void creation.start(
+                mode,
                 developmentPack.id,
                 deckChoice.kind === 'custom' ? deckChoice.deck : undefined,
                 opponent,

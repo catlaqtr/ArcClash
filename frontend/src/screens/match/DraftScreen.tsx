@@ -9,6 +9,7 @@ import { RosterSynergies } from '../../draft/RosterSynergies';
 import { SynergyPreviewPanel } from '../../draft/SynergyPreviewPanel';
 import { RosterTray } from '../../draft/RosterTray';
 import styles from '../../draft/Draft.module.css';
+import { setScore } from '../../match/championship';
 import { useMatchCommand } from '../../match/useMatchCommand';
 import page from '../page.module.css';
 
@@ -45,7 +46,13 @@ export function DraftScreen({ view }: { view: MatchView }) {
 
   return (
     <div className={`${page.scene} ${styles.draft}`}>
-      <DraftHeader setNumber={view.setNumber} pickNumber={pickNumber} picked={view.roster.length} />
+      <DraftHeader
+        setNumber={view.setNumber}
+        pickNumber={pickNumber}
+        picked={view.roster.length}
+        sets={setScore(view)}
+        opponentName={view.opponent.kind === 'CPU' ? 'CPU' : 'Opponent'}
+      />
       {command.message !== null && (
         <Notice tone={command.message.tone} onDismiss={command.clearMessage}>
           {command.message.text}
