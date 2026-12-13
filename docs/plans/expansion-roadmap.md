@@ -9,8 +9,9 @@ approved as development content and merged into `main` on 2026-12-12 (PR #16); E
 development content and merged into `main` on 2026-12-12 (PR #17); E5 wave 4 approved as development
 content and merged into `main` on 2026-12-12 (PR #18): **E5 content authoring is completed**, with
 all 420 logical gameplay definitions approved as development content, subject to comprehensive
-balancing. E7 (advanced CPU opponents) approved by the owner on 2026-12-13 (pull request from
-`feature/e7-advanced-cpu`, not merged). Every later milestone is
+balancing. E7 (advanced CPU opponents) approved by the owner on 2026-12-13 and merged into `main` (PR #19).
+E8 (Championship) authorized on 2026-12-13 and implemented on `feature/e8-championship`, pending
+the owner's review. Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -174,7 +175,7 @@ comprehensive balancing.
   phone performance measured with 180 cards; Playwright.
 - **Owner decisions:** none left (Q-5, Q-6, Q-18 approved).
 
-### E7 — CPU difficulties, personalities and deck archetypes · L · **completed, approved** (owner, 2026-12-13; branch `feature/e7-advanced-cpu`, not merged)
+### E7 — CPU difficulties, personalities and deck archetypes · L · **completed, approved** (owner, 2026-12-13; merged into `main`, PR #19)
 
 - **Status:** the `cpu2` ladder (5 difficulties × 6 personalities, ADR-0010), 24 CPU decks as
   `dev-e5-wave4` pack data (`docs/expansion/content/cpu-decks.md`), migration V8, the opponent
@@ -197,7 +198,11 @@ comprehensive balancing.
   `docs/expansion/content/wave-1/final-review.md`, `docs/expansion/content/wave-2/final-review.md`
   and `docs/expansion/content/wave-3/final-review.md`.
 
-### E8 — Championship · M (independent: can be scheduled anywhere after E0)
+### E8 — Championship · M (independent: can be scheduled anywhere after E0) · **implemented, pending review** (2026-12-13, `feature/e8-championship`)
+
+- **Status:** creation for Standard and development matches, set transitions in the deciding
+  duel's transaction, view `sets`, migration V9, set and Championship result screens, statistics
+  views; plan and result: `docs/plans/expansion-e8-championship.md`.
 
 - **Scope:** creating Championship matches; set transitions and per-set resets; set score in views;
   set and match result screens; the CPU across sets.

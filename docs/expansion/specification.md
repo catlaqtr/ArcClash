@@ -964,6 +964,10 @@ per-set state resets (used fighters, magic usage, battle history, history condit
 each set draws a random event. ENGINEERING (existing behaviour): the tie-priority marker is drawn at random at each set
 start (as stored today); the CPU keeps its deck, difficulty and personality for the whole match.
 The persisted model already has sets; the work is in creation, transitions, views and screens.
+ENGINEERING (E8, 2026-12-13): only the set score carries over. The CPU's gameplay state (own
+history, magic, remaining fighters, the opponent's history used by conditions) is per set; its
+opponent model may use the opponent's revealed duels of earlier sets, which are public, legally
+revealed information, never a gameplay condition (`docs/plans/expansion-e8-championship.md`).
 
 ### 13.3 Practice (APPROVED: configurable, real engine, separate from records)
 

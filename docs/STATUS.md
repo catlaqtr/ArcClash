@@ -1,15 +1,15 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-13 (after the E7 approval) on `feature/e7-advanced-cpu` with `./mvnw verify`: 1393 tests, all
+**Last verified:** 2026-12-13 (E8 Championship) on `feature/e8-championship` with `./mvnw verify`: 1404 tests, all
 passing (including the smoke and unit tests of the simulation harnesses and the `cpu2` golden
 decisions; large runs are opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.5% of instructions, 89.1% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.5% of instructions, 89.3% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-13 (after the E7 approval) on `feature/e7-advanced-cpu`: format, lint, typecheck,
-257 unit and component tests, production build, 12 preview and 45 full-stack Playwright tests, all
-passing.
+**Frontend last verified:** 2026-12-13 (E8 Championship) on `feature/e8-championship`: format, lint, typecheck,
+268 unit and component tests, production build, 12 preview and 47 full-stack Playwright tests, all
+passing (including complete best-of-three Championships).
 - The full-stack tests run against the real backend and PostgreSQL, with local development content
   switched on, both locally and in CI (`fullstack-e2e.yml`).
 - They play complete Quick Duels through the real screens, a complete contract-v3 development
@@ -96,8 +96,8 @@ Run it with `docker compose --profile app up --build` (root README) or from sour
   complete collection and improved CPU strategies; not published, `expansion-1` not created.
 - **E5 content authoring completed (owner, 2026-12-12):** all 420 logical gameplay definitions are
   approved as development content, subject to comprehensive balancing.
-- **Advanced CPU opponents (E7, approved by the owner 2026-12-13; on `feature/e7-advanced-cpu`,
-  pull request open, not merged):** for packs with CPU decks (today `dev-e5-wave4`), the development section of the menu
+- **Advanced CPU opponents (E7, approved by the owner 2026-12-13; merged into `main` on 2026-12-13,
+  PR #19):** for packs with CPU decks (today `dev-e5-wave4`), the development section of the menu
   offers a **CPU opponent** choice with descriptions:
   - five difficulties (Beginner, Easy, Normal, Hard, Expert);
   - six personalities (Aggressive, Defensive, Tactical, Combo Specialist, Gambler, Adaptive) or Random;
@@ -131,7 +131,7 @@ on demonstration data.
 | Draft | Done | 3 never-before-offered cards per pick; 15/5/10/6 per set; fresh draft each set |
 | Magic | Done | Free choice of 2 of 8; once per set; ≤ 1 per duel; consumed on resolution even if blocked; rejected submissions consume nothing |
 | Battlefield events | Done | 4 PROVISIONAL events (all-fighter and faction effects); random first event; loser chooses 1 of 2, never the previous event |
-| Set and match scoring | Done | First to 3; Quick Duel 1 set; Championship 2 of 3 in the domain and orchestration |
+| Set and match scoring | Done | First to 3; Quick Duel 1 set; Championship 2 of 3 (playable since E8) |
 | CPU opponent | Done | Rule-based weighted strategy (weighted-v1); only its own and public information (ADR-0003) |
 | Roster / battle-order synergies | Done | Approved values in ruleset prototype-2 (D2); highest tier only, full drafted roster (D3); own previous fighter, reset per set (D4) |
 | Character abilities | Infrastructure only | Typed conditions and effects, fully tested; no character has an ability (D5) |
@@ -156,7 +156,7 @@ on demonstration data.
 | Public content (`GET /api/content/current`, B1) | Done | Read-only reference content new matches pin; separate from match snapshots (an existing match keeps its pinned content) |
 | Errors | Done | RFC 9457 problems with typed codes; no leaked internals |
 | Access control | Partial — **prototype only** | Per-match participant tokens (ADR-0002). Not production authentication |
-| Championship over the API | Not started | Rejected with `unsupported-match-mode`; multi-set orchestration is implemented and tested internally |
+| Championship (E8) | Done (on `feature/e8-championship`, pending review) | `mode: CHAMPIONSHIP` for Standard and development matches with every CPU and deck option; best of three, fresh draft, magic, first event and priority each set, only the set score carries over; the deciding duel completes the set and starts the next (or ends the match) in one transaction; view `sets`; V9: at most three sets, `statistics_sets` and `statistics_duels` (development excluded); menu format choice, set score on every set screen, set result and Championship result screens. Plan and result: `docs/plans/expansion-e8-championship.md` |
 | Accounts / authentication / match ownership | Not started | Required before any public deployment |
 | Request-body size limit (security backlog) | Not started — **required before any public deployment** | JSON request bodies have no size limit of their own; lists such as deck ids are bounded only after parsing (found in the E6 review, 2026-12-11; owner: keep on the security backlog) |
 | Rules-text readability review (content backlog) | Not started — before publication of `expansion-1` | A collection-wide review of generated rules text (`RulesText`): "If you played a magic card" means the card committed in the current duel, and either-or conditions repeat their subject (RT-1, RT-2 in `docs/expansion/content/wave-2/final-review.md`). Owner (2026-12-12): rules text should clearly distinguish the current duel from previous duels; approved Wave 1 text and historical content stay unchanged until then |
@@ -220,7 +220,7 @@ on demonstration data.
    Policy and no third-party scripts. Accounts with httpOnly cookies replace this before any public
    deployment (`frontend/README.md`).
 11. **Frontend scope and gaps** (local development only).
-    - The UI offers only the PvE Quick Duel: no Championship, accounts or PvP. Deck building
+    - The UI offers PvE Quick Duels and Championships (E8): no accounts or PvP. Deck building
       (E6) works for development packs only.
     - A match can be continued only in the browser that holds its key.
     - Which reveals have been shown is remembered in this browser. A match without that record
@@ -289,5 +289,6 @@ stay PROVISIONAL until their content wave is approved.
 | E5 Content wave 3 (Celestial, Mech, Dragon, Spirit) | **Completed; approved as development content** (owner, 2026-12-12; merged into `main` on 2026-12-12, PR #17 as `6979a7f`; all seven review decisions W3-1 to W3-7 approved; subject to future comprehensive balancing, Wave 3 additions to the E7/E10 review backlog in `final-review.md`; `expansion-1` not published): cumulative development pack `dev-e5-wave3` (twelve factions, 180 characters, 36 faction and 8 universal magic, 36 tiers, 24 partnerships, 60 pairs, 22 of 24 chains), Wave 1 and Wave 2 copied unchanged; design sheets, catalog, category coverage, decks, 20 Duel Lab scenarios, simulation findings (36,000 Quick Duels per run, compared with Wave 2; two refinement iterations of new content only), final review with the approved decisions, a final targeted review (13 interaction tests) and playtesting guide in `docs/expansion/content/wave-3/`; deck builder with 180 cards and twelve faction styles; the harness's *acted* measure now also counts redirects and removed event effects |
 | E5 Content wave 4 (universal magic, events, the last chains) | **Completed; approved as development content** (owner, 2026-12-12; merged into `main` on 2026-12-12, PR #18 as `0c04ec6`; all eight review decisions W4-1 to W4-8 approved; subject to future comprehensive balancing, Wave 4 additions to the E7/E10 review backlog in `final-review.md`; `expansion-1` not published): development pack `dev-e5-wave4`, the complete collection: 12 factions, 180 characters with abilities, 24 universal and 36 faction magic, 36 events, 36 tiers, 24 partnerships, 60 pairs, 24 chains; all 420 gameplay definitions implemented and approved as development content |
 | E5 Content authoring (all waves) | **Completed** (owner, 2026-12-12): all 420 logical gameplay definitions approved as development content, subject to comprehensive balancing; `expansion-1` not published |
-| E7 Advanced CPU opponents | **Completed; approved as development content** (owner, 2026-12-13; specification 0.1 E7-A1 to E7-A5; implemented 2026-12-12 and refined 2026-12-13 on `feature/e7-advanced-cpu`, pull request into `main`, not merged; all 30 `cpu2` strategies frozen, the 24 CPU decks approved unchanged, subject to comprehensive balancing; open items on the E7/E10 backlog in `docs/expansion/cpu/balance-backlog.md`): ladder `cpu2` in `game.v3.cpu.ladder` (five difficulties × six personalities, real-engine evaluation against a public opponent model, Expert lookahead over sampled public worlds, fixed count budgets, ADR-0010); 24 CPU decks as `dev-e5-wave4` pack data (`cpu-decks.json`, generated sheet `docs/expansion/content/cpu-decks.md`, subject to approval); migration V8 (CPU deck and randomization flags); `POST /api/matches` option `cpu`, content `cpu` options, view `opponent.cpu`; the opponent choice in the menu and the opponent note on the match screen; information-boundary, legality, determinism, golden-decision, persistence and acceptance tests; Playwright `cpu.spec.ts`; opt-in `CpuLadderSimulation` and latency benchmarks with results in `docs/expansion/cpu/`; refinement round 2026-12-13: Expert's opponent model with opponent magic and event focus (E7-D13, `expert-refinement.md`), the deck review and the E7 balance backlog (`balance-backlog.md`). Plan and result: `docs/plans/expansion-e7-advanced-cpu.md` |
-| E8–E16 | Not started; each starts only on the owner's authorization |
+| E7 Advanced CPU opponents | **Completed; approved as development content** (owner, 2026-12-13; specification 0.1 E7-A1 to E7-A5; implemented 2026-12-12 and refined 2026-12-13 merged into `main` on 2026-12-13, PR #19 as `b4bc608`; all 30 `cpu2` strategies frozen, the 24 CPU decks approved unchanged, subject to comprehensive balancing; open items on the E7/E10 backlog in `docs/expansion/cpu/balance-backlog.md`): ladder `cpu2` in `game.v3.cpu.ladder` (five difficulties × six personalities, real-engine evaluation against a public opponent model, Expert lookahead over sampled public worlds, fixed count budgets, ADR-0010); 24 CPU decks as `dev-e5-wave4` pack data (`cpu-decks.json`, generated sheet `docs/expansion/content/cpu-decks.md`, subject to approval); migration V8 (CPU deck and randomization flags); `POST /api/matches` option `cpu`, content `cpu` options, view `opponent.cpu`; the opponent choice in the menu and the opponent note on the match screen; information-boundary, legality, determinism, golden-decision, persistence and acceptance tests; Playwright `cpu.spec.ts`; opt-in `CpuLadderSimulation` and latency benchmarks with results in `docs/expansion/cpu/`; refinement round 2026-12-13: Expert's opponent model with opponent magic and event focus (E7-D13, `expert-refinement.md`), the deck review and the E7 balance backlog (`balance-backlog.md`). Plan and result: `docs/plans/expansion-e7-advanced-cpu.md` |
+| E8 Championship | **Implemented, pending the owner's review** (authorized 2026-12-13; on `feature/e8-championship`, not pushed or merged): Championship creation for Standard and development matches, set transitions and per-set resets, the set score and per-set results in the view, migration V9 (at most three sets; `statistics_sets`, `statistics_duels`), set result and Championship result screens, history; the CPU keeps its pinned configuration and models only public reveals across sets (`cpu2` unchanged). Plan and result: `docs/plans/expansion-e8-championship.md` |
+| E9–E16 | Not started; each starts only on the owner's authorization |
