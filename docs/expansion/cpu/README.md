@@ -25,7 +25,7 @@ different rule.
 | **Easy** | Greedy for its own immediate Duel Power. Each legal fighter, stance and magic is resolved on the real engine against a neutral opponent, and the highest own power is played. Drafts the highest total; chooses the event that most raises its best power. |
 | **Normal** | Plays against plausible opponents. Each legal action is resolved against the 6 most plausible opponent fighters from the public collection (weighted by revealed factions and partnerships) in every stance. It values the next duel's pair or chain, times magic by the score and remaining duels, and drafts for stats plus synergy potential, ability strength and stance coverage. |
 | **Hard** | An opponent model from revealed information. It scores against the 10 most plausible opponent fighters, each in all three stances weighted by the revealed tendencies: how often the opponent played its fighter's peak-stat stance, plus its stance habits. Every action is scored on the real engine (suppression, protection, redirection and random events included) by weighted win probability and margin. It plans pairs and chains over its remaining fighters, keeps strength for later duels, and holds magic unless it clearly helps or the set is on the line. Events and magic selection are evaluated the same way. |
-| **Expert** | Hard's judgement, deeper and looking ahead. It scores against 20 modelled fighters and shortlists 5 fighter-and-magic candidates. Each candidate plays out the rest of the set in 16 sampled hidden worlds: opponent rosters and magic consistent with what was revealed, drawn from the public collection with a focus faction. The set-win rate adjusts Hard's utility. The stance is mixed: a blend of the best response to the model (trusted more with every observed duel) and an approximate equilibrium of the 3×3 stance game, so it is hard to read. Drafts, magic and events as Hard. |
+| **Expert** | Hard's judgement, deeper and looking ahead. It scores against 20 modelled fighters and shortlists 5 fighter-and-magic candidates. Unlike Hard, its modelled opponents also commit magic: two public cards the fighter could use share the opponent's public chance of magic. Their fighters are also weighted towards those the public event favours ([refinement](expert-refinement.md)). Each candidate plays out the rest of the set in 16 sampled hidden worlds: opponent rosters and magic consistent with what was revealed, drawn from the public collection with a focus faction. The set-win rate adjusts Hard's utility. The stance is mixed: a blend of the best response to the model (trusted more with every observed duel) and an approximate equilibrium of the 3×3 stance game, so it is hard to read. Drafts, magic and events as Hard. |
 
 Budgets are counts (`Budget.STANDARD`), never time; every random number comes from the match's
 injected `RandomSource`, so a seed reproduces every decision.
@@ -56,24 +56,27 @@ mirrored. The ± values are 95% intervals.
 | **Easy** | 82.7% ± 2.2 | | | |
 | **Normal** | | 63.0% ± 2.6 | | |
 | **Hard** | | 64.1% ± 2.7 | 55.7% ± 2.5 | |
-| **Expert** | | | 59.9% ± 2.5 | 52.2% ± 2.3 (not separated) |
+| **Expert** | | | 60.9% ± 2.5 | 52.3% ± 2.3 |
 
-- Every step is separated except Expert against Hard. Expert's edge over Hard is small: about +2
-  points, with the interval reaching 50%. Expert beats Normal by more than Hard does (59.9% against
-  55.7%).
-- The same ordering holds in each personality. Expert against Hard is separated for Combo (52.6%)
-  and Gambler (54.6%); for Aggressive, Defensive and Tactical it is not separated (50.7–52.1%).
+- Every step is separated. Expert's edge over Hard is small: about +2 points, and in Adaptive the
+  interval only just clears 50%. Expert beats Normal by more than Hard does (60.9% against
+  55.7%). These are the figures after the refinement round of 2026-12-13
+  ([expert-refinement.md](expert-refinement.md)); before it, Expert against Hard was 52.2% ± 2.3
+  (not separated).
+- The same ordering holds in each personality. Expert against Hard is separated for Aggressive
+  (53.6%), Defensive (53.1%), Combo (55.7%) and Gambler (54.9%), but not for Tactical
+  (51.1% ± 2.3).
 - **Normal against `v3-greedy-power`:** 57.1% ± 2.7, the acceptance criterion of spec 12.6.
   Easy loses to it (43.4%): greedy power is Easy's greedy idea measured against a typical
   opponent (so curses count) with a magic selection by gain.
 - **Against `dev-basic-v3`,** the E4 development CPU: Beginner 50.4%, Easy 84.3%, Normal
-  90.5%, Hard 90.4%, Expert 91.0%.
+  90.5%, Hard 90.4%, Expert 90.4%.
 
 **Decision quality against `v3-greedy-power`** (Beginner → Expert):
-- own stance counters: 31% → 27% → 33% → 37% → 34%;
-- countered: 31% → 26% → 23% → 21% → 22%;
-- chain active in duels 3+: 19% → 26% → 36% → 43% → 44%;
-- the event chooser wins: 22% → 47% → 57% → 61% → 60%;
+- own stance counters: 31% → 27% → 33% → 37% → 35%;
+- countered: 31% → 26% → 23% → 21% → 23%;
+- chain active in duels 3+: 19% → 26% → 36% → 43% → 45%;
+- the event chooser wins: 22% → 47% → 57% → 61% → 61%;
 - largest faction drafted: 2.9 → 2.8 → 3.2 → 3.4 → 3.4;
 - magic used per set: 0.6 for Beginner, about 2.0 from Normal up.
 
@@ -98,12 +101,20 @@ greedy-power).
   golden sets.
 
 **Latency** (p95, single-threaded decision, every decision of complete sets; targets
-20/20/20/100/300 ms): Beginner 0.08, Easy 0.38, Normal 5.8, Hard 9.4, Expert 22.4 ms.
-- Through `CpuTurns` at duel 1: Normal 5.6, Hard 8.7, Expert 21.6 ms.
-- Complete HTTP round trips on the local Docker stack: every command at every difficulty is at
-  most 79 ms p95 (Expert's magic selection, which includes its duel-1 commitment).
-- Creating a match takes 22–50 ms p95 at every difficulty. That is match setup and storage; the
-  CPU's first pick is under 0.2 ms.
+20/20/20/100/300 ms; remeasured 2026-12-13 after the Expert refinement): Beginner 0.19, Easy 0.74,
+Normal 9.5, Hard 15.4, Expert 98.7 ms; Expert's duel commitments 114 ms p95 and 186 ms at most.
+- The machine was slower on 2026-12-13: Hard's code did not change, but it measured about 1.65×
+  its 2026-12-12 time (9.4 ms). On that scale the refined Expert costs about 2.7× the first Expert
+  (22.4 ms), from roughly three times as many evaluations of modelled opponents (each also with two
+  magic cards).
+- Through `CpuTurns` at duel 1: Normal 12.6, Hard 20.4, Expert 117 ms.
+- Complete HTTP round trips on the local Docker stack (2026-12-13): every command below Expert is
+  at most 39 ms p95. Expert's magic selection, which includes its duel-1 commitment, is 168 ms p95
+  (before the refinement 79 ms); its event choice is 124 ms p95, and every other Expert command is
+  at most 37 ms p95.
+- Creating a match takes 35–47 ms p95 at every difficulty after the first (Beginner's 92 ms
+  includes the stack's warm-up). That is match setup and storage; the CPU's first pick is under
+  0.2 ms.
 
 **E7/E10 backlog concerns, measured** (Hard Adaptive self-play, record only):
 - **Rosters:** same-faction rosters (4–5 of one faction) win 54.2% ± 4.5, while mixed rosters

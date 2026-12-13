@@ -173,7 +173,16 @@ cd backend
 - **Golden decisions:** `LadderGoldenDecisionsTest` (part of `verify`) replays 240 complete sets of
   the 30 `cpu2` strategies against `golden/cpu2-dev-e5-wave4-decisions.txt`. The file was recorded
   once with `-Darcclash.cpu2golden.write=true`, which only creates a missing file. Never
-  regenerate it: a mismatch means a pinned strategy changed.
+  regenerate it: a mismatch means a pinned strategy changed. (Its Expert lines were re-recorded
+  once, before E7 was merged, for the owner's refinement round: E7-D13.)
+- **Expert refinement experiment** (`ExpertRefinementExperiment`, opt-in): compares Expert variants
+  (`ExpertVariants`, test-only fixed budgets) with a baseline variant against Hard, paired by
+  seed, plus each variant head-to-head against the baseline:
+  `./mvnw test -Dtest=ExpertRefinementExperiment -Dsimulation.expert.seeds=250
+  -Dsimulation.expert.master=7001 "-Dsimulation.expert.variants=M,ME" -Djacoco.skip=true`
+  → `target/simulation/cpu/expert-<master>.md`. Master seed 7001 was used for tuning and
+  2026121301 for the one evaluation run (`docs/expansion/cpu/expert-refinement.md`). Do not reuse
+  either for a new selection.
 
 ## How it works
 

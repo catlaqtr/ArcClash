@@ -8,6 +8,7 @@
 1. **A strategy generation, pinned per match.**
    - Every ladder strategy has the id `cpu2-<difficulty>-<personality>`, 30 in all, stored in `match_participants.strategy_id`.
    - `cpu2` is the generation. A change of behaviour is a new generation (`cpu3-…`), never an edit, because a golden file pins every `cpu2` decision (`golden/cpu2-dev-e5-wave4-decisions.txt`).
+   - One exception before E7 was merged: the owner's refinement round (2026-12-13) refined Expert. Only the `cpu2-expert-*` golden lines were re-recorded, once; the other 24 strategies' lines are byte-identical (E7-D13). `cpu2` is frozen from E7's approval.
    - `weighted-v1` (prototype matches) and `dev-basic-v3` (development matches without a CPU choice) are unchanged and still served.
 2. **Pure domain, typed views.**
    - The ladder lives in `game.v3.cpu.ladder`, without Spring, JPA, web, clock or system properties.

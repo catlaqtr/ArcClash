@@ -4,53 +4,53 @@
 
 | Difficulty | Decision | Count | p50 ms | p95 ms | p99 ms | max ms | Target p95 | Met |
 |---|---|---|---|---|---|---|---|---|
-| beginner | draft pick | 4800 | 0.02 | 0.05 | 0.08 | 0.41 |  |  |
-| beginner | all decisions | 14548 | 0.04 | 0.08 | 0.11 | 0.41 | ≤ 20 | yes |
-| beginner | magic selection | 960 | 0.03 | 0.04 | 0.05 | 0.14 |  |  |
-| beginner | duel commitment | 3447 | 0.05 | 0.09 | 0.12 | 0.26 | ≤ 20 | yes |
-| beginner | duel 1 | 960 | 0.06 | 0.10 | 0.13 | 0.22 |  |  |
-| beginner | event choice | 1894 | 0.05 | 0.09 | 0.12 | 0.41 |  |  |
-| beginner | duel 2 | 960 | 0.05 | 0.09 | 0.13 | 0.24 |  |  |
-| beginner | duel 3 | 960 | 0.05 | 0.09 | 0.12 | 0.18 |  |  |
-| beginner | duel 4 | 396 | 0.05 | 0.08 | 0.10 | 0.27 |  |  |
-| beginner | duel 5 | 171 | 0.04 | 0.07 | 0.10 | 0.13 |  |  |
-| easy | draft pick | 4800 | 0.02 | 0.04 | 0.06 | 0.22 |  |  |
-| easy | all decisions | 15187 | 0.09 | 0.38 | 0.44 | 1.45 | ≤ 20 | yes |
-| easy | magic selection | 960 | 0.03 | 0.03 | 0.04 | 0.23 |  |  |
-| easy | duel commitment | 3880 | 0.19 | 0.41 | 0.46 | 1.45 | ≤ 20 | yes |
-| easy | duel 1 | 960 | 0.37 | 0.45 | 0.52 | 1.45 |  |  |
-| easy | event choice | 1667 | 0.17 | 0.24 | 0.30 | 1.19 |  |  |
-| easy | duel 2 | 960 | 0.24 | 0.32 | 0.39 | 0.64 |  |  |
-| easy | duel 3 | 960 | 0.13 | 0.22 | 0.28 | 0.99 |  |  |
-| easy | duel 4 | 681 | 0.09 | 0.14 | 0.18 | 0.21 |  |  |
-| easy | duel 5 | 319 | 0.06 | 0.09 | 0.12 | 0.16 |  |  |
-| normal | draft pick | 4800 | 0.03 | 0.05 | 0.07 | 0.86 |  |  |
-| normal | all decisions | 15507 | 1.28 | 5.75 | 6.34 | 8.12 | ≤ 20 | yes |
-| normal | magic selection | 960 | 2.33 | 2.78 | 3.53 | 7.70 |  |  |
-| normal | duel commitment | 4055 | 2.48 | 6.07 | 6.53 | 8.12 | ≤ 20 | yes |
-| normal | duel 1 | 960 | 5.58 | 6.49 | 6.93 | 8.12 |  |  |
-| normal | duel 2 | 960 | 3.49 | 4.71 | 5.75 | 6.47 |  |  |
-| normal | event choice | 1637 | 1.51 | 2.14 | 2.51 | 3.44 |  |  |
-| normal | duel 3 | 960 | 1.48 | 2.89 | 3.34 | 4.32 |  |  |
-| normal | duel 4 | 761 | 1.00 | 1.83 | 2.06 | 2.55 |  |  |
-| normal | duel 5 | 414 | 0.57 | 0.84 | 1.21 | 1.70 |  |  |
-| hard | draft pick | 4400 | 0.03 | 0.06 | 0.08 | 0.26 |  |  |
-| hard | all decisions | 14214 | 1.98 | 9.37 | 10.33 | 13.71 | ≤ 100 | yes |
-| hard | magic selection | 880 | 2.33 | 3.15 | 3.60 | 6.15 |  |  |
-| hard | duel commitment | 3753 | 3.73 | 9.89 | 10.56 | 13.71 | ≤ 100 | yes |
-| hard | duel 1 | 880 | 9.07 | 10.47 | 11.22 | 13.71 |  |  |
-| hard | duel 2 | 880 | 5.73 | 7.35 | 9.17 | 10.79 |  |  |
-| hard | event choice | 1428 | 2.67 | 3.86 | 4.21 | 5.02 |  |  |
-| hard | duel 3 | 880 | 2.36 | 4.77 | 5.55 | 7.07 |  |  |
-| hard | duel 4 | 756 | 1.58 | 2.64 | 3.14 | 3.65 |  |  |
-| hard | duel 5 | 357 | 0.87 | 1.05 | 1.60 | 1.91 |  |  |
-| expert | draft pick | 4800 | 0.03 | 0.06 | 0.08 | 0.29 |  |  |
-| expert | all decisions | 15530 | 3.07 | 22.37 | 23.93 | 27.83 | ≤ 300 | yes |
-| expert | magic selection | 960 | 2.28 | 2.75 | 3.62 | 4.34 |  |  |
-| expert | duel commitment | 4105 | 9.10 | 23.26 | 24.56 | 27.82 | ≤ 300 | yes |
-| expert | duel 1 | 960 | 21.78 | 24.40 | 25.74 | 27.83 |  |  |
-| expert | event choice | 1560 | 2.56 | 3.82 | 4.47 | 5.62 |  |  |
-| expert | duel 2 | 960 | 13.71 | 17.26 | 21.05 | 21.94 |  |  |
-| expert | duel 3 | 960 | 5.99 | 10.55 | 11.78 | 15.64 |  |  |
-| expert | duel 4 | 816 | 3.72 | 5.98 | 6.95 | 8.17 |  |  |
-| expert | duel 5 | 409 | 1.84 | 2.58 | 3.51 | 3.95 |  |  |
+| beginner | draft pick | 4800 | 0.03 | 0.11 | 0.20 | 0.74 |  |  |
+| beginner | all decisions | 14548 | 0.06 | 0.19 | 0.28 | 1.66 | ≤ 20 | yes |
+| beginner | magic selection | 960 | 0.03 | 0.09 | 0.12 | 0.24 |  |  |
+| beginner | duel commitment | 3447 | 0.08 | 0.22 | 0.30 | 1.66 | ≤ 20 | yes |
+| beginner | duel 1 | 960 | 0.09 | 0.24 | 0.33 | 0.57 |  |  |
+| beginner | event choice | 1894 | 0.07 | 0.20 | 0.27 | 0.64 |  |  |
+| beginner | duel 2 | 960 | 0.08 | 0.23 | 0.31 | 1.66 |  |  |
+| beginner | duel 3 | 960 | 0.07 | 0.21 | 0.30 | 0.49 |  |  |
+| beginner | duel 4 | 396 | 0.07 | 0.20 | 0.35 | 0.46 |  |  |
+| beginner | duel 5 | 171 | 0.06 | 0.17 | 0.22 | 0.44 |  |  |
+| easy | draft pick | 4800 | 0.04 | 0.11 | 0.21 | 0.57 |  |  |
+| easy | all decisions | 15187 | 0.14 | 0.74 | 1.13 | 2.70 | ≤ 20 | yes |
+| easy | magic selection | 960 | 0.04 | 0.09 | 0.14 | 0.18 |  |  |
+| easy | duel commitment | 3880 | 0.28 | 0.97 | 1.27 | 2.00 | ≤ 20 | yes |
+| easy | duel 1 | 960 | 0.48 | 1.18 | 1.58 | 2.01 |  |  |
+| easy | event choice | 1667 | 0.24 | 0.64 | 0.91 | 2.70 |  |  |
+| easy | duel 2 | 960 | 0.32 | 0.82 | 1.10 | 1.88 |  |  |
+| easy | duel 3 | 960 | 0.20 | 0.52 | 0.74 | 1.87 |  |  |
+| easy | duel 4 | 681 | 0.14 | 0.38 | 0.52 | 0.81 |  |  |
+| easy | duel 5 | 319 | 0.09 | 0.23 | 0.33 | 0.36 |  |  |
+| normal | draft pick | 4800 | 0.04 | 0.12 | 0.21 | 1.87 |  |  |
+| normal | all decisions | 15507 | 1.75 | 9.45 | 15.04 | 30.44 | ≤ 20 | yes |
+| normal | magic selection | 960 | 2.97 | 6.93 | 8.90 | 11.11 |  |  |
+| normal | duel commitment | 4055 | 3.62 | 12.15 | 16.15 | 30.44 | ≤ 20 | yes |
+| normal | duel 1 | 960 | 7.27 | 15.88 | 18.61 | 30.44 |  |  |
+| normal | duel 2 | 960 | 4.57 | 10.05 | 12.71 | 16.05 |  |  |
+| normal | event choice | 1637 | 2.05 | 4.86 | 5.57 | 9.06 |  |  |
+| normal | duel 3 | 960 | 2.53 | 6.48 | 7.84 | 13.38 |  |  |
+| normal | duel 4 | 761 | 1.30 | 3.71 | 5.02 | 5.99 |  |  |
+| normal | duel 5 | 414 | 0.70 | 1.95 | 2.71 | 4.19 |  |  |
+| hard | draft pick | 4400 | 0.05 | 0.14 | 0.23 | 0.55 |  |  |
+| hard | all decisions | 14214 | 2.61 | 15.42 | 24.60 | 32.92 | ≤ 100 | yes |
+| hard | magic selection | 880 | 2.94 | 6.95 | 8.78 | 14.46 |  |  |
+| hard | duel commitment | 3753 | 5.59 | 19.36 | 26.10 | 32.92 | ≤ 100 | yes |
+| hard | duel 1 | 880 | 12.11 | 25.66 | 29.67 | 32.92 |  |  |
+| hard | duel 2 | 880 | 7.53 | 17.03 | 19.99 | 24.67 |  |  |
+| hard | event choice | 1428 | 3.59 | 8.96 | 10.75 | 17.38 |  |  |
+| hard | duel 3 | 880 | 3.84 | 8.85 | 13.53 | 17.01 |  |  |
+| hard | duel 4 | 756 | 1.99 | 4.90 | 7.36 | 9.52 |  |  |
+| hard | duel 5 | 357 | 1.07 | 2.71 | 3.43 | 4.54 |  |  |
+| expert | draft pick | 4800 | 0.05 | 0.13 | 0.23 | 0.88 |  |  |
+| expert | all decisions | 15434 | 4.71 | 98.73 | 135.87 | 186.04 | ≤ 300 | yes |
+| expert | magic selection | 960 | 2.88 | 7.01 | 8.88 | 11.51 |  |  |
+| expert | duel commitment | 4077 | 25.31 | 114.00 | 145.25 | 186.04 | ≤ 300 | yes |
+| expert | duel 1 | 960 | 88.57 | 141.95 | 165.09 | 186.04 |  |  |
+| expert | event choice | 1520 | 3.32 | 8.12 | 10.29 | 13.63 |  |  |
+| expert | duel 2 | 960 | 53.57 | 100.60 | 113.33 | 154.14 |  |  |
+| expert | duel 3 | 960 | 10.97 | 40.80 | 65.62 | 109.00 |  |  |
+| expert | duel 4 | 816 | 5.81 | 15.68 | 26.79 | 40.55 |  |  |
+| expert | duel 5 | 381 | 2.95 | 7.09 | 9.74 | 14.92 |  |  |

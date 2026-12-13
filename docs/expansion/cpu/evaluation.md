@@ -9,8 +9,8 @@
 | cpu2-easy-adaptive vs cpu2-beginner-adaptive | 2000 | 82.7% ± 2.2 | 74.3% ± 1.5 | better (interval above 50%) |
 | cpu2-normal-adaptive vs cpu2-easy-adaptive | 2000 | 63.0% ± 2.6 | 56.9% ± 1.3 | better (interval above 50%) |
 | cpu2-hard-adaptive vs cpu2-normal-adaptive | 2000 | 55.7% ± 2.5 | 53.5% ± 1.1 | better (interval above 50%) |
-| cpu2-expert-adaptive vs cpu2-hard-adaptive | 2000 | 52.2% ± 2.3 | 50.8% ± 1.0 | not separated |
-| cpu2-expert-adaptive vs cpu2-normal-adaptive | 2000 | 59.9% ± 2.5 | 54.8% ± 1.1 | better (interval above 50%) |
+| cpu2-expert-adaptive vs cpu2-hard-adaptive | 2000 | 52.3% ± 2.3 | 51.3% ± 1.0 | better (interval above 50%) |
+| cpu2-expert-adaptive vs cpu2-normal-adaptive | 2000 | 60.9% ± 2.5 | 55.9% ± 1.2 | better (interval above 50%) |
 | cpu2-hard-adaptive vs cpu2-easy-adaptive | 2000 | 64.1% ± 2.7 | 58.7% ± 1.4 | better (interval above 50%) |
 
 ## Every difficulty against the existing development strategies (dev-basic-v3 is the E4 development CPU)
@@ -37,11 +37,11 @@
 | cpu2-hard-adaptive vs v3-greedy | 2000 | 82.8% ± 2.3 | 73.1% ± 1.5 | better (interval above 50%) |
 | cpu2-hard-adaptive vs v3-synergy | 2000 | 72.5% ± 2.5 | 65.9% ± 1.3 | better (interval above 50%) |
 | cpu2-hard-adaptive vs v3-greedy-power | 2000 | 62.3% ± 2.7 | 56.0% ± 1.3 | better (interval above 50%) |
-| cpu2-expert-adaptive vs dev-basic-v3 | 2000 | 91.0% ± 1.6 | 81.6% ± 1.3 | better (interval above 50%) |
-| cpu2-expert-adaptive vs v3-random | 2000 | 93.2% ± 1.4 | 83.1% ± 1.3 | better (interval above 50%) |
-| cpu2-expert-adaptive vs v3-greedy | 2000 | 85.6% ± 1.9 | 75.0% ± 1.4 | better (interval above 50%) |
-| cpu2-expert-adaptive vs v3-synergy | 2000 | 73.2% ± 2.5 | 66.0% ± 1.3 | better (interval above 50%) |
-| cpu2-expert-adaptive vs v3-greedy-power | 2000 | 63.6% ± 2.7 | 56.7% ± 1.4 | better (interval above 50%) |
+| cpu2-expert-adaptive vs dev-basic-v3 | 2000 | 90.4% ± 1.6 | 80.8% ± 1.3 | better (interval above 50%) |
+| cpu2-expert-adaptive vs v3-random | 2000 | 92.5% ± 1.5 | 82.7% ± 1.3 | better (interval above 50%) |
+| cpu2-expert-adaptive vs v3-greedy | 2000 | 86.1% ± 1.9 | 74.3% ± 1.4 | better (interval above 50%) |
+| cpu2-expert-adaptive vs v3-synergy | 2000 | 71.0% ± 2.6 | 64.2% ± 1.3 | better (interval above 50%) |
+| cpu2-expert-adaptive vs v3-greedy-power | 2000 | 63.8% ± 2.6 | 56.7% ± 1.3 | better (interval above 50%) |
 
 ## Progression in every personality
 
@@ -50,23 +50,23 @@
 | cpu2-easy-aggressive vs cpu2-beginner-aggressive | 2000 | 80.8% ± 2.3 | 72.9% ± 1.5 | better (interval above 50%) |
 | cpu2-normal-aggressive vs cpu2-easy-aggressive | 2000 | 62.5% ± 2.6 | 57.2% ± 1.3 | better (interval above 50%) |
 | cpu2-hard-aggressive vs cpu2-normal-aggressive | 2000 | 60.9% ± 2.4 | 55.5% ± 1.1 | better (interval above 50%) |
-| cpu2-expert-aggressive vs cpu2-hard-aggressive | 2000 | 52.1% ± 2.3 | 51.1% ± 1.0 | not separated |
+| cpu2-expert-aggressive vs cpu2-hard-aggressive | 2000 | 53.6% ± 2.2 | 52.1% ± 1.0 | better (interval above 50%) |
 | cpu2-easy-defensive vs cpu2-beginner-defensive | 2000 | 83.1% ± 2.2 | 74.6% ± 1.5 | better (interval above 50%) |
 | cpu2-normal-defensive vs cpu2-easy-defensive | 2000 | 60.8% ± 2.7 | 55.8% ± 1.4 | better (interval above 50%) |
 | cpu2-hard-defensive vs cpu2-normal-defensive | 2000 | 54.0% ± 2.4 | 52.1% ± 1.1 | better (interval above 50%) |
-| cpu2-expert-defensive vs cpu2-hard-defensive | 2000 | 51.0% ± 2.2 | 50.4% ± 1.0 | not separated |
+| cpu2-expert-defensive vs cpu2-hard-defensive | 2000 | 53.1% ± 2.2 | 51.8% ± 1.0 | better (interval above 50%) |
 | cpu2-easy-tactical vs cpu2-beginner-tactical | 2000 | 83.7% ± 2.2 | 74.9% ± 1.5 | better (interval above 50%) |
 | cpu2-normal-tactical vs cpu2-easy-tactical | 2000 | 63.2% ± 2.7 | 57.4% ± 1.4 | better (interval above 50%) |
 | cpu2-hard-tactical vs cpu2-normal-tactical | 2000 | 58.2% ± 2.3 | 54.0% ± 1.1 | better (interval above 50%) |
-| cpu2-expert-tactical vs cpu2-hard-tactical | 2000 | 50.7% ± 2.1 | 50.5% ± 0.9 | not separated |
+| cpu2-expert-tactical vs cpu2-hard-tactical | 2000 | 51.1% ± 2.3 | 50.5% ± 1.0 | not separated |
 | cpu2-easy-combo vs cpu2-beginner-combo | 2000 | 83.3% ± 2.2 | 74.8% ± 1.5 | better (interval above 50%) |
 | cpu2-normal-combo vs cpu2-easy-combo | 2000 | 64.3% ± 2.6 | 57.6% ± 1.4 | better (interval above 50%) |
 | cpu2-hard-combo vs cpu2-normal-combo | 2000 | 57.7% ± 2.5 | 53.9% ± 1.1 | better (interval above 50%) |
-| cpu2-expert-combo vs cpu2-hard-combo | 2000 | 52.6% ± 2.1 | 51.0% ± 1.0 | better (interval above 50%) |
+| cpu2-expert-combo vs cpu2-hard-combo | 2000 | 55.7% ± 2.3 | 52.7% ± 1.0 | better (interval above 50%) |
 | cpu2-easy-gambler vs cpu2-beginner-gambler | 2000 | 81.1% ± 2.3 | 73.2% ± 1.5 | better (interval above 50%) |
 | cpu2-normal-gambler vs cpu2-easy-gambler | 2000 | 58.8% ± 2.7 | 54.6% ± 1.3 | better (interval above 50%) |
 | cpu2-hard-gambler vs cpu2-normal-gambler | 2000 | 59.4% ± 2.3 | 55.3% ± 1.0 | better (interval above 50%) |
-| cpu2-expert-gambler vs cpu2-hard-gambler | 2000 | 54.6% ± 2.3 | 51.7% ± 1.0 | better (interval above 50%) |
+| cpu2-expert-gambler vs cpu2-hard-gambler | 2000 | 54.9% ± 2.3 | 52.8% ± 1.0 | better (interval above 50%) |
 
 ## Decision quality by difficulty (against v3-greedy-power)
 
@@ -76,7 +76,7 @@
 | cpu2-easy-adaptive | 43.4% ± 2.5 | 45.6% ± 1.2 | 26.8% ± 1.3 | 26.2% ± 1.4 | 77.1% ± 1.4 | 26.1% ± 1.9 | 1.83 ± 0.03 | 46.5% ± 1.8 | 46.7% ± 2.1 | 20.93 ± 0.02 | 2.80 ± 0.04 |
 | cpu2-normal-adaptive | 57.1% ± 2.7 | 53.1% ± 1.3 | 33.0% ± 1.5 | 22.5% ± 1.4 | 73.1% ± 1.5 | 36.0% ± 2.1 | 1.98 ± 0.01 | 49.9% ± 2.0 | 57.0% ± 2.2 | 20.14 ± 0.04 | 3.18 ± 0.04 |
 | cpu2-hard-adaptive | 62.3% ± 2.7 | 56.0% ± 1.3 | 36.8% ± 1.5 | 21.4% ± 1.3 | 69.0% ± 1.5 | 43.0% ± 2.2 | 1.99 ± 0.01 | 52.3% ± 2.0 | 60.8% ± 2.1 | 20.17 ± 0.04 | 3.38 ± 0.05 |
-| cpu2-expert-adaptive | 63.6% ± 2.7 | 56.7% ± 1.4 | 33.9% ± 1.5 | 22.1% ± 1.3 | 69.4% ± 1.5 | 43.9% ± 2.2 | 1.99 ± 0.01 | 51.8% ± 2.1 | 59.8% ± 2.3 | 20.23 ± 0.03 | 3.41 ± 0.05 |
+| cpu2-expert-adaptive | 63.8% ± 2.6 | 56.7% ± 1.3 | 35.0% ± 1.4 | 23.2% ± 1.3 | 68.1% ± 1.5 | 45.1% ± 2.2 | 1.99 ± 0.00 | 52.8% ± 2.0 | 60.7% ± 2.2 | 20.23 ± 0.03 | 3.41 ± 0.05 |
 
 ## Personality distinctness (Hard, against v3-greedy-power)
 

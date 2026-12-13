@@ -188,7 +188,8 @@ There are 24 decks, one per partnership of `PartnershipMap.EXPANSION_1`.
 | E7-D8 | `v3-greedy-power` (test-only) is the "greedy-power" reference for contract v3 | spec 12.6 names `greedy-power`, which exists only for contract v2 |
 | E7-D9 | When the player picks a specific CPU deck, the player knows that deck; the CPU still never knows the player's deck | the player's own choice; the information boundary binds the CPU |
 | E7-D10 | Expert drafts as Hard | an engine estimate of candidate rosters was implemented and measured without gain, so it was removed (simpler, faster) |
-| E7-D11 | Expert scores against 20 modelled opponent fighters (Hard 10) before its lookahead | the only measured lever that separated Expert from Hard; lookahead weight, stance trust and more worlds made no measurable difference |
+| E7-D11 | Expert scores against 20 modelled opponent fighters (Hard 10) before its lookahead | the largest measured lever in the first tuning (Expert against Hard 52.2% ± 2.3, not separated); lookahead weight, stance trust and more worlds made no measurable difference |
+| E7-D13 | Expert's modelled opponents also commit magic (2 sampled public cards sharing the opponent's public chance of magic) and their fighters are weighted towards the event's favourites (event focus 0.15) | refinement round 2026-12-13 ([expert-refinement.md](../expansion/cpu/expert-refinement.md)): one candidate, chosen on tuning seeds, evaluated once on independent seeds: against Hard 55.5% ± 2.2 (old Expert 51.1% ± 2.3), paired +4.4 ± 2.4 points; confirmed afterwards as a modest gain (pooled +2.4 ± 1.7 points against Hard, 51.9% ± 1.3 head-to-head; Expert against Hard separated in 5 of 6 personalities on the matrix seeds, Tactical not). The cpu2-expert golden lines were re-recorded once, before the merge; cpu2 is frozen from E7's approval |
 | E7-D12 | A randomly drawn personality hides `strategy` too until the match ends | the strategy id contains the personality |
 
 ## Result (2026-12-12)
@@ -197,13 +198,17 @@ Implemented as planned, with decisions E7-D10 to E7-D12. Measurements, algorithm
 profiles: `docs/expansion/cpu/README.md` (summary), `evaluation.md`, `latency.md`,
 `latency-cputurns.md`, `latency-http.md`. The decks are in `docs/expansion/content/cpu-decks.md`.
 
-- **Ladder:** every step is separated in simulation except Expert against Hard, which is
-  52.2% ± 2.3 (Adaptive): a small edge that is not separated at 95%. Expert beats Normal by more
-  than Hard does (59.9% against 55.7%). Normal beats `v3-greedy-power` (57.1% ± 2.7).
-- **Latency:** every p95 target is met with a wide margin (Expert's slowest decision 27.8 ms; the
-  slowest HTTP command 79 ms p95).
+- **Ladder:** at first every step was separated in simulation except Expert against Hard (52.2% ±
+  2.3, Adaptive). After the refinement round (2026-12-13, E7-D13), every Adaptive step is
+  separated: Expert against Hard is 52.3% ± 2.3, only just, and Expert against Normal 60.9% ± 2.5.
+  Expert against Hard is separated in five of six personalities; Tactical (51.1% ± 2.3) is not.
+  The paired estimate of the refinement is +2.4 ± 1.7 points against Hard. Normal beats
+  `v3-greedy-power` (57.1% ± 2.7).
+- **Latency:** every p95 target is met (2026-12-13, after the refinement; that day's machine was
+  about 1.65× slower). Expert p95 is 98.7 ms over all decisions and 114 ms over duel commitments,
+  at most 186 ms (target 300 ms). The HTTP figures are in `latency-http.md`.
 - **Open for the owner:**
   - approval of the 24 CPU decks;
-  - whether Expert's small edge over Hard is acceptable for now, or should get a new strategy
-    generation later (`cpu3`, with a larger budget or a different search);
+  - whether Expert's refined but still small edge over Hard (about +2 to +5 points by
+    personality) is acceptable, or should get a new strategy generation later (`cpu3`);
   - the measured backlog concerns, recorded without rebalancing.
