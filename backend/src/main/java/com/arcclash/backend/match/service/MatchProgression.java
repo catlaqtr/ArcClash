@@ -37,7 +37,7 @@ import java.util.List;
  * MAGIC_SELECTION --select--> [random duel-1 event, CPU commits] AWAITING_DUEL_SUBMISSION
  * AWAITING_DUEL_SUBMISSION --submit--> [resolve, score]
  *     set won, match won        → MATCH_COMPLETE
- *     set won, match continues  → [next set start] DRAFTING   (multi-set; Championship not offered yet)
+ *     set won, match continues  → [next set start] DRAFTING   (Championship, E8: same transaction)
  *     otherwise: loser gets 2 events (never the previous one)
  *         CPU lost   → [CPU chooses, CPU commits] AWAITING_DUEL_SUBMISSION
  *         human lost → EVENT_SELECTION --choose--> [CPU commits] AWAITING_DUEL_SUBMISSION

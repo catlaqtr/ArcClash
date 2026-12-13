@@ -131,10 +131,35 @@ public final class MatchInvariants {
                         && o.getDuelNumber() == setDuels.size() + 1)).as("no event offer after the final duel").isEmpty();
             }
         }
+        // E8: sets are numbered 1..n without gaps, every set but the last is decided, the match's current
+        // set is the last one, and no set starts once a side has won the match.
+        int setsToWin = match.getMode().setsToWin();
+        assertThat(allSets).as("a match has its sets").isNotEmpty().hasSizeLessThanOrEqualTo(match.getMode().maxSets());
+        for (int i = 0; i < allSets.size(); i++) {
+            assertThat(allSets.get(i).getSetNumber()).as("set numbers without gaps").isEqualTo(i + 1);
+            if (i < allSets.size() - 1) {
+                assertThat(allSets.get(i).getWinnerSide()).as("only the last set may be open").isNotNull();
+                int decided = i + 1;
+                for (PlayerSide side : PlayerSide.values()) {
+                    assertThat(allSets.subList(0, decided).stream().filter(s -> s.getWinnerSide() == side).count())
+                            .as("no set after a side won %d", setsToWin).isLessThan(setsToWin);
+                }
+            }
+        }
+        assertThat(match.getCurrentSetNumber()).as("the current set is the last one").isEqualTo(allSets.size());
         if (match.getStatus() == MatchStatus.MATCH_COMPLETE) {
             assertThat(match.getWinnerSide()).isNotNull();
             long setsWon = allSets.stream().filter(s -> s.getWinnerSide() == match.getWinnerSide()).count();
-            assertThat(setsWon).isEqualTo(match.getMode().setsToWin());
+            assertThat(setsWon).isEqualTo(setsToWin);
+            assertThat(allSets.getLast().getWinnerSide()).as("the deciding set is the last one")
+                    .isEqualTo(match.getWinnerSide());
+            assertThat(allSets.size()).isBetween(setsToWin, match.getMode().maxSets());
+        } else if (match.getStatus() != MatchStatus.LEGACY) {
+            for (PlayerSide side : PlayerSide.values()) {
+                assertThat(allSets.stream().filter(s -> s.getWinnerSide() == side).count())
+                        .as("an unfinished match has no match winner yet").isLessThan(setsToWin);
+            }
+            assertThat(allSets.getLast().getWinnerSide()).as("an unfinished match plays its last set").isNull();
         }
     }
 }

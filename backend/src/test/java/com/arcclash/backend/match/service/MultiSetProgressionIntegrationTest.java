@@ -19,26 +19,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.convention.TestBean;
 
-import java.util.EnumSet;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The orchestration is multi-set capable (design requirement) although only Quick Duel can be
- * created through the API in Phase 2. This test enables Championship through the mode policy only.
+ * The contract-v2 (Standard) orchestration over a whole Championship: a fresh draft and magic
+ * selection every set until two set wins (E8 offers Championship through the API).
  */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 class MultiSetProgressionIntegrationTest {
-
-    @TestBean
-    private MatchModePolicy matchModePolicy;
-
-    static MatchModePolicy matchModePolicy() {
-        return new MatchModePolicy(EnumSet.allOf(MatchMode.class));
-    }
 
     @Autowired
     private MatchCreationService creation;

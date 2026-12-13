@@ -7,9 +7,9 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Which match modes can be created. Phase 2 supports playable PvE Quick Duel only; the persisted
- * model and orchestration are multi-set capable, but Championship is not offered yet (owner
- * decision 2026-11-28).
+ * Which match modes can be created. Quick Duel since Phase 2; Championship (best of three sets,
+ * expansion specification 13.2) since E8, for Standard and development matches alike. The policy
+ * stays injectable so tests can narrow it.
  */
 @Component
 public class MatchModePolicy {
@@ -17,7 +17,7 @@ public class MatchModePolicy {
     private final Set<MatchMode> supported;
 
     public MatchModePolicy() {
-        this(EnumSet.of(MatchMode.QUICK_DUEL));
+        this(EnumSet.allOf(MatchMode.class));
     }
 
     public MatchModePolicy(Set<MatchMode> supported) {

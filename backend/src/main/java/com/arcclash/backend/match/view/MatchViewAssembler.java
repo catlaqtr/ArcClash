@@ -94,6 +94,7 @@ public class MatchViewAssembler {
                 eventChoice,
                 opponent(state, opponent, set, status),
                 duelResults(state),
+                MatchViewAssembler.setResults(state, viewer),
                 state.match().getWinnerSide(),
                 state.match().getVersion(),
                 "V2",
@@ -101,6 +102,12 @@ public class MatchViewAssembler {
                 null,
                 null,
                 List.of());
+    }
+
+    /** E8: every set started so far, from the viewer's side; a set's score is public once it is played. */
+    static List<MatchView.SetResultView> setResults(MatchState state, PlayerSide viewer) {
+        return state.sets().stream().map(s -> new MatchView.SetResultView(s.getSetNumber(), s.wins(viewer),
+                s.wins(viewer.opponent()), s.getWinnerSide())).toList();
     }
 
     private static AwaitingAction awaiting(MatchStatus status) {

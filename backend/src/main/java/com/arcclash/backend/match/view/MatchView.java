@@ -30,6 +30,8 @@ import java.util.UUID;
  *                    fighter only (owner decision B4)
  * @param eventChoice options offered to the caller, only while the caller must choose
  * @param duels       revealed results of every resolved duel, oldest first
+ * @param sets        E8: every set started so far, in order: its duel score and its winner once
+ *                    decided (a Quick Duel has one, a Championship two or three)
  * @param winner      match winner once complete
  * @param version     increases on every change; useful to detect stale views
  * @param contract    resolution contract of the pinned ruleset: {@code V2} or {@code V3}
@@ -59,6 +61,7 @@ public record MatchView(
         List<EventView> eventChoice,
         OpponentView opponent,
         List<DuelResultView> duels,
+        List<SetResultView> sets,
         PlayerSide winner,
         long version,
         String contract,
@@ -70,6 +73,10 @@ public record MatchView(
 
     public enum AwaitingAction {
         YOUR_DRAFT_PICK, YOUR_MAGIC_SELECTION, YOUR_EVENT_CHOICE, YOUR_DUEL_SUBMISSION, NOTHING
+    }
+
+    /** E8: one set of the match from the caller's side; {@code winner} is {@code null} while it is played. */
+    public record SetResultView(int setNumber, int yourDuelWins, int opponentDuelWins, PlayerSide winner) {
     }
 
     public record ScoreView(int yourDuelWins, int opponentDuelWins, int yourSetWins, int opponentSetWins) {

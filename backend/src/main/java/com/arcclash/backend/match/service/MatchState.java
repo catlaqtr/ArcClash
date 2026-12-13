@@ -156,6 +156,11 @@ public final class MatchState {
                 .orElseThrow(() -> new MatchDataCorruptionException("current set of " + matchId() + " is missing"));
     }
 
+    /** Every set started so far, in set order (E8: one for a Quick Duel, two or three for a Championship). */
+    public List<MatchSetEntity> sets() {
+        return sets.stream().sorted(java.util.Comparator.comparingInt(MatchSetEntity::getSetNumber)).toList();
+    }
+
     public int setWins(PlayerSide side) {
         return (int) sets.stream().filter(s -> s.getWinnerSide() == side).count();
     }
