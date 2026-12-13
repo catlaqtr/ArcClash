@@ -22,9 +22,11 @@ import java.util.Objects;
  *
  * @param id          the ruleset version ({@code dev-*}); identifies the pack
  * @param contentHash SHA-256 of the canonical ruleset content
+ * @param cpuDecks    E7: the pack's CPU decks ({@code cpu-decks.json} beside the ruleset), empty if it
+ *                    has none; they are not part of the ruleset and do not change its hash
  */
 public record DevelopmentPack(String id, String label, String description, ContentRuleset ruleset, String contentHash,
-                              ContentDeck deck, ValidationReport report) {
+                              ContentDeck deck, ValidationReport report, List<CpuDeck> cpuDecks) {
 
     private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
@@ -36,6 +38,19 @@ public record DevelopmentPack(String id, String label, String description, Conte
         Objects.requireNonNull(contentHash, "contentHash");
         Objects.requireNonNull(deck, "deck");
         Objects.requireNonNull(report, "report");
+        cpuDecks = List.copyOf(cpuDecks);
+    }
+
+    /** A pack with CPU decks read from its {@code cpu-decks.json} ({@link CpuDeck#readAll}). */
+    public static DevelopmentPack read(String rulesetJson, String packJson, String cpuDecksJson) {
+        DevelopmentPack pack = read(rulesetJson, packJson);
+        return cpuDecksJson == null ? pack : new DevelopmentPack(pack.id(), pack.label(), pack.description(),
+                pack.ruleset(), pack.contentHash(), pack.deck(), pack.report(),
+                CpuDeck.readAll(pack.ruleset(), cpuDecksJson));
+    }
+
+    public java.util.Optional<CpuDeck> cpuDeck(String deckId) {
+        return cpuDecks.stream().filter(d -> d.id().equals(deckId)).findFirst();
     }
 
     /**
@@ -70,7 +85,7 @@ public record DevelopmentPack(String id, String label, String description, Conte
                     + deckReport.errors().size() + " validation error(s)");
         }
         return new DevelopmentPack(ruleset.version(), label, description, ruleset, ContentDocuments.hash(ruleset),
-                contentDeck, ContentValidator.validate(ruleset));
+                contentDeck, ContentValidator.validate(ruleset), List.of());
     }
 
     private static String text(JsonNode node, String field, String version) {

@@ -34,6 +34,7 @@ public class DevelopmentContent {
     public static final String ENABLED_PROPERTY = "arcclash.development-content.enabled";
     public static final String PRODUCTION_PROFILE = "production";
     static final String LOCATION = "classpath*:content/development/*/ruleset.json";
+    static final String CPU_DECKS = "cpu-decks.json";
 
     private static final Logger log = LoggerFactory.getLogger(DevelopmentContent.class);
 
@@ -95,13 +96,15 @@ public class DevelopmentContent {
         }
         for (Resource ruleset : rulesets) {
             try {
-                DevelopmentPack pack = DevelopmentPack.read(read(ruleset), read(ruleset.createRelative("pack.json")));
+                Resource cpuDecks = ruleset.createRelative(CPU_DECKS);
+                DevelopmentPack pack = DevelopmentPack.read(read(ruleset), read(ruleset.createRelative("pack.json")),
+                        cpuDecks.exists() ? read(cpuDecks) : null);
                 if (loaded.putIfAbsent(pack.id(), pack) != null) {
                     log.error("Development pack {} is defined twice; the second one is skipped", pack.id());
                     continue;
                 }
-                log.info("Development pack {} loaded (content hash {}, {} warning(s))", pack.id(), pack.contentHash(),
-                        pack.report().warnings().size());
+                log.info("Development pack {} loaded (content hash {}, {} warning(s), {} CPU deck(s))", pack.id(),
+                        pack.contentHash(), pack.report().warnings().size(), pack.cpuDecks().size());
             } catch (IOException | RuntimeException e) {
                 log.error("Development pack at {} skipped: {}", ruleset.getDescription(), e.getMessage());
             }
