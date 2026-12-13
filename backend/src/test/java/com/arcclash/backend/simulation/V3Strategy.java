@@ -26,9 +26,34 @@ interface V3Strategy {
     CharacterCard draftPick(List<CharacterCard> offer, List<CharacterCard> ownRosterSoFar, ContentRuleset ruleset,
                             SynergyCatalog catalog, RandomSource random);
 
+    /**
+     * One of the three offered cards, with the seat's own deck and the ids of its own cards offered so
+     * far this set (the current offer included). Strategies that do not need them keep the shorter
+     * signature, so this default changes no existing strategy.
+     */
+    default CharacterCard draftPick(DraftInput input, RandomSource random) {
+        return draftPick(input.offer(), input.ownRosterSoFar(), input.ruleset(), input.catalog(), random);
+    }
+
+    /** A seat's own draft information. */
+    record DraftInput(List<CharacterCard> offer, List<CharacterCard> ownRosterSoFar, ContentRuleset ruleset,
+                      SynergyCatalog catalog, List<CharacterCard> ownDeckCharacters,
+                      List<SourceDefinition> ownDeckMagic, List<String> ownOfferedThisSet) {
+    }
+
     /** Exactly two of the eight magic cards of the own deck. */
     List<SourceDefinition> selectMagic(List<SourceDefinition> deckMagic, List<CharacterCard> ownRoster,
                                        RandomSource random);
+
+    /** Exactly two of the eight magic cards, with the ruleset (the shorter form is used by default). */
+    default List<SourceDefinition> selectMagic(MagicInput input, RandomSource random) {
+        return selectMagic(input.deckMagic(), input.ownRoster(), random);
+    }
+
+    /** A seat's own magic-selection information. */
+    record MagicInput(List<SourceDefinition> deckMagic, List<CharacterCard> ownRoster, ContentRuleset ruleset,
+                      SynergyCatalog catalog) {
+    }
 
     /** The fighter, stance and optional magic for the next duel, once the event is public. */
     Commitment commit(SeatView view, RandomSource random);
@@ -44,9 +69,10 @@ interface V3Strategy {
         }
     }
 
-    /** What the opponent revealed in a resolved duel. */
+    /** What the opponent revealed in a resolved duel (its submitted and its final stance included). */
     record RevealedDuel(int number, String eventId, String opponentFighterId, String opponentFaction,
-                        Stance opponentFinalStance, String opponentMagicId, boolean won) {
+                        Stance opponentFinalStance, String opponentMagicId, boolean won,
+                        Stance opponentSubmittedStance) {
     }
 
     /**

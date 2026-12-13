@@ -16,6 +16,8 @@ import {
  * stateless Duel Lab (POST /api/practice/duel-lab). docs/api.md describes both.
  */
 
+const CpuOptionSchema = z.object({ id: z.string(), name: z.string(), description: z.string() });
+
 export const DevelopmentPackSchema = z.object({
   id: z.string(),
   label: z.string(),
@@ -30,6 +32,28 @@ export const DevelopmentPackSchema = z.object({
   synergies: z.array(SynergyInfoSchema),
   deck: z.object({ characterIds: z.array(z.string()), magicIds: z.array(z.string()) }),
   warnings: z.number().int(),
+  /** E7: the CPU opponent options; only for a pack with CPU decks. Never a CPU deck's card list. */
+  cpu: z
+    .object({
+      difficulties: z.array(CpuOptionSchema),
+      personalities: z.array(CpuOptionSchema),
+      decks: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          archetype: z.string(),
+          primaryFactions: z.array(z.string()),
+          splashFaction: z.string().nullable(),
+          suggestedPersonality: z.string(),
+          theme: z.string(),
+          strengths: z.string(),
+          weaknesses: z.string(),
+          combinations: z.string(),
+          intendedChain: z.string().nullable(),
+        }),
+      ),
+    })
+    .optional(),
 });
 
 export const DevelopmentContentSchema = z.object({ packs: z.array(DevelopmentPackSchema) });
@@ -72,6 +96,7 @@ export const DuelLabResultSchema = z.object({
 });
 
 export type DevelopmentPack = z.infer<typeof DevelopmentPackSchema>;
+export type CpuOptions = NonNullable<DevelopmentPack['cpu']>;
 export type DevelopmentContent = z.infer<typeof DevelopmentContentSchema>;
 export type DuelLabResult = z.infer<typeof DuelLabResultSchema>;
 export type Stance = z.infer<typeof StanceSchema>;

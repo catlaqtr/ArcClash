@@ -52,6 +52,15 @@ public class MatchParticipantEntity {
     @Column(name = "deck_snapshot", nullable = false)
     private String deckSnapshot;
 
+    @Column(name = "cpu_deck_id", updatable = false)
+    private String cpuDeckId;
+
+    @Column(name = "cpu_deck_randomized", nullable = false, updatable = false)
+    private boolean cpuDeckRandomized;
+
+    @Column(name = "cpu_personality_randomized", nullable = false, updatable = false)
+    private boolean cpuPersonalityRandomized;
+
     protected MatchParticipantEntity() {
     }
 
@@ -64,6 +73,20 @@ public class MatchParticipantEntity {
     public static MatchParticipantEntity cpu(UUID matchId, PlayerSide seat, String cpuStrategy, String deckSnapshot) {
         MatchParticipantEntity participant = base(matchId, seat, ParticipantKind.CPU, deckSnapshot);
         participant.cpuStrategy = Objects.requireNonNull(cpuStrategy, "cpuStrategy");
+        return participant;
+    }
+
+    /**
+     * An E7 CPU (ADR-0010): its ladder strategy id, the catalogued deck whose card list
+     * {@code deckSnapshot} pins, and whether the player asked for a random personality or deck.
+     */
+    public static MatchParticipantEntity configuredCpu(UUID matchId, PlayerSide seat, String cpuStrategy,
+                                                       String deckSnapshot, String cpuDeckId, boolean deckRandomized,
+                                                       boolean personalityRandomized) {
+        MatchParticipantEntity participant = cpu(matchId, seat, cpuStrategy, deckSnapshot);
+        participant.cpuDeckId = Objects.requireNonNull(cpuDeckId, "cpuDeckId");
+        participant.cpuDeckRandomized = deckRandomized;
+        participant.cpuPersonalityRandomized = personalityRandomized;
         return participant;
     }
 
@@ -108,5 +131,18 @@ public class MatchParticipantEntity {
 
     public String getDeckSnapshot() {
         return deckSnapshot;
+    }
+
+    /** E7: the catalogued CPU deck, or {@code null} for a human or an earlier CPU. */
+    public String getCpuDeckId() {
+        return cpuDeckId;
+    }
+
+    public boolean isCpuDeckRandomized() {
+        return cpuDeckRandomized;
+    }
+
+    public boolean isCpuPersonalityRandomized() {
+        return cpuPersonalityRandomized;
     }
 }

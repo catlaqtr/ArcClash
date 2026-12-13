@@ -1,4 +1,4 @@
-import type { Awaiting, MatchStatus } from '../api/schemas';
+import type { Awaiting, MatchStatus, MatchView } from '../api/schemas';
 
 /** Plain-language phase of a match, from the status and `awaiting` the server last reported. */
 export function phaseLabel(status: MatchStatus, awaiting: Awaiting): string {
@@ -27,4 +27,23 @@ const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle
 
 export function formatWhen(epochMs: number): string {
   return DATE.format(new Date(epochMs));
+}
+
+type CpuOpponent = NonNullable<MatchView['opponent']['cpu']>;
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** E7: the CPU's difficulty, personality and deck as the server shows them (random ones after the match). */
+export function cpuOpponentLabel(cpu: CpuOpponent): string {
+  const personality =
+    cpu.personality === null
+      ? 'random personality (revealed after the match)'
+      : `${capitalized(cpu.personality)} personality${cpu.personalityRandomized ? ' (random)' : ''}`;
+  const deck =
+    cpu.deck === null
+      ? cpu.deckRandomized
+        ? 'random deck (revealed after the match)'
+        : 'its deck'
+      : `${cpu.deck.name}${cpu.deck.primaryFactions.length > 0 ? ` (${cpu.deck.primaryFactions.join(' + ')})` : ''}${cpu.deckRandomized ? ', random' : ''}`;
+  return `CPU opponent: ${capitalized(cpu.difficulty)} · ${personality} · ${deck}`;
 }

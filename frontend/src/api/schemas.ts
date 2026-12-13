@@ -726,6 +726,27 @@ export const MatchViewSchema = z.object({
     fightersRemaining: z.number().int(),
     revealedFighters: z.array(CardSchema),
     revealedMagic: z.array(MagicCardSchema),
+    /**
+     * E7: the CPU opponent's configuration (ladder CPUs only). A personality or deck the player
+     * asked to randomize is null until the match is complete.
+     */
+    cpu: z
+      .object({
+        strategy: z.string().nullable(),
+        difficulty: z.string(),
+        personality: z.string().nullable(),
+        personalityRandomized: z.boolean(),
+        deck: z
+          .object({
+            id: z.string(),
+            name: z.string(),
+            archetype: z.string().nullable(),
+            primaryFactions: z.array(z.string()),
+          })
+          .nullable(),
+        deckRandomized: z.boolean(),
+      })
+      .optional(),
   }),
   duels: z.array(DuelResultSchema),
   winner: PlayerSideSchema.nullable(),

@@ -9,20 +9,23 @@ import styles from './Menu.module.css';
 
 /**
  * E6: which deck the player brings to a development match. Drafts are listed but cannot be
- * chosen; a complete deck is usable once the server's validation accepts it. The CPU always
- * plays the pack's ready-made deck and never sees this one.
+ * chosen; a complete deck is usable once the server's validation accepts it. The CPU plays the
+ * pack's ready-made deck, or (E7, `cpuDecks`) the CPU deck chosen below, and never sees this one.
  */
 export function DeckChoice({
   pack,
   value,
   onChange,
   onState,
+  cpuDecks = false,
 }: {
   pack: DevelopmentPack;
   value: string;
   onChange: (deckId: string) => void;
   onState: (state: DeckChoiceState) => void;
+  cpuDecks?: boolean;
 }) {
+  const cpuDeckText = cpuDecks ? 'the CPU deck chosen below' : 'the ready-made deck';
   const id = useId();
   const decks = useDecks().filter((d) => d.rulesetVersion === pack.rulesetVersion);
   const characters = pack.deck.characterIds.length;
@@ -72,7 +75,7 @@ export function DeckChoice({
       </select>
       <p id={`${id}-status`} className={styles.developmentNote} role="status">
         {chosen === null
-          ? 'The CPU plays the ready-made deck either way.'
+          ? `The CPU plays ${cpuDeckText} either way.`
           : !complete(chosen)
             ? `${chosen.name} is a draft: finish it before playing.`
             : validation.isPending
@@ -80,7 +83,7 @@ export function DeckChoice({
               : validation.isError
                 ? 'The deck could not be checked. Try again in a moment.'
                 : validation.data.valid
-                  ? `${chosen.name} is ready. The CPU plays the ready-made deck and never sees yours.`
+                  ? `${chosen.name} is ready. The CPU plays ${cpuDeckText} and never sees yours.`
                   : `${chosen.name} cannot be used: ${deckProblemSummary(validation.data.errors[0]?.code ?? '')}. Open it in the deck builder to fix it.`}{' '}
         <Link to={chosen === null ? '/decks' : `/decks/${chosen.id}`}>
           {chosen === null ? 'Build a deck' : 'Edit deck'}

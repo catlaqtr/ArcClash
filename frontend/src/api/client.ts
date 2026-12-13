@@ -61,12 +61,22 @@ export interface CreatedMatch {
 
 /**
  * The body of POST /api/matches: Standard content, or a local development pack (E4), optionally
- * with the player's own custom deck (E6), which the server validates and pins.
+ * with the player's own custom deck (E6), which the server validates and pins, and the CPU
+ * opponent (E7).
  */
 export interface CreateMatchBody {
   readonly mode: MatchMode;
   readonly developmentPack?: string;
   readonly deck?: DeckIds;
+  /** E7: the CPU opponent, only with a development pack that offers CPU options. */
+  readonly cpu?: CpuOpponentChoice;
+}
+
+/** E7: a difficulty id, and a personality and CPU deck id or 'random'. */
+export interface CpuOpponentChoice {
+  readonly difficulty: string;
+  readonly personality: string;
+  readonly deck: string;
 }
 
 export interface ApiClient {

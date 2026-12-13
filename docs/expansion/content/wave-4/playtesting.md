@@ -33,9 +33,12 @@ decks saved in the browser.
 1. In the main menu, under **Development content**, choose **Development pack → E5 Wave 4
    (approved development content)**.
 2. Keep **Your deck** on the ready-made deck, or choose one of your Wave 4 decks.
-3. Press **New development match**. The CPU plays the ready deck *Crusade Arsenal* (7 Knight,
-   7 Celestial, 7 Dragon; Dual Momentum, Winter's Grasp, Battle Hymn, Provoke, Eye of Calm, Siphon,
-   Second Wind, Rebound) with the basic development CPU until E7.
+3. Under **CPU opponent** (E7, approved 2026-12-13), choose the **Difficulty** (Beginner, Easy,
+   Normal, Hard, Expert), the **Personality** (or Random) and the **CPU deck** (one of the 24 approved
+   CPU decks, or Random). A random personality or deck is revealed after the match. Then press **New
+   development match**. The match screen names the opponent. Matches created before E7, or through
+   the API without a `cpu` option, keep the basic development CPU with the ready deck *Crusade
+   Arsenal*.
 4. **Events:** the first event of each set is drawn by the server; after each duel the loser picks
    one of two offered events. Every event shows its full rules before commitment, including the
    chance of each random outcome ("one at random (each 1 in 3) of: …"). After the reveal the duel log
@@ -70,6 +73,27 @@ request and seed always give the same result, random event draws included.
 | Suppression, cancellation, reversal | E1 Silent Sanctum against Sky Tyrant, E2 Null Field, E3 Inverted Realm, E4 Eye of Calm in the Inverted Realm, E5 Severed Bonds | Is it clear in the replay who suppressed what, and why magic was refused (W4-4)? |
 | High-risk events | H1 Wild Surge, H2 Gambler's Moon with Eye of Calm, H3 Titan's Forge with Berserker Draught, H4 Fateful Clash with War Horn | Are the chances readable before commitment? Is Titan's Forge too swingy (W4-3)? |
 | The new chains | C1 Holy Crusade, C2 Ghost in the Machine | Worth the battle order they demand? |
+
+## Playing against the E7 CPUs
+
+The 30 strategies (`cpu2-<difficulty>-<personality>`) and the 24 CPU decks are approved development
+content and frozen: a match keeps the strategy and deck it was created with. Things to look for:
+
+- **The ladder:** does each difficulty feel stronger than the one below?
+  - In simulation each beats the one below.
+  - Expert beats Hard only modestly (about 52–56%).
+  - Tactical Expert is not separated from Tactical Hard (E7-B5, E7-B6).
+- **Personalities:** can you tell them apart?
+  - Aggressive and Defensive differ clearly in stance.
+  - Tactical, Combo, Gambler and Adaptive differ mainly in prediction, chains, events and magic (E7-B7).
+- **The decks:**
+  - Do countermeasure and gambit decks feel weak (E7-B2)?
+  - Does splash magic ever matter (E7-B3)?
+  - Do Knight, Pirate and Samurai decks struggle (E7-B1)?
+- **Hidden information:** the CPU commits before you can submit and never sees your deck, roster,
+  magic selection or pending choice. Report anything that looks like the CPU "knew" your move.
+
+The measurements and the open questions are in `docs/expansion/cpu/` (README, `balance-backlog.md`).
 
 ## What to test first
 

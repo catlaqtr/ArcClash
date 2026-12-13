@@ -167,7 +167,7 @@ as before.
 ```
 
 `deck` (optional) is the player's own deck for the match; without it the player gets the pack's
-ready-made deck. The CPU always plays the pack's ready-made deck and never reads the player's.
+ready-made deck. Unless a CPU deck is chosen (E7, below), the CPU plays the pack's ready-made deck; it never reads the player's.
 - The server validates the deck against the pack's ruleset (spec 4.1) and stores it as the
   player's deck snapshot of this match. Nothing the browser does later (editing or deleting the
   saved deck) changes the match.
@@ -182,6 +182,34 @@ ready-made deck. The CPU always plays the pack's ready-made deck and never reads
 - Faction magic stays usable only by eligible fighters during the match; a deck with faction
   magic and no fighter of that faction is valid (a warning in the deck builder, never a refusal).
 
+#### CPU opponent (E7, development packs with CPU decks)
+
+```json
+{ "mode": "QUICK_DUEL", "developmentPack": "dev-e5-wave4",
+  "cpu": { "difficulty": "hard", "personality": "tactical", "deck": "cpu-ninja-pirate" } }
+```
+
+`cpu` (optional) chooses the CPU opponent: one of the five difficulties (`beginner`, `easy`,
+`normal`, `hard`, `expert`), one of the six personalities (`aggressive`, `defensive`, `tactical`,
+`combo`, `gambler`, `adaptive`) or `random`, and one of the pack's CPU decks or `random`. A
+missing `personality` or `deck` means `random`. The ids are listed by the development content endpoint.
+- The match pins the ladder strategy `cpu2-<difficulty>-<personality>` and the CPU deck's 21
+  characters and 8 magic cards as the CPU's deck snapshot. A later change to the deck file never
+  changes the match.
+- `random` choices are drawn by the server when the match is created, pinned, and kept on a
+  creation retry. Until the match is complete, the view does not say what was drawn.
+- Without `cpu`, a development match keeps the E4 development CPU (`dev-basic-v3`) with the
+  pack's ready-made deck, as before.
+- The CPU never reads the player's deck, offers, picks, roster, magic selection or pending
+  submission, whatever the difficulty (ADR-0010). It commits its choice when the duel opens.
+- **422 `cpu-options-unsupported`:** `cpu` without `developmentPack`, or with a pack that has no
+  CPU decks. **422 `cpu-option-unknown`:** an unknown difficulty, personality or deck. Nothing is
+  created.
+- **400 `invalid-request`:** a blank `difficulty`, or a value longer than 20 characters (60 for
+  `deck`).
+- `cpu` is part of the request body: a creation retry must repeat it exactly. A different `cpu`
+  with the same `Idempotency-Key` is 422 `idempotency-key-reused`.
+
 ### Development content — `GET /api/development/content`
 
 Only when the server runs with `arcclash.development-content.enabled=true` (local development);
@@ -195,11 +223,20 @@ otherwise 404 `development-content-unavailable`.
                "magic": [ { "id": "…", "name": "…", "description": "…", "faction": "Ninja",
                             "unsuppressible": true }, … ],
                "events": [ … ], "synergies": [ …SynergyInfo… ],
-               "deck": { "characterIds": [ … ], "magicIds": [ … ] }, "warnings": 0 } ] }
+               "deck": { "characterIds": [ … ], "magicIds": [ … ] }, "warnings": 0,
+               "cpu": { "difficulties": [ { "id": "beginner", "name": "Beginner", "description": "…" }, … ],
+                        "personalities": [ { "id": "aggressive", "name": "Aggressive", "description": "…" }, … ],
+                        "decks": [ { "id": "cpu-ninja-pirate", "name": "…", "archetype": "…",
+                                     "primaryFactions": [ "Ninja", "Pirate" ], "splashFaction": "Mage",
+                                     "suggestedPersonality": "combo", "theme": "…", "strengths": "…",
+                                     "weaknesses": "…", "combinations": "…", "intendedChain": "…" }, … ] } } ] }
 ```
 
 Development packs are provisional test fixtures, not game content. Their texts come from the
-server's rules-text generator.
+server's rules-text generator. `cpu` (E7) is present only for packs with CPU decks (today
+`dev-e5-wave4`). It lists the CPU opponent options with their descriptions. Each deck is
+described without its card list, which stays private to the CPU; `splashFaction` and
+`intendedChain` may be `null`.
 
 ### Decks (E6) — collection, validation and analysis
 
@@ -375,7 +412,7 @@ All fields are always present (`null` or empty when not applicable).
 | `magic` | `deck` (your 8 cards, only during magic selection) and `selected` (your 2, each with `used`) |
 | `yourSynergies` | Your own synergies, computed by the server (see below). Never opponent data |
 | `eventChoice` | Only when you must choose: your 2 options |
-| `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic` |
+| `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic`; `cpu` (E7, only for a ladder CPU): `strategy`, `difficulty`, `personality`, `personalityRandomized`, `deck` (`id`, `name`, `archetype`, `primaryFactions`), `deckRandomized`. A randomly drawn personality (and so `strategy`) or deck is `null` until the match is complete |
 | `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, and for both sides `fighter`, `stance` (submitted), `finalStance` (after stance-changing effects), `magic`, `finalStats`, `finalPower`, `counterBonus` and `directPowerModifier`; plus the ordered `steps` explanation log. Results are shown exactly as stored when the duel resolved, never recalculated |
 | `winner` | Match winner once complete |
 | `version` | Strictly increases with every change to the match; replays and rejected commands leave it unchanged. Responses can arrive out of order, so keep the view with the highest version |
@@ -549,7 +586,7 @@ All errors are RFC 9457 problems (`application/problem+json`):
 | 404 | `match-not-found`, `not-found` (unknown path), `development-content-unavailable` |
 | 405 / 415 | `method-not-allowed`, `unsupported-media-type` |
 | 409 | `wrong-phase`, `stale-position`, `already-submitted`, `match-finished`, `legacy-match`, `creation-replay-expired`, `concurrent-update` |
-| 422 | `unsupported-match-mode`, `idempotency-key-reused`, `custom-deck-unsupported`; deck refusals at creation (E6): `deck-size`, `duplicate-card`, `unknown-card`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered`, `magic-faction-mismatch` and `magic-suppressed-by-event` (contract v3; nothing is used); `invalid-practice-setup` (Duel Lab) |
+| 422 | `unsupported-match-mode`, `idempotency-key-reused`, `custom-deck-unsupported`, `cpu-options-unsupported`, `cpu-option-unknown` (E7); deck refusals at creation (E6): `deck-size`, `duplicate-card`, `unknown-card`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered`, `magic-faction-mismatch` and `magic-suppressed-by-event` (contract v3; nothing is used); `invalid-practice-setup` (Duel Lab) |
 | 500 | `internal-error` (details are only logged) |
 
 ## Example session

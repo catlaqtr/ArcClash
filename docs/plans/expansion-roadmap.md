@@ -7,8 +7,10 @@ owner decisions and the partnership map incorporated (specification v1.0, sectio
 `main` on 2026-12-10 (PR #14); E6 done and merged into `main` on 2026-12-11 (PR #15); E5 wave 2
 approved as development content and merged into `main` on 2026-12-12 (PR #16); E5 wave 3 approved as
 development content and merged into `main` on 2026-12-12 (PR #17); E5 wave 4 approved as development
-content on 2026-12-12 (branch `feature/e5-content-wave-4`, not yet merged): all 420 gameplay
-definitions are implemented. Every later milestone is
+content and merged into `main` on 2026-12-12 (PR #18): **E5 content authoring is completed**, with
+all 420 logical gameplay definitions approved as development content, subject to comprehensive
+balancing. E7 (advanced CPU opponents) approved by the owner on 2026-12-13 (pull request from
+`feature/e7-advanced-cpu`, not merged). Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -137,6 +139,9 @@ chains beside the approved characters and synergies), documents in `docs/expansi
 the eight review decisions W4-1 to W4-8 approved, subject to comprehensive balancing with the complete
 collection and improved CPU strategies (Wave 4 additions to the E7/E10 backlog in its
 `final-review.md`); nothing is published, and publishing `expansion-1` is a separate decision.
+Merged into `main` on 2026-12-12 (PR #18). **E5 content authoring is completed** (owner,
+2026-12-12): all 420 logical gameplay definitions are approved as development content, subject to
+comprehensive balancing.
 
 | Wave | Content |
 |---|---|
@@ -169,7 +174,17 @@ collection and improved CPU strategies (Wave 4 additions to the E7/E10 backlog i
   phone performance measured with 180 cards; Playwright.
 - **Owner decisions:** none left (Q-5, Q-6, Q-18 approved).
 
-### E7 — CPU difficulties, personalities and deck archetypes · L
+### E7 — CPU difficulties, personalities and deck archetypes · L · **completed, approved** (owner, 2026-12-13; branch `feature/e7-advanced-cpu`, not merged)
+
+- **Status:** the `cpu2` ladder (5 difficulties × 6 personalities, ADR-0010), 24 CPU decks as
+  `dev-e5-wave4` pack data (`docs/expansion/content/cpu-decks.md`), migration V8, the opponent
+  choice for development matches, the evaluation suite and latency benchmarks
+  (`docs/expansion/cpu/`). Plan, decisions and result: `docs/plans/expansion-e7-advanced-cpu.md`.
+- **Approval (owner, 2026-12-13):** the 30 `cpu2` strategies (with the refined Expert, E7-D13) and the
+  24 CPU decks, as development content subject to comprehensive balancing (specification 0.1 E7-A1
+  to E7-A5). `cpu2` is frozen; later behavioural changes are new strategy versions. Remaining
+  limitations and the E7/E10 backlog: `docs/expansion/cpu/balance-backlog.md`. Optional future CPU
+  improvements wait for human playtesting and E10.
 
 - **Scope:** the information-boundary ADR in code (no opponent deck list); five difficulties; six
   personalities; 24 decks; choosing or randomizing them at match creation; pinned strategy ids.
@@ -208,8 +223,10 @@ collection and improved CPU strategies (Wave 4 additions to the E7/E10 backlog i
   version.
 - **Input:** the systemic concerns recorded by the content-wave reviews (same-faction roster
   dominance, defensive stance bias, rare cross-faction chains and the others in
-  `docs/expansion/content/wave-1/final-review.md`, `docs/expansion/content/wave-2/final-review.md` and
-  `docs/expansion/content/wave-3/final-review.md`).
+  `docs/expansion/content/wave-1/final-review.md`, `docs/expansion/content/wave-2/final-review.md`,
+  `docs/expansion/content/wave-3/final-review.md` and `docs/expansion/content/wave-4/final-review.md`),
+  and the E7 measurements and CPU deck findings in `docs/expansion/cpu/balance-backlog.md`. The
+  latter also lists optional future CPU improvements, as new strategy versions only.
 
 ### E11 — Artwork, sound and presentation · XL (parallel track from E1, integrated here)
 

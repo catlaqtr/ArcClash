@@ -50,10 +50,10 @@ class V7RulesetDocumentsMigrationTest {
     }
 
     @Test
-    void freshDatabaseMigratesToVersionSeven() throws SQLException {
+    void freshDatabaseMigratesToTheLatestVersion() throws SQLException {
         flyway(null).migrate();
 
-        assertThat(flyway(null).info().current().getVersion().getVersion()).isEqualTo("7");
+        assertThat(Integer.parseInt(flyway(null).info().current().getVersion().getVersion())).isGreaterThanOrEqualTo(7);
         assertThat(query("SELECT COUNT(*) FROM ruleset_documents")).containsExactly("0");
         assertThat(query("SELECT COUNT(*) FROM statistics_matches")).containsExactly("0");
     }

@@ -179,7 +179,7 @@ class V3SimulationTest {
         assertThat(Arrays.stream(V3Strategy.RevealedDuel.class.getRecordComponents()).map(RecordComponent::getName))
                 .as("only what the reveal of a resolved duel shows")
                 .containsExactly("number", "eventId", "opponentFighterId", "opponentFaction", "opponentFinalStance",
-                        "opponentMagicId", "won");
+                        "opponentMagicId", "won", "opponentSubmittedStance");
     }
 
     /** The opponent's unplayed roster never changes what a seat sees, so it cannot change its decisions. */

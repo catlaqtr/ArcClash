@@ -141,6 +141,81 @@ describe('main menu development entries', () => {
     });
   });
 
+  it('E7: lets the player choose the CPU opponent and sends the choice', async () => {
+    const option = (id: string, name: string) => ({ id, name, description: `${name} description` });
+    const deck = (id: string, name: string, factions: string[]) => ({
+      id,
+      name,
+      archetype: 'vanguard',
+      primaryFactions: factions,
+      splashFaction: null,
+      suggestedPersonality: 'aggressive',
+      theme: `${name} theme`,
+      strengths: 'Strong attacks.',
+      weaknesses: 'Few answers.',
+      combinations: 'Lead strong.',
+      intendedChain: null,
+    });
+    server.use(
+      http.get('*/api/development/content', () =>
+        HttpResponse.json({
+          packs: [
+            {
+              id: 'dev-e5-wave4',
+              label: 'Wave 4',
+              description: 'Development.',
+              rulesetVersion: 'dev-e5-wave4',
+              contentHash: 'd'.repeat(64),
+              counterBonus: 4,
+              factions: [],
+              characters: [],
+              magic: [],
+              events: [],
+              synergies: [],
+              deck: { characterIds: [], magicIds: [] },
+              warnings: 0,
+              cpu: {
+                difficulties: [
+                  option('beginner', 'Beginner'),
+                  option('normal', 'Normal'),
+                  option('expert', 'Expert'),
+                ],
+                personalities: [option('aggressive', 'Aggressive'), option('tactical', 'Tactical')],
+                decks: [
+                  deck('cpu-ninja-pirate', 'Shadow Corsair Cascade', ['Ninja', 'Pirate']),
+                  deck('cpu-knight-mage', 'Oathbound Arcane Vanguard', ['Knight', 'Mage']),
+                ],
+              },
+            },
+          ],
+        }),
+      ),
+    );
+    const { router } = renderApp('/', services);
+
+    const difficulty = await screen.findByLabelText('Difficulty');
+    expect(difficulty).toHaveValue('normal');
+    expect(screen.getByLabelText('Personality')).toHaveValue('random');
+    expect(screen.getByLabelText('CPU deck')).toHaveValue('random');
+    expect(screen.getByText('Normal description')).toBeInTheDocument();
+    await userEvent.selectOptions(difficulty, 'expert');
+    await userEvent.selectOptions(screen.getByLabelText('Personality'), 'tactical');
+    await userEvent.selectOptions(screen.getByLabelText('CPU deck'), 'cpu-knight-mage');
+    expect(screen.getByText('Expert description')).toBeInTheDocument();
+    expect(screen.getByText('Tactical description')).toBeInTheDocument();
+    expect(screen.getByText('Oathbound Arcane Vanguard theme')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'New development match' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/match\//);
+    });
+    expect(JSON.parse(backend.creationRequests[0]!.body)).toEqual({
+      mode: 'QUICK_DUEL',
+      developmentPack: 'dev-e5-wave4',
+      cpu: { difficulty: 'expert', personality: 'tactical', deck: 'cpu-knight-mage' },
+    });
+  });
+
   it('offers a choice of pack when the server has several and creates the chosen one', async () => {
     const pack = (id: string, label: string) => ({
       id,

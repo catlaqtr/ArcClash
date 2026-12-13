@@ -1,13 +1,14 @@
 # ArcClash Implementation Status
 
-**Last verified:** 2026-12-11 on `feature/e6-deck-builder` with `./mvnw verify`: 791 tests, all
-passing (including the smoke and unit tests of the simulation harnesses; large runs are opt-in).
+**Last verified:** 2026-12-13 (after the E7 approval) on `feature/e7-advanced-cpu` with `./mvnw verify`: 1393 tests, all
+passing (including the smoke and unit tests of the simulation harnesses and the `cpu2` golden
+decisions; large runs are opt-in).
 This includes PostgreSQL integration, migration, real-HTTP acceptance, concurrency and restart tests
-via Testcontainers. Coverage: 96.5% of instructions, 89.2% of branches. Server-side randomness in tests is
+via Testcontainers. Coverage: 96.5% of instructions, 89.1% of branches. Server-side randomness in tests is
 seeded and the seed is logged; replay a run with `-Darcclash.test.seed=<seed>`.
 
-**Frontend last verified:** 2026-12-11 on `feature/e6-deck-builder`: format, lint, typecheck,
-247 unit and component tests, production build, 12 preview and 27 full-stack Playwright tests, all
+**Frontend last verified:** 2026-12-13 (after the E7 approval) on `feature/e7-advanced-cpu`: format, lint, typecheck,
+257 unit and component tests, production build, 12 preview and 45 full-stack Playwright tests, all
 passing.
 - The full-stack tests run against the real backend and PostgreSQL, with local development content
   switched on, both locally and in CI (`fullstack-e2e.yml`).
@@ -81,8 +82,7 @@ Run it with `docker compose --profile app up --build` (root README) or from sour
   Review documents: `docs/expansion/content/wave-3/` (README, final review with the seven approved
   decisions, the final targeted review and the E7/E10 backlog additions, simulation findings,
   playtesting guide). Subject to comprehensive balancing; not published.
-- **E5 Wave 4, approved development content (owner, 2026-12-12; branch `feature/e5-content-wave-4`,
-  not merged):** a cumulative pack, `dev-e5-wave4`, holds the complete expansion collection: the
+- **E5 Wave 4, approved development content (owner, 2026-12-12; merged, PR #18):** a cumulative pack, `dev-e5-wave4`, holds the complete expansion collection: the
   approved Waves 1 to 3 unchanged (apart from the approved Wind Festival adjustment) plus 16 new universal magic cards beside the 8 retained ones
   (24; all twenty magic categories covered), 31 new events beside the 5 retained ones (36: 8
   universal stat, 12 faction, 10 special mechanic, 6 high-risk; Wind Festival changed to Ninja SPD
@@ -94,6 +94,23 @@ Run it with `docker compose --profile app up --build` (root README) or from sour
   approved decisions W4-1 to W4-8, the final targeted review and the Wave 4 additions to the E7/E10
   backlog, simulation findings, playtesting guide). Subject to comprehensive balancing with the
   complete collection and improved CPU strategies; not published, `expansion-1` not created.
+- **E5 content authoring completed (owner, 2026-12-12):** all 420 logical gameplay definitions are
+  approved as development content, subject to comprehensive balancing.
+- **Advanced CPU opponents (E7, approved by the owner 2026-12-13; on `feature/e7-advanced-cpu`,
+  pull request open, not merged):** for packs with CPU decks (today `dev-e5-wave4`), the development section of the menu
+  offers a **CPU opponent** choice with descriptions:
+  - five difficulties (Beginner, Easy, Normal, Hard, Expert);
+  - six personalities (Aggressive, Defensive, Tactical, Combo Specialist, Gambler, Adaptive) or Random;
+  - the 24 CPU decks, one per approved partnership, or Random.
+
+  The match pins the strategy `cpu2-<difficulty>-<personality>` and the CPU deck's snapshot. The
+  match screen names the opponent; a randomly drawn personality or deck stays hidden until the
+  match ends. Every difficulty sees only the CPU's own data, the public collection, events and score
+  and the revealed duels (ADR-0010). Development matches without a choice keep `dev-basic-v3` with
+  the ready deck. The decks are documented in `docs/expansion/content/cpu-decks.md` (approved as
+  development content), and the evaluation, latency results and balance backlog are in
+  `docs/expansion/cpu/`. All 30 `cpu2` strategies are frozen; a behavioural change is a new strategy
+  version (specification 12.4).
 - **Deck builder (E6, merged 2026-12-11):** `/decks` lists the decks saved in this browser
   and creates, imports and exports them; `/decks/{id}` is the builder (collection beside the deck
   and its analysis, tabs on a phone); `/collection` browses the cards without a deck. The
@@ -270,5 +287,7 @@ stay PROVISIONAL until their content wave is approved.
 | E6 Deck builder and card catalog | **Done and merged** (implemented 2026-12-10, final targeted review 2026-12-11; approved by the owner and merged into `main` on 2026-12-11, PR #15 as `4cb79db`): collection browser (search, faction, ability or magic category, effect and minimum-stat filters, sorting, card details with generated rules text and faction eligibility); several decks saved in the browser (create, name, edit, duplicate, delete; drafts allowed), versioned export and import (`arcclash-deck` v1); server validation and analysis (`/api/decks/*`: sizes, duplicates, unknown cards, faction-magic warnings; faction distribution, stat averages and distributions, ability categories, potential tiers, partnerships, pairs and chains from the real `SynergyEngine`, magic compatibility); choosing a valid custom deck for a development match, validated and pinned as the player's deck snapshot (the CPU keeps the ready-made deck and never reads the player's). Custom decks are offered for development packs only; `prototype-2` keeps its starter deck. Plan and result: `docs/plans/expansion-e6-deck-builder.md` |
 | E5 Content wave 2 (Samurai, Demon, Undead, Beast) | **Completed; approved as development content** (owner, 2026-12-12; proposed 2026-12-11; merged into `main` on 2026-12-12, PR #16 as `8f83f84`; all seven review decisions W2-1 to W2-7 approved; subject to future comprehensive balancing, open items on the E7/E10 review backlog in `final-review.md`; `expansion-1` not published): cumulative development pack `dev-e5-wave2` (eight factions, 120 characters, 24 faction and 8 universal magic, 24 tiers, 9 partnerships, 26 pairs, 16 chains), Wave 1 copied unchanged; design sheets, catalog, category coverage, decks, 20 Duel Lab scenarios, simulation findings (36,000 Quick Duels, compared with Wave 1; two refinement iterations of new content only), final review and playtesting guide in `docs/expansion/content/wave-2/`; deck builder with 120 cards and eight factions, and an explicit copy of saved decks into another pack. Nothing is published, `prototype-2` stays the default |
 | E5 Content wave 3 (Celestial, Mech, Dragon, Spirit) | **Completed; approved as development content** (owner, 2026-12-12; merged into `main` on 2026-12-12, PR #17 as `6979a7f`; all seven review decisions W3-1 to W3-7 approved; subject to future comprehensive balancing, Wave 3 additions to the E7/E10 review backlog in `final-review.md`; `expansion-1` not published): cumulative development pack `dev-e5-wave3` (twelve factions, 180 characters, 36 faction and 8 universal magic, 36 tiers, 24 partnerships, 60 pairs, 22 of 24 chains), Wave 1 and Wave 2 copied unchanged; design sheets, catalog, category coverage, decks, 20 Duel Lab scenarios, simulation findings (36,000 Quick Duels per run, compared with Wave 2; two refinement iterations of new content only), final review with the approved decisions, a final targeted review (13 interaction tests) and playtesting guide in `docs/expansion/content/wave-3/`; deck builder with 180 cards and twelve faction styles; the harness's *acted* measure now also counts redirects and removed event effects |
-| E5 Content wave 4 (universal magic, events, the last chains) | **Completed; approved as development content** (owner, 2026-12-12; branch `feature/e5-content-wave-4`, pull request open, not merged; all eight review decisions W4-1 to W4-8 approved; subject to future comprehensive balancing, Wave 4 additions to the E7/E10 review backlog in `final-review.md`; `expansion-1` not published): development pack `dev-e5-wave4`, the complete collection: 12 factions, 180 characters with abilities, 24 universal and 36 faction magic, 36 events, 36 tiers, 24 partnerships, 60 pairs, 24 chains; all 420 gameplay definitions implemented and approved as development content |
-| E7–E16 | Not started; each starts only on the owner's authorization |
+| E5 Content wave 4 (universal magic, events, the last chains) | **Completed; approved as development content** (owner, 2026-12-12; merged into `main` on 2026-12-12, PR #18 as `0c04ec6`; all eight review decisions W4-1 to W4-8 approved; subject to future comprehensive balancing, Wave 4 additions to the E7/E10 review backlog in `final-review.md`; `expansion-1` not published): development pack `dev-e5-wave4`, the complete collection: 12 factions, 180 characters with abilities, 24 universal and 36 faction magic, 36 events, 36 tiers, 24 partnerships, 60 pairs, 24 chains; all 420 gameplay definitions implemented and approved as development content |
+| E5 Content authoring (all waves) | **Completed** (owner, 2026-12-12): all 420 logical gameplay definitions approved as development content, subject to comprehensive balancing; `expansion-1` not published |
+| E7 Advanced CPU opponents | **Completed; approved as development content** (owner, 2026-12-13; specification 0.1 E7-A1 to E7-A5; implemented 2026-12-12 and refined 2026-12-13 on `feature/e7-advanced-cpu`, pull request into `main`, not merged; all 30 `cpu2` strategies frozen, the 24 CPU decks approved unchanged, subject to comprehensive balancing; open items on the E7/E10 backlog in `docs/expansion/cpu/balance-backlog.md`): ladder `cpu2` in `game.v3.cpu.ladder` (five difficulties × six personalities, real-engine evaluation against a public opponent model, Expert lookahead over sampled public worlds, fixed count budgets, ADR-0010); 24 CPU decks as `dev-e5-wave4` pack data (`cpu-decks.json`, generated sheet `docs/expansion/content/cpu-decks.md`, subject to approval); migration V8 (CPU deck and randomization flags); `POST /api/matches` option `cpu`, content `cpu` options, view `opponent.cpu`; the opponent choice in the menu and the opponent note on the match screen; information-boundary, legality, determinism, golden-decision, persistence and acceptance tests; Playwright `cpu.spec.ts`; opt-in `CpuLadderSimulation` and latency benchmarks with results in `docs/expansion/cpu/`; refinement round 2026-12-13: Expert's opponent model with opponent magic and event focus (E7-D13, `expert-refinement.md`), the deck review and the E7 balance backlog (`balance-backlog.md`). Plan and result: `docs/plans/expansion-e7-advanced-cpu.md` |
+| E8–E16 | Not started; each starts only on the owner's authorization |

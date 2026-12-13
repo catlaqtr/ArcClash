@@ -54,21 +54,21 @@ The game screens play a complete PvE Quick Duel against the server's CPU. Every 
 player's match view from the server. The server decides the offers, the events, the CPU's choices,
 every duel and the winner; the client only shows legal choices and sends them.
 
-| Screen          | URL                              | What it does                                                                                                                                                                                                  |
-| --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main menu       | `/`                              | New Quick Duel, Continue (the latest unfinished match), Starter deck, Match history, Settings, and the server connection state                                                                                |
-| Draft           | `/match/<id>`                    | Five picks of one from three offered cards, the private roster tray and its synergies as the server reports them                                                                                              |
-| Magic selection | `/match/<id>`                    | Choose 2 of the 8 magic cards for the set                                                                                                                                                                     |
-| Event choice    | `/match/<id>`                    | After losing a duel, choose the next duel's event from the two the server offered                                                                                                                             |
-| Battlefield     | `/match/<id>`                    | Event announcement, score and priority marker, the opponent's hidden hand, fought fighters and used magic, your team, stance and optional magic, then lock in                                                 |
-| Reveal          | `/match/<id>`                    | The server's resolution of the duel, step by step (play, step, skip, speed, text log), or the result at once                                                                                                  |
-| Result          | `/match/<id>`                    | Victory or defeat, the duel score, every duel of the match with a replay link                                                                                                                                 |
-| Duel replay     | `/match/<id>/duels/<set>/<duel>` | A resolved duel replayed from the stored steps                                                                                                                                                                |
-| Starter deck    | `/deck`                          | The current content (`GET /api/content/current`): how a duel is decided, factions and synergies, characters, magic, events                                                                                    |
-| Decks           | `/decks`, `/decks/<id>`          | E6: decks saved in this browser (new, copy of the ready-made deck, import, export, duplicate, delete) and the builder: collection, deck, analysis; **Copy to…** copies a deck into another pack as a new deck |
-| Collection      | `/collection`                    | E6: every card of a development pack, with filters, sorting and full card details                                                                                                                             |
-| History         | `/history`                       | The matches this browser holds keys for: continue, view the result, forget one                                                                                                                                |
-| Settings        | `/settings`                      | Motion (follow the system, reduced, full), duel replay speed (1×, 2×, instant), forget all matches                                                                                                            |
+| Screen          | URL                              | What it does                                                                                                                                                                                                                                                                            |
+| --------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main menu       | `/`                              | New Quick Duel, Continue (the latest unfinished match), Starter deck, Match history, Settings, and the server connection state; with development content, New development match (pack, your deck and, for packs with CPU decks, the E7 CPU opponent: difficulty, personality, CPU deck) |
+| Draft           | `/match/<id>`                    | Five picks of one from three offered cards, the private roster tray and its synergies as the server reports them                                                                                                                                                                        |
+| Magic selection | `/match/<id>`                    | Choose 2 of the 8 magic cards for the set                                                                                                                                                                                                                                               |
+| Event choice    | `/match/<id>`                    | After losing a duel, choose the next duel's event from the two the server offered                                                                                                                                                                                                       |
+| Battlefield     | `/match/<id>`                    | Event announcement, score and priority marker, the opponent's hidden hand, fought fighters and used magic, your team, stance and optional magic, then lock in                                                                                                                           |
+| Reveal          | `/match/<id>`                    | The server's resolution of the duel, step by step (play, step, skip, speed, text log), or the result at once                                                                                                                                                                            |
+| Result          | `/match/<id>`                    | Victory or defeat, the duel score, every duel of the match with a replay link                                                                                                                                                                                                           |
+| Duel replay     | `/match/<id>/duels/<set>/<duel>` | A resolved duel replayed from the stored steps                                                                                                                                                                                                                                          |
+| Starter deck    | `/deck`                          | The current content (`GET /api/content/current`): how a duel is decided, factions and synergies, characters, magic, events                                                                                                                                                              |
+| Decks           | `/decks`, `/decks/<id>`          | E6: decks saved in this browser (new, copy of the ready-made deck, import, export, duplicate, delete) and the builder: collection, deck, analysis; **Copy to…** copies a deck into another pack as a new deck                                                                           |
+| Collection      | `/collection`                    | E6: every card of a development pack, with filters, sorting and full card details                                                                                                                                                                                                       |
+| History         | `/history`                       | The matches this browser holds keys for: continue, view the result, forget one                                                                                                                                                                                                          |
+| Settings        | `/settings`                      | Motion (follow the system, reduced, full), duel replay speed (1×, 2×, instant), forget all matches                                                                                                                                                                                      |
 
 - **Routing follows the server.** `/match/<id>` shows the screen for the view's `awaiting`. A
   reload, a browser restart or a second tab continues where the match stands. The address carries
@@ -194,19 +194,19 @@ a JDK: get the branch (step 1), then follow
 
 ## Scripts
 
-| Command                                   | What it does                                                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                             | Dev server with hot reload on <http://localhost:5173>                                                                             |
-| `npm run build`                           | Typecheck and production build into `dist/`                                                                                       |
-| `npm run preview`                         | Serves `dist/` on <http://localhost:4173> with the production security headers; `/preview` works there too                        |
-| `npm run typecheck`                       | `tsc -b` over the app, tests and config files                                                                                     |
-| `npm run lint`                            | ESLint (type-checked rules); warnings fail                                                                                        |
-| `npm run format` / `format:check`         | Prettier                                                                                                                          |
-| `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                                        |
-| `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                                                    |
-| `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                                           |
-| `npx playwright test --project=fullstack` | Match creation, complete Quick Duels, a development match, the Duel Lab and the deck builder against the real backend; also in CI |
-| `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                                                  |
+| Command                                   | What it does                                                                                                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Dev server with hot reload on <http://localhost:5173>                                                                                                   |
+| `npm run build`                           | Typecheck and production build into `dist/`                                                                                                             |
+| `npm run preview`                         | Serves `dist/` on <http://localhost:4173> with the production security headers; `/preview` works there too                                              |
+| `npm run typecheck`                       | `tsc -b` over the app, tests and config files                                                                                                           |
+| `npm run lint`                            | ESLint (type-checked rules); warnings fail                                                                                                              |
+| `npm run format` / `format:check`         | Prettier                                                                                                                                                |
+| `npm test`                                | Unit and component tests (Vitest, Testing Library, MSW); no backend needed                                                                              |
+| `npm run test:e2e`                        | All Playwright projects; `fullstack` needs the backend running                                                                                          |
+| `npx playwright test --project=preview`   | The `/preview` checkpoint end to end; no backend needed                                                                                                 |
+| `npx playwright test --project=fullstack` | Match creation, complete Quick Duels, a development match, the Duel Lab, the deck builder and the E7 CPU opponents against the real backend; also in CI |
+| `npm run screenshots`                     | Desktop and phone screenshots of the preview into `screenshots/`                                                                                        |
 
 Playwright uses Chromium. Run `npx playwright install chromium` once on a new machine.
 
@@ -251,6 +251,11 @@ collection (60 magic, 24 universal), the 36 events with the published chance of 
 and a recorded draw in the Duel Lab, the explanation of simultaneous suppression (Null Field and Sky
 Tyrant) and the refusal of magic Silent Sanctum would certainly suppress, a Wave 3 deck copied into Wave 4 with the magic-change notice (the
 original unchanged), and plays the Wave 4 ready deck in a complete Quick Duel.
+
+`e2e/cpu.spec.ts` (E7) checks the CPU opponent options of `dev-e5-wave4` (five difficulties, six
+personalities, 24 decks described without card lists). It plays a complete development match
+against every difficulty, each with a chosen personality and CPU deck that the match screen names,
+and checks that a random personality and deck stay hidden until the match is over.
 
 Each run creates new matches in the local database; nothing is deleted.
 

@@ -1,5 +1,11 @@
 package com.arcclash.backend.match.view;
 
+import com.arcclash.backend.game.v3.cpu.ladder.LadderStrategyId;
+import com.arcclash.backend.match.entity.MatchParticipantEntity;
+import com.arcclash.backend.match.model.ParticipantKind;
+import com.arcclash.backend.match.view.MatchView.CpuDeckSummaryView;
+import com.arcclash.backend.match.view.MatchView.CpuOpponentView;
+import com.arcclash.backend.ruleset.development.DevelopmentContent;
 import com.arcclash.backend.game.duel.PlayerSide;
 import com.arcclash.backend.game.duel.Stance;
 import com.arcclash.backend.game.rules.RuleViolation;
@@ -67,10 +73,12 @@ public class ExpansionViewAssembler {
 
     private final ContractV3Codec codec;
     private final ExpansionMatchFlow flow;
+    private final DevelopmentContent development;
 
-    public ExpansionViewAssembler(ContractV3Codec codec, ExpansionMatchFlow flow) {
+    public ExpansionViewAssembler(ContractV3Codec codec, ExpansionMatchFlow flow, DevelopmentContent development) {
         this.codec = codec;
         this.flow = flow;
+        this.development = development;
     }
 
     public MatchView assemble(MatchState state, PlayerSide viewer) {
@@ -155,7 +163,7 @@ public class ExpansionViewAssembler {
     }
 
     /** Only revealed information: fighters and magic from resolved duels, plus readiness. */
-    private static OpponentView opponent(MatchState state, PlayerSide opponent, int set, MatchStatus status) {
+    private OpponentView opponent(MatchState state, PlayerSide opponent, int set, MatchStatus status) {
         ExpansionContent content = state.expansion();
         List<MatchDuelSubmissionEntity> revealed = state.resolvedSubmissions(opponent, set);
         List<CardView> fighters = revealed.stream()
@@ -164,7 +172,29 @@ public class ExpansionViewAssembler {
                 .filter(Objects::nonNull).map(id -> ExpansionViews.magic(content.magic(id))).toList();
         return new OpponentView(opponent, state.participant(opponent).getKind().name(),
                 status == MatchStatus.AWAITING_DUEL_SUBMISSION, QuickDuelRulesV3.PICKS_PER_SET - fighters.size(),
-                fighters, magic);
+                fighters, magic, cpuOpponent(state, opponent, status));
+    }
+
+    /** E7: the ladder CPU's configuration; randomized parts only once the match is over (ADR-0010). */
+    private CpuOpponentView cpuOpponent(MatchState state, PlayerSide opponent, MatchStatus status) {
+        MatchParticipantEntity cpu = state.participant(opponent);
+        var id = cpu.getKind() == ParticipantKind.CPU ? LadderStrategyId.parse(cpu.getCpuStrategy())
+                : java.util.Optional.<LadderStrategyId>empty();
+        if (id.isEmpty()) {
+            return null;
+        }
+        boolean over = status == MatchStatus.MATCH_COMPLETE;
+        boolean showPersonality = over || !cpu.isCpuPersonalityRandomized();
+        boolean showDeck = over || !cpu.isCpuDeckRandomized();
+        CpuDeckSummaryView deck = null;
+        if (showDeck && cpu.getCpuDeckId() != null) {
+            deck = development.pack(state.match().getRulesetVersion()).flatMap(p -> p.cpuDeck(cpu.getCpuDeckId()))
+                    .map(d -> new CpuDeckSummaryView(d.id(), d.name(), d.archetype(), d.primaryFactions()))
+                    .orElse(new CpuDeckSummaryView(cpu.getCpuDeckId(), cpu.getCpuDeckId(), null, List.of()));
+        }
+        return new CpuOpponentView(showPersonality ? id.get().id() : null, id.get().difficulty().id(),
+                showPersonality ? id.get().personality().id() : null, cpu.isCpuPersonalityRandomized(), deck,
+                cpu.isCpuDeckRandomized());
     }
 
     private List<DuelResultView> duelResults(MatchState state) {

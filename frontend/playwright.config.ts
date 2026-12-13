@@ -22,7 +22,7 @@ export default defineConfig({
   projects: [
     {
       name: 'fullstack',
-      testMatch: /(creation|game|development|decks|wave2|wave3|wave4)\.spec\.ts/,
+      testMatch: /(creation|game|development|decks|wave2|wave3|wave4|cpu)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     { name: 'preview', testMatch: /preview\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },

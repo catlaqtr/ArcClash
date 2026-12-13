@@ -7,7 +7,6 @@ import com.arcclash.backend.game.ruleset.StarterContent;
 import com.arcclash.backend.match.access.ParticipantTokens;
 import com.arcclash.backend.match.access.ParticipantTokens.IssuedToken;
 import com.arcclash.backend.match.entity.MatchEntity;
-import com.arcclash.backend.match.entity.MatchParticipantEntity;
 import com.arcclash.backend.match.error.MatchProblem;
 import com.arcclash.backend.match.error.MatchProblemException;
 import com.arcclash.backend.match.model.MatchStatus;
@@ -20,7 +19,13 @@ import com.arcclash.backend.game.rules.RuleViolation;
 import com.arcclash.backend.game.v3.content.ContentDeck;
 import com.arcclash.backend.game.v3.content.ContentValidator;
 import com.arcclash.backend.game.v3.content.ValidationProblem;
+import com.arcclash.backend.game.random.RandomSource;
 import com.arcclash.backend.game.v3.cpu.DevelopmentCpu;
+import com.arcclash.backend.game.v3.cpu.ladder.CpuDifficulty;
+import com.arcclash.backend.game.v3.cpu.ladder.CpuPersonality;
+import com.arcclash.backend.game.v3.cpu.ladder.LadderStrategyId;
+import com.arcclash.backend.match.entity.MatchParticipantEntity;
+import com.arcclash.backend.ruleset.development.CpuDeck;
 import com.arcclash.backend.ruleset.RulesetDocumentStore;
 import com.arcclash.backend.ruleset.RulesetPublication;
 import com.arcclash.backend.ruleset.development.DevelopmentContent;
@@ -78,12 +83,14 @@ public class MatchCreationService {
     private final DevelopmentContent development;
     private final RulesetDocumentStore rulesets;
     private final ContractV3Codec v3Codec;
+    private final RandomSource random;
 
     public MatchCreationService(MatchRepository matches, MatchParticipantRepository participants,
                                 MatchStateStore store, MatchProgression progression, MatchModePolicy modes,
                                 ParticipantTokens tokens, GameSnapshotCodec codec, TransactionTemplate transactions,
                                 Clock clock, StarterContent newMatchContent, DevelopmentContent development,
-                                RulesetDocumentStore rulesets, ContractV3Codec v3Codec) {
+                                RulesetDocumentStore rulesets, ContractV3Codec v3Codec, RandomSource random) {
+        this.random = random;
         this.development = development;
         this.rulesets = rulesets;
         this.v3Codec = v3Codec;
@@ -108,6 +115,30 @@ public class MatchCreationService {
         }
     }
 
+    /**
+     * E7: the player's choice of CPU opponent for a development match (ADR-0010).
+     *
+     * @param difficulty  a {@link CpuDifficulty} id
+     * @param personality a {@link CpuPersonality} id, or {@value #RANDOM} (also when absent)
+     * @param deck        a CPU deck id of the pack, or {@value #RANDOM} (also when absent)
+     */
+    public record CpuOptions(String difficulty, String personality, String deck) {
+        public static final String RANDOM = "random";
+
+        boolean randomPersonality() {
+            return personality == null || RANDOM.equals(personality);
+        }
+
+        boolean randomDeck() {
+            return deck == null || RANDOM.equals(deck);
+        }
+    }
+
+    /** The resolved CPU opponent: strategy, deck and what was drawn at random. */
+    record CpuChoice(LadderStrategyId strategy, CpuDeck deck, boolean personalityRandomized,
+                     boolean deckRandomized) {
+    }
+
     /** A Standard match: the content new matches pin ({@link StarterContent#FOR_NEW_MATCHES}). */
     public CreatedMatch create(MatchMode mode, String idempotencyKey) {
         return create(mode, null, idempotencyKey);
@@ -128,6 +159,17 @@ public class MatchCreationService {
      *                   reads this one (ADR-0005). Standard matches keep their fixed starter deck.
      */
     public CreatedMatch create(MatchMode mode, String developmentPack, ContentDeck customDeck, String idempotencyKey) {
+        return create(mode, developmentPack, customDeck, null, idempotencyKey);
+    }
+
+    /**
+     * @param cpuOptions E7: the CPU opponent (difficulty, personality, deck) for a development match
+     *                   whose pack has CPU decks, or {@code null} for the development CPU
+     *                   ({@code dev-basic-v3}) with the pack's ready-made deck. A random personality or
+     *                   deck is drawn from the server's random source and pinned, like everything else.
+     */
+    public CreatedMatch create(MatchMode mode, String developmentPack, ContentDeck customDeck, CpuOptions cpuOptions,
+                               String idempotencyKey) {
         if (!modes.isSupported(mode)) {
             throw new MatchProblemException(MatchProblem.UNSUPPORTED_MATCH_MODE);
         }
@@ -139,17 +181,35 @@ public class MatchCreationService {
         if (customDeck != null && pack == null) {
             throw new MatchProblemException(MatchProblem.CUSTOM_DECK_UNSUPPORTED);
         }
+        if (cpuOptions != null && (pack == null || pack.cpuDecks().isEmpty())) {
+            throw new MatchProblemException(MatchProblem.CPU_OPTIONS_UNSUPPORTED);
+        }
         ContentDeck humanDeck = pack == null ? null : customDeck == null ? pack.deck() : requireValid(pack, customDeck);
+        CpuChoice cpu = cpuOptions == null ? null : choose(pack, cpuOptions);
         String keyHash = idempotencyKey == null ? null : tokens.hash(idempotencyKey);
         try {
-            return transactions.execute(status -> createOrReplay(mode, pack, humanDeck, keyHash));
+            return transactions.execute(status -> createOrReplay(mode, pack, humanDeck, cpuOptions, cpu, keyHash));
         } catch (DataIntegrityViolationException concurrentFirstAttempt) {
             if (keyHash == null) {
                 throw concurrentFirstAttempt;
             }
             // Another request with the same key created the match first; replay it.
-            return transactions.execute(status -> createOrReplay(mode, pack, humanDeck, keyHash));
+            return transactions.execute(status -> createOrReplay(mode, pack, humanDeck, cpuOptions, cpu, keyHash));
         }
+    }
+
+    /** Checks the options (client-safe refusal, nothing created) and draws the random parts. */
+    private CpuChoice choose(DevelopmentPack pack, CpuOptions options) {
+        CpuDifficulty difficulty = CpuDifficulty.fromId(options.difficulty())
+                .orElseThrow(() -> new MatchProblemException(MatchProblem.CPU_OPTION_UNKNOWN));
+        CpuPersonality personality = options.randomPersonality()
+                ? CpuPersonality.values()[random.nextInt(CpuPersonality.values().length)]
+                : CpuPersonality.fromId(options.personality())
+                .orElseThrow(() -> new MatchProblemException(MatchProblem.CPU_OPTION_UNKNOWN));
+        CpuDeck deck = options.randomDeck() ? pack.cpuDecks().get(random.nextInt(pack.cpuDecks().size()))
+                : pack.cpuDeck(options.deck()).orElseThrow(() -> new MatchProblemException(MatchProblem.CPU_OPTION_UNKNOWN));
+        return new CpuChoice(new LadderStrategyId(difficulty, personality), deck, options.randomPersonality(),
+                options.randomDeck());
     }
 
     /**
@@ -172,14 +232,15 @@ public class MatchCreationService {
         return deck;
     }
 
-    private CreatedMatch createOrReplay(MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck, String keyHash) {
+    private CreatedMatch createOrReplay(MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck,
+                                        CpuOptions options, CpuChoice cpu, String keyHash) {
         if (keyHash != null) {
             var existing = matches.findIdByCreationKeyHash(keyHash);
             if (existing.isPresent()) {
-                return replay(existing.get(), mode, pack, humanDeck);
+                return replay(existing.get(), mode, pack, humanDeck, options);
             }
         }
-        return pack == null ? createNew(mode, keyHash) : createDevelopment(mode, pack, humanDeck, keyHash);
+        return pack == null ? createNew(mode, keyHash) : createDevelopment(mode, pack, humanDeck, cpu, keyHash);
     }
 
     private CreatedMatch createNew(MatchMode mode, String keyHash) {
@@ -204,25 +265,30 @@ public class MatchCreationService {
      * A development match (13.5): the pack's ruleset document is stored once by its content hash and
      * pinned with the ready-made deck, so later edits of the pack never change this match.
      */
-    private CreatedMatch createDevelopment(MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck,
+    private CreatedMatch createDevelopment(MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck, CpuChoice cpu,
                                            String keyHash) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         RulesetDocumentStore.StoredRuleset stored = rulesets.store(pack.ruleset(), RulesetPublication.DEVELOPMENT);
         String humanDeckSnapshot = v3Codec.writeDeck(humanDeck, pack.ruleset());
-        String cpuDeckSnapshot = v3Codec.writeDeck(pack.deck(), pack.ruleset());
         IssuedToken token = tokens.issue();
         UUID id = UUID.randomUUID();
         MatchEntity match = MatchEntity.createPinned(id, mode, stored.version(), stored.contentHash(), true, keyHash, now);
+        // E7: the chosen CPU deck's card list is pinned here; later edits of cpu-decks.json never reach it.
+        MatchParticipantEntity cpuSeat = cpu == null
+                ? MatchParticipantEntity.cpu(id, CPU_SEAT, DevelopmentCpu.ID, v3Codec.writeDeck(pack.deck(), pack.ruleset()))
+                : MatchParticipantEntity.configuredCpu(id, CPU_SEAT, cpu.strategy().id(),
+                v3Codec.writeDeck(cpu.deck().deck(), pack.ruleset()), cpu.deck().id(), cpu.deckRandomized(),
+                cpu.personalityRandomized());
         store.saveNewMatch(match, List.of(
-                MatchParticipantEntity.human(id, HUMAN_SEAT, token.hash(), humanDeckSnapshot),
-                MatchParticipantEntity.cpu(id, CPU_SEAT, DevelopmentCpu.ID, cpuDeckSnapshot)));
+                MatchParticipantEntity.human(id, HUMAN_SEAT, token.hash(), humanDeckSnapshot), cpuSeat));
         matches.flush();
         MatchState state = store.load(match);
         progression.startSet(state, 1);
         return new CreatedMatch(id, HUMAN_SEAT, token.token(), false);
     }
 
-    private CreatedMatch replay(UUID matchId, MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck) {
+    private CreatedMatch replay(UUID matchId, MatchMode mode, DevelopmentPack pack, ContentDeck humanDeck,
+                                CpuOptions options) {
         MatchEntity match = matches.findByIdForUpdate(matchId)
                 .orElseThrow(() -> new IllegalStateException("match vanished during replay"));
         boolean sameContent = pack == null ? !match.isDevelopment()
@@ -233,6 +299,10 @@ public class MatchCreationService {
         MatchState state = store.load(match);
         // The same body means the same deck: a retry with another deck is a different request.
         if (pack != null && !v3Codec.readDeck(state.participant(HUMAN_SEAT).getDeckSnapshot()).deck().equals(humanDeck)) {
+            throw new MatchProblemException(MatchProblem.IDEMPOTENCY_KEY_REUSED);
+        }
+        // ... and the same CPU options: what was asked for, not what a random draw produced.
+        if (!sameCpuOptions(state.participant(CPU_SEAT), options)) {
             throw new MatchProblemException(MatchProblem.IDEMPOTENCY_KEY_REUSED);
         }
         boolean withinWindow = OffsetDateTime.now(clock).isBefore(match.getCreatedAt().plus(CREATION_REPLAY_WINDOW));
@@ -248,5 +318,20 @@ public class MatchCreationService {
             throw new MatchProblemException(MatchProblem.CREATION_REPLAY_EXPIRED);
         }
         return new CreatedMatch(matchId, HUMAN_SEAT, token.token(), true);
+    }
+
+    static boolean sameCpuOptions(MatchParticipantEntity cpu, CpuOptions options) {
+        if (cpu.getCpuDeckId() == null || options == null) {
+            return cpu.getCpuDeckId() == null && options == null;
+        }
+        var stored = LadderStrategyId.parse(cpu.getCpuStrategy());
+        if (stored.isEmpty() || !stored.get().difficulty().id().equals(options.difficulty())) {
+            return false;
+        }
+        boolean personality = options.randomPersonality() ? cpu.isCpuPersonalityRandomized()
+                : !cpu.isCpuPersonalityRandomized() && stored.get().personality().id().equals(options.personality());
+        boolean deck = options.randomDeck() ? cpu.isCpuDeckRandomized()
+                : !cpu.isCpuDeckRandomized() && cpu.getCpuDeckId().equals(options.deck());
+        return personality && deck;
     }
 }

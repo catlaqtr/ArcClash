@@ -59,6 +59,8 @@ public class MatchController {
             @RequestHeader(name = IDEMPOTENCY_KEY, required = false) String idempotencyKey) {
         CreatedMatch created = creation.create(request.mode(), request.developmentPack(),
                 request.deck() == null ? null : new ContentDeck(request.deck().characterIds(), request.deck().magicIds()),
+                request.cpu() == null ? null : new MatchCreationService.CpuOptions(request.cpu().difficulty(),
+                        request.cpu().personality(), request.cpu().deck()),
                 idempotencyKey);
         MatchView view = views.viewFor(created.matchId(), created.seat());
         return ResponseEntity.status(created.replayed() ? HttpStatus.OK : HttpStatus.CREATED)

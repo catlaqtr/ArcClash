@@ -136,6 +136,60 @@ cd backend
   (first proposal, refined proposal and the Wave 3 pack rerun with the event measures) are in
   `docs/expansion/content/wave-4/simulation/`, the comparison in `simulation-findings.md`.
 
+### CPU opponents (E7): `CpuLadderSimulation` and the latency benchmarks
+
+The E7 evaluation suite measures the CPU ladder (ADR-0010) on `dev-e5-wave4`. It is opt-in and
+measurement only: its results are never a reason to change content or the pinned `cpu2` strategies.
+E7 is approved (owner, 2026-12-13): the 30 `cpu2` strategies are frozen, and a behavioural change is
+a new strategy version (specification 12.4). Every run here uses seeded random sources and is
+reproducible. A production match is not replayable from a seed: it uses the server's secure random
+source and stores every decision instead.
+
+```bash
+cd backend
+./mvnw test -Dtest=CpuLadderSimulation -Dsimulation.cpu.seeds=500 -Djacoco.skip=true
+./mvnw test "-Dtest=CpuLatencyBenchmark,CpuTurnsLatencyBenchmark" -Dsimulation.cpu.latency=40 -Djacoco.skip=true
+```
+
+- **Seats and decks:** both seats play one of the 24 CPU decks, drawn per draft world. Each seed
+  plays both draft worlds with both seat assignments (4 sets; 2 in self-play), so seat, initial
+  marker, deck and draft luck cancel out between the two strategies (common random numbers).
+- **Intervals:** cluster-robust 95% intervals with the seed as the cluster. A matchup counts as
+  separated only when its whole interval is on one side of 50%. Master seed 2026121207
+  (`-Dsimulation.masterSeed`).
+- **Matches:**
+  - the ladder: each difficulty against the one below, plus Expert against Normal and Hard
+    against Easy, with the Adaptive personality;
+  - every difficulty against `dev-basic-v3`, `v3-random`, `v3-greedy`, `v3-synergy` and
+    `v3-greedy-power`;
+  - the ladder in each other personality;
+  - each personality at Hard against `v3-greedy-power` (style measures);
+  - Hard Adaptive self-play (seats, decks, factions, archetypes and the E7/E10 backlog concerns).
+- **`v3-greedy-power`** (test-only, `GreedyPowerV3`, decision E7-D8) is the contract-v3
+  counterpart of the prototype `greedy-power`. It maximizes its mean Duel Power margin against a
+  typical 6/6/6 opponent in each stance, without modelling the opponent.
+- **`-Dsimulation.cpu.only=<regex>`** runs only the matches whose label matches, without writing
+  the report. A reproducibility check replays the first match and requires identical sums.
+- **Output:** `backend/target/simulation/cpu/report.md`. The latency benchmarks write
+  `latency.md` (every decision of complete sets, single-threaded after a warm-up) and
+  `latency-cputurns.md` (the `CpuTurns` path from stored match rows at duel 1). The committed
+  results are in `docs/expansion/cpu/`.
+- **Golden decisions:** `LadderGoldenDecisionsTest` (part of `verify`) replays 240 complete sets of
+  the 30 `cpu2` strategies against `golden/cpu2-dev-e5-wave4-decisions.txt`. The file was recorded
+  once with `-Darcclash.cpu2golden.write=true`, which only creates a missing file. Never
+  regenerate it: a mismatch means a pinned strategy changed. (Its Expert lines were re-recorded
+  once, before E7's approval, for the owner's refinement round: E7-D13, recorded as the exception in
+  E7-A3. Since the approval the file is frozen.)
+- **Expert refinement experiment** (`ExpertRefinementExperiment`, opt-in): compares Expert variants
+  (`ExpertVariants`, test-only fixed budgets) with a baseline variant against Hard, paired by
+  seed, plus each variant head-to-head against the baseline:
+  `./mvnw test -Dtest=ExpertRefinementExperiment -Dsimulation.expert.seeds=250
+  -Dsimulation.expert.master=7001 "-Dsimulation.expert.variants=M,ME" -Djacoco.skip=true`
+  → `target/simulation/cpu/expert-<master>.md`. Master seed 7001 was used for tuning and
+  2026121301 for the one evaluation run (`docs/expansion/cpu/expert-refinement.md`). Do not reuse
+  either for a new selection. The experiment is closed: `cpu2` is frozen, so a future candidate can
+  only become a new strategy version.
+
 ## How it works
 
 Code: `backend/src/test/java/com/arcclash/backend/simulation/`.
