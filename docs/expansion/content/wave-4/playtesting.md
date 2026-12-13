@@ -117,6 +117,38 @@ carries over. Things to look for:
   score of the current set?
 - **History:** a Championship is one entry, with its set score.
 
+## Draft Arena (E9)
+
+Implemented on `feature/e9-draft-arena` (2026-12-13), pending the owner's review. In the menu's
+development section, **Draft Arena** (shown when a pack has CPU decks) opens the introduction;
+**Start a new run** drafts a temporary deck on `dev-e5-wave4`:
+
+1. **21 character picks**, each one of three offered characters from the whole collection (no card
+   is ever offered twice in a run). The side panel shows the picks by faction; *Synergies and deck
+   analysis* shows the server's analysis of the picks so far.
+2. **8 magic picks**, each one of three: universal magic or faction magic of a faction you drafted,
+   with how many of your fighters can use it.
+3. **Encounters:** each is a normal Quick Duel with your arena deck. The dashboard shows the record,
+   the encounters, the next difficulty and the deck; after each encounter its result screen offers
+   **Next encounter** in one click. Wins before an encounter set its CPU difficulty: 0–1 Easy, 2–3
+   Normal, 4–5 Hard, 6 Expert. The CPU deck (never repeated in a run) and the personality (never the
+   same twice in a row) are drawn at random and revealed when the encounter ends.
+4. The run ends at **7 wins or 3 losses** (at most 9 encounters). **Copy the deck to the deck
+   builder** then saves it as a new, independent deck; *Abandon run…* (with a confirmation) ends a
+   run early. Nothing is rewarded, unlocked or counted in statistics.
+
+Things to look for:
+
+- **Draft decisions:** are three offers per pick enough to build a coherent deck, or do runs end
+  up as mixed piles? Does the faction distribution panel help?
+- **Magic draft:** with faction magic limited to drafted factions, are the offers interesting, or
+  mostly universal?
+- **Difficulty curve:** do Easy → Normal → Hard → Expert feel like a steady climb? Is 7 wins
+  reachable but hard? (The thresholds are PROVISIONAL and belong to E10 balancing.)
+- **Resume:** reload during a draft, between encounters and mid-encounter: the same offer and
+  encounter must come back; nothing is ever redrawn.
+- **The copied deck:** is it a deck you would keep and tune in the deck builder?
+
 ## What to test first
 
 | Area | Try | Question |

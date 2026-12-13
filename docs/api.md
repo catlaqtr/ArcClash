@@ -359,6 +359,56 @@ needs development content to be switched on, needs no token, and stores and coun
 - **404 `development-content-unavailable`** when switched off or for an unknown pack.
 - Responses are `Cache-Control: no-store`.
 
+### Draft Arena (E9, development packs with CPU decks) — `/api/arena/runs`
+
+A run drafts one temporary deck (21 characters, then 8 magic, one of three offers per pick) and plays
+it in Quick Duel encounters against CPU opponents until 7 wins or 3 losses (spec 13.4). Local
+development only: every run is a development run and is refused when development content is off.
+
+**Create a run — `POST /api/arena/runs`**, `Idempotency-Key` header required, body
+`{"rulesetVersion":"dev-e5-wave4"}`. 201 with `Location` and
+`{"runId":"…","participantToken":"…","run":{…}}` (the run view below). The run token works like a
+match token: send it as `Authorization: Bearer …` on every run request, store it, never put it in a
+URL. A retry with the same key and body before the token's first use, within 10 minutes and before
+the first pick returns the same run with a fresh token (200); otherwise the rules of match creation
+apply (`creation-replay-expired`, `idempotency-key-reused`). 422 `arena-unsupported` for a pack
+without CPU decks or too small for a run (today only `dev-e5-wave4` qualifies); 404
+`development-content-unavailable` when development content is off.
+
+**Read the run — `GET /api/arena/runs/{runId}`.** Responses are `Cache-Control: no-store`.
+
+| Field | Meaning |
+|---|---|
+| `runId`, `status`, `rulesetVersion`, `development`, `version` | `status`: `CHARACTER_DRAFT`, `MAGIC_DRAFT`, `ENCOUNTERS`, `COMPLETE`, `ABANDONED`. `version` strictly increases with every change |
+| `wins`, `losses`, `winsToComplete` (7), `lossesToEliminate` (3), `maxEncounters` (9) | The record and the limits |
+| `draft` | Only while drafting: `kind` (`CHARACTER`, `MAGIC`), `pickNumber`, `picks` (21 or 8), `offer` (3 card ids, stored: a reload never changes it) |
+| `deck` | `characterIds`, `magicIds` picked so far, in pick order; `complete` once 21 + 8 |
+| `nextEncounter` | Only between encounters of an active run: `encounterNumber`, `difficulty` |
+| `openEncounter` | The number of the encounter being played, or `null` |
+| `encounters` | Every encounter: `encounterNumber`, `matchId`, `difficulty`, `outcome` (`WIN`, `LOSS`, `ABANDONED`, `null` while open), `yourDuelWins`, `opponentDuelWins`; `personality`, `strategy` and `cpuDeck` (`id`, `name`, `archetype`, `primaryFactions`) are `null` until the encounter's match is complete |
+| `endReason` | `SEVEN_WINS`, `THREE_LOSSES`, `ABANDONED`, or `null` |
+| `createdAt`, `completedAt` | Timestamps |
+
+Card ids are those of the pack's public content (`GET /api/decks/collection/{ruleset}`).
+
+**Commands** (all position-keyed like match commands; a repeat with the same content is a replay
+returning the current view, a different card for the same pick is 409 `already-submitted`, an old
+position 409 `stale-position`, the wrong phase 409 `wrong-phase`, a finished run 409
+`arena-finished`):
+
+| Endpoint | Body | Effect |
+|---|---|---|
+| `POST /api/arena/runs/{id}/character-picks` | `{"pickNumber":1,"characterId":"…"}` | Takes one of the three offered characters (422 `card-not-offered` otherwise); the next offer, or after pick 21 the first magic offer, is drawn and stored in the same transaction |
+| `POST /api/arena/runs/{id}/magic-picks` | `{"pickNumber":1,"magicId":"…"}` | The same for magic; after pick 8 the deck is complete and the run moves to `ENCOUNTERS` |
+| `POST /api/arena/runs/{id}/encounters` | `{"encounterNumber":1}` | Opens the next encounter: draws the CPU deck and personality, stores them and creates its Quick Duel. 201 `{"matchId":"…","participantToken":"…","run":{…}}`; the match is then played with the ordinary match endpoints and that token. Repeating it for the open encounter re-issues a token only while the previous one was never used; afterwards 409 `encounter-in-progress` |
+| `POST /api/arena/runs/{id}/abandon` | `{"confirm":true}` | Ends the run as `ABANDONED` (422 `abandon-unconfirmed` without `confirm: true`). An open encounter is marked abandoned and its match token stops working; its match keeps its state. Repeating it is a replay; a complete run is 409 `arena-finished` |
+
+When an encounter's match completes, the same transaction records its outcome and the run's record;
+the seventh win or third loss completes the run. The drawn opponent is fixed when the encounter
+opens and never redrawn. Arena encounters are development matches and carry
+`arena: {"runId":"…","encounterNumber":n}` in their match view (`null` for every other match); they
+and their runs are never counted in statistics.
+
 ### Read your view — `GET /api/matches/{matchId}`
 
 It never generates or changes anything in the match. (The first request with a new token, including
@@ -419,6 +469,7 @@ All fields are always present (`null` or empty when not applicable).
 | `eventChoice` | Only when you must choose: your 2 options |
 | `opponent` | `seat`, `kind` (`CPU`), `ready` (it has committed for the current duel; readiness only), `fightersRemaining`, `revealedFighters`, `revealedMagic`; `cpu` (E7, only for a ladder CPU): `strategy`, `difficulty`, `personality`, `personalityRandomized`, `deck` (`id`, `name`, `archetype`, `primaryFactions`), `deckRandomized`. A randomly drawn personality (and so `strategy`) or deck is `null` until the match is complete |
 | `duels` | Every resolved duel: `event`, `winner`, `tieBreak`, and for both sides `fighter`, `stance` (submitted), `finalStance` (after stance-changing effects), `magic`, `finalStats`, `finalPower`, `counterBonus` and `directPowerModifier`; plus the ordered `steps` explanation log. Results are shown exactly as stored when the duel resolved, never recalculated |
+| `arena` | E9: for a Draft Arena encounter `runId` and `encounterNumber`; `null` for every other match |
 | `sets` | E8: every set started so far, in order: `setNumber`, `yourDuelWins`, `opponentDuelWins`, `winner` (`null` while the set is open). One entry for a Quick Duel |
 | `winner` | Match winner once complete |
 | `version` | Strictly increases with every change to the match; replays and rejected commands leave it unchanged. Responses can arrive out of order, so keep the view with the highest version |
@@ -589,10 +640,10 @@ All errors are RFC 9457 problems (`application/problem+json`):
 |---|---|
 | 400 | `invalid-request` (validation, wrong parameter format), `malformed-request` (unreadable JSON), `idempotency-key-malformed` |
 | 401 | `participant-token-required`, `participant-token-malformed` |
-| 404 | `match-not-found`, `not-found` (unknown path), `development-content-unavailable` |
+| 404 | `match-not-found`, `arena-run-not-found` (E9), `not-found` (unknown path), `development-content-unavailable` |
 | 405 / 415 | `method-not-allowed`, `unsupported-media-type` |
-| 409 | `wrong-phase`, `stale-position`, `already-submitted`, `match-finished`, `legacy-match`, `creation-replay-expired`, `concurrent-update` |
-| 422 | `unsupported-match-mode`, `idempotency-key-reused`, `custom-deck-unsupported`, `cpu-options-unsupported`, `cpu-option-unknown` (E7); deck refusals at creation (E6): `deck-size`, `duplicate-card`, `unknown-card`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered`, `magic-faction-mismatch` and `magic-suppressed-by-event` (contract v3; nothing is used); `invalid-practice-setup` (Duel Lab) |
+| 409 | `wrong-phase`, `stale-position`, `already-submitted`, `match-finished`, `legacy-match`, `creation-replay-expired`, `concurrent-update`; Draft Arena (E9): `arena-finished`, `encounter-in-progress` |
+| 422 | `unsupported-match-mode`, `idempotency-key-reused`, `custom-deck-unsupported`, `cpu-options-unsupported`, `cpu-option-unknown` (E7); deck refusals at creation (E6): `deck-size`, `duplicate-card`, `unknown-card`; rule violations: `character-not-offered`, `character-not-in-roster`, `character-already-played`, `invalid-magic-selection`, `magic-not-selected`, `magic-already-used`, `event-not-offered`, `magic-faction-mismatch` and `magic-suppressed-by-event` (contract v3; nothing is used); `invalid-practice-setup` (Duel Lab); Draft Arena (E9): `arena-unsupported`, `card-not-offered`, `abandon-unconfirmed` |
 | 500 | `internal-error` (details are only logged) |
 
 ## Example session

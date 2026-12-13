@@ -11,7 +11,9 @@ content and merged into `main` on 2026-12-12 (PR #18): **E5 content authoring is
 all 420 logical gameplay definitions approved as development content, subject to comprehensive
 balancing. E7 (advanced CPU opponents) approved by the owner on 2026-12-13 and merged into `main` (PR #19).
 E8 (Championship) approved by the owner on 2026-12-13 (E8-A1 to E8-A3) and merged into `main`
-(PR #20). E9 (Draft Arena) authorized on 2026-12-13. Every later milestone is
+(PR #20). E9 (Draft Arena) authorized on 2026-12-13 and implemented on `feature/e9-draft-arena`
+(pending the owner's review; plan and result `docs/plans/expansion-e9-draft-arena.md`, ADR-0011).
+Every later milestone is
 approved future work and starts only when the owner authorizes it. What is implemented is tracked in
 `docs/STATUS.md`.
 
@@ -222,6 +224,8 @@ comprehensive balancing.
   personality per encounter, avoiding repetition; copying the arena deck into the deck builder; run
   state in new tables (additive migration); screens.
 - **Owner decisions:** none (Q-16 approved); difficulty thresholds stay subject to balancing.
+- **Status:** implemented 2026-12-13 on `feature/e9-draft-arena`, pending the owner's review (V10,
+  ADR-0011, `docs/plans/expansion-e9-draft-arena.md`).
 
 ### E10 — Comprehensive balancing and playtesting · L
 

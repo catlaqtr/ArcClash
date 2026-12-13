@@ -101,3 +101,63 @@ See section 8 (result).
 
 Rewards, unlocks, paid entry, ranked Arena, accounts, E10 balancing; changes to `cpu2`, the CPU
 decks, content or historical rulesets.
+
+## 8. Result (2026-12-13)
+
+Implemented as planned, with no rule added or changed. Pending the owner's review; not pushed or
+merged.
+
+**Backend:**
+
+- `game.v3.arena.ArenaRules` (pure).
+- The `arena` package (entities, repositories, access, service, results listener, view, controller).
+- Migration V10.
+- The `MatchCompletionListener` hook in `MatchCommandService`.
+- `MatchCreationService.createArenaEncounter`.
+- The `arena` link in the match view (`null` for every other match).
+
+**Frontend:**
+
+- `/arena` (introduction, start, this browser's runs).
+- `/arena/<runId>`: character draft, magic draft, dashboard, abandon confirmation, result with the
+  deck copy.
+- The arena note on the match screen and the one-click next encounter on the encounter result.
+- Arena encounters in the history.
+
+**Tests:**
+
+- **Backend** (the full `./mvnw verify` total is in `docs/STATUS.md`):
+  - `ArenaRulesTest` (18): offer eligibility and distinctness, a legal 21 + 8 deck from every
+    seeded draft and when only universal magic qualifies, the difficulty table, opponent draws
+    without repeats, every possible record ending at 7 wins or 3 losses within 9 encounters.
+  - `V10DraftArenaMigrationTest` (4): constraints, checks, the statistics views, existing data
+    unchanged.
+  - `ArenaAcceptanceTest` (13, real HTTP and PostgreSQL):
+    - complete drafts with reloads; idempotent and refused picks; token access; creation replay;
+      an unsupported pack; concurrent picks;
+    - a really played run to its end, and controlled records (7–0, 0–3, 7–2, 6–3, mixed) with
+      the difficulty of every encounter;
+    - pinned decks and opponents, resume and concurrent opens, abandonment;
+    - the statistics exclusion, no arena link on ordinary matches.
+- **Frontend unit and component tests:** 35 new (12 screen, 23 session and schema).
+- **Playwright** (`e2e/arena.spec.ts`, full-stack):
+  - a whole run with reloads, every encounter, the result and the deck copy;
+  - a run abandoned while drafting.
+
+**Verified unchanged:**
+
+- `dev-e5-wave4` content hash `fd2e747e0752` (database and server).
+- Every golden file (including `cpu2-dev-e5-wave4-decisions.txt`), the snapshot fixtures, applied
+  migrations V1–V9, all content packs and `StarterContent.FOR_NEW_MATCHES` (`prototype-2`).
+- The local database kept every match, set, duel, participant and ruleset document; the statistics
+  views count the same rows as before V10.
+
+**Limitations:**
+
+- Every run is a development run (`dev-e5-wave4` is the only pack with CPU decks), so
+  `statistics_arena_runs` stays empty until a published pack has CPU decks.
+- A run is tied to the browser holding its key until accounts exist (E12).
+- The difficulty thresholds are PROVISIONAL (spec 13.4) and belong to E10.
+
+**Outstanding decisions for the owner:** none required. Approval of E9 itself, and later, in E10,
+the difficulty thresholds.
