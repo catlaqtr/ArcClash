@@ -69,7 +69,7 @@ export async function lockIn(page: Page, stance: 'Attack' | 'Defense' | 'Speed',
 }
 
 const CONTINUE =
-  /^(Choose the next event|On to duel \d+|See the match result|Next resolved duel|Draft the next set)$/;
+  /^(Choose the next event|On to duel \d+|See the match result|See the set result|Next resolved duel|Draft the next set)$/;
 
 /** Finishes the reveal on screen (watching or skipping) and continues; returns the label. */
 export async function finishReveal(page: Page, watch = false): Promise<string> {
@@ -109,4 +109,55 @@ export async function playToTheEnd(page: Page, options: DuelOptions = {}): Promi
     }
   }
   throw new Error(`no result after five duels: ${labels.join(', ')}`);
+}
+
+/**
+ * E8: plays one set of a Championship from its draft to its last duel; returns whether the set
+ * ended the match ('match') or another set follows ('set').
+ */
+export async function playSet(
+  page: Page,
+  setNumber: number,
+  options: DuelOptions = {},
+): Promise<'set' | 'match'> {
+  await draftTeam(page);
+  await chooseMagic(page);
+  for (let duel = 0; duel < 5; duel++) {
+    await expect(h1(page)).toHaveText(
+      new RegExp(`^Battlefield: set ${String(setNumber)}, duel \\d+$`),
+    );
+    await lockIn(page, STANCES[(duel + setNumber) % 3]!, options.magic === true && duel < 2);
+    const label = await finishReveal(page, false);
+    if (label === 'See the match result') {
+      return 'match';
+    }
+    if (label === 'See the set result') {
+      return 'set';
+    }
+    if (label === 'Choose the next event') {
+      await chooseEvent(page);
+    }
+  }
+  throw new Error(`set ${String(setNumber)} did not end after five duels`);
+}
+
+/**
+ * E8: plays a whole Championship through the real screens, calling `betweenSets` on each set
+ * result screen before continuing to the next draft; returns the number of sets played.
+ */
+export async function playChampionship(
+  page: Page,
+  options: DuelOptions = {},
+  betweenSets: (setNumber: number) => Promise<void> = async () => {},
+): Promise<number> {
+  for (let set = 1; set <= 3; set++) {
+    const outcome = await playSet(page, set, options);
+    if (outcome === 'match') {
+      return set;
+    }
+    await expect(h1(page)).toHaveText(/^Set (won|lost)$/);
+    await betweenSets(set);
+    await page.getByRole('button', { name: `Draft set ${String(set + 1)}` }).click();
+  }
+  throw new Error('no Championship result after three sets');
 }
