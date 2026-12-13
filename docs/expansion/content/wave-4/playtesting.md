@@ -97,6 +97,9 @@ The measurements and the open questions are in `docs/expansion/cpu/` (README, `b
 
 ## Championships (E8)
 
+Approved by the owner on 2026-12-13 (E8-A1 to E8-A3): best of three stays, and its pacing is one
+of the things to judge here; the CPU may remember what you revealed in earlier sets, nothing else.
+
 Choose **Championship** under *Match format* in the menu before creating a match; it applies to the
 Standard button and to the development section alike, with every CPU and deck option. A
 Championship is best of three sets with the same deck; every set is a fresh draft of five, a fresh

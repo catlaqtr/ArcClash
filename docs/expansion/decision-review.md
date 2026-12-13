@@ -547,3 +547,12 @@ from theoretical maximums, which are not established.
 | E7-A3 | **Strategy versioning:** all 30 `cpu2` strategies are frozen from this approval, pinned by `golden/cpu2-dev-e5-wave4-decisions.txt`; a behavioural change in any later milestone is a new strategy version, never a silent change. **Recorded exception (before approval):** the Expert refinement re-recorded only the 60 `cpu2-expert-*` golden lines (40 changed; the other 180 byte-identical). The one unfinished local match with an Expert strategy, `170eb55e…` (`cpu2-expert-tactical`), is a development test match created before the refinement. Its committed decisions (the CPU's five draft picks; no magic or duel yet) are unchanged |
 | E7-A4 | The 24 CPU decks are approved as development content, unchanged, subject to comprehensive balancing. Accepted: splash-faction magic where enough compatible fighters support it, the enhancement-heavy magic distribution, the suggested-personality distribution, shared archetype-level strengths and weaknesses, and preliminary archetype performance differences. The decks' composition conventions are specific to these prebuilt CPU decks; player decks keep the unrestricted rules |
 | E7-A5 | The complete E7/E10 balance backlog is preserved; no gameplay content or CPU deck is rebalanced now; statistical conclusions stay qualified where samples are small or populations differ |
+
+**E8 — Championship (2026-12-13):** approved (specification 0.1 E8-A1 to E8-A3, section 13.2;
+`docs/plans/expansion-e8-championship.md`):
+
+| # | Decision |
+|---|---|
+| E8-A1 | Pacing: the approved best-of-three format stays, at most 15 duels; pacing is evaluated later in human playtesting |
+| E8-A2 | CPU memory across sets: the CPU may remember the opponent's legally revealed fighters, stances and other permitted public information from earlier sets. All gameplay conditions, resources, synergies and battle-order history reset between sets, and the CPU never reads information that was not revealed. The `cpu2` opponent model's use of earlier sets' reveals (tendencies, faction evidence, fighters revealed before) is this permitted public information; its gameplay inputs (own history, magic, remaining fighters, the opponent's history used by conditions) are per set |
+| E8-A3 | Championship is offered for Standard and development matches. `prototype-2` content, historical rulesets and existing Quick Duel behaviour stay unchanged; the frozen `cpu2` strategies are not modified |

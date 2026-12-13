@@ -1,7 +1,18 @@
 # ArcClash Plan and Result: E8 — Championship
 
-**Status:** implemented on `feature/e8-championship` (2026-12-13), **pending the owner's review**;
-not pushed or merged.
+**Status:** implemented on `feature/e8-championship` (2026-12-13); **approved by the owner on
+2026-12-13, pending merge** (decisions E8-A1 to E8-A3 below; specification 0.1).
+
+## 0. Approval (owner, 2026-12-13)
+
+| # | Decision |
+|---|---|
+| E8-A1 | Pacing: the approved best-of-three format stays, at most 15 duels; pacing is evaluated later in human playtesting |
+| E8-A2 | CPU memory across sets: the CPU may remember the opponent's legally revealed fighters, stances and other permitted public information from earlier sets. All gameplay conditions, resources, synergies and battle-order history reset between sets, and the CPU never reads information that was not revealed |
+| E8-A3 | Championship is offered for Standard and development matches. `prototype-2` content, historical rulesets and existing Quick Duel behaviour stay unchanged; the frozen `cpu2` strategies are not modified |
+
+The final targeted review (section 7) found no implementation defect; the frontend README was
+corrected to describe Championship.
 **Authorization:** owner, 2026-12-13 ("Merge E7, then begin E8 — Championship Mode").
 **Specification:** `docs/expansion/specification.md` 13.2 (APPROVED), Q-9; roadmap E8.
 
@@ -106,6 +117,23 @@ create ──► set 1: DRAFTING ─► MAGIC_SELECTION ─► (EVENT_SELECTION 
   development Championship against a Normal CPU with random personality and deck, with reloads
   while drafting, between sets and after completion.
 
-## 7. Not in scope
+## 7. Final targeted review (2026-12-13)
+
+| Check | Where it holds |
+|---|---|
+| The match ends at once on a second set win | `GameMatch.completeSet` finishes at `setsToWin`; `afterDuelResolved` completes the match instead of starting a set; acceptance 2–0 and 2–1 |
+| A third set only at 1–1 | the same rule; V9 refuses a fourth set; `MatchInvariants` |
+| Fresh draft, magic, first event and priority every set | `startSet` (both contracts): new set row with a newly drawn marker, new offers; the first event drawn after the magic selection; acceptance `assertFreshSet`, `everySetStartDrawsItsOwnPriorityMarker` |
+| Per-set state resets | every per-set read is keyed by set (`resolvedSubmissions`, roster, history, magic, event offers, the CPU's `setState`) |
+| Decks and CPU pinned; random configuration never rerolled | participant, deck and ruleset rows hashed before and after every set; acceptance tests for all five difficulties and a random configuration |
+| CPU modelling uses only revealed information | `CpuTurns.revealed` reads resolved duels only; per-set gameplay inputs (E8-A2) |
+| No duplicate sets or results | one transaction under the row lock; unique (match, set); position-keyed replays; six concurrent deciding submissions |
+| Reload on the set result | the result screen is presentation only (the server is already in the next set's draft); it shows again until continued, never repeats a transition, never skips the draft |
+| Historical Quick Duels | golden files and snapshot fixtures unchanged and passing; local database: no Quick Duel with more than one set |
+| V9 preserves data | additive constraint and views only; applied to the local database without changes to any row |
+| Statistics | one match row per Championship, set rows in `statistics_sets`, duel rows in `statistics_duels`; consistency checked in the local database; development rows excluded |
+| Responsive layouts | draft, duel, set result and Championship result at 390 px and 768 px: no horizontal overflow |
+
+## 8. Not in scope
 
 Draft Arena (E9), balancing (E10), ranked play, rewards, accounts and multiplayer.
