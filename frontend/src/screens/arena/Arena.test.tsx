@@ -173,7 +173,7 @@ describe('arena dashboard', () => {
     });
   });
 
-  it('continues an open encounter this browser holds without asking the server', async () => {
+  it('continues an open encounter this browser holds without opening it again', async () => {
     arena.run = deckReadyRun({
       nextEncounter: null,
       openEncounter: 1,

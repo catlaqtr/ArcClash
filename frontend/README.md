@@ -302,7 +302,7 @@ What this browser stores, all under `localStorage` keys starting with `arcclash.
 | Key                             | Content                                                                                                         |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `token.<matchId>`               | The confirmed participant token of a match                                                                      |
-| `candidate.<matchId>.<attempt>` | A token received but not yet confirmed (only during creation)                                                   |
+| `candidate.<matchId>.<attempt>` | A token received but not yet confirmed (only while creating a match or opening an arena encounter)              |
 | `pending-creation`              | The idempotency key and body of an unfinished creation (until confirmed)                                        |
 | `match.<matchId>`               | Index entry: ids, dates, the last server-reported status and duel score. Never a token or a view                |
 | `presented.<matchId>`           | How many of the match's resolved duels this browser has presented (the presentation queue)                      |

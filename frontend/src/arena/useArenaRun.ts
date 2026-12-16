@@ -116,12 +116,8 @@ export function useOpenEncounter() {
       setError(null);
       try {
         const opened = await openEncounter(services.arena, run, encounterNumber);
-        if (opened.match !== null) {
-          services.acceptView(opened.match);
-        }
-        if (opened.run !== null) {
-          queryClient.setQueryData(arenaQueryKey(run.runId), opened.run);
-        }
+        services.acceptView(opened.match);
+        queryClient.setQueryData(arenaQueryKey(run.runId), opened.run);
         await navigate(`/match/${opened.matchId}`);
       } catch (failure) {
         setError(arenaErrorText(failure));
