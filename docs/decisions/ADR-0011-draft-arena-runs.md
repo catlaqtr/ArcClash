@@ -26,6 +26,7 @@
 5. **Access as ADR-0002, one token per run and per encounter.**
    - The run has its own participant token: hashed, first use recorded. `Idempotency-Key` creation replay works only while the token is unused, within the replay window and before the first pick.
    - Opening an encounter returns that match's token. Opening the same encounter again re-issues the token only while the previous one was never used, so a lost response can be retried but a used key cannot be duplicated.
+   - The browser keeps an encounter's token as match creation keeps a match's: encounters are opened under one cross-tab lock per run after re-reading the run, every issued token is stored as a candidate of its own attempt, and only a token the server accepts is confirmed. A late response carrying a token that a later request superseded can then never replace the valid one.
    - Abandoning a run (explicit `confirm: true`) marks the open encounter abandoned and revokes its match token. The match keeps its stored state and history.
 6. **Information policy.**
    - The run view shows only the owner's own draft, deck and record, plus each encounter's difficulty.

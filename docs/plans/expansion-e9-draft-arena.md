@@ -49,7 +49,10 @@ pushed or merged.
 - **Access:** a run has its own participant token (hashed, first use recorded, `Idempotency-Key`
   creation replay exactly as for matches). Each encounter has its own match token, returned when the
   encounter is opened; opening it again re-issues the token only while it has never been used.
-  Abandoning a run revokes the open encounter's token.
+  Abandoning a run revokes the open encounter's token. The browser opens a run's encounters under
+  one cross-tab lock after re-reading the run, stores every issued token as a candidate and confirms
+  only a token the server accepts, so a late superseded token never replaces the valid one (fixed in
+  review, 2026-12-15).
 
 ## 3. Run states
 
@@ -126,25 +129,26 @@ merged.
 
 **Tests:**
 
-- **Backend:** `./mvnw verify` 1457 tests, all passing (2 opt-in skipped); coverage 96.4% of
+- **Backend:** `./mvnw verify` 1446 tests, all passing (none skipped), the same count as CI; coverage 96.4% of
   instructions, 89.3% of branches. New:
   - `ArenaRulesTest` (18): offer eligibility and distinctness, a legal 21 + 8 deck from every
     seeded draft and when only universal magic qualifies, the difficulty table, opponent draws
     without repeats, every possible record ending at 7 wins or 3 losses within 9 encounters.
   - `V10DraftArenaMigrationTest` (4): constraints, checks, the statistics views, existing data
     unchanged.
-  - `ArenaAcceptanceTest` (13, real HTTP and PostgreSQL):
+  - `ArenaAcceptanceTest` (14, real HTTP and PostgreSQL):
     - complete drafts with reloads; idempotent and refused picks; token access; creation replay;
       an unsupported pack; concurrent picks;
     - a really played run to its end, and controlled records (7–0, 0–3, 7–2, 6–3, mixed) with
       the difficulty of every encounter;
-    - pinned decks and opponents, resume and concurrent opens, abandonment;
+    - pinned decks and opponents, resume and concurrent opens, abandonment, run and encounter
+      tokens never standing in for each other;
     - the statistics exclusion, no arena link on ordinary matches.
-- **Frontend unit and component tests:** 23 new (12 screen, 11 session and schema).
+- **Frontend unit and component tests:** 30 new (12 screen, 18 session and schema).
 - **Playwright** (`e2e/arena.spec.ts`, full-stack):
   - a whole run with reloads, every encounter, the result and the deck copy;
   - a run abandoned while drafting.
-- **All suites:** frontend format, lint, typecheck, 291 unit and component tests and the production
+- **All suites:** frontend format, lint, typecheck, 298 unit and component tests and the production
   build; 12 preview and 49 full-stack Playwright tests (the 47 existing ones and the 2 arena ones),
   all passing.
 
