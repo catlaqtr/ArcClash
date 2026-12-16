@@ -296,6 +296,30 @@ class ArenaAcceptanceTest {
     }
 
     @Test
+    void runAndEncounterTokensNeverStandInForEachOther() {
+        Run run = draftedRun(21);
+        Run other = draftedRun(22);
+        Player encounter = openEncounter(run, 1);
+        Player otherEncounter = openEncounter(other, 1);
+        // The encounter's match token does not reach its own run or any other run.
+        for (UUID runId : List.of(run.id(), other.id())) {
+            Response withMatchToken = api.send("GET", "/api/arena/runs/" + runId, encounter.authorization(), null, Map.of());
+            assertThat(withMatchToken.status()).isEqualTo(404);
+            assertThat(withMatchToken.body().get("code").asString()).isEqualTo("arena-run-not-found");
+            assertThat(api.send("POST", "/api/arena/runs/" + runId + "/abandon", encounter.authorization(),
+                    Map.of("confirm", true), Map.of()).status()).isEqualTo(404);
+        }
+        // The run token does not reach the encounter's match, and one run's encounter is not another's.
+        assertThat(api.send("GET", "/api/matches/" + encounter.matchId(), run.authorization(), null, Map.of()).status())
+                .isEqualTo(404);
+        assertThat(api.send("GET", "/api/matches/" + otherEncounter.matchId(), encounter.authorization(), null, Map.of())
+                .status()).isEqualTo(404);
+        assertThat(view(run).body().get("status").asString()).as("nothing was abandoned").isEqualTo("ENCOUNTERS");
+        assertThat(api.view(encounter).status()).isEqualTo(200);
+        assertThat(api.view(otherEncounter).status()).isEqualTo(200);
+    }
+
+    @Test
     void creationRetriesReturnTheSameRunUntilItsTokenIsUsed() {
         String key = UUID.randomUUID().toString();
         Response first = create(PACK, key);

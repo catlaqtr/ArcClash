@@ -366,8 +366,8 @@ it in Quick Duel encounters against CPU opponents until 7 wins or 3 losses (spec
 development only: every run is a development run and is refused when development content is off.
 
 **Create a run — `POST /api/arena/runs`**, `Idempotency-Key` header required, body
-`{"rulesetVersion":"dev-e5-wave4"}`. 201 with `Location` and
-`{"runId":"…","participantToken":"…","run":{…}}` (the run view below). The run token works like a
+`{"developmentPack":"dev-e5-wave4"}`. 201 with `Location` and
+`{"runId":"…","participantToken":"…","tokenType":"Bearer","run":{…}}` (the run view below). The run token works like a
 match token: send it as `Authorization: Bearer …` on every run request, store it, never put it in a
 URL. A retry with the same key and body before the token's first use, within 10 minutes and before
 the first pick returns the same run with a fresh token (200); otherwise the rules of match creation
@@ -400,7 +400,7 @@ position 409 `stale-position`, the wrong phase 409 `wrong-phase`, a finished run
 |---|---|---|
 | `POST /api/arena/runs/{id}/character-picks` | `{"pickNumber":1,"characterId":"…"}` | Takes one of the three offered characters (422 `card-not-offered` otherwise); the next offer, or after pick 21 the first magic offer, is drawn and stored in the same transaction |
 | `POST /api/arena/runs/{id}/magic-picks` | `{"pickNumber":1,"magicId":"…"}` | The same for magic; after pick 8 the deck is complete and the run moves to `ENCOUNTERS` |
-| `POST /api/arena/runs/{id}/encounters` | `{"encounterNumber":1}` | Opens the next encounter: draws the CPU deck and personality, stores them and creates its Quick Duel. 201 `{"matchId":"…","participantToken":"…","run":{…}}`; the match is then played with the ordinary match endpoints and that token. Repeating it for the open encounter re-issues a token only while the previous one was never used; afterwards 409 `encounter-in-progress` |
+| `POST /api/arena/runs/{id}/encounters` | `{"encounterNumber":1}` | Opens the next encounter: draws the CPU deck and personality, stores them and creates its Quick Duel. 200 `{"runId":"…","encounterNumber":n,"matchId":"…","participantToken":"…","tokenType":"Bearer","run":{…},"match":{…}}` (`match`: the encounter's match view); the match is then played with the ordinary match endpoints and that token. Repeating it for the open encounter re-issues a token only while the previous one was never used; afterwards 409 `encounter-in-progress` |
 | `POST /api/arena/runs/{id}/abandon` | `{"confirm":true}` | Ends the run as `ABANDONED` (422 `abandon-unconfirmed` without `confirm: true`). An open encounter is marked abandoned and its match token stops working; its match keeps its state. Repeating it is a replay; a complete run is 409 `arena-finished` |
 
 When an encounter's match completes, the same transaction records its outcome and the run's record;
