@@ -42,6 +42,7 @@ export function view(overrides: Partial<MatchView> = {}): MatchView {
     },
     duels: [],
     sets: [{ setNumber: 1, yourDuelWins: 0, opponentDuelWins: 0, winner: null }],
+    arena: null,
     winner: null,
     version: 3,
     ...overrides,

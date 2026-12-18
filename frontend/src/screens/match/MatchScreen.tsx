@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import { isMatchId } from '../../api/client';
 import { problemCode } from '../../api/errors';
@@ -99,6 +99,12 @@ function MatchLoader({
         <p className={styles.development} role="note" data-testid="development-badge">
           <strong>Development match</strong> · ruleset {query.data.rulesetVersion} · provisional
           test content, not final cards or balance · not counted in any statistics
+        </p>
+      )}
+      {query.data.arena !== null && (
+        <p className={styles.development} role="note" data-testid="arena-encounter">
+          <strong>Draft Arena</strong> · encounter {query.data.arena.encounterNumber} with your
+          arena deck · <Link to={`/arena/${query.data.arena.runId}`}>run overview</Link>
         </p>
       )}
       {query.data.opponent.cpu !== undefined && (

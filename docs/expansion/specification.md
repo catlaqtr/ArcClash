@@ -189,7 +189,7 @@ state.
 | C-17 | Master section 16 numbers milestones M0–M10 (M8 = decks + Championship + public PvE); the brief proposes 16 new milestones. | The roadmap numbers them E1–E16 and, on approval, replaces master M8–M10. |
 | C-18 | Master 16 places deck building after accounts; the brief places it before. | Decks are kept in the browser until accounts exist; the server validates and pins them at match creation (TD-8). **Q-18** |
 | C-19 | `GET /api/content/current` serves the shared starter deck; with custom decks it must serve the collection. | Versioned, cacheable content resource (TD-6); the starter deck stays available for `prototype-2`. |
-| C-20 | `matches.mode` allows only `QUICK_DUEL` and `CHAMPIONSHIP` (V1 check constraint). | A new migration widens it for Draft Arena (and Practice if practice matches are ever stored). |
+| C-20 | `matches.mode` allows only `QUICK_DUEL` and `CHAMPIONSHIP` (V1 check constraint). | A new migration widens it for Draft Arena (and Practice if practice matches are ever stored). E9: not needed, since arena encounters are `QUICK_DUEL` matches linked to their run (V10, ADR-0011). |
 
 ---
 
@@ -1019,6 +1019,13 @@ one of the six personalities at random; the difficulty follows the table above, 
 ENGINEERING: repetition is avoided where practical — no deck twice in one run (a run has at most nine
 encounters) and never the same personality twice in a row; the draws are recorded with the run and
 never re-rolled.
+
+**Implementation (E9, 2026-12-13, pending the owner's review):** implemented as specified, with no
+added rule: runs on development packs with CPU decks (`dev-e5-wave4`), each encounter an ordinary
+Quick Duel development match with the run's deck; every offer and opponent draw stored when made; the
+drawn personality and CPU deck hidden until the encounter's match is over, as for any random CPU
+(E7); abandonment with explicit confirmation; arena encounters and runs excluded from statistics.
+Architecture: ADR-0011; API: `docs/api.md`; plan and result: `docs/plans/expansion-e9-draft-arena.md`.
 
 ### 13.5 Local development content (APPROVED, Q-15)
 

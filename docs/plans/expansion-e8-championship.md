@@ -1,7 +1,8 @@
 # ArcClash Plan and Result: E8 — Championship
 
 **Status:** implemented on `feature/e8-championship` (2026-12-13); **approved by the owner on
-2026-12-13, pending merge** (decisions E8-A1 to E8-A3 below; specification 0.1).
+2026-12-13, merged into `main` on 2026-12-13 (PR #20 as `f6fda3d`)** (decisions E8-A1 to E8-A3
+below; specification 0.1).
 
 ## 0. Approval (owner, 2026-12-13)
 

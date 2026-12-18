@@ -95,6 +95,7 @@ public class MatchViewAssembler {
                 opponent(state, opponent, set, status),
                 duelResults(state),
                 MatchViewAssembler.setResults(state, viewer),
+                MatchViewAssembler.arenaLink(state),
                 state.match().getWinnerSide(),
                 state.match().getVersion(),
                 "V2",
@@ -102,6 +103,13 @@ public class MatchViewAssembler {
                 null,
                 null,
                 List.of());
+    }
+
+    /** E9: the arena run and encounter of an arena encounter's match, else {@code null}. */
+    static MatchView.ArenaLinkView arenaLink(MatchState state) {
+        var match = state.match();
+        return match.getArenaRunId() == null ? null
+                : new MatchView.ArenaLinkView(match.getArenaRunId(), match.getArenaEncounterNumber());
     }
 
     /** E8: every set started so far, from the viewer's side; a set's score is public once it is played. */

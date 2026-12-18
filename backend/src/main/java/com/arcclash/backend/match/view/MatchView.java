@@ -37,6 +37,8 @@ import java.util.UUID;
  * @param contract    resolution contract of the pinned ruleset: {@code V2} or {@code V3}
  * @param development played with local development content (never counted in statistics)
  * @param rulesetHash content hash of the pinned ruleset document (contract v3), else {@code null}
+ * @param arena     E9: the Draft Arena run and encounter number when this match is an arena encounter,
+ *                  otherwise {@code null}
  * @param synergyPreview contract v3: the caller's own synergy preview, from the caller's own roster
  *                    and own history only; {@code null} for contract v2 (see {@code yourSynergies})
  * @param magicChecks contract v3, while the caller must submit: for each own unused magic card, own
@@ -62,6 +64,7 @@ public record MatchView(
         OpponentView opponent,
         List<DuelResultView> duels,
         List<SetResultView> sets,
+        ArenaLinkView arena,
         PlayerSide winner,
         long version,
         String contract,
@@ -70,6 +73,10 @@ public record MatchView(
         @JsonInclude(JsonInclude.Include.NON_NULL) SynergyPreviewView synergyPreview,
         @JsonInclude(JsonInclude.Include.NON_EMPTY) List<MagicCheckView> magicChecks
 ) {
+
+    /** E9: the Draft Arena run this match is an encounter of (the viewer's own run). */
+    public record ArenaLinkView(UUID runId, int encounterNumber) {
+    }
 
     public enum AwaitingAction {
         YOUR_DRAFT_PICK, YOUR_MAGIC_SELECTION, YOUR_EVENT_CHOICE, YOUR_DUEL_SUBMISSION, NOTHING

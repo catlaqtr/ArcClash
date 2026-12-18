@@ -48,4 +48,14 @@ public interface MatchParticipantRepository extends JpaRepository<MatchParticipa
             update MatchParticipantEntity p set p.accessTokenHash = :newHash
             where p.id = :id and p.accessTokenHash is not null and p.accessTokenUsedAt is null""")
     int replaceUnusedToken(@Param("id") UUID participantId, @Param("newHash") String newTokenHash);
+
+    /**
+     * E9: replaces a human's token unconditionally with the hash of a token nobody holds, so no client
+     * can act for the participant any more (the open encounter of an abandoned Draft Arena run).
+     */
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            update MatchParticipantEntity p set p.accessTokenHash = :newHash
+            where p.id = :id and p.accessTokenHash is not null""")
+    int revokeToken(@Param("id") UUID participantId, @Param("newHash") String newTokenHash);
 }

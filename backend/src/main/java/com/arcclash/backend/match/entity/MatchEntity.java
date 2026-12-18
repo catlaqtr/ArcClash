@@ -78,6 +78,13 @@ public class MatchEntity {
     @Column(name = "development", nullable = false, updatable = false)
     private boolean development;
 
+    /** E9: the Draft Arena run this match is an encounter of; {@code null} for ordinary matches. */
+    @Column(name = "arena_run_id", updatable = false)
+    private UUID arenaRunId;
+
+    @Column(name = "arena_encounter_number", updatable = false)
+    private Integer arenaEncounterNumber;
+
     protected MatchEntity() {
     }
 
@@ -114,6 +121,23 @@ public class MatchEntity {
         match.createdAt = now;
         match.updatedAt = now;
         return match;
+    }
+
+    /** E9: makes a new, not yet stored match an encounter of a Draft Arena run (a Quick Duel). */
+    public void linkToArena(UUID runId, int encounterNumber) {
+        if (arenaRunId != null || mode != MatchMode.QUICK_DUEL) {
+            throw new IllegalStateException("match " + id + " cannot become an arena encounter");
+        }
+        arenaRunId = Objects.requireNonNull(runId, "runId");
+        arenaEncounterNumber = encounterNumber;
+    }
+
+    public UUID getArenaRunId() {
+        return arenaRunId;
+    }
+
+    public Integer getArenaEncounterNumber() {
+        return arenaEncounterNumber;
     }
 
     /** Moves to the next waiting phase. */

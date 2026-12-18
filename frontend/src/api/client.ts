@@ -10,6 +10,14 @@ import {
   type DeckRequest,
   type DeckValidation,
 } from './deckSchemas';
+import {
+  ArenaEncounterResponseSchema,
+  ArenaViewSchema,
+  CreateArenaRunResponseSchema,
+  type ArenaEncounterResponse,
+  type ArenaView,
+  type CreateArenaRunResponse,
+} from './arenaSchemas';
 import { ApiError } from './errors';
 import {
   DevelopmentContentSchema,
@@ -79,6 +87,20 @@ export interface CpuOpponentChoice {
   readonly deck: string;
 }
 
+/** E9: the Draft Arena's run commands (each names the position it fills, so retries replay). */
+export type ArenaCommand =
+  | {
+      readonly action: 'character-picks';
+      readonly body: { pickNumber: number; characterId: string };
+    }
+  | { readonly action: 'magic-picks'; readonly body: { pickNumber: number; magicId: string } }
+  | { readonly action: 'abandon'; readonly body: { confirm: true } };
+
+export interface CreatedArenaRun {
+  readonly status: 200 | 201;
+  readonly response: CreateArenaRunResponse;
+}
+
 export interface ApiClient {
   getContent(): Promise<Content>;
   createMatch(body: CreateMatchBody, idempotencyKey: string): Promise<CreatedMatch>;
@@ -94,6 +116,16 @@ export interface ApiClient {
   analyseDeck?(request: DeckRequest): Promise<DeckAnalysisResponse>;
   getView(matchId: string, token: string): Promise<MatchView>;
   sendCommand(matchId: string, token: string, command: MatchCommand): Promise<MatchView>;
+  /** E9: starts a Draft Arena run on a development pack with CPU decks. */
+  createArenaRun?(developmentPack: string, idempotencyKey: string): Promise<CreatedArenaRun>;
+  getArenaRun?(runId: string, token: string): Promise<ArenaView>;
+  sendArenaCommand?(runId: string, token: string, command: ArenaCommand): Promise<ArenaView>;
+  /** E9: creates (or re-issues the unused token of) encounter `encounterNumber`. */
+  openArenaEncounter?(
+    runId: string,
+    token: string,
+    encounterNumber: number,
+  ): Promise<ArenaEncounterResponse>;
 }
 
 export interface ApiClientOptions {
@@ -120,6 +152,18 @@ function matchPath(matchId: string): string {
     });
   }
   return `/api/matches/${matchId}`;
+}
+
+function runPath(runId: string): string {
+  if (!isMatchId(runId)) {
+    throw new ApiError({
+      kind: 'problem',
+      status: 404,
+      code: 'arena-run-not-found',
+      detail: 'Arena run not found.',
+    });
+  }
+  return `/api/arena/runs/${runId}`;
 }
 
 interface RequestOptions {
@@ -255,6 +299,31 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
     async sendCommand(matchId, token, command) {
       const path = `${matchPath(matchId)}/${command.action}`;
       return (await request('POST', path, MatchViewSchema, { token, body: command.body })).data;
+    },
+    async createArenaRun(developmentPack, idempotencyKey) {
+      const { status, data } = await request(
+        'POST',
+        '/api/arena/runs',
+        CreateArenaRunResponseSchema,
+        { body: { developmentPack }, idempotencyKey },
+      );
+      return { status: status === 201 ? 201 : 200, response: data };
+    },
+    async getArenaRun(runId, token) {
+      return (await request('GET', runPath(runId), ArenaViewSchema, { token })).data;
+    },
+    async sendArenaCommand(runId, token, command) {
+      const path = `${runPath(runId)}/${command.action}`;
+      return (await request('POST', path, ArenaViewSchema, { token, body: command.body })).data;
+    },
+    async openArenaEncounter(runId, token, encounterNumber) {
+      const path = `${runPath(runId)}/encounters`;
+      return (
+        await request('POST', path, ArenaEncounterResponseSchema, {
+          token,
+          body: { encounterNumber },
+        })
+      ).data;
     },
   };
 }
